@@ -23,7 +23,7 @@ UPSTREAM = "ThinkFlowLab/openSkydive"
 # A name that ends in "/" is a folder.
 OWNED = (
     "README.md", "README.zh-CN.md", "CITATION.cff", "NOTICE", "UPSTREAM.md", ".github/CODEOWNERS",
-    "assets/demo/", "brand/", "public/brand/", "public/mascot/", "src-tauri/icons/",
+    "assets/", "brand/", "public/brand/", "public/mascot/", "src-tauri/icons/",
     "src-tauri/update-key.pub", "upstream/",
 )
 # Legal texts, copied byte for byte.

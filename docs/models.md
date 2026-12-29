@@ -21,7 +21,7 @@ leaves your voice selection alone. An environment key takes priority over a save
 workspace, the app can use `DASHSCOPE_REGION` and `DASHSCOPE_WORKSPACE_ID` from your environment.
 Choose **Use workspace from environment** to keep both values and add only a key.
 
-[See the Qwen setup before and after the change](../assets/appearance/qwen-task-setup.png)
+[See the Qwen Omni workspace setup](../assets/appearance/qwen-task-setup.png)
 
 | Setup | Settings → Models |
 | --- | --- |
