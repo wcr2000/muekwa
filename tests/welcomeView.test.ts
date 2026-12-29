@@ -254,7 +254,7 @@ describe("welcome", () => {
 
   it("names the helper to turn on, since that is what System Settings lists", async () => {
     await start();
-    expect(root.textContent).toContain("Jiuwen CUA");
+    expect(root.textContent).toContain("MueKwa Helper");
     // It is the first page here, so there is none to go back to.
     expect([...root.querySelectorAll("button")].map(({ textContent }) => textContent)).not.toContain("Back");
   });
@@ -314,7 +314,7 @@ describe("welcome", () => {
     await start();
     expect(root.textContent).not.toContain("Reset and ask again");
     await timer.advance(STALE_MS);
-    expect(root.textContent).toContain("another copy of Jiuwen CUA");
+    expect(root.textContent).toContain("another copy of MueKwa Helper");
     button("Reset and ask again");
   });
 
@@ -336,7 +336,7 @@ describe("welcome", () => {
     await click("Reset and ask again");
     expect(api.resets).toEqual(["accessibility"]);
     expect(api.guides).toBe(1);
-    expect(root.textContent).toContain("Drag Jiuwen CUA from the guide into the list, then turn it on");
+    expect(root.textContent).toContain("Drag MueKwa Helper from the guide into the list, then turn it on");
     expect(root.textContent).toContain("Waiting for Accessibility");
   });
 

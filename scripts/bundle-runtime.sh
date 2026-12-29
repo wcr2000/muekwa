@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds build/runtime: a portable CPython 3.12 with computer-use (and its native helper: Jiuwen CUA.app on
+# Builds build/runtime: a portable CPython 3.12 with computer-use (and its native helper: MueKwa Helper.app on
 # macOS, the AT-SPI driver on Linux) and the bridge's dependencies installed into it. build-dmg.sh and
 # build-linux.sh put it into the app, so the installed app runs the agent without a checkout.
 # Usage: scripts/bundle-runtime.sh

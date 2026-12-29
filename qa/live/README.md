@@ -79,7 +79,7 @@ Testing. Each run writes its events, a [profile](../../docs/benchmarks.md#run-pr
   them. Do not rerun `scripts/setup-agent.sh` on a working setup: it rebuilds the driver, which then needs new
   grants. The venv must not carry a driver-redirect `.pth`: the bridge's agents drive the desktop from an MCP
   child with a minimal environment, and the preflight stops if that child would resolve another driver.
-- Accessibility and Screen & System Audio Recording for the driver (`Jiuwen CUA.app`, at the path the
+- Accessibility and Screen & System Audio Recording for the driver (`MueKwa Helper.app`, at the path the
   preflight prints; it checks both). The suite always uses the driver as installed (`BENCH_GRANTED_DRIVER=0`).
 - Google Chrome in `/Applications`.
 - With two displays, each run records the task windows and the Dock's window (`windows_before` in `runs.jsonl`).

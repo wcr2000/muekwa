@@ -3,7 +3,7 @@ MueKwa
 aria-label: Step 1 of 2
 Step 1 of 2 · Permissions
 Let MueKwa see and click
-In System Settings, turn on Jiuwen CUA in both lists. It is the helper MueKwa works through.
+In System Settings, turn on MueKwa Helper in both lists. It is the helper MueKwa works through.
 Accessibility
 Click and type for you
 Open System Settings
@@ -36,13 +36,13 @@ Not now
 + Open System Settings
 + Next
 + Waiting for Accessibility…
-+ Already on? That switch may belong to another copy of Jiuwen CUA. Reset it, then turn it on again.
++ Already on? That switch may belong to another copy of MueKwa Helper. Reset it, then turn it on again.
 + Reset and ask again
 
 ## permissions, reset
 (as before, but)
-- Already on? That switch may belong to another copy of Jiuwen CUA. Reset it, then turn it on again.
-+ Reset. Drag Jiuwen CUA from the guide into the list, then turn it on.
+- Already on? That switch may belong to another copy of MueKwa Helper. Reset it, then turn it on again.
++ Reset. Drag MueKwa Helper from the guide into the list, then turn it on.
 
 ## permissions, not set up
 Finish setting up

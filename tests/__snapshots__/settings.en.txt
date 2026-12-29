@@ -1229,11 +1229,11 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 - Action needed · timed out — Check the network and endpoint, then retry.
 - OK · fine
 - Check · hm
-+ Check · Accessibility: on for the agent's helper, Jiuwen CUA
-+ Check · Accessibility: off for the agent's helper, Jiuwen CUA
-+ Check · Screen Recording: on for the agent's helper, Jiuwen CUA
-+ Check · Screen Recording: off for the agent's helper, Jiuwen CUA
-+ Check · Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on Jiuwen CUA. The menu bar's Permissions and key… opens it for you. If it is already on, it may belong to another copy of Jiuwen CUA: run `ollama pull m1`, then turn it on again.
++ Check · Accessibility: on for the agent's helper, MueKwa Helper
++ Check · Accessibility: off for the agent's helper, MueKwa Helper
++ Check · Screen Recording: on for the agent's helper, MueKwa Helper
++ Check · Screen Recording: off for the agent's helper, MueKwa Helper
++ Check · Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on MueKwa Helper. The menu bar's Permissions and key… opens it for you. If it is already on, it may belong to another copy of MueKwa Helper: run `ollama pull m1`, then turn it on again.
 + Check · Accessibility
 + Check · Screen & System Audio Recording
 + Check · Permissions: HTTP 401
@@ -1295,11 +1295,11 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 
 ## models, every other sentence of the core
 (as before, but)
-- Check · Accessibility: on for the agent's helper, Jiuwen CUA
-- Check · Accessibility: off for the agent's helper, Jiuwen CUA
-- Check · Screen Recording: on for the agent's helper, Jiuwen CUA
-- Check · Screen Recording: off for the agent's helper, Jiuwen CUA
-- Check · Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on Jiuwen CUA. The menu bar's Permissions and key… opens it for you. If it is already on, it may belong to another copy of Jiuwen CUA: run `ollama pull m1`, then turn it on again.
+- Check · Accessibility: on for the agent's helper, MueKwa Helper
+- Check · Accessibility: off for the agent's helper, MueKwa Helper
+- Check · Screen Recording: on for the agent's helper, MueKwa Helper
+- Check · Screen Recording: off for the agent's helper, MueKwa Helper
+- Check · Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on MueKwa Helper. The menu bar's Permissions and key… opens it for you. If it is already on, it may belong to another copy of MueKwa Helper: run `ollama pull m1`, then turn it on again.
 - Check · Accessibility
 - Check · Screen & System Audio Recording
 - Check · Permissions: HTTP 401

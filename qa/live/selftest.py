@@ -75,11 +75,11 @@ checks["smoke: plan dedupes and an unknown agent gets the shared checks with a n
 checks_, notes_ = smoke.plan(["default", "fast"], fast_available=False)
 checks["smoke: without agent/ the fast agent's checks are skipped with a note, the default agent's kept"] = (
     checks_ == ["driver@mcp-env"] and len(notes_) == 1 and "no agent/" in notes_[0])
-fake = lambda ax, sc, click=None: (lambda env, c: {"driver_root": "/x", "driver": ["/x/Jiuwen CUA.app"], "ax_ok": ax,
+fake = lambda ax, sc, click=None: (lambda env, c: {"driver_root": "/x", "driver": ["/x/MueKwa Helper.app"], "ax_ok": ax,
                                                    "screen_ok": sc, **({"click": click} if click else {})})
 r = smoke.driver_results("driver@mcp-env", {}, False, fake(True, False))
 checks["smoke: driver without Screen Recording fails and names the setting and app"] = (
-    not r[0].ok and "Screen & System Audio Recording" in r[0].fix and "/x/Jiuwen CUA.app" in r[0].fix
+    not r[0].ok and "Screen & System Audio Recording" in r[0].fix and "/x/MueKwa Helper.app" in r[0].fix
     and "Accessibility" not in r[0].fix)
 r = smoke.driver_results("driver", {}, True, fake(True, True, {"typed": "7", "cleared": "7", "ref": "37"}))
 checks["smoke: a click that does not take effect fails calc-click"] = r[0].ok and r[1].check == "calc-click" and not r[1].ok

@@ -58,7 +58,7 @@ with Computer() as c:
     out["screen_ok"] = %(no_screen)r not in c.app("Finder").read(view="both", visual="always").text
     ps = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout
     out["driver"] = sorted({l.split(".app/")[0] + ".app" for l in ps.splitlines()
-                            if l.startswith("/") and "python" not in l and "Jiuwen CUA.app/Contents/" in l})
+                            if l.startswith("/") and "python" not in l and "MueKwa Helper.app/Contents/" in l})
     if %(click)r:
         subprocess.run(["open", "-a", "Calculator"], check=True); time.sleep(1.5)
         app = c.app("Calculator")
@@ -121,7 +121,7 @@ def driver_results(name: str, env: dict, click: bool, probe=driver_probe) -> lis
     dt = round(time.time() - t, 1)
     if "error" in p:
         return [Result(name, False, f"driver probe failed: {p['error']}", "see the error; is the venv's computer_use installed?", dt)]
-    app = ", ".join(p["driver"]) or f"the Jiuwen CUA.app under {p['driver_root']}"
+    app = ", ".join(p["driver"]) or f"the MueKwa Helper.app under {p['driver_root']}"
     out = [Result(name, p["ax_ok"] and p["screen_ok"],
                   f"driver {app}: accessibility={'yes' if p['ax_ok'] else 'NO'}, screen recording={'yes' if p['screen_ok'] else 'NO'}",
                   "" if p["ax_ok"] and p["screen_ok"] else
