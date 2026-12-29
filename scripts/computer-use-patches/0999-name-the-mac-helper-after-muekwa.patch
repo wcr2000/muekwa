@@ -1,12 +1,12 @@
-Name the Mac helper after MueKwa
-
-macOS keeps Accessibility and Screen Recording for a bundle identifier. Other apps that use this driver
-ship their helper as "Jiuwen CUA" (com.openjiuwen.cua) too, so on one Mac the apps took the permissions from each other.
-MueKwa's helper is "MueKwa Helper" (com.muekwa.helper). Ours only, not for upstream.
-
+What: the Mac helper is "MueKwa Helper" (com.muekwa.helper), not "Jiuwen CUA" (com.openjiuwen.cua).
+Default behaviour changed: the Mac helper has another name and identifier, so it asks for its own permissions.
+Why: macOS keeps Accessibility and Screen Recording for a bundle identifier. Other apps that use this driver ship their
+  helper under the driver's own name and identifier too, so on one Mac the apps took the permissions from each other.
+Driver commit: a42ba925ad758566959737faf4af3d5f4f3e957c
+Upstream: ours only, not offered.
+Remove when: MueKwa no longer ships this driver.
 To make it again for another commit: apply the other patches, commit, replace both names in every file but *.md, and
-keep this note above the output of git diff.
-
+  keep this note above the output of git diff.
 Not for: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a (the Linux pin; Linux has no such helper)
 
 diff --git a/computer_use_engine/native/connection.py b/computer_use_engine/native/connection.py
