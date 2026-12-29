@@ -30,6 +30,7 @@ New here? Start with the [quick start](../README.md#quick-start).
 
 - [Build the installers](building.md)
 - [Benchmarks](benchmarks.md)
+- [How MueKwa improves itself — the RSI loop](rsi/README.md)
 - [Contributing](../CONTRIBUTING.md)
 
 Design notes: [the original plan](plan.md), [Qwen Omni Live feasibility](qwen-omni-live.md) (Chinese)
