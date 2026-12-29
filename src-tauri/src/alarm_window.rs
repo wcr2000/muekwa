@@ -130,6 +130,7 @@ fn window_config() -> WindowConfig {
         content_protected: true,
         accept_first_mouse: true,
         visible: false,
+        additional_browser_args: Some(crate::webview_args::BROWSER_ARGS.into()),
         ..WindowConfig::default()
     }
 }
