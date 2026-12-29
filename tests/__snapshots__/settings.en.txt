@@ -138,6 +138,7 @@ English
 Español
 Français
 Deutsch
+ไทย
 The language you speak and type in. Speech recognition listens for it, and the agent writes its steps and answers in it. Automatic guesses from what you say and type. Cloud voice takes a change the next time you turn it on.
 
 ## appearance, windows
@@ -2095,6 +2096,7 @@ English
 Español
 Français
 Deutsch
+ไทย
 The language you speak and type in. Speech recognition listens for it, and the agent writes its steps and answers in it. Automatic guesses from what you say and type. Cloud voice takes a change the next time you turn it on.
 
 ## appearance, login item unread
@@ -2285,6 +2287,7 @@ English
 Español
 Français
 Deutsch
+ไทย
 The language you speak and type in. Speech recognition listens for it, and the agent writes its steps and answers in it. Automatic guesses from what you say and type. Cloud voice takes a change the next time you turn it on.
 
 ## appearance, login item stays off
@@ -2551,4 +2554,5 @@ English
 Español
 Français
 Deutsch
+ไทย
 The language you speak and type in. Speech recognition listens for it, and the agent writes its steps and answers in it. Automatic guesses from what you say and type. Cloud voice takes a change the next time you turn it on.

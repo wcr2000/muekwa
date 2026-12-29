@@ -30,7 +30,7 @@ def test_a_line_carries_a_language_only_as_a_short_tag(kind, fields):
 def test_a_tag_this_bridge_does_not_know_is_automatic():
     assert language("tlh") is None and language(None) is None and language(7) is None
     assert language("zh-CN").name == "Simplified Chinese"
-    assert set(TAGS) == {"en", "zh-CN", "ja", "ko", "es", "fr", "de"}
+    assert set(TAGS) == {"en", "zh-CN", "ja", "ko", "es", "fr", "de", "th"}
 
 
 @pytest.mark.parametrize("tag", TAGS)

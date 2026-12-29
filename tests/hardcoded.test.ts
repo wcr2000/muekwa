@@ -35,7 +35,7 @@ vi.mock("../src/i18n", async (original) => {
 const AS_IT_IS: readonly RegExp[] = [
   /^(MueKwa|Google|Anthropic|OpenAI|(ChatGPT|Claude|Gemini) plan|OpenRouter|DeepSeek|Ollama|LM Studio|Gemini|Qwen|GPT Realtime|GPT-Live-1\.2|Local ASR \+ Chat)$/, // products
   /^(GPT-Live|Google, DeepSeek, LM Studio,|MueKwa 0\.1\.0)$/,
-  /^(English|简体中文|中文（简体）|日本語|한국어|Español|Français|Deutsch)$/, // each language by its own name
+  /^(English|简体中文|中文（简体）|日本語|한국어|Español|Français|Deutsch|ไทย)$/, // each language by its own name
   /^(⌥|Alt\+|Cmd\+|Win\+|Ctrl\+|Shift\+)?(Space|Backspace|Enter|Esc|[A-Z0-9,])$/, // keys
   /^(Tuesday|Feb 13, 2025|a time|,? ?and|\d{1,2}:\d{2}\s[AP]M)$/, // dates, times and lists, which the platform writes
   /^([A-Z]+(_[A-Z]+)+|DashScope|MueKwa Helper|⌘[A-Z])$/, // variables, the helper, Mac keys
