@@ -375,7 +375,7 @@ jobs:
           cp artifacts/linux-deb/*.deb MueKwa-Linux.deb
           sha256sum MueKwa-macOS.dmg MueKwa-Windows-setup.exe MueKwa-Linux.deb > SHA256SUMS
           gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body > notes.md
-          printf '\nUsers on 0.3.1 or earlier must install this signed build manually. On Apple silicon Macs, reauthorize Jiuwen CUA once. Future signed updates on Apple silicon and Windows x64 appear under Settings → Updates.\n' >> notes.md
+          printf '\nUsers on 0.3.1 or earlier must install this signed build manually. On Apple silicon Macs, reauthorize MueKwa Helper once. Future signed updates on Apple silicon and Windows x64 appear under Settings → Updates.\n' >> notes.md
           printf '\nFound this release useful? [Star MueKwa on GitHub](https://github.com/wcr2000/muekwa).\n' >> notes.md
           gh release create "$GITHUB_REF_NAME" MueKwa-macOS.dmg MueKwa-Windows-setup.exe \
             MueKwa-Linux.deb SHA256SUMS "${updates[@]}" \

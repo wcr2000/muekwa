@@ -97,7 +97,7 @@ Run the installed app's --mcp --print-config and add the MueKwa MCP entry to thi
 exact command it prints.
 Ask me to turn on Settings → Privacy and safety → Let other agents use MueKwa (MCP) in the app.
 Do not change that setting yourself.
-Only I can grant the macOS permissions (Accessibility and Screen Recording for Jiuwen CUA) and approve
+Only I can grant the macOS permissions (Accessibility and Screen Recording for MueKwa Helper) and approve
 system prompts; ask me to do that in System Settings instead of trying to grant them yourself.
 Report the MCP connection status and any remaining steps.
 ```

@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "helper_hashes.py"
-HELPER = "os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver"
+HELPER = "os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver"
 
 
 def sha256(path: Path) -> str:

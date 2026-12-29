@@ -24,7 +24,7 @@ const JSON: &str = "--json";
 /// The probe imports every module of the agent, about 16 s warm on Windows; a cold start was not measured.
 /// With `--ping` it waits up to 20 s for the model.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(90);
-const HELPER_APP: &str = "Jiuwen CUA";
+const HELPER_APP: &str = "MueKwa Helper";
 /// Where docs/local-model.md says how to add the local model, for an installed app and for a checkout.
 const LOCAL_MODEL_INSTALLED: &str =
     "https://github.com/wcr2000/muekwa/blob/main/docs/local-model.md#with-the-installed-app";

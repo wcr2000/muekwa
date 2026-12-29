@@ -169,7 +169,7 @@ an execution error. An absent row means the runner did not report that attempt. 
 ## Sign Mac releases as one app
 
 macOS keeps a permission for the app it was given to. It recognises an app signed without a certificate by its exact
-files, so each release counts as another app: people must turn on Accessibility and Screen Recording for **Jiuwen CUA**
+files, so each release counts as another app: people must turn on Accessibility and Screen Recording for **MueKwa Helper**
 again, and macOS no longer lets MueKwa read the API keys an earlier version saved. A certificate the maintainers
 make themselves fixes both. It costs nothing and needs no Apple account. **Open Anyway** still appears on the first
 install; only an Apple Developer ID removes that.

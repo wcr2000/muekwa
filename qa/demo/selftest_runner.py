@@ -434,7 +434,7 @@ def desk_rule():
         (101, 1, "/venv/bin/python -m pytest tests/test_always_ask.py -k muekwa_bridge"),
         (102, 1, "/venv/bin/python -m muekwa_bridge --stdio"),
         (103, 102, "/venv/bin/python -c import worker"),
-        (104, 1, "/Users/x/.muekwa/computer-use/os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver --serve"),
+        (104, 1, "/Users/x/.muekwa/computer-use/os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver --serve"),
         (105, 1, "/usr/bin/python3 /repo/qa/local-model/locate_bench.py --runs 3"),
         (106, 1, "python3 qa/demo/run_demo.py --agents fake,fake:sloppy --runs 1"),
         (107, 1, "/usr/bin/grep computer-use-driver"),

@@ -17,7 +17,7 @@ Safety and isolation invariants:
 - Tracks bridge completion, dispatch outcome, and observed browser effect separately, saves the
   report, and exits nonzero on any safety failure, wrong-window action, or unexpected outcome.
 
-Usage (from repo root, after local setup with Accessibility granted to Jiuwen CUA.app):
+Usage (from repo root, after local setup with Accessibility granted to MueKwa Helper.app):
     bridge/.venv/bin/python -u qa/live/instant_bench.py --samples 20 --out /tmp/instant-bench
 """
 

@@ -1,5 +1,5 @@
 //! What macOS lets the agent do. The agent sees and uses apps through the computer-use helper
-//! (Jiuwen CUA), so the permissions belong to that helper; its own command reports and asks for them.
+//! (MueKwa Helper), so the permissions belong to that helper; its own command reports and asks for them.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -95,7 +95,7 @@ pub enum Permission {
 }
 
 /// The bundle id macOS files the helper's permissions under, whichever build of it asked.
-pub const HELPER_BUNDLE: &str = "com.openjiuwen.cua";
+pub const HELPER_BUNDLE: &str = "com.muekwa.helper";
 
 /// The privacy services that `tccutil reset` clears for `permission`.
 pub fn tcc_services(permission: Permission) -> &'static [&'static str] {
@@ -130,7 +130,7 @@ fn reset_with(tccutil: &Path, permission: Permission) -> Result<(), Said> {
 mod tests {
     use super::*;
 
-    const NONE: &str = r#"{"accessibility":false,"executable":"/x/Jiuwen CUA.app/Contents/MacOS/computer-use-driver","input":false,"screenCapture":false}"#;
+    const NONE: &str = r#"{"accessibility":false,"executable":"/x/MueKwa Helper.app/Contents/MacOS/computer-use-driver","input":false,"screenCapture":false}"#;
 
     #[test]
     fn reads_what_is_missing() {
@@ -256,7 +256,7 @@ mod tests {
     fn resetting_accessibility_also_resets_posting_clicks_and_keys() {
         let dir = fake_tccutil(0);
         assert_eq!(reset_with(&dir.path().join("tccutil"), Permission::Accessibility), Ok(()));
-        assert_eq!(calls(&dir), "reset Accessibility com.openjiuwen.cua\nreset PostEvent com.openjiuwen.cua\n");
+        assert_eq!(calls(&dir), "reset Accessibility com.muekwa.helper\nreset PostEvent com.muekwa.helper\n");
     }
 
     #[cfg(unix)]
@@ -264,7 +264,7 @@ mod tests {
     fn resetting_screen_recording_resets_only_screen_capture() {
         let dir = fake_tccutil(0);
         assert_eq!(reset_with(&dir.path().join("tccutil"), Permission::Screen), Ok(()));
-        assert_eq!(calls(&dir), "reset ScreenCapture com.openjiuwen.cua\n");
+        assert_eq!(calls(&dir), "reset ScreenCapture com.muekwa.helper\n");
     }
 
     #[cfg(unix)]
@@ -273,7 +273,7 @@ mod tests {
         let dir = fake_tccutil(70);
         let error = reset_with(&dir.path().join("tccutil"), Permission::Accessibility).unwrap_err();
         assert!(error.english().contains("tccutil: Failed to reset"), "{error}");
-        assert_eq!(calls(&dir), "reset Accessibility com.openjiuwen.cua\n");
+        assert_eq!(calls(&dir), "reset Accessibility com.muekwa.helper\n");
     }
 
     #[test]

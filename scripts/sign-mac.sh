@@ -17,11 +17,11 @@ sign() { # <bundle> <identifier>
 
 resources="$(echo "$app"/Contents/Resources/bridge/runtime/lib/python3.*/site-packages/computer_use/_resources)"
 [ -d "$resources" ] || { echo "$app has no bundled agent: $resources" >&2; exit 1; }
-helper="$resources/os_adapter/macos/.build/Jiuwen CUA.app"
+helper="$resources/os_adapter/macos/.build/MueKwa Helper.app"
 stream="$app/Contents/Helpers/MueKwaScreenStream.app"
 
 # Inside out: the app's signature covers the helpers and the lists.
-sign "$helper" com.openjiuwen.cua
+sign "$helper" com.muekwa.helper
 python3 "$ROOT/scripts/helper_hashes.py" "$resources"
 sign "$stream" com.muekwa.desktop.capture
 sign "$app" com.muekwa.desktop

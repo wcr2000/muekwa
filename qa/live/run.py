@@ -33,7 +33,7 @@ with Computer() as c:
     v = c.app("Finder").read(view="both", visual="always").text
     out["screen_ok"] = "screen recording permission denied" not in v
     ps = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True).stdout
-    out["driver"] = sorted({l.split(".app/")[0] + ".app" for l in ps.splitlines() if l.startswith("/") and "python" not in l and "Jiuwen CUA.app/Contents/" in l})
+    out["driver"] = sorted({l.split(".app/")[0] + ".app" for l in ps.splitlines() if l.startswith("/") and "python" not in l and "MueKwa Helper.app/Contents/" in l})
 try:
     import muekwa as source  # the fast agent, where agent/ is installed
 except ImportError:
@@ -106,7 +106,7 @@ def preflight(a, need_cloud, need_click, need_fast=False):
                             f"not this repo at {rep['repo']['commit'][:7]}")
         if not p["ax_ok"]:
             problems.append(f"{name}: the desktop driver has no Accessibility permission; grant it in System Settings > "
-                            f"Privacy & Security > Accessibility to: {', '.join(p['driver']) or 'the Jiuwen CUA.app under ~/.computer-use/runtime/'}")
+                            f"Privacy & Security > Accessibility to: {', '.join(p['driver']) or 'the MueKwa Helper.app under ~/.computer-use/runtime/'}")
         if not p.get("screen_ok"):
             problems.append(f"{name}: the desktop driver has no Screen Recording permission (the default agent then works "
                             f"blind from the tree); grant Screen Recording to: {', '.join(p['driver'])}")
