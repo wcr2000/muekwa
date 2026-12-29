@@ -69,6 +69,14 @@ def rename(text: str) -> str:
     return re.sub("\0(\\d+)\0", lambda found: kept[int(found.group(1))], "\n".join(lines))
 
 
+def original(text: str) -> str:
+    """Our name turned back into upstream's. qa/demo compares prompts with recordings that upstream made."""
+    for find, put in ((r"\b([Aa]) (?=[`*\"]*(?:MueKwa|muekwa))", r"\1n "), (re.escape(APP_ID), "dev.thinkflowlab.openskydive"),
+                      (re.escape(REPO), UPSTREAM), ("MueKwa", "openSkydive"), ("muekwa", "openskydive"), ("MUEKWA", "OPENSKYDIVE")):
+        text = re.sub(find, put, text)
+    return text
+
+
 def sort_cargo_lock(text: str) -> str:
     """Cargo keeps the packages in order of name, and `--locked` refuses a file that is not."""
     head, *packages = text.split("[[package]]\n")

@@ -5,6 +5,7 @@ import io
 import json
 import os
 import re
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
@@ -13,6 +14,9 @@ from pathlib import Path
 from PIL import Image
 from muekwa_bridge.redact import Redactor
 from muekwa_bridge.window_frames import RULERS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "upstream"))
+from rebrand import original  # noqa: E402
 
 RERECORD = "大模型看到的内容变了，需要用真模型重录"
 BLANK = "a screenshot is blank, every pixel in it has the same colour"
@@ -130,7 +134,8 @@ def fingerprint(req):
         messages.append(number_images(entry, seen) if driver else entry)
     data = {k: req.get(k) for k in ("model", "system", "tools", "tool_choice", "stream")}
     data["messages"] = messages
-    return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    # The recordings are upstream's, so a prompt is compared under upstream's name. Every other word must still match.
+    return hashlib.sha256(original(json.dumps(data, sort_keys=True, separators=(",", ":"))).encode()).hexdigest()
 
 
 def clean_reply(reply, sse, turn=0, req=None):

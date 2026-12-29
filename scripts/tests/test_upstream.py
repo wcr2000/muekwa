@@ -34,6 +34,10 @@ class Rename(unittest.TestCase):
         for line in ("[#341](https://github.com/ThinkFlowLab/openSkydive/pull/341)", "Copyright (c) 2026 openSkydive"):
             self.assertEqual(rebrand.rename(line), line)
 
+    def test_a_prompt_can_be_read_under_the_old_name(self):
+        for text in ("You run in an openSkydive window. OPENSKYDIVE_HOME, openskydive_bridge.", "a plain sentence"):
+            self.assertEqual(rebrand.original(rebrand.rename(text)), text)
+
     def test_ours_is_dropped_and_the_licence_is_untouched(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

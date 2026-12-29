@@ -558,7 +558,7 @@ jobs:
           unzip -q /tmp/chrome.zip -d /tmp
           cp "$(command -v uv)" /usr/local/bin/uv
           mkdir -p /tmp/demo /home/ubuntu/.cache /home/ubuntu/.cargo
-          cp -r bridge scripts qa /tmp/demo/
+          cp -r bridge scripts qa upstream /tmp/demo/
           chown -R ubuntu:ubuntu /tmp/demo /home/ubuntu/.cache /home/ubuntu/.cargo
           cd /tmp/demo
           runuser -u ubuntu -- bash -ec '
