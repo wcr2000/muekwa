@@ -2191,7 +2191,7 @@ dependencies = [
 
 [[package]]
 name = "muekwa"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "auto-launch",
  "base64 0.21.7",
