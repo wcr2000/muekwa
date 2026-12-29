@@ -1988,6 +1988,7 @@ fn show_welcome(app: &AppHandle) {
     }
     let url = WebviewUrl::App("index.html?view=welcome".into());
     let shown = WebviewWindowBuilder::new(app, WELCOME, url)
+        .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .title(native_text_now(app).windows.welcome)
         .browser_accelerator_keys(RELOADS)
         .inner_size(520.0, 680.0)
@@ -2083,6 +2084,7 @@ fn show_settings(app: &AppHandle, pane: &str) {
     }
     let url = WebviewUrl::App(format!("index.html?view=settings&pane={pane}").into());
     let _ = WebviewWindowBuilder::new(app, SETTINGS, url)
+        .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .title(native_text_now(app).windows.settings)
         .browser_accelerator_keys(RELOADS)
         .inner_size(860.0, 620.0)
@@ -2124,6 +2126,7 @@ fn build_mascot_menu(app: &AppHandle) -> tauri::Result<()> {
 
 fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
     let bar = WebviewWindowBuilder::new(app, BAR, WebviewUrl::App("index.html?view=bar".into()))
+        .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .title("MueKwa")
         .transparent(true)
         .decorations(false)
@@ -2157,6 +2160,7 @@ fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
     });
     // Windows that only show something: they never take a click or the keyboard.
     let passive = |label: &str, page: &str| WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
+        .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -2174,6 +2178,7 @@ fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
     #[cfg(not(target_os = "linux"))]
     above_the_dock(&passive(CHIP, "index.html?view=chip").title("MueKwa names").build()?.as_ref().window());
     WebviewWindowBuilder::new(app, MASCOT, WebviewUrl::App("index.html?view=mascot".into()))
+        .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .title("MueKwa mascot")
         .transparent(true)
         .decorations(false)

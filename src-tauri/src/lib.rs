@@ -48,5 +48,6 @@ pub mod tracker;
 pub mod update;
 pub mod voice;
 pub mod voice_setup;
+mod webview_args;
 
 pub use app::run;
