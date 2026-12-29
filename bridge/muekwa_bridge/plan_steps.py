@@ -755,6 +755,32 @@ def guessed_wrong(text: str, step: Step, was_shown: dict[int, set[str]], before:
 
 
 @_when_too_much(None)
+def digit_shown_already(step: Step, before: str, after: str) -> str | None:
+    """The digit on the button this step clicked, when the app showed that digit alone before the click and still does:
+    the click may have entered it without a change to see. A calculator shows 3 for "1+2+", and 3 again once the 3 that
+    follows is pressed. The digit is the picture on the button, as its name is a word in the system's language."""
+    if step.kind != "click" or step.element is None:
+        return None
+    was, now = tree_words(before), tree_words(after)
+    pressed = now.get(step.element, "")
+    digit = _own_words(now.get(text_inside(pressed), ""))[0]
+    if pressed != was.get(step.element) or not _is_button(pressed) or len(digit) != 1 or not re.fullmatch("[0-9]", digit[0]):
+        return None
+    pictures = {text_inside(words) for words in while_wanted(now.values())}
+
+    def shows(words: str) -> bool:
+        tokens, starts = _own_words(words)
+        return bool(tokens) and not _is_button(words) and tokens[max(starts):] == digit
+
+    return digit[0] if any(number not in pictures and shows(words) and shows(was.get(number, ""))
+                           for number, words in while_wanted(now.items())) else None
+
+
+def _is_button(words: str) -> bool:
+    return _plain(words).startswith(tuple(f"{role} " for role in _ROLES[1]))
+
+
+@_when_too_much(None)
 def focus_shows(tree: str) -> tuple[int, set[str]] | None:
     """The element with the focus, and the words, numbers and signs it shows."""
     shows = _innermost_focus(tree)
