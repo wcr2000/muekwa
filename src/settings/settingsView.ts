@@ -43,6 +43,7 @@ export const LANGUAGES: [Exclude<Language, "auto">, string][] = [
   ["es", "Español"],
   ["fr", "Français"],
   ["de", "Deutsch"],
+  ["th", "ไทย"],
 ];
 
 const isPane = (pane: string): pane is Pane => PANES.some((id) => id === pane);

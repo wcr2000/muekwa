@@ -246,10 +246,10 @@ fn each_missing_macos_permission_names_its_settings_page() {
     assert!(fixes[0].contains("Privacy & Security → Accessibility"), "{fixes:?}");
     assert!(fixes[1].contains("Privacy & Security → Screen & System Audio Recording"), "{fixes:?}");
     assert!(
-        fixes[0].contains("run `tccutil reset Accessibility com.openjiuwen.cua && tccutil reset PostEvent com.openjiuwen.cua`"),
+        fixes[0].contains("run `tccutil reset Accessibility com.muekwa.helper && tccutil reset PostEvent com.muekwa.helper`"),
         "{fixes:?}"
     );
-    assert!(fixes[1].contains("run `tccutil reset ScreenCapture com.openjiuwen.cua`"), "{fixes:?}");
+    assert!(fixes[1].contains("run `tccutil reset ScreenCapture com.muekwa.helper`"), "{fixes:?}");
     assert!(!report(&lines(&facts), false).1);
 }
 

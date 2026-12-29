@@ -231,7 +231,7 @@ Forecasts come from the Norwegian Meteorological Institute (MET Norway) under
 
 ## Permissions
 
-- **Accessibility and Screen Recording on macOS** go to **Jiuwen CUA** (`com.openjiuwen.cua`), the computer-use helper
+- **Accessibility and Screen Recording on macOS** go to **MueKwa Helper** (`com.muekwa.helper`), the computer-use helper
   that the agent works through. Accessibility lets it read the text and controls of your apps, and click and type in
   them. Screen Recording lets it take pictures of windows and of the screen.
 - **Screen Recording for the screen stream on macOS** is a second, separate permission. macOS lists it as
@@ -349,9 +349,9 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
   the folder when its worker exits normally; a worker that is killed can leave it. It also makes small lock files and
   working folders in temporary folders, with names that start with `computer-use-` or `jiuwen-cua-`.
 - **The installed app's copy of the driver** is unpacked to `~/.computer-use/runtime` the first time it is needed. On macOS
-  it includes **Jiuwen CUA**, the helper that has the Accessibility and Screen Recording permissions. On Windows the
+  it includes **MueKwa Helper**, the helper that has the Accessibility and Screen Recording permissions. On Windows the
   folder is used only when the driver cannot run from the app's own folder. It has programs and none of your data. It
-  stays after you remove MueKwa: delete the folder, and on macOS remove Jiuwen CUA from both permission lists.
+  stays after you remove MueKwa: delete the folder, and on macOS remove MueKwa Helper from both permission lists.
 - **The screen stream's helper** on macOS is copied from the app to `~/Library/Application Support/MueKwa/` the first
   time it is needed. It is a program and has none of your data.
 - **The local models** are files you download yourself. `~/.cache/muekwa/locate` has links (or verified copies when Windows cannot link across drives) to the files of the

@@ -24,6 +24,8 @@ pub enum Language {
     French,
     #[serde(rename = "de")]
     German,
+    #[serde(rename = "th")]
+    Thai,
 }
 
 impl Language {
@@ -38,6 +40,7 @@ impl Language {
             Language::Spanish => "es",
             Language::French => "fr",
             Language::German => "de",
+            Language::Thai => "th",
         })
     }
 }
@@ -139,6 +142,7 @@ mod tests {
             (Language::Spanish, "es"),
             (Language::French, "fr"),
             (Language::German, "de"),
+            (Language::Thai, "th"),
         ];
         for (language, tag) in all {
             assert_eq!(language.tag(), Some(tag));

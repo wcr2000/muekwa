@@ -30,7 +30,7 @@ export const ADVANCE_MS = 600;
 /** How long the page waits before it offers to reset a switch that is on but grants nothing. */
 export const STALE_MS = 15000;
 /** The helper that System Settings lists, since it is what sees and clicks. */
-const HELPER = "Jiuwen CUA";
+const HELPER = "MueKwa Helper";
 /** In the order the guide opens them. */
 const ORDER = ["accessibility", "screen"] as const;
 

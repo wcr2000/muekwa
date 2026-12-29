@@ -374,6 +374,13 @@ describe("tooShortToRun", () => {
   });
 });
 
+describe("Thai words", () => {
+  it("runs a Thai sentence written without spaces, and holds a single short word", () => {
+    for (const said of ["เปิดเพลง", "เปิดเครื่องคิดเลขแล้วบวกเลขให้หน่อย", "เปิด Chrome"]) expect(tooShortToRun(said), said).toBe(false);
+    for (const said of ["เปิด", "ครับ", "ค่ะ", ""]) expect(tooShortToRun(said), said).toBe(true);
+  });
+});
+
 describe("speechLocale", () => {
   it("listens in the system's locale on Automatic, as before", () => {
     expect(speechLocale("auto", "zh-TW")).toBe("zh-TW");
@@ -385,6 +392,7 @@ describe("speechLocale", () => {
     expect(speechLocale("en", "zh-CN")).toBe("en-US");
     expect(speechLocale("fr", "fr-CA")).toBe("fr-CA");
     expect(speechLocale("ja", "en-US")).toBe("ja-JP");
+    expect(speechLocale("th", "en-GB")).toBe("th-TH");
   });
 
   it("listens for Simplified Chinese when it is picked, whatever the system's Chinese", () => {

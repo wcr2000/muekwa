@@ -17,6 +17,7 @@ const REGIONS: Record<Exclude<Language, "auto">, string> = {
   es: "es-ES",
   fr: "fr-FR",
   de: "de-DE",
+  th: "th-TH",
 };
 
 /**
@@ -100,6 +101,10 @@ export interface VoiceSink {
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
 
+/** Thai is written without spaces between words: its letters, vowels and tone marks count toward words of about this length. */
+const THAI = /\p{Script=Thai}/gu;
+const THAI_WORD = 5;
+
 /**
  * True for a spoken task too short to run without a look: one word, or two characters or fewer of Chinese, Japanese
  * or Korean (a character counts as half a word). A task names something to do and what to do it to. A recognizer
@@ -108,8 +113,9 @@ const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hang
 export function tooShortToRun(text: string): boolean {
   const plain = text.replace(/[\p{P}\p{S}]/gu, " ");
   const characters = plain.match(CJK)?.length ?? 0;
-  const words = plain.replace(CJK, " ").split(/\s+/).filter((word) => word !== "").length;
-  return words + characters / 2 < 1.5;
+  const thai = plain.match(THAI)?.length ?? 0;
+  const words = plain.replace(CJK, " ").replace(THAI, " ").split(/\s+/).filter((word) => word !== "").length;
+  return words + characters / 2 + thai / THAI_WORD < 1.5;
 }
 
 /** Why a finished sentence never runs by itself: its start may be missing, or the person made a long pause in it. */

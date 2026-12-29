@@ -80,7 +80,7 @@ export function visible(root: Element): string[] {
 
 /** Values for the core's sentences, by the name of their place. */
 const VALUES: Record<string, Said> = {
-  helper: "Jiuwen CUA", item: asCore("native.menu.permissions"), pane: asCore("core.setup.pane.screen"), command: "ollama pull m1", guide: "docs/local-model.md",
+  helper: "MueKwa Helper", item: asCore("native.menu.permissions"), pane: asCore("core.setup.pane.screen"), command: "ollama pull m1", guide: "docs/local-model.md",
   model: "maker/m1", provider: "m1", id: "m1", path: "x/python3", variable: "OPENAI_API_KEY", variables: "OPENAI_API_KEY", error: "HTTP 401", problem: "HTTP 401",
   most: "5", length: "240", app: "Notes", script: "scripts/setup-agent.ps1", url: "https://a.test/v1", line: "12", column: "7",
   place: asCore("core.unread.place", { line: "12", column: "7" }), copy: "settings-unreadable.json", reason: "HTTP 401", locale: "de-DE", what: asCore("core.device.speakerStart"), why: asCore("core.dictation.noMicrophone"), code: "0x80040154", description: "HTTP 401", status: "404", detail: "HTTP 401", tag: "x/y", version: "9.9.9", address: "x/y", effect: "hm", message: asCore("core.setup.connection.ok"),

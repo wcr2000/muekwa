@@ -307,7 +307,7 @@ time you open the bar. Cloud voice stays on, and a task you say to it still star
 ### My language
 
 Settings → Appearance → **My language**: Automatic (the default), English, 中文（简体）, 日本語, 한국어, Español,
-Français or Deutsch. Automatic leaves each model to tell your language from what you say and type. Pick yours when it
+Français, Deutsch or ไทย. Automatic leaves each model to tell your language from what you say and type. Pick yours when it
 guesses wrong, for example when a short English request gets Chinese steps, or when cloud voice writes "继续" as "繼續"
 or hears "click it" as another language. A picked language:
 

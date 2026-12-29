@@ -19,11 +19,11 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 RESOURCES = "Contents/Resources/bridge/runtime/lib/python3.12/site-packages/computer_use/_resources"
-HELPER = "os_adapter/macos/.build/Jiuwen CUA.app"
+HELPER = "os_adapter/macos/.build/MueKwa Helper.app"
 STREAM = "Contents/Helpers/MueKwaScreenStream.app"
 IDENTIFIERS = {
     "": "com.muekwa.desktop",
-    f"{RESOURCES}/{HELPER}": "com.openjiuwen.cua",
+    f"{RESOURCES}/{HELPER}": "com.muekwa.helper",
     STREAM: "com.muekwa.desktop.capture",
 }
 
@@ -61,7 +61,7 @@ class OneCertificate(unittest.TestCase):
         app = self.folder / name / "MueKwa.app"
         bundle(app, IDENTIFIERS[""], executable)
         resources = app / RESOURCES
-        program = bundle(resources / HELPER, "com.openjiuwen.cua", executable)
+        program = bundle(resources / HELPER, "com.muekwa.helper", executable)
         bundle(app / STREAM, IDENTIFIERS[STREAM], executable)
         listed = str(program.relative_to(resources))
         (resources / "backend.json").write_text(json.dumps({"files": {listed: {"mode": 493, "sha256": "as built"}}}))

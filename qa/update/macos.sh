@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 work="$(mktemp -d)"
 export MAC_CERT_PASSWORD=test
 INSTALLED=/Applications/MueKwa.app
-HELPER="Contents/Resources/bridge/runtime/lib/python3.12/site-packages/computer_use/_resources/os_adapter/macos/.build/Jiuwen CUA.app"
+HELPER="Contents/Resources/bridge/runtime/lib/python3.12/site-packages/computer_use/_resources/os_adapter/macos/.build/MueKwa Helper.app"
 LIST="/Library/Application Support/com.apple.TCC/TCC.db"
 
 fail() { echo "FAILED: $*" >&2; exit 1; }
@@ -23,16 +23,16 @@ install_app() { # <signed folder>
   hdiutil detach -quiet "$work/image"
 }
 
-# What turning on Jiuwen CUA in System Settings stores for the installed app's helper.
+# What turning on MueKwa Helper in System Settings stores for the installed app's helper.
 grant() {
   local code service
   csreq -r="$(requirement "$INSTALLED/$HELPER")" -b "$work/requirement"
   code="$(xxd -p "$work/requirement" | tr -d '\n')"
   for service in kTCCServiceAccessibility kTCCServicePostEvent kTCCServiceScreenCapture; do
-    sudo sqlite3 "$LIST" "DELETE FROM access WHERE service = '$service' AND client = 'com.openjiuwen.cua';
+    sudo sqlite3 "$LIST" "DELETE FROM access WHERE service = '$service' AND client = 'com.muekwa.helper';
       INSERT INTO access (service, client, client_type, auth_value, auth_reason, auth_version, csreq,
                           indirect_object_identifier_type, indirect_object_identifier, flags, last_modified)
-      VALUES ('$service', 'com.openjiuwen.cua', 0, 2, 4, 1, X'$code', 0, 'UNUSED', 0, strftime('%s', 'now'));"
+      VALUES ('$service', 'com.muekwa.helper', 0, 2, 4, 1, X'$code', 0, 'UNUSED', 0, strftime('%s', 'now'));"
   done
   sudo killall tccd || true
   killall tccd || true
