@@ -53,8 +53,12 @@ export function watchSound(): SoundWatch {
   };
 }
 
-/** WebView2's speech service reset 3 of 4 connections, each within 0.5 s of the start (189 tries, 2026-12-25); a later refusal counts as a lost connection. */
-const THROUGH_MS = 700;
+/**
+ * A run that lasts this long without an error is taken as connected; words show it at once. WebView2's speech service
+ * reset 3 of 4 connections within 0.5 s of the start on one PC (189 tries, 2026-12-25), and on another all 38, the
+ * slowest after 4.6 s (2026-12-29). Sooner, the bar would say that it listens, and what was said would go unnoticed.
+ */
+const THROUGH_MS = 5000;
 const MOST_REFUSALS = 20;
 
 /** The connection of WebView2's recognizer to its speech service: the page is told only that a run failed, or nothing. */
