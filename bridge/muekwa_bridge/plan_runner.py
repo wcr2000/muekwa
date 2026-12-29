@@ -89,6 +89,7 @@ from .plan_steps import (
     has_toggle_role,
     is_toggle,
     deletes,
+    digit_shown_already,
     focus_may_be_secret,
     moves_the_focus,
     presses_the_focus,
@@ -1186,6 +1187,12 @@ class PlanRun:
             await self._sleep(POLL)
         if expect.kind == "screen_change" and before is None:
             return False, "there was no earlier tree to compare with"
+        if expect.kind == "screen_change" and len(self._rest) > 1 and self._watch.holds() == self._holds:
+            digit = await aside(digit_shown_already, step, before, self._tree)
+            if digit is not None and await self._harmless(app, self._tree, (step, *self._rest[1:])):
+                # Whether the press arrived is not known: the model decides at the end.
+                self._other_words = self._unproven = True
+                return True, f"nothing changed, but the app showed {digit} before this press too, so it may have arrived"
         failed = f"{expect.describe()} did not hold within {self._timeouts[expect.kind]:g} s"
         seen = await aside(seen_instead, expect.text, self._tree) if expect.kind == "tree_text" and self._tree else None
         field = await aside(went_to_field, step, self._tree) if seen else None
