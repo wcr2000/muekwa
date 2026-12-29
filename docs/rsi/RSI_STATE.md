@@ -2,20 +2,20 @@
 
 # RSI state
 
-Last updated: 2026-12-29 | Protocol: [docs/rsi/README.md](README.md)
+Last updated: 2026-12-30 | Protocol: [docs/rsi/README.md](README.md)
 
 ## Iteration status
 
 | | |
 |---|---|
-| Current iteration | RSI-000 — loop adopted, baseline recorded, no improvement claimed |
-| Last accepted change | — (RSI-000 is the adoption itself) |
-| Next iteration | RSI-001 — top-ranked item in [RSI_BACKLOG.md](RSI_BACKLOG.md) (B01) |
+| Current iteration | RSI-001 — the RSI docs stop writing the old upstream project name in prose; `core` and `core-windows` return to green |
+| Last accepted change | RSI-001 (this PR): `docs/rsi/README.md` and `docs/rsi/RSI_STATE.md` name the upstream project only through `UPSTREAM.md` |
+| Next iteration | top-ranked item in [RSI_BACKLOG.md](RSI_BACKLOG.md) (B09, then B03) |
 | Budget | one unit per run, one iteration cap per run |
 
 ## System snapshot (commit `753604f`, 2026-12-29)
 
-- Upstream: openSkydive `v0.3.4`, pulled into `vendor` and renamed (see [UPSTREAM.md](../../UPSTREAM.md))
+- Upstream: `v0.3.4` (named in [UPSTREAM.md](../../UPSTREAM.md)), pulled into `vendor` and renamed
 - Release: none published yet (`releases_published` = 0)
 - Open: 1 issue (#1, opened by `watch.py` for upstream bug 803 — Windows ASN1 bad tag before the first task), 0 PRs
 - CI on `753604f`: `overlay`, `core`, `bridge`, `bridge-jiuwen`, `demo-replay`, `driver-patches` (both OS),

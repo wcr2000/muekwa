@@ -7,12 +7,11 @@ One row per hypothesis: written before the code, completed after the measurement
 | ID | Iteration | Candidate | Hypothesis (measurable) | Baseline | Candidate | Decision | Evidence |
 |---|---|---|---|---|---|---|---|
 | E-000 | RSI-000 | Adopt the RSI loop and record the baseline | n/a — initialization; no system change claimed | baseline in `RSI_BENCHMARKS.md` | unchanged | accepted (process only) | this directory, RSI-000 in `RSI_CHANGELOG.md` |
+| E-001 | RSI-001 | Reword the RSI docs so they do not write the old upstream project name in prose | `scripts/tests/test_upstream.py::test_the_old_name_is_nowhere_else` fails on main `b0a1a57` with 4 lines in `docs/rsi/README.md` and `docs/rsi/RSI_STATE.md`; `core` and `core-windows` are red on `ace123d` (4 failing checks) | `python3 -m unittest discover -s scripts/tests -p test_upstream.py` on the branch: 7 tests, OK (1 failure before); main head CI on the merge commit is the confirmation | accepted — the named defect is gone and the test that failed before passes | before: main `ace123d` check-runs 17 success / 4 failure / 1 cancelled (`bridge`, `bridge-tests (3)`, `core`, `core-windows`; `bridge-macos` cancelled); after: test passes locally, see `RSI_CHANGELOG.md` RSI-001 |
 
-## Next experiment (to be filled by RSI-001 before any code)
+## Next experiment (to be filled before any code)
 
-- Candidate: B01 — `overlay-macos` cancelled on `753604f`
-- Hypothesis: the cancellation is a queue timeout or a stale run, not a failing check; a rerun (or reading its job
-  log) puts `main_head_jobs_green` at every job `success` with no code change
-- Expected result: accepted if the job is green on the same commit without a source change, or a named fix with a
-  test if it failed for a real reason
-- Rollback: none needed for a rerun; revert of the merge for a code fix
+- Candidate: B01 stays closed; next is the flaky Chrome test in `bridge-tests (3)` (B09) or B03
+- Hypothesis: to be written before the code of the next iteration
+- Expected result: —
+- Rollback: revert of the merge
