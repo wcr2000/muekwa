@@ -5,9 +5,9 @@ import { watchSound } from "../src/ui/speechConnection";
 import { VoiceLink, WebSpeechSource } from "../src/ui/voice";
 
 const TEXT = textIn("en").dictation;
-/** WebView2 is refused this soon after a start, and is through when it was not (measured on Windows 11). */
+/** WebView2 is mostly refused this soon after a start, and is through when it was not for this long (measured on Windows 11). */
 const REFUSED_MS = 140;
-const THROUGH_MS = 700;
+const THROUGH_MS = 5000;
 const RETRY_MS = 50;
 
 let engine: Engine;
@@ -282,6 +282,40 @@ describe("dictation in WebView2, whose speech service refuses most connections",
     engine.onend?.();
     vi.advanceTimersByTime(30);
     expect(source.stopped).toBe(TEXT.connecting);
+  });
+
+  describe("when the service refuses a connection only seconds after it began", () => {
+    /** The slowest of 38 refusals measured on another Windows 11 PC, where none came through. */
+    const LATE_MS = 4629;
+    const refusedLate = (): void => {
+      vi.advanceTimersByTime(LATE_MS);
+      loses();
+      vi.advanceTimersByTime(RETRY_MS);
+    };
+
+    it("does not say in between that it listens", () => {
+      refused(1);
+      vi.advanceTimersByTime(LATE_MS);
+      expect(source.stopped).toBe(TEXT.connecting);
+    });
+
+    it("tries as often as after a quick refusal", () => {
+      for (let n = 0; n < 19; n++) refusedLate();
+      expect([starts, source.stopped]).toEqual([20, TEXT.connecting]);
+      refusedLate();
+      expect([starts, source.stopped]).toEqual([20, expect.stringContaining(TEXT.notConnected)]);
+    });
+
+    it("holds a request whose start was said to the refused connection", () => {
+      vi.advanceTimersByTime(2000);
+      soundAt = Date.now();
+      vi.advanceTimersByTime(LATE_MS - 2000);
+      loses();
+      vi.advanceTimersByTime(RETRY_MS);
+      hears("delete the second note");
+      quiet();
+      expect([submitted, voice.held]).toEqual([[], expect.stringContaining("its start may be missing")]);
+    });
   });
 
   it("lets the second microphone go when a new run does not start", () => {
