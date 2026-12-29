@@ -4,12 +4,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge_main, live_openai, local_words, speech_detect
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_voice import NO_VAD_MODEL
-from openskydive_bridge.protocol import Command, parse_command
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import __main__ as bridge_main, live_openai, local_words, speech_detect
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_voice import NO_VAD_MODEL
+from muekwa_bridge.protocol import Command, parse_command
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 
 from .test_live_voice import _silero_stand_in
 from .test_local_words import FakeSpotter
@@ -17,7 +17,7 @@ from .test_local_words import FakeSpotter
 
 @pytest.fixture
 def configured(monkeypatch, tmp_path):
-    env = {"OPENAI_API_KEY": "configured", "OPENSKYDIVE_MCP_FILE": str(tmp_path / "mcp.json")}
+    env = {"OPENAI_API_KEY": "configured", "MUEKWA_MCP_FILE": str(tmp_path / "mcp.json")}
     monkeypatch.setattr(bridge_main, "os", SimpleNamespace(environ=env))
     monkeypatch.setattr(live_openai, "installed", lambda: True)
     monkeypatch.setattr(speech_detect, "default_detector", _silero_stand_in)

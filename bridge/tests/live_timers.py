@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import __main__, timer_file
+from muekwa_bridge import __main__, timer_file
 from tests.test_local_answers import Told
 
 _EN = (
@@ -21,7 +21,7 @@ _ZH = (
 
 async def _commands(path: Path, *words: str) -> Told:
     trial = Told()
-    __main__._timers(trial.session, {"OPENSKYDIVE_TIMERS_FILE": str(path)})
+    __main__._timers(trial.session, {"MUEKWA_TIMERS_FILE": str(path)})
     await trial.says(*words)
     assert not trial.planner.queries and not trial.desktop.calls
     assert trial.kinds.count("done") == len(words)

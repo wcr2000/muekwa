@@ -96,7 +96,7 @@ def test_the_mlx_head_computes_what_gui_actors_head_does(device, atol):
     (an approximate GELU would fail it there); the GPU case checks the device the model runs on."""
     import mlx.core as mx
 
-    from openskydive_bridge.gui_actor_mlx import PointerHead
+    from muekwa_bridge.gui_actor_mlx import PointerHead
 
     if device == "gpu" and not mx.metal.is_available():
         pytest.skip("no Metal GPU here")

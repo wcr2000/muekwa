@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import instant
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge import instant
+from muekwa_bridge.scope import EveryApp
 
 
 class WindowServer:

@@ -15,8 +15,8 @@ sys.path[:0] = [str(Path.cwd()), str(QA / "live"), str(QA / "demo")]
 import bridge_task
 import demo_platform
 from form_page import DryPage
-from openskydive_bridge.app_link import AppLink, read_endpoint
-from openskydive_bridge.remote_control import RemoteControl
+from muekwa_bridge.app_link import AppLink, read_endpoint
+from muekwa_bridge.remote_control import RemoteControl
 
 START_LIMIT = 60
 STOP_LIMIT = 1.5
@@ -28,8 +28,8 @@ def settings(home: Path, key: str) -> dict[str, str]:
         "mcpEnabled": True, "micOn": False, "setupSeen": True, "keepHistory": False,
         "checkUpdates": False, "lastVersion": "999.0.0",
     }))
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("OPENSKYDIVE_", "PYTHON"))}
-    return dict(env, OPENSKYDIVE_HOME=str(home), OPENSKYDIVE_MCP_FILE=str(home / "mcp.json"), OPENROUTER_API_KEY=key)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("MUEKWA_", "PYTHON"))}
+    return dict(env, MUEKWA_HOME=str(home), MUEKWA_MCP_FILE=str(home / "mcp.json"), OPENROUTER_API_KEY=key)
 
 
 def display() -> str | None:

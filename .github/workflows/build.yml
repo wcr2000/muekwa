@@ -69,10 +69,10 @@ jobs:
       - name: The app is not the update test's
         shell: bash
         run: |
-          program=src-tauri/target/release/openskydive
+          program=src-tauri/target/release/muekwa
           [ "$RUNNER_OS" != Windows ] || program="$program.exe"
           # grep ends with 1 when it finds nothing, and with 2 when it cannot read the program, which stops this step.
-          found="$(grep -ac OPENSKYDIVE_TEST_UPDATE "$program" || [ $? = 1 ])"
+          found="$(grep -ac MUEKWA_TEST_UPDATE "$program" || [ $? = 1 ])"
           [ "$found" = 0 ] || { echo "built with the feature update-test" >&2; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -153,9 +153,9 @@ jobs:
         with:
           name: macos-dmg
           path: new
-      - run: curl -fsSL -o openSkydive-macOS.dmg "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/openSkydive-macOS.dmg"
+      - run: curl -fsSL -o MueKwa-macOS.dmg "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/MueKwa-macOS.dmg"
         shell: bash
-      - run: qa/update/macos.sh openSkydive-macOS.dmg new/*.dmg
+      - run: qa/update/macos.sh MueKwa-macOS.dmg new/*.dmg
 
   update-windows:
     needs: build
@@ -170,9 +170,9 @@ jobs:
         with:
           name: windows-exe
           path: new
-      - run: curl -fsSL -o openSkydive-Windows-setup.exe "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/openSkydive-Windows-setup.exe"
+      - run: curl -fsSL -o MueKwa-Windows-setup.exe "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/MueKwa-Windows-setup.exe"
         shell: bash
-      - run: qa\update\windows.ps1 -Old openSkydive-Windows-setup.exe -New (Get-Item new\*-setup.exe).FullName
+      - run: qa\update\windows.ps1 -Old MueKwa-Windows-setup.exe -New (Get-Item new\*-setup.exe).FullName
         shell: pwsh
 
   update-linux:
@@ -188,12 +188,12 @@ jobs:
         with:
           name: linux-deb
           path: new
-      - run: curl -fsSL -o openSkydive-Linux.deb "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/openSkydive-Linux.deb"
+      - run: curl -fsSL -o MueKwa-Linux.deb "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/MueKwa-Linux.deb"
         shell: bash
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb
-      - run: xvfb-run -a -s "-screen 0 1920x1080x24" qa/update/linux.sh openSkydive-Linux.deb new/*.deb
+      - run: xvfb-run -a -s "-screen 0 1920x1080x24" qa/update/linux.sh MueKwa-Linux.deb new/*.deb
 
   # The installed app updates itself to this build, as after a click on Install and restart. It has a key and an address
   # made for the test (qa/update/in_app.py).
@@ -279,7 +279,7 @@ jobs:
   # this job reads it: it runs three scripts of this repository on the built disk image and installs no dependency.
   # Only official tags use the protected signing environment. Branch builds never need release credentials.
   sign-macos:
-    if: github.repository == 'ThinkFlowLab/openSkydive' && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'wcr2000/muekwa' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: macos-latest
     environment: release
@@ -333,8 +333,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.UPDATE_KEY_PASSWORD }}
         run: |
           mkdir updates
-          cp artifacts/macos-signed/openSkydive-macOS.app.tar.gz updates/
-          cp artifacts/windows-exe/*-setup.exe updates/openSkydive-Windows-setup.exe
+          cp artifacts/macos-signed/MueKwa-macOS.app.tar.gz updates/
+          cp artifacts/windows-exe/*-setup.exe updates/MueKwa-Windows-setup.exe
           scripts/sign-updates.sh "$GITHUB_REF_NAME" updates
       - run: scripts/verify-updates.sh updates
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -369,14 +369,14 @@ jobs:
             exit 1
           fi
           mac=artifacts/macos-signed
-          updates=("$mac/openSkydive-macOS.app.tar.gz" artifacts/update-manifest/latest.json)
-          cp "$mac"/*.dmg openSkydive-macOS.dmg
-          cp artifacts/windows-exe/*-setup.exe openSkydive-Windows-setup.exe
-          cp artifacts/linux-deb/*.deb openSkydive-Linux.deb
-          sha256sum openSkydive-macOS.dmg openSkydive-Windows-setup.exe openSkydive-Linux.deb > SHA256SUMS
+          updates=("$mac/MueKwa-macOS.app.tar.gz" artifacts/update-manifest/latest.json)
+          cp "$mac"/*.dmg MueKwa-macOS.dmg
+          cp artifacts/windows-exe/*-setup.exe MueKwa-Windows-setup.exe
+          cp artifacts/linux-deb/*.deb MueKwa-Linux.deb
+          sha256sum MueKwa-macOS.dmg MueKwa-Windows-setup.exe MueKwa-Linux.deb > SHA256SUMS
           gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body > notes.md
           printf '\nUsers on 0.3.1 or earlier must install this signed build manually. On Apple silicon Macs, reauthorize Jiuwen CUA once. Future signed updates on Apple silicon and Windows x64 appear under Settings → Updates.\n' >> notes.md
-          printf '\nFound this release useful? [Star openSkydive on GitHub](https://github.com/ThinkFlowLab/openSkydive).\n' >> notes.md
-          gh release create "$GITHUB_REF_NAME" openSkydive-macOS.dmg openSkydive-Windows-setup.exe \
-            openSkydive-Linux.deb SHA256SUMS "${updates[@]}" \
-            --repo "$GITHUB_REPOSITORY" --title "openSkydive $GITHUB_REF_NAME" --notes-file notes.md --draft
+          printf '\nFound this release useful? [Star MueKwa on GitHub](https://github.com/wcr2000/muekwa).\n' >> notes.md
+          gh release create "$GITHUB_REF_NAME" MueKwa-macOS.dmg MueKwa-Windows-setup.exe \
+            MueKwa-Linux.deb SHA256SUMS "${updates[@]}" \
+            --repo "$GITHUB_REPOSITORY" --title "MueKwa $GITHUB_REF_NAME" --notes-file notes.md --draft

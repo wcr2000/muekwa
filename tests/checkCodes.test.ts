@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import messages from "../bridge/openskydive_bridge/messages.json";
+import messages from "../bridge/muekwa_bridge/messages.json";
 import type { Said } from "../src/core/said";
 import { modelCheckHint, type LocalModelStatus } from "../src/settings/api";
 import { CLOUD_SOURCES, VoiceChecklist } from "../src/ui/voiceChecklist";

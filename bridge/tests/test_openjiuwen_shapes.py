@@ -2,7 +2,7 @@ import pytest
 
 import json
 
-from openskydive_bridge.openjiuwen_shapes import AgentFailed, answer_text, as_sent, read_call
+from muekwa_bridge.openjiuwen_shapes import AgentFailed, answer_text, as_sent, read_call
 
 
 def test_a_tool_call_gives_its_title_and_code():

@@ -5,9 +5,9 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import INTENT_TOOL, KINDS, LiveEvent
-from openskydive_bridge.live_voice import INSTEAD_EN, INSTEAD_ZH
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import INTENT_TOOL, KINDS, LiveEvent
+from muekwa_bridge.live_voice import INSTEAD_EN, INSTEAD_ZH
 
 from .test_live_voice import SLOW, App, Steerable, _Answers, _ended_while_speaking, ear
 from .test_live_voice_clarify import Responds

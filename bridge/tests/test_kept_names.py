@@ -4,14 +4,14 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import code_loop
-from openskydive_bridge.code_check import check
-from openskydive_bridge.code_loop import Cut, Worker, limited
-from openskydive_bridge.driver import Driver, Driving
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.gate import is_input
-from openskydive_bridge.kept_names import KeptNames, StoredStep
-from openskydive_bridge.point_check import check_code
+from muekwa_bridge import code_loop
+from muekwa_bridge.code_check import check
+from muekwa_bridge.code_loop import Cut, Worker, limited
+from muekwa_bridge.driver import Driver, Driving
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.gate import is_input
+from muekwa_bridge.kept_names import KeptNames, StoredStep
+from muekwa_bridge.point_check import check_code
 
 from .driven_tasks import DrivenTasks, Helper
 from .test_session import Hands, Overlay, Scripted, event

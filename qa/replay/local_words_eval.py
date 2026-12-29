@@ -1,4 +1,4 @@
-"""Offline evaluation of the local command spotter (bridge/openskydive_bridge/local_words.py). Free, no network.
+"""Offline evaluation of the local command spotter (bridge/muekwa_bridge/local_words.py). Free, no network.
 
 Each recording is fed as LiveVoice feeds it: 20 ms pieces through the speech detector, and from the start edge on
 through the spotter; at the end edge the sentence is finished and matched. Reported per command and overall:
@@ -26,10 +26,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
-from openskydive_bridge.local_words import default_spotter  # noqa: E402
-from openskydive_bridge.voice_decide import hold  # noqa: E402
-from openskydive_bridge import speech_detect  # noqa: E402
-from openskydive_bridge.speech_detect import BLOCK_BYTES, BLOCK_MS, SpeechDetector  # noqa: E402
+from muekwa_bridge.local_words import default_spotter  # noqa: E402
+from muekwa_bridge.voice_decide import hold  # noqa: E402
+from muekwa_bridge import speech_detect  # noqa: E402
+from muekwa_bridge.speech_detect import BLOCK_BYTES, BLOCK_MS, SpeechDetector  # noqa: E402
 
 U = {"u1": (None, "Open the calculator and work out 12 * 7."), "u2": (None, "等一下换成第二个"),
      "u3": (None, "Actually use my work email address instead."), "u4": ("resume", "继续吧"),

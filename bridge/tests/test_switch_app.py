@@ -4,9 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import app_switch
-from openskydive_bridge.app_switch import MacTarget, named_mac, switch_name
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import app_switch
+from muekwa_bridge.app_switch import MacTarget, named_mac, switch_name
+from muekwa_bridge.scope import OneApp
 from tests.test_local_answers import Told
 from tests.test_show_app import LISTING
 
@@ -18,7 +18,7 @@ def test_match_displayed_or_bundle_name(name: str) -> None:
     assert named_mac(LISTING.replace('"Notes"', '"备忘录"'), name) == replace(NOTES, label="备忘录")
 
 
-@pytest.mark.parametrize("name", ["loginwindow", "Note", "openSkydive", "dev.thinkflowlab.openskydive", ""])
+@pytest.mark.parametrize("name", ["loginwindow", "Note", "MueKwa", "com.muekwa.desktop", ""])
 def test_exclude_helpers_prefixes_and_our_app(name: str) -> None:
     assert named_mac(LISTING, name) is None
 

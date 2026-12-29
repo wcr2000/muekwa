@@ -5,15 +5,15 @@ import time
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge_main
-from openskydive_bridge.gate import is_input
-from openskydive_bridge.jiuwen_agent import STEERED_NOTE, JiuwenAgent, area_possible, chosen, driver_env, with_driver_env
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.real_agent import RealAgent, screen
-from openskydive_bridge.restart import OPENING_LIST
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import __main__ as bridge_main
+from muekwa_bridge.gate import is_input
+from muekwa_bridge.jiuwen_agent import STEERED_NOTE, JiuwenAgent, area_possible, chosen, driver_env, with_driver_env
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.real_agent import RealAgent, screen
+from muekwa_bridge.restart import OPENING_LIST
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
 from .driver_delivery import Delivery, element_read, element_reply
@@ -27,23 +27,23 @@ def _args(argv=()):
 
 
 def test_the_jiuwen_agent_is_the_default_and_classic_runs_the_previous_one(monkeypatch):
-    monkeypatch.delenv("OPENSKYDIVE_AGENT", raising=False)
+    monkeypatch.delenv("MUEKWA_AGENT", raising=False)
     assert type(bridge_main._agent(_args(), None, None)) is JiuwenAgent
     for default in ("", " ", "default", "Default", "jiuwen"):
-        monkeypatch.setenv("OPENSKYDIVE_AGENT", default)
+        monkeypatch.setenv("MUEKWA_AGENT", default)
         assert type(bridge_main._agent(_args(), None, None)) is JiuwenAgent
     for classic in ("classic", " Classic "):
-        monkeypatch.setenv("OPENSKYDIVE_AGENT", classic)
+        monkeypatch.setenv("MUEKWA_AGENT", classic)
         assert type(bridge_main._agent(_args(), None, None)) is RealAgent
     for unknown in ("fast", "jiuwenx", "classicx"):
         # A misspelt choice runs no agent, and each task fails with why (test_a_misspelt_agent_fails_each_task_...).
-        monkeypatch.setenv("OPENSKYDIVE_AGENT", unknown)
+        monkeypatch.setenv("MUEKWA_AGENT", unknown)
         refused = bridge_main._agent(_args(), None, None)
         assert type(refused) is bridge_main.Refused
-        assert refused.reason.startswith(f"OPENSKYDIVE_AGENT='{unknown}' is not an agent")
-    monkeypatch.setenv("OPENSKYDIVE_AGENT", " Jiuwen ")
+        assert refused.reason.startswith(f"MUEKWA_AGENT='{unknown}' is not an agent")
+    monkeypatch.setenv("MUEKWA_AGENT", " Jiuwen ")
     assert type(bridge_main._agent(_args(), None, None)) is JiuwenAgent
-    assert chosen({"OPENSKYDIVE_AGENT": "jiuwen"}) and chosen({}) and not chosen({"OPENSKYDIVE_AGENT": "classic"})
+    assert chosen({"MUEKWA_AGENT": "jiuwen"}) and chosen({}) and not chosen({"MUEKWA_AGENT": "classic"})
 
 
 async def test_a_misspelt_agent_fails_each_task_with_why_and_the_bridge_stays_up(monkeypatch):
@@ -51,7 +51,7 @@ async def test_a_misspelt_agent_fails_each_task_with_why_and_the_bridge_stays_up
     Through the real Session each task now fails with the variable's own message, and nothing ran."""
     from .test_session import Overlay
 
-    monkeypatch.setenv("OPENSKYDIVE_AGENT", "jiuwn")
+    monkeypatch.setenv("MUEKWA_AGENT", "jiuwn")
     overlay = Overlay(bridge_main._agent(_args(), None, None), confirm=False)
     try:
         for task in ("t1", "t2"):
@@ -60,14 +60,14 @@ async def test_a_misspelt_agent_fails_each_task_with_why_and_the_bridge_stays_up
         failures = overlay.of("failed")
         assert [f.fields["task"] for f in failures] == ["t1", "t2"]
         for failure in failures:
-            assert failure.fields["reason"].startswith("OPENSKYDIVE_AGENT='jiuwn' is not an agent: set it to 'classic'")
+            assert failure.fields["reason"].startswith("MUEKWA_AGENT='jiuwn' is not an agent: set it to 'classic'")
             assert failure.fields["detail"] == "nothing changed"
     finally:
         await overlay.session.close()
 
 
 def test_the_demo_ignores_the_choice(monkeypatch):
-    monkeypatch.setenv("OPENSKYDIVE_AGENT", "jiuwen")
+    monkeypatch.setenv("MUEKWA_AGENT", "jiuwen")
     assert type(bridge_main._agent(_args(argv=["--fake"]), None, None)).__name__ == "FakeAgent"
 
 
@@ -79,12 +79,12 @@ def needs_computer_use():
 
 @pytest.mark.parametrize("calls", [0, 50])  # more steps than the cloud agent has: a brain's own reads count too
 async def test_qwen_desktop_task_needs_only_dashscope(needs_computer_use, monkeypatch, calls):
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
     from .test_live_brain import ENV, FakeWire, act
 
     wire = FakeWire([*([act(n, "apps")] for n in range(calls)), [act(99, "finish", answer="Ready")]])
     monkeypatch.setattr(live_brain, "QwenWire", lambda env: wire)
-    agent = JiuwenAgent({**ENV, "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off"})
+    agent = JiuwenAgent({**ENV, "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off"})
     try:
         agent._agent = agent._build()
         agent._agent.toolkit.connection = Connection()
@@ -96,7 +96,7 @@ async def test_qwen_desktop_task_needs_only_dashscope(needs_computer_use, monkey
 
 
 def test_default_desktop_model_still_requires_its_key():
-    from openskydive_bridge.model_config import MissingKey
+    from muekwa_bridge.model_config import MissingKey
 
     with pytest.raises(MissingKey, match="OPENROUTER_API_KEY"):
         JiuwenAgent({})._build()
@@ -163,8 +163,8 @@ async def test_the_app_the_request_names_is_read_first_and_given_as_the_model_s_
     an assistant computer_use call and its tool reply, after the request; the request itself carries no window text."""
     import json
 
-    from openskydive_bridge.first_look import look_code
-    from openskydive_bridge.preamble import with_preamble
+    from muekwa_bridge.first_look import look_code
+    from muekwa_bridge.preamble import with_preamble
 
     tree = "Window 0: \"Calculator\".\nTree: full\n\t9 button 7"
 
@@ -214,7 +214,7 @@ async def test_the_app_the_request_names_is_read_first_and_given_as_the_model_s_
 async def test_the_system_prompt_and_tools_are_computer_uses(needs_computer_use, platform, monkeypatch):
     from types import SimpleNamespace
     from computer_use_agent.prompt import system_prompt
-    from openskydive_bridge import jiuwen_agent
+    from muekwa_bridge import jiuwen_agent
 
     monkeypatch.setattr(jiuwen_agent, "sys", SimpleNamespace(platform=platform))
     model = ScriptedModel([text_reply("Nothing to do.")])
@@ -339,7 +339,7 @@ async def test_a_run_after_a_stop_still_works(needs_computer_use):
 
 # ---- no model call while the run is held ---------------------------------------------------------
 
-from openskydive_bridge.arbiter import (  # noqa: E402
+from muekwa_bridge.arbiter import (  # noqa: E402
     Arbiter, pause_button, resume_button, stop, user_input, voice_soft_hold,
 )
 
@@ -613,7 +613,7 @@ async def test_a_plan_that_fails_its_check_skips_the_rest_of_the_reply(needs_com
         asked.append(title)
         return None
 
-    from openskydive_bridge import plan_runner
+    from muekwa_bridge import plan_runner
 
     monkeypatch.setitem(plan_runner.TIMEOUTS, "tree_text", 0.2)
     agent = _agent(model, connection)
@@ -712,7 +712,7 @@ async def test_a_stop_during_a_plan_returns_within_a_second(needs_computer_use):
 
 def _logged_agent(model: ScriptedModel, connection: Connection, folder) -> JiuwenAgent:
     """Built by its first run, as in the app, with the stand-in connection put in once it is."""
-    agent = JiuwenAgent({**model.env, "OPENSKYDIVE_RUN_LOGS": str(folder)})
+    agent = JiuwenAgent({**model.env, "MUEKWA_RUN_LOGS": str(folder)})
     build = agent._build
 
     def built():
@@ -870,16 +870,16 @@ async def test_a_pause_while_a_plan_step_is_asked_about_reads_the_app_again_firs
 
 async def test_run_plan_is_not_cut_by_the_frameworks_tool_timeout(needs_computer_use):
     """Waiting for the user is not tool time: the plan keeps its own budget (PLAN_BUDGET) instead."""
-    from openskydive_bridge.jiuwen_tools import RunPlanTool
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.jiuwen_tools import RunPlanTool
+    from muekwa_bridge.plan_runner import PlanState
 
     card = RunPlanTool(lambda: None, PlanState()).card
     assert card.properties["resilience"]["timeout_s"] is None
 
 
 async def test_a_run_plan_that_breaks_skips_the_rest_of_the_reply(needs_computer_use):
-    from openskydive_bridge.jiuwen_tools import RunPlanTool
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.jiuwen_tools import RunPlanTool
+    from muekwa_bridge.plan_runner import PlanState
 
     class Broken:
         async def read(self, code):
@@ -903,9 +903,9 @@ class Toolkit:
 
 
 async def test_a_step_asked_about_while_a_new_instruction_came_does_not_run():
-    from openskydive_bridge.jiuwen_agent import ToolkitDesktop
-    from openskydive_bridge.plan_runner import HELD
-    from openskydive_bridge.steering import Steering
+    from muekwa_bridge.jiuwen_agent import ToolkitDesktop
+    from muekwa_bridge.plan_runner import HELD
+    from muekwa_bridge.steering import Steering
 
     steering = Steering()
     steering.started()
@@ -925,7 +925,7 @@ async def test_run_plan_s_own_read_hands_its_tree_to_the_bridge_s_labels():
     reaches the Authorizer through the agent (JiuwenAgent._saw), so a later click on its button is asked about."""
     from types import SimpleNamespace
 
-    from openskydive_bridge.jiuwen_agent import ToolkitDesktop
+    from muekwa_bridge.jiuwen_agent import ToolkitDesktop
 
     tree = "Tree: full\n\t5 button Enviar\n"
 
@@ -944,8 +944,8 @@ async def test_run_plan_s_own_read_hands_its_tree_to_the_bridge_s_labels():
 async def test_the_steps_ready_hook_runs_after_a_yes_just_before_the_step_and_never_otherwise():
     from types import SimpleNamespace
 
-    from openskydive_bridge.jiuwen_agent import ToolkitDesktop
-    from openskydive_bridge.plan_runner import HELD
+    from muekwa_bridge.jiuwen_agent import ToolkitDesktop
+    from muekwa_bridge.plan_runner import HELD
 
     log, holds, steered = [], [0], [False]
 
@@ -992,13 +992,13 @@ async def test_the_steps_ready_hook_runs_after_a_yes_just_before_the_step_and_ne
 
 
 async def test_watch_and_clicks_question_through_the_agent_is_asked_even_with_confirmations_off():
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
-    from openskydive_bridge.watch_click import click_code
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
+    from muekwa_bridge.watch_click import click_code
 
     confirmations, asked = Confirmations(), []
 
@@ -1043,7 +1043,7 @@ async def test_a_question_withdrawn_by_a_new_instruction_tells_the_model_of_the_
     reads that the call did not run because of the instruction, not that you said no."""
     agent = JiuwenAgent({})
 
-    from openskydive_bridge.authorizer import NOT_RUN
+    from muekwa_bridge.authorizer import NOT_RUN
 
     async def withdrawn(title, code, **options):
         agent._steering.push("make it 20 instead")
@@ -1098,8 +1098,8 @@ async def test_computer_use_code_that_calls_an_own_tool_is_not_run_or_asked_abou
 
 async def test_run_plan_keeps_nothing_of_a_plan_after_returning_it(needs_computer_use):
     """(review 1, item 13) The result, tree included, goes to the model and the run log, not into the tool."""
-    from openskydive_bridge.jiuwen_tools import RunPlanTool
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.jiuwen_tools import RunPlanTool
+    from muekwa_bridge.plan_runner import PlanState
 
     tool = RunPlanTool(lambda: None, PlanState())
     assert not hasattr(tool, "outcomes")
@@ -1135,17 +1135,17 @@ async def test_an_instruction_while_the_run_starts_is_read_first_and_refuses_not
 
 
 def test_every_part_the_agent_reads_off_the_authorize_is_the_authorizers_own():
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.jiuwen_agent import AUTHORIZER_PARTS
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.jiuwen_agent import AUTHORIZER_PARTS
 
     missing = [name for name in AUTHORIZER_PARTS if not hasattr(Authorizer, name)]
     assert missing == []  # a renamed one would otherwise be a stand-in's fallback, a no-op, in every real run
 
 
 async def test_watch_and_clicks_hooks_reach_the_runs_authorizer_and_only_a_stand_in_gets_the_fallbacks():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
-    from openskydive_bridge.hands import NO_OVERLAY
-    from openskydive_bridge.watch_click import click_code
+    from muekwa_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.hands import NO_OVERLAY
+    from muekwa_bridge.watch_click import click_code
 
     from .test_always_ask import agreement, authorizer_for
 
@@ -1183,16 +1183,16 @@ def test_the_agent_cursor_is_off_only_where_the_area_mode_can_run_and_an_explici
 
 
 def test_the_area_mode_is_possible_only_with_a_local_model_off_the_cpu_with_text_recognition(monkeypatch):
-    from openskydive_bridge import screen_text
+    from muekwa_bridge import screen_text
 
-    off = {"OPENSKYDIVE_LOCATE": "off"}
+    off = {"MUEKWA_LOCATE": "off"}
     assert not area_possible(off, system="darwin")
-    assert not area_possible({"OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, system="darwin")
+    assert not area_possible({"MUEKWA_LOCATE_DEVICE": "cpu"}, system="darwin")
     monkeypatch.setattr(screen_text, "unavailable", lambda system=None: "RapidOCR is not installed")
     assert not area_possible({}, system="linux")
     monkeypatch.setattr(screen_text, "unavailable", lambda system=None: None)
     assert not area_possible(off, system="linux")
-    assert not area_possible({"OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, system="linux")
+    assert not area_possible({"MUEKWA_LOCATE_DEVICE": "cpu"}, system="linux")
 
 
 def test_the_cursor_setting_goes_into_the_drivers_launch_environment_and_keeps_the_rest():
@@ -1221,7 +1221,7 @@ def test_the_cursor_setting_goes_into_the_drivers_launch_environment_and_keeps_t
 def test_the_agents_own_configuration_launches_the_driver_without_the_cursor_where_the_area_mode_can_run(
         monkeypatch):
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge import jiuwen_agent
+    from muekwa_bridge import jiuwen_agent
 
     monkeypatch.setattr(jiuwen_agent, "area_possible", lambda env: True)
     config = JiuwenAgent({})._config()
@@ -1233,7 +1233,7 @@ def test_the_agents_own_configuration_launches_the_driver_without_the_cursor_whe
 
 
 async def test_a_watch_and_click_call_with_no_run_in_charge_is_refused_not_an_error():
-    from openskydive_bridge.real_agent import NO_RUN
+    from muekwa_bridge.real_agent import NO_RUN
 
     agent = JiuwenAgent({})  # no run yet: the agent's authorize refuses everything
     for options in ({"always_ask": True, "repeat": object(), "preview": "data:image/png;base64,AA==",
@@ -1246,7 +1246,7 @@ def test_the_agents_gate_takes_every_option_the_authorizer_takes():
     # on the product path (the area mode's picture, once). The gate's options are the Authorizer's, by name.
     import inspect
 
-    from openskydive_bridge.authorizer import Authorizer
+    from muekwa_bridge.authorizer import Authorizer
 
     def options(function):
         return {name for name, parameter in inspect.signature(function).parameters.items()
@@ -1259,7 +1259,7 @@ def test_the_agents_gate_takes_every_option_the_authorizer_takes():
 async def test_once_the_run_has_read_its_last_instruction_it_takes_no_more(monkeypatch, brain, change):
     """After its last turn, the run clears the worker before it answers: words sent meanwhile are not taken (the
     app gives them back) instead of being said to be taken and then lost."""
-    agent = JiuwenAgent({"OPENSKYDIVE_BRAIN": brain, "OPENSKYDIVE_RUN_LOGS": "off"})
+    agent = JiuwenAgent({"MUEKWA_BRAIN": brain, "MUEKWA_RUN_LOGS": "off"})
     agent._agent = object()  # built
     turns, late = [], []
 
@@ -1282,7 +1282,7 @@ async def test_once_the_run_has_read_its_last_instruction_it_takes_no_more(monke
 def test_the_apps_listed_at_a_task_s_start_go_with_its_request_only(monkeypatch):
     """restart.py: the first run of a task is given the listing; a follow-up instruction (whose words start with
     the steering marker for the brain) and the Qwen brain, which makes its own first look, are not."""
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
 
     agent = JiuwenAgent({})
     assert agent._gives_apps()
@@ -1293,8 +1293,8 @@ def test_the_apps_listed_at_a_task_s_start_go_with_its_request_only(monkeypatch)
 
 
 async def test_retry_does_not_replay_the_valid_prefix_of_an_invalid_plan(needs_computer_use):
-    from openskydive_bridge.jiuwen_tools import RunPlanTool, PlanRail
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.jiuwen_tools import RunPlanTool, PlanRail
+    from muekwa_bridge.plan_runner import PlanState
     from .test_plan_runner import Calculator
 
     desktop, state = Calculator(), PlanState()
@@ -1313,8 +1313,8 @@ async def test_retry_does_not_replay_the_valid_prefix_of_an_invalid_plan(needs_c
 
 
 async def test_a_plans_report_says_that_its_app_stayed_behind(needs_computer_use):
-    from openskydive_bridge.jiuwen_tools import RunPlanTool
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.jiuwen_tools import RunPlanTool
+    from muekwa_bridge.plan_runner import PlanState
     from .test_plan_runner import Calculator
 
     said = ["It stayed behind.", "Of a step cut off before."]
@@ -1324,8 +1324,8 @@ async def test_a_plans_report_says_that_its_app_stayed_behind(needs_computer_use
 
 
 async def test_a_click_that_changed_the_display_is_not_replayed_on_a_failed_check(needs_computer_use, monkeypatch):
-    from openskydive_bridge.jiuwen_tools import RunPlanTool, PlanRail
-    from openskydive_bridge.plan_runner import PlanState, TIMEOUTS
+    from muekwa_bridge.jiuwen_tools import RunPlanTool, PlanRail
+    from muekwa_bridge.plan_runner import PlanState, TIMEOUTS
     from .test_plan_runner import Calculator
 
     monkeypatch.setitem(TIMEOUTS, "tree_text", 0)
@@ -1348,9 +1348,9 @@ async def test_a_click_that_changed_the_display_is_not_replayed_on_a_failed_chec
 
 
 async def test_the_gemini_brain_without_a_session_fails_the_task_with_what_to_do(needs_computer_use):
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
-    agent = JiuwenAgent({"OPENSKYDIVE_BRAIN": "gemini-live", "OPENSKYDIVE_RUN_LOGS": "off"})
+    agent = JiuwenAgent({"MUEKWA_BRAIN": "gemini-live", "MUEKWA_RUN_LOGS": "off"})
     try:
         with pytest.raises(AgentFailed, match="Streaming needs a Gemini API key. Add it in Settings"):
             await agent.run("Open Calculator", "g3", lambda kind, data: None, _allow)

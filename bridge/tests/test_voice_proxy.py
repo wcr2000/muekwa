@@ -6,8 +6,8 @@ import json
 import pytest
 import websockets
 
-from openskydive_bridge import live_openai_realtime, live_qwen, voice_check
-from openskydive_bridge.voice_proxy import proxy_for
+from muekwa_bridge import live_openai_realtime, live_qwen, voice_check
+from muekwa_bridge.voice_proxy import proxy_for
 
 from .socks_stand_in import socks_proxy
 

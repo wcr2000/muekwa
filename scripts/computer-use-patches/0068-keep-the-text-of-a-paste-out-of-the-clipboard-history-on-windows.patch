@@ -9,7 +9,7 @@ Driver commit: a42ba925ad758566959737faf4af3d5f4f3e957c (after patches 0002-0067
 Not for: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a (its clipboard code for Windows has no temporary text)
 Upstream: TODO
 Remove when: the driver itself marks its temporary clipboard text.
-Test: on a Windows desktop, openSkydive's qa/live/browser_keys.py.
+Test: on a Windows desktop, MueKwa's qa/live/browser_keys.py.
 
 diff --git a/os_adapter/windows/Sources/Control/NativeClipboardWin32.cs b/os_adapter/windows/Sources/Control/NativeClipboardWin32.cs
 index 16f7132..ba69da5 100644

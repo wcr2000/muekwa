@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from openskydive_bridge import session as session_module
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.preamble import with_preamble
-from openskydive_bridge.protocol import Event, parse_command
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import session as session_module
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.preamble import with_preamble
+from muekwa_bridge.protocol import Event, parse_command
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 
 READ = ("Reading the window", "app.read()")
 CLICK = ("Clicking Export", "app.element(3).click()")
@@ -852,7 +852,7 @@ async def test_a_chinese_step_asks_with_its_whole_title_and_a_short_button():
 
 
 async def test_guide_mode_circles_the_spot_to_click():
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.run import Run
 
     seen = []
     run = Run("t1", seen.append, screen=(2560, 1440))
@@ -867,7 +867,7 @@ async def test_guide_mode_circles_the_spot_to_click():
 
 
 def _guide_run():
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.run import Run
     from tests.test_pointer import desktop_capture
 
     seen = []
@@ -1112,7 +1112,7 @@ async def test_a_run_stopped_inside_a_step_that_took_over_leaves_the_front_app()
 async def test_global_input_the_gate_did_not_see_is_logged(caplog):
     foreground = FakeForeground()
     overlay = Overlay(Scripted(brings_forward(foreground, CLICK, result=GLOBAL_RECEIPT)), foreground=foreground)
-    with caplog.at_level("WARNING", logger="openskydive_bridge.authorizer"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.authorizer"):
         await overlay.start()
         await overlay.until("done")
     assert "not recognised" in caplog.text
@@ -1121,7 +1121,7 @@ async def test_global_input_the_gate_did_not_see_is_logged(caplog):
 async def test_global_input_the_user_agreed_to_is_not_logged(caplog):
     foreground = FakeForeground()
     overlay = Overlay(Scripted(brings_forward(foreground, TAKE_OVER, result=GLOBAL_RECEIPT)), foreground=foreground)
-    with caplog.at_level("WARNING", logger="openskydive_bridge.authorizer"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.authorizer"):
         await overlay.start()
         await overlay.until("confirm")
         await overlay.send("answer", task="t1", id="c1", allow=True)
@@ -2016,7 +2016,7 @@ async def test_the_enter_that_sends_a_change_does_not_pause_the_task():
 
 
 async def test_a_follow_up_in_a_dry_run_is_told_to_the_model_as_a_new_instruction_not_as_a_plan_step():
-    from openskydive_bridge.confirmation import STEERED_NOTE
+    from muekwa_bridge.confirmation import STEERED_NOTE
 
     answers = []
 
@@ -2036,7 +2036,7 @@ async def test_a_follow_up_in_a_dry_run_is_told_to_the_model_as_a_new_instructio
 
 
 async def test_a_follow_up_while_the_run_is_being_stopped_starts_nothing():
-    from openskydive_bridge.arbiter import stop
+    from muekwa_bridge.arbiter import stop
 
     agent = Steerable([READ], step_delay=SLOW)
     overlay = Overlay(agent)
@@ -2115,7 +2115,7 @@ def lists_the_apps_inside_the_step(foreground, look):
 async def test_the_bridge_s_own_listing_of_the_apps_leaves_the_step_the_user_agreed_to(caplog, look, recognised):
     foreground = FakeForeground()
     overlay = Overlay(Scripted(lists_the_apps_inside_the_step(foreground, look)), foreground=foreground)
-    with caplog.at_level("WARNING", logger="openskydive_bridge.authorizer"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.authorizer"):
         await overlay.start()
         await overlay.until("confirm")
         await overlay.send("answer", task="t1", id="c1", allow=True)
@@ -2140,8 +2140,8 @@ def built_frames(monkeypatch):
     """The jiuwen agent as _build assembles it, and the window pictures it hands run_plan for region_change."""
     pytest.importorskip("computer_use_agent", reason="the jiuwen agent needs computer-use; CI installs only .[dev,mcp]")
     pytest.importorskip("openjiuwen", reason="the jiuwen agent needs openJiuwen; CI installs only .[dev,mcp]")
-    from openskydive_bridge import jiuwen_tools
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge import jiuwen_tools
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .jiuwen_stand_ins import Connection, ScriptedModel
 
@@ -2167,7 +2167,7 @@ def built_frames(monkeypatch):
 async def test_the_picture_before_a_step_leaves_the_step_the_user_agreed_to(caplog, monkeypatch):
     """Through the frames _build hands run_plan, not frames made here: reverting _build to the bridge's
     plain authorize (self._gated) ends the agreed step's accounting and fails this test."""
-    from openskydive_bridge.window_frames import Frame
+    from muekwa_bridge.window_frames import Frame
 
     agent, frames, model = built_frames(monkeypatch)
     pictures = []
@@ -2179,7 +2179,7 @@ async def test_the_picture_before_a_step_leaves_the_step_the_user_agreed_to(capl
     foreground = FakeForeground()
     overlay = Overlay(Scripted(lists_the_apps_inside_the_step(foreground, look)), foreground=foreground)
     try:
-        with caplog.at_level("WARNING", logger="openskydive_bridge.authorizer"):
+        with caplog.at_level("WARNING", logger="muekwa_bridge.authorizer"):
             await overlay.start()
             await overlay.until("confirm")
             await overlay.send("answer", task="t1", id="c1", allow=True)
@@ -2193,8 +2193,8 @@ async def test_the_picture_before_a_step_leaves_the_step_the_user_agreed_to(capl
 
 async def test_the_same_picture_through_the_bridge_s_plain_authorize_ends_the_agreed_step(caplog):
     """The bug N4 fixed, as it was: the control for the test above."""
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.window_frames import DeliveredFrames, Frame
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.window_frames import DeliveredFrames, Frame
 
     agent = JiuwenAgent({})
     pictures = []
@@ -2205,7 +2205,7 @@ async def test_the_same_picture_through_the_bridge_s_plain_authorize_ends_the_ag
 
     foreground = FakeForeground()
     overlay = Overlay(Scripted(lists_the_apps_inside_the_step(foreground, look)), foreground=foreground)
-    with caplog.at_level("WARNING", logger="openskydive_bridge.authorizer"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.authorizer"):
         await overlay.start()
         await overlay.until("confirm")
         await overlay.send("answer", task="t1", id="c1", allow=True)
@@ -2245,7 +2245,7 @@ class Desk:
 async def test_a_key_pressed_a_second_after_the_start_while_the_model_thinks_pauses_the_run():
     """(desktop 12-16 22:23, calc_keypause, a warm run) The real HandsOff, Authorizer and arbiter: a key
     pressed while the model is thinking, a second after the start, pauses the run before its next click."""
-    from openskydive_bridge.hands_off import HandsOff
+    from muekwa_bridge.hands_off import HandsOff
 
     desk = Desk()
     overlay = Overlay(FakeAgent([READ, CLICK], step_delay=0.2), confirm=False,
@@ -2265,7 +2265,7 @@ async def test_the_pointer_moving_off_allow_after_the_answer_pauses_nothing():
     answer, so the next click runs unpaused. (With the whole grace cut to 0.5 s, it paused.)"""
     import asyncio
 
-    from openskydive_bridge.hands_off import HandsOff
+    from muekwa_bridge.hands_off import HandsOff
 
     desk = Desk()
     tail_done = asyncio.Event()
@@ -2473,8 +2473,8 @@ async def test_a_brain_that_gave_up_ends_the_task_as_failed_not_done(monkeypatch
     pytest.importorskip("openjiuwen", reason="the jiuwen agent needs openJiuwen; CI installs only .[dev,mcp]")
     from openjiuwen.core.foundation.llm import Model, ModelClientConfig, ModelRequestConfig
 
-    from openskydive_bridge import live_brain
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge import live_brain
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     class GivesUp(live_brain.BrainClient):
         async def _answer(self, messages, tools, chunk):
@@ -2488,8 +2488,8 @@ async def test_a_brain_that_gave_up_ends_the_task_as_failed_not_done(monkeypatch
         return shell
 
     monkeypatch.setattr(live_brain, "model", model)
-    agent = JiuwenAgent({live_brain.BRAIN_VARIABLE: live_brain.QWEN_OMNI, "OPENSKYDIVE_RUN_LOGS": "off",
-                         "OPENSKYDIVE_LOCATE": "off"})
+    agent = JiuwenAgent({live_brain.BRAIN_VARIABLE: live_brain.QWEN_OMNI, "MUEKWA_RUN_LOGS": "off",
+                         "MUEKWA_LOCATE": "off"})
     overlay = Overlay(agent)
     try:
         await overlay.start()
@@ -2505,7 +2505,7 @@ async def test_a_brain_that_gave_up_ends_the_task_as_failed_not_done(monkeypatch
 async def test_the_brains_give_up_reaches_the_overlay_as_a_failure_with_retry():
     """Runs where openJiuwen is not installed (CI): the error the brain raises when it gives up, as the agent passes it
     on, ends the task as failed with its sentence, not as done. The test above covers the real agent passing it on."""
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
 
     async def run(on_event, authorize):
         raise live_brain.GaveUp(live_brain.GAVE_UP)
@@ -2520,7 +2520,7 @@ async def test_the_brains_give_up_reaches_the_overlay_as_a_failure_with_retry():
 async def test_the_language_picked_in_settings_is_named_to_the_task_model():
     """"My language" in Settings: the core puts it on each request, and the preamble names it, so a short or mixed
     request is answered in it (an English request was answered in Chinese when the model was left to guess)."""
-    from openskydive_bridge.preamble import mode_preamble
+    from muekwa_bridge.preamble import mode_preamble
 
     agent = Scripted(plays(), plays())
     overlay = Overlay(agent)
@@ -2570,7 +2570,7 @@ async def test_the_run_is_given_the_user_s_own_words_apart_from_what_the_session
     ("教我怎么导出这个文件", "Click Export（在另一块屏幕上）"),
 ])
 def test_a_guide_step_on_the_other_screen_says_so_once_and_draws_no_circle(asked, title):
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.run import Run
     from tests.test_pointer import RIGHT, WINDOWS, two_displays
 
     seen = []

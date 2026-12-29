@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import messages from "../bridge/openskydive_bridge/messages.json";
+import messages from "../bridge/muekwa_bridge/messages.json";
 import zhCN from "../src/i18n/zh-CN.json";
 import { bridgeWords } from "../src/core/bridgeWords";
 import { initialState, reduce, type OverlayInput, type OverlayState } from "../src/core/overlayState";

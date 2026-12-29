@@ -4,7 +4,7 @@
 # Usage: scripts\bundle-runtime.ps1
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-# The computer-use commit openSkydive is tested with, and its repository: scripts\computer-use.ref.
+# The computer-use commit MueKwa is tested with, and its repository: scripts\computer-use.ref.
 function CuValue([string]$key) {
   ((Get-Content (Join-Path $PSScriptRoot "computer-use.ref")) | Where-Object { $_ -match "^$key=" }) -replace "^$key=", ""
 }

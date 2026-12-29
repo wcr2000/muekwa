@@ -12,8 +12,8 @@ from instant_commands import (  # noqa: E402
     BY_NAME, STEPS, brave_steps, edge_steps, named_steps, steps_for, Seen, Step, Tab, Window, faults, leaves_the_page, loads_again, lost_bookmarks, nothing, scrolling, scrolls, scrolls_a_page, shows, tabs, text, zooms,
 )
 
-from openskydive_bridge import commands, weather  # noqa: E402
-from openskydive_bridge.instant import match  # noqa: E402
+from muekwa_bridge import commands, weather  # noqa: E402
+from muekwa_bridge.instant import match  # noqa: E402
 
 PAGE = Tab("One", width=1000, scroll=500, bottom=4000, loaded=1.0, text="abc", values="5,50", view=600)
 START = Window(("a", "b", "c"), PAGE)

@@ -17,7 +17,7 @@ What it replaces, and with what:
   calc control     Linux: gnome-calculator, moved to the screen origin (the driver reads a GTK4 window's tree only
                    there), its display is the entry's Value; Windows: modern or classic Calculator.
                    The task text is qa/live's, unchanged.
-  local model      OPENSKYDIVE_LOCATE_BACKEND=torch instead of mlx (jiuwen+local only).
+  local model      MUEKWA_LOCATE_BACKEND=torch instead of mlx (jiuwen+local only).
 
 The model key: on these machines the bridge's key is a per-session token and the proxy's upstream is a tunnel to
 key_relay.py on the Mac (DEMO_PROXY_TEST_UPSTREAM); see README "On Windows and Linux".
@@ -456,10 +456,10 @@ def install(m) -> None:
 
     def agent_env(*args, **kwargs):
         env = original_env(*args, **kwargs)
-        if env.get("OPENSKYDIVE_LOCATE_BACKEND") == "mlx":
-            env["OPENSKYDIVE_LOCATE_BACKEND"] = "torch"
+        if env.get("MUEKWA_LOCATE_BACKEND") == "mlx":
+            env["MUEKWA_LOCATE_BACKEND"] = "torch"
             if WINDOWS:
-                env.setdefault("OPENSKYDIVE_LOCATE_DEVICE", "cpu")
+                env.setdefault("MUEKWA_LOCATE_DEVICE", "cpu")
         return env
 
     m.agent_env = agent_env

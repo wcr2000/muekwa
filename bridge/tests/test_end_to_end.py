@@ -13,7 +13,7 @@ START = next(line for line in FIXTURES if '"type":"start"' in line)
 
 def test_the_fake_bridge_runs_a_task_from_start_to_done():
     bridge = subprocess.Popen(
-        [sys.executable, "-m", "openskydive_bridge", "--fake", "--step-delay", "0"],
+        [sys.executable, "-m", "muekwa_bridge", "--fake", "--step-delay", "0"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
     try:
@@ -43,7 +43,7 @@ def _command(kind, **fields):
 
 def test_the_fake_bridge_runs_a_driven_step_and_answers_it_apart_from_the_events():
     bridge = subprocess.Popen(
-        [sys.executable, "-m", "openskydive_bridge", "--fake", "--step-delay", "0"],
+        [sys.executable, "-m", "muekwa_bridge", "--fake", "--step-delay", "0"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
     try:
@@ -73,7 +73,7 @@ def test_the_fake_bridge_runs_a_driven_step_and_answers_it_apart_from_the_events
 def test_a_driven_step_is_answered_while_the_drive_is_still_open():
     """The calling agent waits for this reply before it sends anything else, so it must not sit in a buffer."""
     bridge = subprocess.Popen(
-        [sys.executable, "-m", "openskydive_bridge", "--fake", "--step-delay", "0"],
+        [sys.executable, "-m", "muekwa_bridge", "--fake", "--step-delay", "0"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
     )
     lines: queue.Queue[str] = queue.Queue()
@@ -128,7 +128,7 @@ def test_chinese_text_and_a_chinese_user_folder_path_come_back_whole_without_pyt
     log = tmp_path / "bridge.log"
     with open(log, "wb") as stderr:
         bridge = subprocess.Popen(
-            [sys.executable, "-m", "openskydive_bridge", "--fake", "--step-delay", "0"],
+            [sys.executable, "-m", "muekwa_bridge", "--fake", "--step-delay", "0"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr, env=env,
         )
     try:

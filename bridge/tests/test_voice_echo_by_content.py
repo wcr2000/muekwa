@@ -3,8 +3,8 @@ plays audio, or just after, that is a part of what the app itself just said is i
 else is the user's own speech and is handled as usual, even said over the app's voice; a "停" always pauses."""
 import pytest
 
-from openskydive_bridge.live_voice import CLARIFY_ZH
-from openskydive_bridge.voice_decide import echoes
+from muekwa_bridge.live_voice import CLARIFY_ZH
+from muekwa_bridge.voice_decide import echoes
 
 from .test_live_voice import App, LiveEvent
 from .test_live_voice_answer import asking

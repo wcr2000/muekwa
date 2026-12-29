@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import default_browser, start_menu
-from openskydive_bridge.restart import Refresher, with_apps
+from muekwa_bridge import default_browser, start_menu
+from muekwa_bridge.restart import Refresher, with_apps
 
 LISTING = "'Notepad' 1 window(s)"
 READ_NAME = default_browser.name  # conftest.py puts a stand-in there for each test
@@ -56,7 +56,7 @@ def test_a_read_that_fails_gives_no_name_and_logs_nothing(monkeypatch, caplog):
 
 async def opened(monkeypatch, platform="win32", browser="Google Chrome", refuse=None, listing=LISTING, failed=False):
     """What the request becomes at a task's start, how often the default was read, and the run log's lines."""
-    monkeypatch.setattr("openskydive_bridge.restart.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.restart.sys.platform", platform)
     reads, marks = [], []
 
     def name():

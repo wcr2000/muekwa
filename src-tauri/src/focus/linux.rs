@@ -113,7 +113,7 @@ impl Screen {
         let mut gap = Gap::default();
         loop {
             let active = self.active().unwrap_or_else(|error| {
-                eprintln!("openSkydive: cannot read the active window: {error}");
+                eprintln!("MueKwa: cannot read the active window: {error}");
                 Focus::Window(None)
             });
             {
@@ -191,7 +191,7 @@ fn keep_last() {
     let watched = Screen::open().and_then(|screen| Ok(screen.watch()?));
     *LAST.lock().unwrap() = None;
     if let Err(error) = watched {
-        eprintln!("openSkydive: cannot tell which app has the keyboard: {error}");
+        eprintln!("MueKwa: cannot tell which app has the keyboard: {error}");
     }
 }
 
@@ -241,7 +241,7 @@ impl super::FrontApp for System {
     fn activate(&self, saved: Owner) -> bool {
         Screen::open()
             .and_then(|screen| Ok(screen.activate(saved)?))
-            .inspect_err(|error| eprintln!("openSkydive: cannot return focus on X11: {error}"))
+            .inspect_err(|error| eprintln!("MueKwa: cannot return focus on X11: {error}"))
             .unwrap_or_default()
     }
 

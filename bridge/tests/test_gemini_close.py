@@ -12,9 +12,9 @@ from contextlib import asynccontextmanager
 import pytest
 from websockets.protocol import State
 
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.server import serve
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.server import serve
 
 from .fake_gemini_live import FakeGemini, gemini, speech
 from .test_gemini_stalled_line import Line, line_to, until

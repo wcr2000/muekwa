@@ -8,13 +8,13 @@ import json
 
 import pytest
 
-from openskydive_bridge import ask_first
-from openskydive_bridge.ask_first import (
+from muekwa_bridge import ask_first
+from muekwa_bridge.ask_first import (
     AskFirst, OwnRead, Screens, Step, View, money, proved, step_question, step_verdict, task_question, task_verdict)
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.plan_runner import Reply
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.plan_runner import Reply
+from muekwa_bridge.scope import EveryApp
 
 from .test_normal_mode import CHAT, EXPLORER, bridge, ran, start, steps
 from .test_terminal_input_asks import MAC, WINDOWS
@@ -64,7 +64,7 @@ def judged(judge, *, said="Go on", safe=False, apps=EXPLORER, earlier=()):
 
 
 def shows(run, text) -> list[str]:
-    """What openSkydive's own read of an app shows from here on. Gives the reads that were made."""
+    """What MueKwa's own read of an app shows from here on. Gives the reads that were made."""
     reads = []
 
     async def look(code):
@@ -389,7 +389,7 @@ NAMED = task_verdict(names())
 
 
 @pytest.mark.parametrize("now", [None, "", bank(), View("Notes", bank(), "", True, False), Screens()], ids=lambda now: type(now).__name__)
-def test_only_a_read_of_openskydives_own_proves_a_payment(now):
+def test_only_a_read_of_muekwas_own_proves_a_payment(now):
     assert proved(SAID, ONE_PRESS, now, NAMED, "$51.25", "Northwind") is None
     assert proved(SAID, ONE_PRESS, OwnRead(bank()), NAMED, "$51.25", "Northwind") is not None
 
@@ -423,7 +423,7 @@ KEY = 'computer.app("Notes").press_key("Return")'
 
 async def after_input(code, look):
     """How many questions this step brings, in Notes to which input was sent since its windows 0 and 1 were read, and
-    what the model was asked of it. ``look``: what each read of openSkydive's own then gives."""
+    what the model was asked of it. ``look``: what each read of MueKwa's own then gives."""
     judge = Judge(NOTHING)
     run = judged(judge, apps=CHAT)
     run.authorize.saw(bank())

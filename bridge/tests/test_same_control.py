@@ -6,8 +6,8 @@ control, hovered, redrawn or pointed at elsewhere inside it, must not.
 
 import pytest
 
-from openskydive_bridge.pixels import decode
-from openskydive_bridge.same_control import ICON, control, differs, seen
+from muekwa_bridge.pixels import decode
+from muekwa_bridge.same_control import ICON, control, differs, seen
 
 from .control_scenes import SCALE, Button, Icon, Text, page, window
 

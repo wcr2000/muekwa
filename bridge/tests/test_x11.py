@@ -6,7 +6,7 @@ import ctypes
 
 import pytest
 
-from openskydive_bridge import x11
+from muekwa_bridge import x11
 
 ROOT, WINDOW = 0x1E3, 0x3C00007
 ATOMS = {b"_NET_ACTIVE_WINDOW": 330, b"_NET_WM_PID": 331, b"WM_CLIENT_MACHINE": 36, b"CARDINAL": 6, b"STRING": 31}

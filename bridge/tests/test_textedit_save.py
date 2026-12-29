@@ -84,7 +84,7 @@ async def test_capitalization_matters_even_when_the_url_matches(monkeypatch):
 
 
 def test_only_the_whole_path_in_the_save_sheet_is_refused(monkeypatch):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     check = TextEditSave.requested("act", REQUEST)
@@ -114,7 +114,7 @@ async def test_missing_body_cannot_confirm_literal_text(monkeypatch):
 
 
 def test_single_call_can_hide_the_save_sheet(monkeypatch):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     check = TextEditSave.requested("act", REQUEST)
@@ -123,7 +123,7 @@ def test_single_call_can_hide_the_save_sheet(monkeypatch):
 
 
 def test_unrelated_app_or_document_text_is_not_a_permission_alert(monkeypatch):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     check = TextEditSave.requested("act", REQUEST)
@@ -292,7 +292,7 @@ async def test_text_that_the_driver_puts_in_quotes(monkeypatch):
 
 @pytest.mark.parametrize("typed", ["~/Desktop/demo.txt", "/Users/kai/Desktop/demo.txt"])
 def test_the_whole_home_path_is_no_filename(monkeypatch, typed):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setenv("HOME", "/Users/kai")
@@ -311,7 +311,7 @@ def test_the_whole_home_path_is_no_filename(monkeypatch, typed):
     ('"hello, \\q"', False), ("hello", False), ('""', False),
 ])
 def test_the_editor_value_is_read_whole(monkeypatch, value, right):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     check = TextEditSave.requested("act", "写入“hello, world”并保存到 /Library/demo.txt")
@@ -351,7 +351,7 @@ async def test_every_request_that_main_checks_stays_checked(monkeypatch, request
 
 @pytest.mark.parametrize("pasted", ["“", "「", "写入“", "写入“a", "“，", " ", "\t", "\n", "/a ", "~/a", "/a.txtx ", "/a/", "桌面/", "/a.txt "])
 def test_long_pasted_quotes_and_paths_are_read_once(monkeypatch, pasted):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     text = (pasted * 50_000)[:50_000]
@@ -363,7 +363,7 @@ def test_long_pasted_quotes_and_paths_are_read_once(monkeypatch, pasted):
 
 @pytest.mark.parametrize("pasted,end", [("/a ", " //x.txt"), ("/a ", "/.txt"), ("/usr/lib/a.so ", " https://x.org/a.txt")])
 def test_a_list_of_paths_before_an_end_that_no_path_reaches_is_read_once(monkeypatch, pasted, end):
-    from openskydive_bridge.textedit_save import TextEditSave
+    from muekwa_bridge.textedit_save import TextEditSave
 
     monkeypatch.setattr(sys, "platform", "darwin")
     started = time.process_time()

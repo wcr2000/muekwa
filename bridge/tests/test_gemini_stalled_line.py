@@ -7,9 +7,9 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_voice import UNDELIVERED_EN
+from muekwa_bridge import live_gemini
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_voice import UNDELIVERED_EN
 
 from .fake_gemini_live import NOISE, Call, FakeGemini, gemini, speech
 from .test_live_voice import SLOW, App, Steerable

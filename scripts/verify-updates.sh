@@ -12,5 +12,5 @@ verify_file() {
     base64 -d >"$work/file.minisig" || return 1
   minisign -Vq -p "$work/key.pub" -x "$work/file.minisig" -m "$folder/$2"
 }
-verify_file darwin-aarch64 openSkydive-macOS.app.tar.gz || exit 1
-verify_file windows-x86_64 openSkydive-Windows-setup.exe || exit 1
+verify_file darwin-aarch64 MueKwa-macOS.app.tar.gz || exit 1
+verify_file windows-x86_64 MueKwa-Windows-setup.exe || exit 1

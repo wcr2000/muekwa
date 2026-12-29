@@ -1,8 +1,8 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Privacy: what leaves your computer
 
-This page describes what openSkydive sends, to whom, and what it keeps on your computer. The
+This page describes what MueKwa sends, to whom, and what it keeps on your computer. The
 [README](../README.md#what-leaves-your-computer) has the short version.
 
 ## Model providers
@@ -13,37 +13,37 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   [what Private mode does not guarantee](private-mode.md#what-private-mode-does-not-guarantee). With Ollama or LM Studio, model calls stay on your computer, unless you enter another computer's address: they go there then.
   Outside Private mode, a task's first request also carries the names of the apps running then (each with its other
   names and its number of open windows, not their window titles), on Windows the name of your default browser (so that
-  "the browser" opens that one; only the name, which openSkydive asks Windows for at each task's start and writes to no log itself), and, when the request names one app, that app's
+  "the browser" opens that one; only the name, which MueKwa asks Windows for at each task's start and writes to no log itself), and, when the request names one app, that app's
   accessibility text, read before the model asks for it. When a step names an app that is not found (on Windows also when not every installed app could be checked for that name), or gives an app number that the driver does not have now, the names of the
-  running and installed apps go to the model with the error, so that it can use the right one. On Windows openSkydive reads
+  running and installed apps go to the model with the error, so that it can use the right one. On Windows MueKwa reads
   the installed apps' names from the Start menu's list of apps for that error: names, not paths, at most about
-  6000 characters, and it writes that list to no file (only `OPENSKYDIVE_BRAIN_TRACE`, a debugging switch described below, can put it in one). A name
+  6000 characters, and it writes that list to no file (only `MUEKWA_BRAIN_TRACE`, a debugging switch described below, can put it in one). A name
   the model then uses in a step or an answer goes where every step and answer goes: the driver's log, the history, and
   the voice that reads the answer out. On Windows, after each action that can open something (a named action
   or a double click), the names of at most three other apps that newly show a window go to the model with the result, each
   with up to two of its window titles (which can be titles of windows it already had open), so that it does not open the same file again. That line is also in the driver's own log, described below. In Private mode none of these names are read or sent.
-  On Windows openSkydive
+  On Windows MueKwa
   also lists the running apps when you open its bar, before you ask for anything, so that your task starts sooner. That list has the apps' names, app and process identifiers, and how many windows each has, but no window titles. It is not sent
   anywhere, and the driver's own log, described below, keeps it. Private mode, a pause and a running task turn it off. When a step is refused because its window was not read, or its element
-  numbers are old, openSkydive reads that window again and its accessibility text goes to the model with the error. With Cloud voice, a closed app that a
-  spoken request in Act mode names may be opened and read before the model is asked (`OPENSKYDIVE_OPEN_FIRST=0` turns this off).
+  numbers are old, MueKwa reads that window again and its accessibility text goes to the model with the error. With Cloud voice, a closed app that a
+  spoken request in Act mode names may be opened and read before the model is asked (`MUEKWA_OPEN_FIRST=0` turns this off).
   On Windows that can also be a folder of yours or a Settings page: the names it shows, such as those of your files, go to the
   model as they do when the agent opens it. The voice model gets the fixed list of places, the same on every Windows computer, and
   nothing about yours.
   A typed or handed-over task that only says to open one app, folder of yours or Settings page opens it the same way, with
   any voice setting.
-  For this, on Windows openSkydive also looks the named app up in the Start menu's list when no open window is its own.
+  For this, on Windows MueKwa also looks the named app up in the Start menu's list when no open window is its own.
   The installed apps that have its name in theirs ("Calculator (Beta)" for "Calculator") are not sent to the model, but the driver's
   own log, described below, keeps their names.
   On Windows the driver keeps the installed apps' names, ids and program paths in memory for 60 seconds. They are not sent.
-  To tell which apps are closed, openSkydive reads the names and program paths of the processes that run on your
+  To tell which apps are closed, MueKwa reads the names and program paths of the processes that run on your
   computer: on Windows when a spoken request names an app that has no open window, on Linux each time it lists the apps, in every task and also with
-  `OPENSKYDIVE_OPEN_FIRST=0`. On Linux it also reads their environment, and keeps only the variable that names the menu
+  `MUEKWA_OPEN_FIRST=0`. On Linux it also reads their environment, and keeps only the variable that names the menu
   entry a process was started from. The paths and that variable are not sent or logged.
   For a Store app that Windows keeps in memory, it also reads whether Windows has suspended the process and the
   application IDs of the windows on your virtual desktops, for this check only. They are not sent or logged.
   Only the provider you select gets these requests, at the address below, with the key from the variable named beside it.
-  When the app is started with `OPENSKYDIVE_GATEWAY_URL` set (your shell profile alone does not count,
+  When the app is started with `MUEKWA_GATEWAY_URL` set (your shell profile alone does not count,
   [models](models.md)), a provider with a key is reached at that address instead:
 
   | Provider | Address | Key |
@@ -56,17 +56,17 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   | A ChatGPT plan ([guide](chatgpt-plan.md)) | `https://api.openai.com/v1`, never the gateway | the sign-in described below, and no key |
   | Ollama | `http://localhost:11434/v1` (your computer), or the address you enter | none |
   | LM Studio | `http://localhost:1234/v1` (your computer), or the address you enter | none |
-  | Custom server | the address you enter | `OPENSKYDIVE_API_KEY`, optional |
+  | Custom server | the address you enter | `MUEKWA_API_KEY`, optional |
 
   Where a proxy is set on the computer, HTTP or SOCKS, these requests and the model check go through it. The proxy sees the
   address, and the content only if the address starts with `http://` or the proxy is set up to open HTTPS. A model on this
   computer, and an address that the proxy settings leave out, are reached directly.
 
-  OpenRouter passes a request on to a company that runs the model you chose. For the default, `qwen/qwen4-35b-a3b`, openSkydive names
-  the companies to try first (PrimeIntellect at its standard tier, Inworld, DeepInfra). `OPENSKYDIVE_HOSTS` names others, or `default` none.
+  OpenRouter passes a request on to a company that runs the model you chose. For the default, `qwen/qwen4-35b-a3b`, MueKwa names
+  the companies to try first (PrimeIntellect at its standard tier, Inworld, DeepInfra). `MUEKWA_HOSTS` names others, or `default` none.
 - **A custom server** receives the same model requests, and its key if you gave one, at the address you enter. A key
-  you save is kept in the keychain for that address and goes to no other. `OPENSKYDIVE_API_KEY` in your environment
-  goes only to the server in `OPENSKYDIVE_API_BASE`. Each address is kept with its model in `settings.json` on your
+  you save is kept in the keychain for that address and goes to no other. `MUEKWA_API_KEY` in your environment
+  goes only to the server in `MUEKWA_API_BASE`. Each address is kept with its model in `settings.json` on your
   computer. A key saved by an earlier version stays with the server that was in use when this version first started.
   If `settings.json` was deleted, the app cannot tell whose key it was: enter it again.
 - **The Qwen brain** is off by default. Only **Settings → Models → How tasks run → Another realtime model → Qwen Omni (realtime)** turns
@@ -74,14 +74,14 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   variables below, and it is never used in Private mode, where your configured model runs, or in Demo. A change applies from the
   next task, and the panel shows which model a task uses. The app then hands `DASHSCOPE_API_KEY`,
   `DASHSCOPE_REGION` and `DASHSCOPE_WORKSPACE_ID` from your environment or login shell to the bridge it starts; they
-  are not written to any file. A bridge run on its own (QA) is turned on by `OPENSKYDIVE_BRAIN=qwen-omni` instead.
+  are not written to any file. A bridge run on its own (QA) is turned on by `MUEKWA_BRAIN=qwen-omni` instead.
   It replaces the jiuwen agent's configured model for desktop tasks. Each action of a task then sends
   the request and what the action read back, the app's window tree as text and a screenshot of that app's window,
   to the selected Alibaba Cloud workspace at `{workspace}.{region}.maas.aliyuncs.com` over WebSocket
   (`qwen3.8-omni-flash-realtime`, `DASHSCOPE_API_KEY` in the Authorization header, `DASHSCOPE_WORKSPACE_ID` and
   `DASHSCOPE_REGION` as for Cloud voice). Each screenshot rides on 0.2 s of silence, because the realtime API takes
   pictures only with audio; no microphone audio is sent by the brain. Every action still runs through the jiuwen
-  agent's computer-use tool and asks first as any model's would. Spending stops at `OPENSKYDIVE_BRAIN_CAP_USD`
+  agent's computer-use tool and asks first as any model's would. Spending stops at `MUEKWA_BRAIN_CAP_USD`
   (3 dollars by default) per bridge run.
 - **The check for deleting and paying** asks the task model's provider beside the work, in both modes. It sends your
   words for the task and the last ones before it in the conversation, and for a step that clicks or types also its
@@ -89,13 +89,13 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   before. Where that app is not on record, it is read once more. Nothing of a step that may type into a password or
   code field is sent, nor of a later step that uses such a step's code, and what was typed there is taken out of later
   titles, code, screen text, questions and logs while the task runs; it is kept in memory only. A password that
-  openSkydive recognizes in your words ("the password is ...") is taken out of them before they are sent for this
+  MueKwa recognizes in your words ("the password is ...") is taken out of them before they are sent for this
   check; one said in another way ("X is my password") may not be recognized. In Private mode none of this is sent. The
   steps of a task that another agent drives through MCP are sent in the same way, without what that agent said of the
   task, and only in Act and Background: in Private mode none is, and turning it on during such a task ends the sending
   for the rest of that task and takes back a question that waits for its answer. Nothing is sent when no such model is
   set up.
-- **A password that you give in a request** is part of your words. openSkydive types it for you only
+- **A password that you give in a request** is part of your words. MueKwa types it for you only
   after you agreed, in both modes ([more](using.md#normal-and-safe-mode)). Said with Cloud voice on, it goes as sound to the voice
   provider. Said or typed, it goes to the task model's provider, with your request, with the code of the step that
   types it, and again with later requests in the same conversation. On your computer it stays in plain text in the
@@ -110,44 +110,44 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   said. It cannot be picked without a Gemini API key or on Linux, and it is never used in Private mode or Demo. While it is picked,
   the app hands `GEMINI_API_KEY` from your environment, login shell or keychain to the bridge it starts, for typed tasks
   too and whichever voice you use. A key you paste there is kept in the system keychain. A bridge run on its own (QA) is
-  turned on by `OPENSKYDIVE_BRAIN=gemini-live` instead. The session that Cloud voice opens with Google then also chooses
+  turned on by `MUEKWA_BRAIN=gemini-live` instead. The session that Cloud voice opens with Google then also chooses
   the desktop actions. When a task starts, Google gets the list of running apps. For each action it gets the request, the window tree of the task's app as text and a screenshot of that window, beside your speech. The two
   picture switches of Cloud voice do not limit these screenshots. A typed task opens the session too, without microphone
   audio. Only your own speech can start, change, stop or approve a task: the bridge refuses these calls when they come
-  from a turn about the screen. The actions stop at `OPENSKYDIVE_BRAIN_CAP_USD`, and the voice has the hourly limit
+  from a turn about the screen. The actions stop at `MUEKWA_BRAIN_CAP_USD`, and the voice has the hourly limit
   described below. If Google returns no transcript of a sentence that asks for something, nothing starts and
-  openSkydive asks you to say it again.
+  MueKwa asks you to say it again.
 - **Local Qwen4 with a short prompt** (experimental) is off by default, and there is no switch for it in the app: a
-  bridge is started with `OPENSKYDIVE_BRAIN=qwen4-local`. It sends the request, window text and screenshots to the
-  model server at `OPENSKYDIVE_API_BASE`, and only an address on this computer is accepted. Cloud voice, when it is on,
+  bridge is started with `MUEKWA_BRAIN=qwen4-local`. It sends the request, window text and screenshots to the
+  model server at `MUEKWA_API_BASE`, and only an address on this computer is accepted. Cloud voice, when it is on,
   still sends what you say to its provider.
 - **A long window with Streaming, the Qwen brain or local Qwen4**: an element list over 12,000 characters goes in parts.
   The model gets the first part, and any later part when it asks for it, each with a new screenshot of the window. So text
   far down a long window can reach the same provider too.
 - **Signing in to ChatGPT** is done by a helper of the bridge (`chatgpt_account.py`), which the app starts when you choose **Continue with ChatGPT**. The app
   opens `auth.openai.com` in your browser, and the helper waits for the answer on `127.0.0.1`. OpenAI gets a random ID for
-  this computer, the name openSkydive and, at a later sign-in, your email address. It gives back tokens and your account number, name
+  this computer, the name MueKwa and, at a later sign-in, your email address. It gives back tokens and your account number, name
   and email address. The helper passes the access token, the refresh token, the account number, the email address and an ID that OpenAI makes
   for this sign-in to the app. It writes nothing to a file. It also contacts `auth.openai.com` to renew and to
   sign out, and asks `api.openai.com` which models your plan offers, each time a page shows them.
-  An entry for openSkydive stays in ChatGPT's settings under **Security and login**, where you can disconnect it.
-  The app keeps the sign-in in the system keychain, in the entry `OPENSKYDIVE_CHATGPT`: the account, the token that renews the
-  sign-in for 30 days, and the token for the next hour. On Windows the last one has entries of its own, `OPENSKYDIVE_CHATGPT_0` and on.
+  An entry for MueKwa stays in ChatGPT's settings under **Security and login**, where you can disconnect it.
+  The app keeps the sign-in in the system keychain, in the entry `MUEKWA_CHATGPT`: the account, the token that renews the
+  sign-in for 30 days, and the token for the next hour. On Windows the last one has entries of its own, `MUEKWA_CHATGPT_0` and on.
   The app keeps what it has read of the keychain in memory until it ends, or until another copy of it signs in or out. The
   bridge gets only the token for the next hour, when a model call needs it. Signing out deletes the tokens, the email address and the account number.
   The random ID of this computer and OpenAI's ID for the sign-in stay for the next one.
 - **Your keys** stay in the system keychain (or your environment) and go only to the provider they belong to, or to the
-  gateway the app was started with (`OPENSKYDIVE_GATEWAY_URL`, [models](models.md)). When it was started with
-  `OPENSKYDIVE_GEMINI_URL` ([live voice](live-voice.md)), the Gemini key and all that Cloud voice with Gemini, its
+  gateway the app was started with (`MUEKWA_GATEWAY_URL`, [models](models.md)). When it was started with
+  `MUEKWA_GEMINI_URL` ([live voice](live-voice.md)), the Gemini key and all that Cloud voice with Gemini, its
   **Test connection**, a connection test in **Check setup** and Streaming send go to that address instead. A Google model picked for tasks does not use it: its
-  requests go to Google, or to `OPENSKYDIVE_GATEWAY_URL`. The
+  requests go to Google, or to `MUEKWA_GATEWAY_URL`. The
   keychain is Keychain on macOS, Credential Manager on Windows and Secret Service on Linux, and the entries are
-  under `dev.thinkflowlab.openskydive`. openSkydive can replace a saved key but never deletes one: remove it in the
-  keychain itself, then restart openSkydive.
+  under `com.muekwa.desktop`. MueKwa can replace a saved key but never deletes one: remove it in the
+  keychain itself, then restart MueKwa.
 - **Setup on Windows and Linux** looks for every listed provider's key and shows the variable's name and where the key was
   found, never the key. On a Mac it looks only for the key of the provider you pick. **Check again** reads those variables again, and the ones Qwen and a custom server need: from your
   user and system environment variables in the Windows registry, or from your login shell on Linux and macOS. Nothing is sent.
-- **A Cloud voice key** goes to its provider while Cloud voice is on and when you click **Test connection** or opt into connection tests in **Check setup** (with Streaming, the Gemini key also goes to Google for each task). With `OPENSKYDIVE_GEMINI_URL` set, the Gemini key goes to that address instead of Google in all these cases, but only when the app was started with that variable: one set only in your login shell's profile is not seen, and everything goes to Google. The app looks a provider's variables up in your
+- **A Cloud voice key** goes to its provider while Cloud voice is on and when you click **Test connection** or opt into connection tests in **Check setup** (with Streaming, the Gemini key also goes to Google for each task). With `MUEKWA_GEMINI_URL` set, the Gemini key goes to that address instead of Google in all these cases, but only when the app was started with that variable: one set only in your login shell's profile is not seen, and everything goes to Google. The app looks a provider's variables up in your
   environment, login shell or keychain when **Settings → Voice** shows that provider, when it
   starts the bridge with that voice saved, and when the bar starts, opens or hears of changed settings with that voice picked. It looks up the Gemini key also when no voice is picked, at that start and as you open the bar. It hands them to the bridge after you click **Use this key** or **Save key**
   in **Settings → Voice** (**Save** for Qwen), and a Gemini key you gave the app also when no voice is picked, except in Private mode. Your task model's key also works for the same company's voice.
@@ -158,14 +158,14 @@ This page describes what openSkydive sends, to whom, and what it keeps on your c
   checked can it send “Reply with OK.” to the configured task model or open and close a realtime session with
   the selected provider. It also checks the selected supported cloud voice with a session. Sessions include
   setup instructions. No microphone audio, screenshots or user requests are sent. Providers may charge for
-  these checks. They use the addresses in `OPENSKYDIVE_GATEWAY_URL` and `OPENSKYDIVE_GEMINI_URL` where those are set.
+  these checks. They use the addresses in `MUEKWA_GATEWAY_URL` and `MUEKWA_GEMINI_URL` where those are set.
   Connection tests are disabled in Private mode and Demo.
 - **Test connection** in **Settings → Voice** connects to the provider of the voice in use, with its key, when you click it
   and sends the standing instructions Cloud voice begins with, and no sound, picture or task, and then
   closes the connection. It does not run in Private mode.
 - **The speech models for Cloud voice** are downloaded from `github.com` (which redirects to GitHub's file servers) when
   you click **Download**, and at no other time. The request has no key and nothing about you or your tasks. The files are
-  kept in `~/.cache/openskydive/voice`, with an empty `download.lock` that keeps two downloads apart.
+  kept in `~/.cache/muekwa/voice`, with an empty `download.lock` that keeps two downloads apart.
 - **The setup check** (`--doctor`) sends nothing to a model unless you add `--ping`. It then sends the selected provider,
   or the gateway you set, one short fixed request with your key ([setup check](setup-check.md)).
 - **Notes for one app** stay on your computer, in `app-notes.json`. An app's notes go to the model provider with a
@@ -212,11 +212,11 @@ The command leaves the file unopened. Guide and Dry run do not scan Downloads.
 In Act mode, a local website command sends the address to your default browser. The browser contacts the requested site.
 For a search, the browser sends your search words to the site you name, such as YouTube or GitHub. A request to search
 the web goes to Google. The address and search words can appear in browser history and in your account on the site.
-See the [site names and addresses](../bridge/openskydive_bridge/commands/websites.py). You can also name a domain directly.
+See the [site names and addresses](../bridge/muekwa_bridge/commands/websites.py). You can also name a domain directly.
 
 ## Optional weather forecasts
 
-Weather requests to MET Norway are off by default. Launch openSkydive with `OPENSKYDIVE_WEATHER=met.no` to opt in.
+Weather requests to MET Norway are off by default. Launch MueKwa with `MUEKWA_WEATHER=met.no` to opt in.
 Unset the variable and restart to turn them off. Unknown cities and requests outside the local command rules
 follow your normal model settings, including when the weather service is off.
 
@@ -235,33 +235,33 @@ Forecasts come from the Norwegian Meteorological Institute (MET Norway) under
   that the agent works through. Accessibility lets it read the text and controls of your apps, and click and type in
   them. Screen Recording lets it take pictures of windows and of the screen.
 - **Screen Recording for the screen stream on macOS** is a second, separate permission. macOS lists it as
-  `OpenSkydiveScreenStream`. It is asked for only when the area mode of `watch_and_click` first needs it
+  `MueKwaScreenStream`. It is asked for only when the area mode of `watch_and_click` first needs it
   ([the screen stream](local-model.md#the-screen-stream-macos)).
-- **Microphone and Speech Recognition on macOS** go to openSkydive. Dictation needs both, and Cloud voice needs the
+- **Microphone and Speech Recognition on macOS** go to MueKwa. Dictation needs both, and Cloud voice needs the
   microphone. macOS asks the first time you use them.
-- **Windows and Linux** have no permission for openSkydive to request for reading the screen, clicking or typing. On
+- **Windows and Linux** have no permission for MueKwa to request for reading the screen, clicking or typing. On
   Windows, voice depends on the microphone settings of the system.
 
 To ask before a command runs (in Safe mode, and in Normal mode only for a step the agent marks as deleting for good or
-paying), openSkydive reads on your computer which apps are installed and running, and which of
+paying), MueKwa reads on your computer which apps are installed and running, and which of
 them have a command-line session: once when it starts, and before each step that sends input. That list is not kept or
 sent. The question shows the app's name and the command, with known keys removed. With Cloud voice on, its provider can
 get these words as it does any other question's: to read them out, and to let you answer by voice.
 
-## Files openSkydive keeps on your computer
+## Files MueKwa keeps on your computer
 
-openSkydive's own files are in its application data, a folder named `dev.thinkflowlab.openskydive`:
+MueKwa's own files are in its application data, a folder named `com.muekwa.desktop`:
 
 | System | Folder |
 | --- | --- |
-| macOS | `~/Library/Application Support/dev.thinkflowlab.openskydive` |
-| Windows | `%APPDATA%\dev.thinkflowlab.openskydive` |
-| Linux | `~/.config/dev.thinkflowlab.openskydive` for `settings.json`, `settings-unreadable.json`, `bar-spot.json`, `mascot-spot.json`, `chatgpt.lock`, `chatgpt.mark`, `running.lock` and `running.json`, `~/.local/share/dev.thinkflowlab.openskydive` for the rest |
+| macOS | `~/Library/Application Support/com.muekwa.desktop` |
+| Windows | `%APPDATA%\com.muekwa.desktop` |
+| Linux | `~/.config/com.muekwa.desktop` for `settings.json`, `settings-unreadable.json`, `bar-spot.json`, `mascot-spot.json`, `chatgpt.lock`, `chatgpt.mark`, `running.lock` and `running.json`, `~/.local/share/com.muekwa.desktop` for the rest |
 
 | File | What it has |
 | --- | --- |
 | `settings.json` | Your choices in Settings, the mode you last picked, where you left the Cloud voice switch and the picture boxes ticked for each provider, the models you connected, the addresses you entered for Ollama, LM Studio and a custom server, the region and ID of your Qwen workspace and the name of the app Private mode shares, whether setup was shown and the version that last started. No keys. |
-| `settings-unreadable.json` | Only after `settings.json` could not be read in full: a copy of that file, or of the one you put in its place by hand, with the same access rights. A later copy takes its place. openSkydive never reads or deletes it. |
+| `settings-unreadable.json` | Only after `settings.json` could not be read in full: a copy of that file, or of the one you put in its place by hand, with the same access rights. A later copy takes its place. MueKwa never reads or deletes it. |
 | `bar-spot.json` | Where you dragged the bar to, and the display scaling of that screen. |
 | `mascot-spot.json` | Where you dragged the mascot to, and the display scaling of that screen. |
 | `app-notes.json` | The notes you wrote for each app. |
@@ -270,10 +270,10 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
 | `timers.lock` | The desktop app and bridge use this empty file to take turns updating the schedule. |
 | `.timers-*` | A temporary copy beside `timers.json` during a write. A crash can leave a copy with reminder text in this folder. |
 | `mcp.json` | The port and token for other agents, described below. |
-| `running.lock`, `running.json` | Windows and Linux only: an empty file that is locked while openSkydive runs, and the port and token with which a second start opens the bar of the running app, described below. |
+| `running.lock`, `running.json` | Windows and Linux only: an empty file that is locked while MueKwa runs, and the port and token with which a second start opens the bar of the running app, described below. |
 | `live-voice-spend.jsonl` | What Cloud voice cost and when ([Cloud voice](#cloud-voice)). |
 | `chatgpt.lock` | An empty file, locked while a ChatGPT sign-in is read or renewed, so that two programs do not renew it at once. It is made at the first such time. |
-| `chatgpt.mark` | A random text that each ChatGPT sign-in and sign-out replaces, so that another running copy of openSkydive reads the keychain again. It is written as `chatgpt.mark.new` first. It has nothing of your account. |
+| `chatgpt.mark` | A random text that each ChatGPT sign-in and sign-out replaces, so that another running copy of MueKwa reads the keychain again. It is written as `chatgpt.mark.new` first. It has nothing of your account. |
 | `runs` | The run logs, described below. |
 
 - **History** stays on your computer and keeps no screenshots. It is on by default. For each finished task it keeps your
@@ -284,51 +284,51 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
   the latest 200 tasks. Private mode writes nothing to it, and a task begun in Private mode is never written, whatever is
   switched later. Turning off **Settings → Privacy and safety → Keep history** stops new entries and keeps the old ones.
   **Settings → History → Clear history** deletes the file.
-- **The connection file for other agents**, `mcp.json`, exists only after you turn on *Let other agents use openSkydive
+- **The connection file for other agents**, `mcp.json`, exists only after you turn on *Let other agents use MueKwa
   (MCP)*. It has the port of the local socket and a token. A program that can read the file can start tasks and drive
-  apps through openSkydive. On macOS and Linux only your user account can read it (mode `0600`); on Windows it has the
+  apps through MueKwa. On macOS and Linux only your user account can read it (mode `0600`); on Windows it has the
   access rights of your user folder. The token is new each time the app starts or you turn the setting on. Turning the
   setting off deletes the file. Quitting leaves it, with a token that no longer works.
-  `OPENSKYDIVE_MCP_FILE` names another place for it. `live-voice-spend.jsonl` and, unless `OPENSKYDIVE_RUN_LOGS` names a
+  `MUEKWA_MCP_FILE` names another place for it. `live-voice-spend.jsonl` and, unless `MUEKWA_RUN_LOGS` names a
   folder, `runs` then go to the same folder as that file.
-- **Starting openSkydive again** on Windows or Linux opens the bar of the copy that runs, and the second start ends. For that
+- **Starting MueKwa again** on Windows or Linux opens the bar of the copy that runs, and the second start ends. For that
   the app listens on a port of `127.0.0.1`, which other computers cannot reach. The port and a new token for each run are
   in `running.json`, with the same access rights as `mcp.json`. A program that can read the file can open the bar with it,
   which starts the microphone if you have it on when the bar opens. It can do nothing else with it. Quitting leaves both files, and the token then no longer works.
-- **Where your mouse pointer is:** in Act mode, or during a Background step that took over the mouse, openSkydive looks at the
+- **Where your mouse pointer is:** in Act mode, or during a Background step that took over the mouse, MueKwa looks at the
   pointer's position about 20 times a second, to pause when you move the mouse yourself. It keeps the places of the last
   second in memory only. They are not logged and not sent. The setting *Pause when I use the mouse or keyboard* turns it off.
-- On X11, openSkydive watches for changes to the active window. It keeps the last external window number and process ID in memory to return keyboard focus when you leave the bar. It discards these numbers on exit.
-- **When your keyboard and mouse were used (Linux with X11):** at the same times, openSkydive asks the X server how long ago each
+- On X11, MueKwa watches for changes to the active window. It keeps the last external window number and process ID in memory to return keyboard focus when you leave the bar. It discards these numbers on exit.
+- **When your keyboard and mouse were used (Linux with X11):** at the same times, MueKwa asks the X server how long ago each
   keyboard was used, which mouse buttons are down and how far the wheel has turned, to tell your input from the agent's.
   It does not listen to your keys and cannot learn here which key it was. It keeps only the last answer, in memory; it is
   not logged and not sent. The same setting turns it off.
 - **When your keyboard and mouse were used (macOS):** each time a task starts or goes on, also one started aloud or by
-  another agent, openSkydive asks macOS how long ago the left mouse button and the keyboard were last used, to tell whether a
+  another agent, MueKwa asks macOS how long ago the left mouse button and the keyboard were last used, to tell whether a
   click of yours did it. After such a click it asks the same of keys, mouse buttons and the wheel, for up to 8 seconds, so
   that only the movement of the mouse is left out of the pause. It cannot learn here which key it was. It keeps none of the
   answers, and logs and sends none. The same setting turns it off.
 - **Run logs** of the agent stay on your computer: one JSONL file per task, kept 7 days (at most 2000), in the `runs` folder of
-  openSkydive's application data (`~/Library/Application Support/dev.thinkflowlab.openskydive/runs` on macOS). They hold timings, step kinds, what paused or resumed the task (your mouse or keyboard, a button, your voice), the kind of a failed step's error (one of a few fixed words, not its text), the model's id, token counts, generation ids and how many installed apps were found, but not the names of those apps, your task, window titles, trees or code; typed
-  text only by its length. `OPENSKYDIVE_RUN_LOGS=off` turns them off, and a folder name there moves them.
+  MueKwa's application data (`~/Library/Application Support/com.muekwa.desktop/runs` on macOS). They hold timings, step kinds, what paused or resumed the task (your mouse or keyboard, a button, your voice), the kind of a failed step's error (one of a few fixed words, not its text), the model's id, token counts, generation ids and how many installed apps were found, but not the names of those apps, your task, window titles, trees or code; typed
+  text only by its length. `MUEKWA_RUN_LOGS=off` turns them off, and a folder name there moves them.
 - **The driver's own log** is a second log, kept apart from the run logs, and it also stays on your computer. The
   computer-use driver writes one JSONL file per session to `.computer-use/logs` in your user folder
   (`~/.computer-use/logs`; on Windows `%USERPROFILE%\.computer-use\logs`). It holds the code of every step. It also holds what some
   fields said just before and just after the agent typed into them (the next entry says which). On Windows, with
   Cloud voice on, it also gets a "Get ready" entry with its time when you start to speak and no task runs, even if no task follows; that entry holds nothing you said.
-  If you speak or open the bar while openSkydive is still starting, that entry follows as soon as the driver runs, unless you
+  If you speak or open the bar while MueKwa is still starting, that entry follows as soon as the driver runs, unless you
   chose Private mode or paused by then. A task given in that time gets one too.
   On Windows it gets the same entry when you open the bar and no task runs, with voice on or off; that one also holds that list of the running apps, without window titles. Text
   the agent types is part of that code and is kept in plain text, a password or a private message included. It
   also holds the titles and text the agent read from your windows, the names and window titles of other apps that newly showed a window on Windows, and the names of the apps it listed (on macOS and
   Linux the installed ones too; on Windows, of the installed ones, those found when it looked up an app that a spoken request names). It holds no pictures. Private mode does not
-  turn it off, and openSkydive has no setting for it. On macOS and Linux other users of the computer cannot read
+  turn it off, and MueKwa has no setting for it. On macOS and Linux other users of the computer cannot read
   the files: the driver creates the folder with mode `0700` and each file with mode `0600`. On Windows they have
   the access rights of your user folder. The driver never deletes these files and sets no limit on their number
-  or size, which can reach many gigabytes, and uninstalling openSkydive leaves them. To remove them, quit openSkydive and delete the files in
+  or size, which can reach many gigabytes, and uninstalling MueKwa leaves them. To remove them, quit MueKwa and delete the files in
   that folder.
 - **What a text field said before the agent typed into it** is kept in memory, so that “undo that” can put it back. For
-  this, openSkydive reads the field once more just before the typing and again after it.
+  this, MueKwa reads the field once more just before the typing and again after it.
   - It reads only a field that it was shown, each time it still remembers, as empty or with one short line (the field's line, with its name, has under 200
     characters). A larger text area or a document is read only while it is empty.
   - It does not read a field with several lines or a longer text, one whose text it was not shown whole, one marked as a password field,
@@ -340,8 +340,8 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
     or off, when you quit, and 10 minutes after the request ended (an undo that is still going on then finishes first).
 - **What the driver keeps in memory:** on macOS and Windows the driver keeps running after a task that ended as usual, so
   that the next task starts at once. It holds the numbers it gave to apps, windows and elements, with what it read about
-  them, and openSkydive keeps what these showed. What the task's code stored and the pictures it took are dropped. The rest
-  goes when you stop or pause a task, when a task fails, when you turn Private mode on or off, when you quit openSkydive,
+  them, and MueKwa keeps what these showed. What the task's code stored and the pictures it took are dropped. The rest
+  goes when you stop or pause a task, when a task fails, when you turn Private mode on or off, when you quit MueKwa,
   and after a task once the driver has given 100,000 numbers. When you turn Private mode on or off while a task runs, the
   names of the elements it read go when that task ends. None of it is written to disk for this.
 - **The driver's temporary files:** when the window text it has read outgrows its memory limit, the driver writes the
@@ -351,26 +351,26 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
 - **The installed app's copy of the driver** is unpacked to `~/.computer-use/runtime` the first time it is needed. On macOS
   it includes **Jiuwen CUA**, the helper that has the Accessibility and Screen Recording permissions. On Windows the
   folder is used only when the driver cannot run from the app's own folder. It has programs and none of your data. It
-  stays after you remove openSkydive: delete the folder, and on macOS remove Jiuwen CUA from both permission lists.
-- **The screen stream's helper** on macOS is copied from the app to `~/Library/Application Support/openSkydive/` the first
+  stays after you remove MueKwa: delete the folder, and on macOS remove Jiuwen CUA from both permission lists.
+- **The screen stream's helper** on macOS is copied from the app to `~/Library/Application Support/MueKwa/` the first
   time it is needed. It is a program and has none of your data.
-- **The local models** are files you download yourself. `~/.cache/openskydive/locate` has links (or verified copies when Windows cannot link across drives) to the files of the
-  [local model](local-model.md) and the result of checking them, and `~/.cache/openskydive/voice` has the speech models
+- **The local models** are files you download yourself. `~/.cache/muekwa/locate` has links (or verified copies when Windows cannot link across drives) to the files of the
+  [local model](local-model.md) and the result of checking them, and `~/.cache/muekwa/voice` has the speech models
   for Cloud voice. Neither has any of your data.
 - **The webview** that draws the windows keeps its own cache. On macOS it is in a folder named after the app in
-  `~/Library/WebKit` and in `~/Library/Caches`. openSkydive stores nothing of yours in it.
-- **Test logs of the Qwen brain** are written only if you set a variable that names a file. `OPENSKYDIVE_BRAIN_LOG`
-  gets counts, timings and errors. `OPENSKYDIVE_BRAIN_TRACE` gets your request, the model's actions, the text they
+  `~/Library/WebKit` and in `~/Library/Caches`. MueKwa stores nothing of yours in it.
+- **Test logs of the Qwen brain** are written only if you set a variable that names a file. `MUEKWA_BRAIN_LOG`
+  gets counts, timings and errors. `MUEKWA_BRAIN_TRACE` gets your request, the model's actions, the text they
   returned and, in a folder beside the file, every picture the model was given. Do not set it on a computer with private content.
-- **Running from source** puts the computer-use driver in `~/.openskydive/computer-use`. The setup fetches it from GitHub and
+- **Running from source** puts the computer-use driver in `~/.muekwa/computer-use`. The setup fetches it from GitHub and
   the packages from PyPI, npm and crates.io.
-- **What uninstalling leaves** on Windows: openSkydive's own files, listed above, in
-  `%APPDATA%\dev.thinkflowlab.openskydive` (ticking "Delete the application data" in the uninstaller removes them),
+- **What uninstalling leaves** on Windows: MueKwa's own files, listed above, in
+  `%APPDATA%\com.muekwa.desktop` (ticking "Delete the application data" in the uninstaller removes them),
   the driver's log, `%USERPROFILE%\.computer-use\runtime` if it was used, your keys in Credential Manager,
-  the files in `%USERPROFILE%\.cache\openskydive`, any PyTorch you added for the local model in
-  `%LOCALAPPDATA%\openSkydive\bridge` ([how to remove it](local-model.md#with-the-installed-app)), and the
+  the files in `%USERPROFILE%\.cache\muekwa`, any PyTorch you added for the local model in
+  `%LOCALAPPDATA%\MueKwa\bridge` ([how to remove it](local-model.md#with-the-installed-app)), and the
   local model's files in the Hugging Face cache, which other programs share. The webview's own data
-  (`EBWebView`, about 30 MB in `%LOCALAPPDATA%\dev.thinkflowlab.openskydive`) goes with the app.
+  (`EBWebView`, about 30 MB in `%LOCALAPPDATA%\com.muekwa.desktop`) goes with the app.
 - **Demo recordings** are opt-in developer files. Running the Linux demo with `--record-cassettes`
   sends synthetic tasks to OpenRouter and writes model replies and request fingerprints under
   `qa/demo/cassettes/`. These replies may quote screen text. Review them before sharing.
@@ -399,20 +399,20 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
   runs. The memory is removed when the stream stops. Nothing of it is sent anywhere. On macOS it needs its own Screen
   Recording [permission](#permissions). On Linux it asks the X
   server for that window's pixels and the app in front, and needs no permission; the .deb installs it beside the
-  bridge, in `/usr/lib/openSkydive/bridge/screen-stream-linux`. On Windows it captures the
+  bridge, in `/usr/lib/MueKwa/bridge/screen-stream-linux`. On Windows it captures the
   screen at that window's place with Windows.Graphics.Capture, into a named mapping of your login session that
   other users cannot open, and needs no permission; Windows draws a yellow border around the captured screen
   while it runs.
 
 ## Other agents, the update check and start at login
 
-- **Other agents through MCP** (off until you turn on *Let other agents use openSkydive (MCP)*) talk to the app
+- **Other agents through MCP** (off until you turn on *Let other agents use MueKwa (MCP)*) talk to the app
   through a socket on 127.0.0.1. Whatever they get also goes to their own model provider. Of a task any agent
   started, every connected agent gets the step titles, the question a step waits on, why the task paused, and the
   summary or failure. Step titles and reasons are written from what is on your screen, so they can name what is
-  there. An agent that drives also gets the screenshots and text its own steps return, and the text that openSkydive
+  there. An agent that drives also gets the screenshots and text its own steps return, and the text that MueKwa
   read of the same app right before a step to check it. Those checks go to your own task model's provider, as said above.
-  openSkydive's MCP server
+  MueKwa's MCP server
   takes keys and paths out of those titles, questions, reasons, summaries and failures, but only the paths: a
   path in your user folder becomes `~` plus the rest (`~/Documents/Q3 report.pdf` still names the folder and
   file), and any other path keeps its last part (`…/plan.txt`). Your name anywhere else, such as in a window
@@ -427,7 +427,7 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
   that you started with a model. After it shows the link in an expanded result or you click it in Settings, it
   stores only `shown` in that preference. Clearing the app’s web storage resets the preference.
 - **The update check** is one GET request to `api.github.com` for the latest release, at launch, once a day, when you
-  turn the check on and when you click **Check now**. It has the user agent `openSkydive-update-check` and nothing else about you. GitHub sees your IP
+  turn the check on and when you click **Check now**. It has the user agent `MueKwa-update-check` and nothing else about you. GitHub sees your IP
   address, as any server you connect to does. Turn it off in Settings → Updates; **Check now** still asks when you click it.
 - **Installing an update** happens only when you click **Install and restart**. The app then downloads `latest.json`
   and the new version from `github.com`, which redirects to `release-assets.githubusercontent.com`. The requests have
@@ -436,12 +436,12 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
   stays there until the system clears it. **Download** opens the installer's `github.com` address in your browser
   instead.
 - **Start at login** is in Settings → Appearance and is off by default. Turning it on adds a login item for your
-  account only, and turning it off removes it. On Windows the item is the value `openSkydive` under
+  account only, and turning it off removes it. On Windows the item is the value `MueKwa` under
   `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`. Where Windows already has the key
   `HKEY_CURRENT_USER\...\Explorer\StartupApproved\Run`, which Task Manager's "Startup apps" reads, turning it on
-  also writes a value `openSkydive` there that marks the item enabled; that value stays after you turn it off. On
-  macOS it is the file `~/Library/LaunchAgents/openSkydive.plist`, on Linux the file
-  `~/.config/autostart/openSkydive.desktop`. Nothing about it is stored in openSkydive's own files or sent
+  also writes a value `MueKwa` there that marks the item enabled; that value stays after you turn it off. On
+  macOS it is the file `~/Library/LaunchAgents/MueKwa.plist`, on Linux the file
+  `~/.config/autostart/MueKwa.desktop`. Nothing about it is stored in MueKwa's own files or sent
   anywhere.
 
 ## Voice
@@ -449,7 +449,7 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
 - **Voice** on macOS is turned into text by the system speech recogniser on your Mac only. If your language
   cannot be recognised on the Mac, voice is off and nothing is sent. On Windows it uses the webview's speech
   recognition, which may send your audio to Microsoft; type instead to keep it local. While that service is
-  not connected, openSkydive also measures how loud the microphone is, on this computer, to know if you spoke too early.
+  not connected, MueKwa also measures how loud the microphone is, on this computer, to know if you spoke too early.
   On Linux, voice works
   only where WebKitGTK has speech recognition.
 
@@ -463,10 +463,10 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
   a voice on again, also when the bar is closed, opened or loaded again.
   Turning **Microphone on when the bar opens** off in Settings stops dictation and Cloud voice at once, and the
   next opening starts neither. While it is off, a click on the mic in the panel starts the voice picked in **Settings → Voice**, which is
-  dictation or a cloud voice. Dictation then listens until the bar closes or a task starts. A running task goes on. openSkydive keeps which voice you picked. Turned on again, the switch starts nothing in an open bar.
+  dictation or a cloud voice. Dictation then listens until the bar closes or a task starts. A running task goes on. MueKwa keeps which voice you picked. Turned on again, the switch starts nothing in an open bar.
 - **Gemini starts with the bar** when it is your voice, its key is there and both speech models are downloaded. It is your
   voice if you picked it in **Settings → Voice**. If you never picked a voice, it is also yours once you gave
-  openSkydive a Gemini key: one saved in the app, or the one your Google task model or Streaming uses. A
+  MueKwa a Gemini key: one saved in the app, or the one your Google task model or Streaming uses. A
   `GEMINI_API_KEY` that is only in your environment does not count until you click **Use this key**. From then on Google
   gets what you say while the bar is open, billed to your key, with the pictures you ticked for Gemini and none otherwise. Pick **Dictation** in **Settings → Voice** to stop this for good.
   A key given to the app changes nothing if a version from before this default saved your settings, or if setup saved
@@ -545,17 +545,17 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
     reply, the bridge asks OpenAI to cancel it. The connection stays open while Cloud voice is on: with nothing said,
     the bridge sends the current rules again every 120 s (no audio, nothing the model answers) and replaces the
     connection after 50 minutes (OpenAI ends one at 60).
-  - *Where:* Local ASR + Chat (`voice_provider` `asr-chat`), only when `OPENSKYDIVE_LIVE_BACKEND=asr-chat` and
-    `OPENSKYDIVE_LIVE_CHAT_API_BASE` are set: the chat server you name there, at `/chat/completions`, over HTTPS, or
-    over HTTP for a server on this computer, which is never reached through a proxy. `OPENSKYDIVE_LIVE_CHAT_API_KEY`
+  - *Where:* Local ASR + Chat (`voice_provider` `asr-chat`), only when `MUEKWA_LIVE_BACKEND=asr-chat` and
+    `MUEKWA_LIVE_CHAT_API_BASE` are set: the chat server you name there, at `/chat/completions`, over HTTPS, or
+    over HTTP for a server on this computer, which is never reached through a proxy. `MUEKWA_LIVE_CHAT_API_KEY`
     goes in the Authorization header only. The sound of your voice stays on your computer, where the local speech
     model writes it down. Each request has the text of what you said, the task state with the rules and tools for it,
     up to 16 earlier messages of the same connection (your sentences, the model's replies and calls, the answers to
     those calls, status lines), and, when the connection opens, the task's state and what you said earlier. With
     `voice_screen` on it also has the task's progress line, which can name what is on your screen. The pictures below
-    go too, unless `OPENSKYDIVE_LIVE_CHAT_VISION=0`; each goes once, if its switch still allows it when the request
-    is sent. It gets no approval questions: approving by voice is off with it. The agent's own `OPENSKYDIVE_API_BASE`
-    and `OPENSKYDIVE_API_KEY` are not used. A server on this computer counts as $0.00; `deepseek-flash` (the default)
+    go too, unless `MUEKWA_LIVE_CHAT_VISION=0`; each goes once, if its switch still allows it when the request
+    is sent. It gets no approval questions: approving by voice is off with it. The agent's own `MUEKWA_API_BASE`
+    and `MUEKWA_API_KEY` are not used. A server on this computer counts as $0.00; `deepseek-flash` (the default)
     and `deepseek-v4-pro` at DeepSeek's peak token rates
     ([its price list](https://api-docs.deepseek.com/quick_start/pricing), read 2026-12-22); any other remote model,
     and a remote request that brought no usable answer, as $0.05.
@@ -575,7 +575,7 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
     ("停一下", "暂停", "wait") are recognised on your Mac and are not sent, unless you had already paused the task, or nothing runs, starts or waits and you
     said more than the word alone; "继续" and "cancel" are sent. When you start
     speaking is told on your Mac by the Silero VAD model (`silero_vad.onnx`), and short commands by a local speech
-    model, both read from `~/.cache/openskydive/voice/` (or `OPENSKYDIVE_VAD_MODEL`, `OPENSKYDIVE_VOICE_MODEL`); the
+    model, both read from `~/.cache/muekwa/voice/` (or `MUEKWA_VAD_MODEL`, `MUEKWA_VOICE_MODEL`); the
     app downloads them only when you click **Download** (see [Model providers](#model-providers)).
   - *Pictures with a sentence while a task runs* (`voice_screen` on `set_live_voice`, Qwen, Gemini, GPT Realtime, OpenRouter and Local ASR + Chat, off unless the
     overlay sends it): with each sentence that goes to the model, at most one picture: the newest picture the task's
@@ -603,8 +603,8 @@ openSkydive's own files are in its application data, a folder named `dev.thinkfl
     cost the server does not report is counted as $0.05, several times what one costs. A reply the
     provider refused for credit or a rate limit counts nothing, and a sound in which Gemini found no speech
     counts its audio alone. What it spent is kept on
-    your computer, amounts and times only, in `live-voice-spend.jsonl` in openSkydive's application data
-    (`~/Library/Application Support/dev.thinkflowlab.openskydive/` on macOS), so a restart does not reset it.
+    your computer, amounts and times only, in `live-voice-spend.jsonl` in MueKwa's application data
+    (`~/Library/Application Support/com.muekwa.desktop/` on macOS), so a restart does not reset it.
   - Run logs record that a sentence was heard and what was done, with text lengths and how loud it was,
     never your words. When two hearings of a number differ, they record how many numbers each had, which one
     differed and how (a sign, a digit), never the numbers. When a request is not run because the words the voice

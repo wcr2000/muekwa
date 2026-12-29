@@ -6,11 +6,11 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from openskydive_bridge import live_brain
-from openskydive_bridge.element_labels import ElementLabels
-from openskydive_bridge.task_outcome import TaskOutcome
+from muekwa_bridge import live_brain
+from muekwa_bridge.element_labels import ElementLabels
+from muekwa_bridge.task_outcome import TaskOutcome
 
-from openskydive_bridge import task_outcome
+from muekwa_bridge import task_outcome
 
 from .test_always_ask import authorizer_for
 from .test_session import Overlay, Scripted
@@ -258,7 +258,7 @@ async def test_edit_observed_value_and_save_boundary():
     ("修改备注并保存，不要提交", "app.element('保存并提交').click()"),
 ])
 def test_a_forbidden_action_is_refused(text, code):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome(text)
     check.saw(FORM + "12 button 保存 | 13 button 提交 | 14 button 发送")
@@ -276,7 +276,7 @@ def test_a_forbidden_action_is_refused(text, code):
     ("Edit and save", "app.element('Save and submit').click()"),
 ])
 def test_edits_do_not_imply_other_actions(text, code):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome(text)
     check.saw(FORM + "12 button 保存 | 13 button 提交 | 14 button 发送")
@@ -287,7 +287,7 @@ def test_edits_do_not_imply_other_actions(text, code):
 
 
 def test_only_the_requested_form_action_is_allowed():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("修改备注并点击保存，不要提交")
     assert not check.refusal("app.element('保存').click()", "button 保存")
@@ -325,7 +325,7 @@ async def test_uncheck_a_named_box(text):
 
 @pytest.mark.parametrize("selector", ["9", "'加急'"])
 def test_do_not_toggle_a_checkbox_already_at_its_target(selector):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("勾选加急")
     check.saw(FORM + ROW)
@@ -341,8 +341,8 @@ def test_do_not_toggle_a_checkbox_already_at_its_target(selector):
 
 async def test_settled_read_checks_the_shared_app_only():
     from types import SimpleNamespace
-    from openskydive_bridge.real_agent import RealAgent
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.real_agent import RealAgent
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     task = TaskOutcome("勾选加急，并将配送方式改成快递。", "Form")
     task.saw(FORM + ROW.replace("[ ]", "[x]").replace("快递", "自提"))
@@ -388,7 +388,7 @@ async def test_literal_field_before_save():
 
 
 def test_wrong_digit_is_rejected_before_the_batch_can_act():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器把当前显示的数字乘以 3，按等号后告诉我结果。")
     check.saw(CALC + "4 text 47\n17 button 1 | 18 button 2 | 19 button 3 | 20 button 加")
@@ -400,7 +400,7 @@ def test_wrong_digit_is_rejected_before_the_batch_can_act():
 
 
 def test_digit_check_uses_title_only_for_a_single_click():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome(ADD)
     check.saw(CALC + "4 text 0\n9 button 7 | 13 button 4 | 19 button 3")
@@ -419,7 +419,7 @@ async def test_mac_calculator_groups_of_three(separator):
 
 @pytest.mark.parametrize("expression", ["负十三乘八", "− 13×8", "十三点五乘八", "十三乘八点五"])
 def test_spoken_calculation_never_suggests_an_unsigned_integer_fragment(expression):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome(f"用计算器计算{expression}")
     assert check.calc is None and not check.calculation_hint()
@@ -516,7 +516,7 @@ async def test_a_wrong_display_of_a_longer_calculation_fails(command, shown, res
 
 @pytest.mark.parametrize("pasted", ["12,34,56,", "一二三", "1.2", "3 ", "1+", "再", "1,234,", "4)", "点一", "5加"])
 def test_a_long_pasted_text_does_not_hold_up_pause_and_stop(pasted):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     text = (pasted * 50_000)[:50_000]
     started = time.process_time()
@@ -529,7 +529,7 @@ def test_a_long_pasted_text_does_not_hold_up_pause_and_stop(pasted):
 
 @pytest.mark.parametrize("pasted", ["“", "“a ", "输入“", "type “", "“，", "“并把", "“\n", '" ', "把“a”"])
 def test_quotes_that_never_close_are_read_once(pasted):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     started = time.process_time()
     TaskOutcome("修改备注 " + (pasted * 50_000)[:50_000])
@@ -537,7 +537,7 @@ def test_quotes_that_never_close_are_read_once(pasted):
 
 
 def test_entered_text_is_no_instruction_also_after_an_open_quote():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     assert TaskOutcome("别保存，备注改为“短”").refusal("app.element('保存').click()", "")
     for request, action in (("输入“保存”", "保存"), ("输入“不闭合，备注改为\n“保存”", "保存"), ('修改，fill "x"send it', "Send")):
@@ -551,13 +551,13 @@ def test_entered_text_is_no_instruction_also_after_an_open_quote():
     ('把"城市"改为"青岛"，"不闭合，把工号栏改为12', {"城市": "青岛", "工号栏": "12"}),
 ])
 def test_text_after_a_quote_that_never_closes_is_read_as_before(request_text, goals):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     assert TaskOutcome(request_text).edits == goals
 
 
 def test_a_line_above_the_longer_calculation_does_not_hide_it():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器计算 1+2+3")
     check.saw(calculator("0", "1+2+3", "6"))
@@ -566,7 +566,7 @@ def test_a_line_above_the_longer_calculation_does_not_hide_it():
 
 @pytest.mark.parametrize("command", ["1+2+3", "37+48，再加 1 行备注"])
 def test_a_longer_calculation_refuses_digits_it_does_not_have_and_gets_no_key_order(command):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器计算 " + command)
     check.saw(calculator("0"))
@@ -606,7 +606,7 @@ AS_ON_MAIN = {
 
 @pytest.mark.parametrize("command,verdicts,refused", [(command, *record) for command, record in AS_ON_MAIN.items()])
 def test_a_request_that_does_not_go_on_is_checked_exactly_as_on_main(command, verdicts, refused):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     def seen(lines):
         check = TaskOutcome("用计算器计算 " + command)
@@ -646,7 +646,7 @@ async def test_failed_read_cannot_reuse_previous_success():
 
 
 def test_do_not_repeat_equals_after_verified_result():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器把当前显示的数字乘以 3")
     buttons = "\n21 button 3 | 26 button 等于"
@@ -662,7 +662,7 @@ def test_do_not_repeat_equals_after_verified_result():
 
 
 def test_repeat_digit_only_blocked_when_it_breaks_the_expression():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器计算 377 加 48")
     seven = "app.element(9).click()"
@@ -673,7 +673,7 @@ def test_repeat_digit_only_blocked_when_it_breaks_the_expression():
 
 
 def test_incomplete_operand_does_not_allow_early_operator():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome("用计算器先清零，再计算 46 加 29。")
     buttons = "\n9 button 6 | 10 button 9 | 11 button 加 | 12 button 等于"
@@ -690,14 +690,14 @@ def test_incomplete_operand_does_not_allow_early_operator():
 
 
 def test_operand_hint_preserves_repeated_digits_without_expanding_other_tasks():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     assert "1 → 1 → 2 → + → 8 → =" in TaskOutcome("计算器计算 112 加 8").calculation_hint()
     assert not TaskOutcome("读取当前数字").calculation_hint()
 
 
 def test_read_only_math_has_no_input_instructions():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     assert not TaskOutcome("只读取计算器上 25 加 18 的结果，不要点击").calculation_hint()
 
@@ -705,7 +705,7 @@ def test_read_only_math_has_no_input_instructions():
 @pytest.mark.parametrize("platform", ["linux", "win32"])
 async def test_other_platforms_do_not_use_mac_tree_rules(monkeypatch, platform):
     import sys
-    from openskydive_bridge.preamble import mode_preamble
+    from muekwa_bridge.preamble import mode_preamble
 
     monkeypatch.setattr(sys, "platform", platform)
     assert "AXPress" not in mode_preamble("act")
@@ -724,7 +724,7 @@ async def test_windows_checks_the_actions_but_no_fields_and_sums(monkeypatch):
 
 @pytest.mark.parametrize("window", ["加法计算器", "加法窗口"])
 def test_verify_the_whole_sum_in_the_explicitly_shared_app(window):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     task = TaskOutcome(f"在 Math 内操作，在{window}点击按钮计算 12+3+4，按等号", "Math")
     assert task.failure() and task.needs_readback()
@@ -740,7 +740,7 @@ def test_verify_the_whole_sum_in_the_explicitly_shared_app(window):
 
 
 def test_short_fill_instructions_need_both_fields_even_after_save():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     task = TaskOutcome("文件名填 note.txt，正文填 hello world，点击保存")
     tree = FORM + "2 text field (text-input) 文件名, Value: note.txt\n4 text field 正文, Value: "
@@ -751,7 +751,7 @@ def test_short_fill_instructions_need_both_fields_even_after_save():
 
 
 def test_shared_keypad_hint_includes_every_operand_but_not_for_read_only_tasks():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     request = "在 Math 内操作，点击按钮计算 12+3+4，按等号"
     hint = TaskOutcome(request, "Math").calculation_hint()
@@ -764,7 +764,7 @@ def test_shared_keypad_hint_includes_every_operand_but_not_for_read_only_tasks()
 
 
 async def test_named_fields_in_the_shared_app_get_a_batch_hint():
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     async def script(emit, authorize):
         return "Done"
@@ -779,7 +779,7 @@ async def test_named_fields_in_the_shared_app_get_a_batch_hint():
 
 
 def test_shared_keypad_rejects_a_wrong_next_digit_only_on_fresh_evidence():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     task = TaskOutcome("在 Math 内操作，用计算器计算 12+3+4，按等号", "Math")
     tree = FORM.replace("Form", "Math") + "1 text 12+3+\n8 button 1 | 9 button 4"
@@ -790,7 +790,7 @@ def test_shared_keypad_rejects_a_wrong_next_digit_only_on_fresh_evidence():
 
 
 def test_direct_typing_cannot_fall_back_to_the_caption_after_a_plan_refusal():
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     task = TaskOutcome("城市填 Paris，点击保存", "Form")
     task.saw(FORM + '1 城市 | 2 text field (text-input) 城市, Value: ""')
@@ -896,7 +896,7 @@ async def streamed(monkeypatch, request, desk, *replies):
     monkeypatch.setattr(sys, "platform", PLATFORM)
     pytest.importorskip("openjiuwen")
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .jiuwen_stand_ins import Connection
     from .test_live_brain import ENV, FakeWire, act
@@ -907,7 +907,7 @@ async def streamed(monkeypatch, request, desk, *replies):
             for n, reply in enumerate(replies)]
     left = [*says, *([act(90 + n, "finish", answer="已完成")] for n in range(5))]
     monkeypatch.setattr(live_brain, "wires", lambda env, shared: lambda: FakeWire(left))
-    agent = JiuwenAgent({**ENV, "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off"})
+    agent = JiuwenAgent({**ENV, "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off"})
     agent._agent = agent._build()
     monkeypatch.setattr(sys, "platform", "darwin")
     agent._agent.toolkit.connection = connection = Connection(desk.answer)

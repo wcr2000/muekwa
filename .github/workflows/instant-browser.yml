@@ -9,7 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/instant-browser.yml
-      - bridge/openskydive_bridge/**
+      - bridge/muekwa_bridge/**
       - bridge/pyproject.toml
       - bridge/tests/jiuwen_stand_ins.py
       - qa/live/anthropic_proxy.py
@@ -57,13 +57,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  OPENSKYDIVE_TEST_NAMED: ${{ inputs.named }}
+  MUEKWA_TEST_NAMED: ${{ inputs.named }}
   PYTHONUTF8: "1"
 
 jobs:
   linux:
     env:
-      OPENSKYDIVE_TEST_BROWSER: ${{ inputs.brave && 'brave' || 'chrome' }}
+      MUEKWA_TEST_BROWSER: ${{ inputs.brave && 'brave' || 'chrome' }}
     if: github.event_name != 'pull_request' && !inputs.layouts && !inputs.edge && !inputs.candidate
     strategy:
       fail-fast: false
@@ -105,7 +105,7 @@ jobs:
 
   windows:
     env:
-      OPENSKYDIVE_TEST_BROWSER: ${{ inputs.edge && 'edge' || 'chrome' }}
+      MUEKWA_TEST_BROWSER: ${{ inputs.edge && 'edge' || 'chrome' }}
     if: github.event_name != 'pull_request' && !inputs.layouts && (!inputs.brave || inputs.edge)
     runs-on: windows-latest
     timeout-minutes: 25

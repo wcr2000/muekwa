@@ -11,8 +11,8 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from PIL import Image
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.window_frames import RULERS
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.window_frames import RULERS
 
 RERECORD = "大模型看到的内容变了，需要用真模型重录"
 BLANK = "a screenshot is blank, every pixel in it has the same colour"

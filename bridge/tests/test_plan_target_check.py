@@ -12,8 +12,8 @@ import re
 
 import pytest
 
-from openskydive_bridge.messages import says
-from openskydive_bridge.plan_runner import RENUMBERED, Outcome, PlanRun, Reply
+from muekwa_bridge.messages import says
+from muekwa_bridge.plan_runner import RENUMBERED, Outcome, PlanRun, Reply
 
 from .driver_delivery import element_reply
 from .test_plan_runner import Calculator, Watch, instant, plan, press
@@ -248,7 +248,7 @@ async def test_the_element_reads_are_the_bridge_s_own_looks_not_calls_that_end_t
 async def test_toolkit_desktop_looks_through_may_look_and_hands_the_tree_to_the_labels():
     from types import SimpleNamespace
 
-    from openskydive_bridge.jiuwen_agent import ToolkitDesktop
+    from muekwa_bridge.jiuwen_agent import ToolkitDesktop
 
     tree = "Element 5:\nTree: full\n5 button Enviar\n"
     asked, looked, seen = [], [], []
@@ -706,13 +706,13 @@ async def test_a_press_that_may_have_landed_on_something_risky_pauses_the_task_w
     """The agent asks the run's Authorizer to pause, through the arbiter and its "paused" event; Resume lets it go."""
     from types import SimpleNamespace
 
-    from openskydive_bridge.arbiter import Arbiter, resume_button
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.arbiter import Arbiter, resume_button
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
 
     events, changes = [], []
     confirmations = Confirmations()
@@ -834,7 +834,7 @@ async def test_a_press_whose_answer_never_came_is_looked_at_too():
 async def test_a_failed_check_stays_a_failed_check_when_its_press_is_found_changed():
     """The step's check failed and its element was renamed as it was pressed: both are said, and the record keeps
     the failed check, which the next plan's guard against repeating that input goes by (PlanState.ran)."""
-    from openskydive_bridge.plan_runner import PlanState
+    from muekwa_bridge.plan_runner import PlanState
 
     desktop, state = Changing("at_click", FOXTROT), PlanState()
     quick = {"tree_text": 0.05, "screen_change": 0.05, "none": 0}

@@ -1,5 +1,5 @@
-from openskydive_bridge.mapping import MAX_TITLE, EventMapper
-from openskydive_bridge.protocol import Event
+from muekwa_bridge.mapping import MAX_TITLE, EventMapper
+from muekwa_bridge.protocol import Event
 
 
 def mapper():

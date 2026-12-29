@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.failure import is_context_full, is_payload_too_large, reason_for
+from muekwa_bridge.failure import is_context_full, is_payload_too_large, reason_for
 
 CREDITS = (
     "Error code: 402 - This request requires more credits, or fewer max_tokens. You requested up to 65536 "

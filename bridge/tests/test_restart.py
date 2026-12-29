@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.restart import (APPS_NOTE, LIST_APPS, LISTING_CAP, NO_UNIQUE_MATCH_NOTE, NOT_FOUND_NOTE,
+from muekwa_bridge.restart import (APPS_NOTE, LIST_APPS, LISTING_CAP, NO_UNIQUE_MATCH_NOTE, NOT_FOUND_NOTE,
                                         NOT_LISTED_NOTE, OLD_NUMBER_NOTE, OPENING_LIST, RESTART_NOTE, Refresher, apps_note, with_apps)
-from openskydive_bridge.runs_commands import Apps, CommandInput, Kind
+from muekwa_bridge.runs_commands import Apps, CommandInput, Kind
 
 
 @pytest.fixture(autouse=True)
 def no_installed_apps(monkeypatch):
     """On Windows the names told include this computer's own apps: here none, so each test knows what is told."""
-    monkeypatch.setattr("openskydive_bridge.start_menu.names", lambda timeout_s: [])
+    monkeypatch.setattr("muekwa_bridge.start_menu.names", lambda timeout_s: [])
 
 
 STALE = "ComputerUseError: inspect [native request]: target process exited or changed"
@@ -111,7 +111,7 @@ async def test_no_run_s_authorizer_lists_nothing():
 
 
 async def test_a_listing_that_hangs_gives_up_after_its_own_timeout(monkeypatch):
-    import openskydive_bridge.restart as restart
+    import muekwa_bridge.restart as restart
 
     monkeypatch.setattr(restart, "LIST_TIMEOUT", 0.05)
     driver, marks = Driver(hangs=True), []
@@ -124,7 +124,7 @@ async def test_a_listing_that_times_out_is_not_cancelled_as_the_driver_resets_af
     the model's variables and numbers the apps anew; a slow listing is left to finish instead."""
     import asyncio
 
-    import openskydive_bridge.restart as restart
+    import muekwa_bridge.restart as restart
 
     monkeypatch.setattr(restart, "LIST_TIMEOUT", 0.02)
     finished, cancelled = [], []
@@ -158,7 +158,7 @@ async def test_other_tools_pass_through():
 async def test_the_default_agent_s_toolkit_gets_the_same_refresh():
     """The default path's computer_use goes through its toolkit's call too (computer_use_agent's
     ComputerUseAgent keeps the toolkit as .toolkit)."""
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     driver = Driver()
     toolkit = SimpleNamespace(call=driver.call, connection=SimpleNamespace(call=driver.connection_call))
@@ -195,7 +195,7 @@ async def test_a_failed_or_empty_listing_gives_the_model_nothing():
 
 
 async def test_a_listing_that_hangs_gives_the_model_nothing(monkeypatch):
-    import openskydive_bridge.restart as restart
+    import muekwa_bridge.restart as restart
 
     monkeypatch.setattr(restart, "LIST_TIMEOUT", 0.05)
     assert await refresher(Driver(stale=False, hangs=True)).opening() is None
@@ -230,7 +230,7 @@ def test_the_opening_list_gives_each_app_s_other_names():
 def test_the_opening_list_is_a_plain_read_in_every_mode():
     """Review 12-22: ``getattr`` in it made code_loop take it for a step that may send input, so the gate refused
     the listing in the modes that ask before every step."""
-    from openskydive_bridge.code_loop import may_send_input
+    from muekwa_bridge.code_loop import may_send_input
 
     assert not may_send_input(OPENING_LIST)
 
@@ -250,8 +250,8 @@ def test_the_opening_list_puts_apps_with_windows_first_so_a_cut_list_keeps_them(
 
 @pytest.mark.parametrize("code", [LIST_APPS, OPENING_LIST])
 def test_the_gate_lets_the_opening_listing_run_as_the_plain_one_and_private_mode_refuses_both(code):
-    from openskydive_bridge.gate import Decision, Gate, OutOfScope
-    from openskydive_bridge.scope import EveryApp, OneApp
+    from muekwa_bridge.gate import Decision, Gate, OutOfScope
+    from muekwa_bridge.scope import EveryApp, OneApp
 
     assert Gate("act", EveryApp()).check("", code) is Decision.ALLOW
     assert isinstance(Gate("act", OneApp("Calculator")).check("", code), OutOfScope)
@@ -270,7 +270,7 @@ def test_the_listing_goes_before_the_request_so_the_language_rule_stays_right_be
 
 
 async def test_the_default_agent_sends_the_listing_with_the_request():
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     sent = []
 
@@ -300,7 +300,7 @@ async def test_a_pause_during_the_task_s_listing_is_heard():
     it runs with the pause-or-stop watch already on, as the task's calls do."""
     import asyncio
 
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     order = []
 
@@ -325,7 +325,7 @@ async def test_a_pause_during_the_task_s_listing_is_heard():
         return None
 
     authorize.may_look = may_look
-    import openskydive_bridge.real_agent as real_agent
+    import muekwa_bridge.real_agent as real_agent
     watched = []
     original = real_agent.reset_when_held
 
@@ -367,9 +367,9 @@ def test_only_the_listing_s_app_lines_go_with_the_request():
 def test_a_live_brain_is_given_no_listing_or_first_look(brain):
     """The live brains make their own first reads (live_brain.py): the bridge lists nothing for them, reads nothing
     and opens nothing."""
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
-    assert not JiuwenAgent({"OPENSKYDIVE_BRAIN": brain})._gives_apps()
+    assert not JiuwenAgent({"MUEKWA_BRAIN": brain})._gives_apps()
 
 
 NOT_FOUND = ("ComputerUseError: [application]: application not found: Photo Studio",
@@ -479,7 +479,7 @@ async def test_names_without_the_closed_apps_say_that_these_are_left_out():
     """(error retries 12-24) An open app has no identity, so no closed app is listed; the model took the list for all
     the apps there are and told the user that there is no calculator. Linux lists them with a warning instead
     (test_on_linux_closed_apps_are_told_also_when_an_open_app_has_no_identity)."""
-    from openskydive_bridge.restart import _names_code
+    from muekwa_bridge.restart import _names_code
 
     app = SimpleNamespace(display_name="gedit", aliases=(), is_running=True, visible_window_count=1, identifier=None)
     closed = SimpleNamespace(display_name="Calculator", aliases=(), is_running=False, visible_window_count=0, identifier="c")
@@ -498,15 +498,15 @@ async def test_names_with_the_closed_apps_do_not_say_that_these_are_left_out():
 
 @pytest.mark.parametrize("platform, listed", (("darwin", True), ("linux", True), ("win32", False)))
 def test_the_model_is_sent_to_list_apps_only_where_it_lists_closed_apps(platform, listed):
-    from openskydive_bridge.restart import closed_not_listed_note
+    from muekwa_bridge.restart import closed_not_listed_note
 
     assert ("print(computer.list_apps()) shows them" in closed_not_listed_note(platform)) is listed
 
 
 async def _told(monkeypatch, platform, installed, listing="'Notepad' 1 window(s)", looks=None, marks=None, error=NOT_FOUND[1]):
-    monkeypatch.setattr("openskydive_bridge.restart.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.restart.sys.platform", platform)
     asked = []
-    monkeypatch.setattr("openskydive_bridge.start_menu.names", lambda timeout_s: asked.append(timeout_s) or installed)
+    monkeypatch.setattr("muekwa_bridge.start_menu.names", lambda timeout_s: asked.append(timeout_s) or installed)
     out = await refresher(Named(error, listing), looks, marks).call("computer_use", {"title": "x", "code": "x"})
     return out.data["content"], asked
 
@@ -574,8 +574,8 @@ async def test_a_read_of_the_installed_apps_that_breaks_leaves_the_error_as_it_w
     def broken(timeout_s):
         raise RuntimeError("can't start new thread: 'Microsoft Edge'")
 
-    monkeypatch.setattr("openskydive_bridge.restart.sys.platform", "win32")
-    monkeypatch.setattr("openskydive_bridge.start_menu.names", broken)
+    monkeypatch.setattr("muekwa_bridge.restart.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.start_menu.names", broken)
     out = await refresher(Named(NOT_FOUND[1], "'Notepad' 1 window(s)"), marks=marks).call("computer_use", {"title": "x", "code": "x"})
     assert NOT_FOUND[1] in out.data["content"] and LEFT_OUT in out.data["content"]
     assert "Edge" not in out.data["content"] + repr(marks)
@@ -598,7 +598,7 @@ async def test_installed_apps_are_told_also_when_no_window_is_open(monkeypatch):
 
 
 async def test_a_long_list_of_installed_apps_says_how_many_are_not_shown(monkeypatch):
-    from openskydive_bridge.restart import INSTALLED_CAP
+    from muekwa_bridge.restart import INSTALLED_CAP
 
     names = [f"Application number {n}" for n in range(1000)]
     text, _ = await _told(monkeypatch, "win32", names)
@@ -625,7 +625,7 @@ async def test_a_pause_or_private_mode_after_the_look_keeps_the_installed_apps_b
 
 
 async def test_on_linux_closed_apps_are_told_also_when_an_open_app_has_no_identity(monkeypatch):
-    from openskydive_bridge.restart import _names_code
+    from muekwa_bridge.restart import _names_code
 
     app = SimpleNamespace(display_name="gedit", aliases=(), is_running=True, visible_window_count=1, identifier=None)
     closed = SimpleNamespace(display_name="Calculator", aliases=("gnome-calculator",), is_running=False,
@@ -634,7 +634,7 @@ async def test_on_linux_closed_apps_are_told_also_when_an_open_app_has_no_identi
     printed = []
     exec(_names_code("linux"), {"computer": SimpleNamespace(list_apps=lambda: [app, closed, same]),
                                 "print": lambda *said: printed.append(" ".join(map(str, said)))})
-    monkeypatch.setattr("openskydive_bridge.restart.sys.platform", "linux")
+    monkeypatch.setattr("muekwa_bridge.restart.sys.platform", "linux")
     out = await refresher(Named(NO_MATCH, "\n".join(printed))).call("computer_use", {"title": "x", "code": "x"})
     text = out.data["content"]
     assert "'gedit' 1 window(s)" in text and "'Calculator' 0 window(s), also 'gnome-calculator'" in text
@@ -645,9 +645,9 @@ async def test_on_linux_closed_apps_are_told_also_when_an_open_app_has_no_identi
 @pytest.mark.parametrize("platform", ("darwin", "linux", "win32"))
 def test_the_names_are_listed_without_asking_the_driver_for_a_closed_app(monkeypatch, platform):
     """Patch 0011 refuses an empty name, and the model was then told no name at all on Linux."""
-    from openskydive_bridge.restart import _names_code
+    from muekwa_bridge.restart import _names_code
 
-    monkeypatch.setattr("openskydive_bridge.open_first.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.open_first.sys.platform", platform)
     app = SimpleNamespace(display_name="gedit", aliases=(), is_running=True, visible_window_count=1, identifier="g")
     closed = SimpleNamespace(display_name="Calculator", aliases=(), is_running=False, visible_window_count=0, identifier="c")
     printed = []
@@ -673,7 +673,7 @@ async def test_a_name_that_is_a_sentence_is_not_given_with_the_error():
 def test_list_windows_is_offered_only_where_the_driver_has_it(platform, offered):
     """On Linux and Windows computer.list_windows is refused ("this backend does not provide a metadata-only visible
     window catalogue"): a note that asks for it there costs the model one more failed call."""
-    from openskydive_bridge.restart import no_unique_match_note
+    from muekwa_bridge.restart import no_unique_match_note
 
     assert ("list_windows" in no_unique_match_note(platform)) is offered
 
@@ -704,7 +704,7 @@ Image 3.1'''
 
 
 async def looked(monkeypatch, text, platform="win32", name="computer_use"):
-    monkeypatch.setattr("openskydive_bridge.restart.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.restart.sys.platform", platform)
     driver = Answers(output(True, text))
     out = await refresher(driver).call(name, {"title": "Look", "code": "print(computer.read())"})
     assert (driver.calls, driver.listed) == (1, 0)  # nothing more is read or run

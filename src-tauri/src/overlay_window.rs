@@ -19,7 +19,7 @@ pub fn show(win: &Window) -> tauri::Result<()> {
         win.run_on_main_thread(move || {
             let _held = NoActivation::hold();
             if let Err(error) = shown.show() {
-                eprintln!("openSkydive: could not show {}: {error}", shown.label());
+                eprintln!("MueKwa: could not show {}: {error}", shown.label());
             }
         })
     }
@@ -83,12 +83,12 @@ fn pass_every_click(win: &Window) {
             use gtk::prelude::WidgetExt;
             match again.gtk_window().ok().and_then(|gtk| gtk.window()) {
                 Some(window) => window.input_shape_combine_region(&gtk::cairo::Region::create(), 0, 0),
-                None => eprintln!("openSkydive: {} has no X window to give an empty input shape", again.label()),
+                None => eprintln!("MueKwa: {} has no X window to give an empty input shape", again.label()),
             }
         });
     });
     if let Err(error) = queued {
-        eprintln!("openSkydive: could not give {} an empty input shape: {error}", win.label());
+        eprintln!("MueKwa: could not give {} an empty input shape: {error}", win.label());
     }
 }
 
@@ -124,7 +124,7 @@ impl NoActivation {
         // SAFETY: the hook is for this thread alone, `refuse` lives as long as the program, and `drop` takes it off.
         let hook = unsafe { SetWindowsHookExW(WH_CBT, Some(refuse), std::ptr::null_mut(), GetCurrentThreadId()) };
         if hook.is_null() {
-            eprintln!("openSkydive: a window that shows now may take the keyboard: {}", std::io::Error::last_os_error());
+            eprintln!("MueKwa: a window that shows now may take the keyboard: {}", std::io::Error::last_os_error());
         }
         Self(hook)
     }
@@ -171,7 +171,7 @@ mod tests {
 
     /// Runs `test` on a thread of its own, whose windows are on a desktop that is never shown.
     fn unseen(name: &str, test: impl FnOnce(&App<Wry>) + Send + 'static) {
-        let name: Vec<u16> = format!("openSkydive-test-{}-{name}\0", std::process::id()).encode_utf16().collect();
+        let name: Vec<u16> = format!("MueKwa-test-{}-{name}\0", std::process::id()).encode_utf16().collect();
         let run = move || {
             // SAFETY: the name ends in 0, the other pointers may be null, and this thread has no window yet.
             let desktop = unsafe { CreateDesktopW(name.as_ptr(), std::ptr::null(), std::ptr::null(), 0, GENERIC_ALL, std::ptr::null()) };

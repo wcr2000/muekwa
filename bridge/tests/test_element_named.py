@@ -2,10 +2,10 @@
 
 import pytest
 
-from openskydive_bridge.authorizer import MENU_CLOSES
-from openskydive_bridge.element_labels import ElementLabels
-from openskydive_bridge.gate import needs_confirmation
-from openskydive_bridge.task_outcome import TaskOutcome
+from muekwa_bridge.authorizer import MENU_CLOSES
+from muekwa_bridge.element_labels import ElementLabels
+from muekwa_bridge.gate import needs_confirmation
+from muekwa_bridge.task_outcome import TaskOutcome
 
 from .test_always_ask import authorizer_for
 from .test_session import Overlay, Scripted

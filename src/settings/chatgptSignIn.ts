@@ -6,7 +6,7 @@ import { el, setText } from "../ui/dom";
 /** Mirrors `Status` in src-tauri/src/chatgpt.rs. */
 export interface PlanStatus {
   signedIn: boolean;
-  /** Whether openSkydive may use the plan; null when OpenAI has not said. */
+  /** Whether MueKwa may use the plan; null when OpenAI has not said. */
   plan: boolean | null;
   email: string | null;
   /** Whether somebody has signed in here before. */

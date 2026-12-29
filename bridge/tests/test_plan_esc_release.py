@@ -13,8 +13,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
-from openskydive_bridge.plan_runner import HELD, PlanRun, _Stop
+from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
+from muekwa_bridge.plan_runner import HELD, PlanRun, _Stop
 
 from .driver_delivery import element_read, element_reply
 from .driver_fixtures import calculator

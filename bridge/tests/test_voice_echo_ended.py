@@ -3,8 +3,8 @@ app's echo of a request. An earlier reply that ended long ago is not compared, e
 What allows a step or goes on is still compared with it: the end is an estimate, and an echo may be later."""
 import pytest
 
-from openskydive_bridge.live_voice import ECHO_TAIL_S
-from openskydive_bridge.voice_overlap import Overlap
+from muekwa_bridge.live_voice import ECHO_TAIL_S
+from muekwa_bridge.voice_overlap import Overlap
 
 from .test_live_voice import App, LiveEvent
 from .test_voice_echo_by_content import said

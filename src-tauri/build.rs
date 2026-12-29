@@ -1,7 +1,7 @@
 use std::{env, fs, path::Path};
 
 /// The core's sentences are among the pages' texts; it also says some of the bridge's.
-const ENGLISH: [&str; 2] = ["../src/i18n/en.json", "../bridge/openskydive_bridge/messages.json"];
+const ENGLISH: [&str; 2] = ["../src/i18n/en.json", "../bridge/muekwa_bridge/messages.json"];
 
 fn main() {
     // include_image! embeds these at compile time without telling cargo to watch them.

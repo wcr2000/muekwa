@@ -73,7 +73,7 @@ def git_state() -> dict:
 
 
 def driver_version() -> str | None:
-    folder = Path.home() / ".openskydive" / "computer-use"
+    folder = Path.home() / ".muekwa" / "computer-use"
     found = subprocess.run(["git", "-C", str(folder), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     return found.stdout.strip() or None
 
@@ -288,7 +288,7 @@ async def real_driver():
 
 def front_app() -> str | None:
     """The app in front by its program's name, as the bridge reads it (``foreground.front_reader``: macOS, Windows)."""
-    from openskydive_bridge.foreground import front_reader
+    from muekwa_bridge.foreground import front_reader
 
     read = front_reader()
     pid = read() if read is not None else None

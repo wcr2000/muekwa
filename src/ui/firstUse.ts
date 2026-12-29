@@ -1,6 +1,6 @@
 import { isDemoActive, type OverlayState } from "../core/overlayState";
 
-const KEY = "openskydive.taskDone";
+const KEY = "muekwa.taskDone";
 
 /** Whether no task of the person's was ever done here: the panel then shows examples and tips. */
 export class FirstUse {

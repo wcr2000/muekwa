@@ -1,0 +1,28 @@
+"""Which agent the bridge runs: the jiuwen agent (the default) or the classic one (``MUEKWA_AGENT=classic``).
+
+Apart from ``jiuwen_agent``, which needs openJiuwen, so that ``local_status`` (the doctor, Settings) can tell it
+on a runtime that does not import.
+"""
+
+from .messages import Message
+
+AGENT_VARIABLE = "MUEKWA_AGENT"
+BRAIN_VARIABLE = "MUEKWA_BRAIN"  # a realtime model as the agent's model (live_brain.BRAINS)
+CHOICE = "jiuwen"
+# The agent that was the default until the jiuwen agent became it (real_agent.RealAgent).
+CLASSIC = "classic"
+DEFAULT_CHOICES = ("", "default", CHOICE)
+
+
+def chosen(env) -> bool:
+    """Whether the bridge runs the jiuwen agent, the default, rather than the classic one (``MUEKWA_AGENT=classic``).
+
+    Any other value is refused, not taken for the default: a misspelt choice would otherwise run the
+    agent the user did not pick without a word (PR #6 coverage review).
+    """
+    value = (env.get(AGENT_VARIABLE) or "").strip().lower()
+    if value in DEFAULT_CHOICES:
+        return True
+    if value == CLASSIC:
+        return False
+    raise ValueError(Message("failed.unknownAgent", variable=AGENT_VARIABLE, value=repr(value), classic=repr(CLASSIC), standard=repr(CHOICE)))

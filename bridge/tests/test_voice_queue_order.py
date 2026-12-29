@@ -1,7 +1,7 @@
 """Requests said while a task runs start one after another, in the order said, each when the task before it ended by itself."""
 import asyncio
 
-from openskydive_bridge.live_voice import NOT_STARTED
+from muekwa_bridge.live_voice import NOT_STARTED
 
 from .test_live_voice import App, LiveEvent, ear
 

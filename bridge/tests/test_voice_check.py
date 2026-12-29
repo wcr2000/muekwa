@@ -8,7 +8,7 @@ import websockets
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from openskydive_bridge import live_openai_realtime, live_qwen, realtime_backend, voice_check
+from muekwa_bridge import live_openai_realtime, live_qwen, realtime_backend, voice_check
 
 SECRET = "account 1234 of someone@example.com"
 ENV = {"DASHSCOPE_API_KEY": "sk-test", "OPENAI_API_KEY": "sk-test", "DASHSCOPE_REGION": "cn-beijing", "DASHSCOPE_WORKSPACE_ID": "llm-abc1"}
@@ -143,7 +143,7 @@ async def test_the_check_of_gemini_goes_to_the_address_that_is_set(monkeypatch):
     async with websockets.serve(serve, "127.0.0.1", 0) as server:
         monkeypatch.setattr(websockets, "connect", here)
         url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}/live"
-        assert await voice_check.problem("gemini", {"GEMINI_API_KEY": "k", "OPENSKYDIVE_GEMINI_URL": url}) is None
+        assert await voice_check.problem("gemini", {"GEMINI_API_KEY": "k", "MUEKWA_GEMINI_URL": url}) is None
     assert reached == [("k", ["setup"])]
 
 
@@ -152,6 +152,6 @@ async def test_the_check_of_gemini_goes_to_the_address_that_is_set(monkeypatch):
                                  "wss://someone:secret@example.com/live"])
 async def test_an_address_that_is_not_allowed_gets_no_key_and_its_variable_is_named(monkeypatch, url):
     monkeypatch.setattr(websockets, "connect", lambda *a, **k: pytest.fail("a connection was opened"))
-    said = await voice_check.problem("gemini", {"GEMINI_API_KEY": "k", "OPENSKYDIVE_GEMINI_URL": url})
-    assert said.startswith("OPENSKYDIVE_GEMINI_URL must be a wss:// address") and "network" not in said
+    said = await voice_check.problem("gemini", {"GEMINI_API_KEY": "k", "MUEKWA_GEMINI_URL": url})
+    assert said.startswith("MUEKWA_GEMINI_URL must be a wss:// address") and "network" not in said
     assert "example.com" not in said and "secret" not in said

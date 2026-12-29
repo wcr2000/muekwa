@@ -3,8 +3,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
-from openskydive_bridge.commands import answers
-from openskydive_bridge.instant import answer
+from muekwa_bridge.commands import answers
+from muekwa_bridge.instant import answer
 from tests.test_local_answers import Told
 
 

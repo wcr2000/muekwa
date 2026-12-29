@@ -8,10 +8,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.app_selector import literal, selector
-from openskydive_bridge.plan_runner import Reply, refusal_kind
-from openskydive_bridge.plan_steps import app_handle, none_on_screen, read_plan
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.app_selector import literal, selector
+from muekwa_bridge.plan_runner import Reply, refusal_kind
+from muekwa_bridge.plan_steps import app_handle, none_on_screen, read_plan
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .test_plan_runner import Calculator, plan, press, runner
 
@@ -69,7 +69,7 @@ async def test_a_name_two_running_apps_answer_to_runs_nothing_and_lists_them_for
                                             ("linux", "print(computer.list_apps())"), ("win32", "print(computer.list_apps())")))
 async def test_where_the_windows_may_not_be_listed_the_note_says_how_to_choose(monkeypatch, platform, call):
     """Only the macOS driver has list_windows."""
-    monkeypatch.setattr("openskydive_bridge.app_selector.sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr("muekwa_bridge.app_selector.sys", SimpleNamespace(platform=platform))
     desktop = TwoCalculators()
     desktop.listing = Reply(False, "Not run: Private mode shares only Calculator")
     outcome = await runner(desktop)(plan(press(9, "7", "7")))
@@ -92,7 +92,7 @@ def test_a_listing_with_anything_but_window_rows_is_not_taken_as_certain():
 
 
 def test_the_prompt_says_an_app_id_holds_only_in_its_task():
-    from openskydive_bridge.plan_steps import PROMPT_SECTION
+    from muekwa_bridge.plan_steps import PROMPT_SECTION
 
     assert "in a new task, or after the driver was reset, list the windows again" in " ".join(PROMPT_SECTION.split())
 
@@ -122,7 +122,7 @@ def test_only_a_short_run_of_ascii_digits_is_an_app_id_and_nothing_raises(text):
 
 
 def test_a_long_window_title_is_cut_inside_its_quotes():
-    from openskydive_bridge.app_selector import ambiguity_note, candidates
+    from muekwa_bridge.app_selector import ambiguity_note, candidates
 
     rows = candidates("app=7 window=107 '" + "a" * 200 + "' (background app)")
     note = ambiguity_note("Calculator", rows)

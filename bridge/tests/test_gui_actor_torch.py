@@ -17,7 +17,7 @@ needs_torch = pytest.mark.skipif(importlib.util.find_spec("torch") is None,
 
 
 def test_the_precision_argument_follows_the_transformers_version():
-    from openskydive_bridge.gui_actor_torch import precision
+    from muekwa_bridge.gui_actor_torch import precision
 
     assert precision("4.52.4", "bf16") == {"torch_dtype": "bf16"}
     assert precision("4.55.9", "bf16") == {"torch_dtype": "bf16"}
@@ -26,7 +26,7 @@ def test_the_precision_argument_follows_the_transformers_version():
 
 
 def test_the_rope_index_gets_its_arguments_by_name_and_the_token_types_when_given():
-    from openskydive_bridge.gui_actor_torch import rope_arguments
+    from muekwa_bridge.gui_actor_torch import rope_arguments
 
     old = {"input_ids": 1, "image_grid_thw": 2, "attention_mask": 3, "pixel_values": 4}
     assert rope_arguments(old) == {"input_ids": 1, "image_grid_thw": 2, "attention_mask": 3}
@@ -38,7 +38,7 @@ def test_image_features_come_as_a_tuple_in_4x_and_inside_an_output_in_5x():
     import torch
     from types import SimpleNamespace
 
-    from openskydive_bridge.gui_actor_torch import image_features
+    from muekwa_bridge.gui_actor_torch import image_features
 
     parts = (torch.ones(4, 8), torch.zeros(2, 8))
     assert image_features(parts, torch).shape == (6, 8)
@@ -64,7 +64,7 @@ def test_the_pointer_head_computes_what_gui_actors_own_head_does():
     import torch
     from torch import nn
 
-    from openskydive_bridge.gui_actor_torch import PointerHead
+    from muekwa_bridge.gui_actor_torch import PointerHead
 
     width, generator = 32, torch.Generator().manual_seed(1)
     weights = head_weights(torch, width, generator)
@@ -119,7 +119,7 @@ def encoded_input(torch, rows=2, columns=3, with_types=True):
 
 
 def tiny_actor(torch):
-    from openskydive_bridge.gui_actor_torch import GuiActorTorch, PointerHead
+    from muekwa_bridge.gui_actor_torch import GuiActorTorch, PointerHead
 
     actor = GuiActorTorch.__new__(GuiActorTorch)  # its loading needs the real files; the pass is what runs here
     actor.torch, actor.model = torch, tiny_model(torch)

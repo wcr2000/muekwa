@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from openskydive_bridge.frame_source import Refused, open_source
-from openskydive_bridge.watch_click import WatchAndClick
+from muekwa_bridge.frame_source import Refused, open_source
+from muekwa_bridge.watch_click import WatchAndClick
 
 from . import test_watch_area as area
 from . import test_watch_click as control

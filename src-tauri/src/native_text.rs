@@ -98,14 +98,14 @@ mod tests {
     #[test]
     fn a_text_a_language_has_not_is_in_english() {
         let words = over_english(r#"{"native":{"menu":{"quit":"Beenden"}}}"#);
-        assert_eq!((words.menu.quit.as_str(), words.menu.open.as_str()), ("Beenden", "Open openSkydive"));
-        assert_eq!(over_english("{}").windows.welcome, "Welcome to openSkydive");
+        assert_eq!((words.menu.quit.as_str(), words.menu.open.as_str()), ("Beenden", "Open MueKwa"));
+        assert_eq!(over_english("{}").windows.welcome, "Welcome to MueKwa");
     }
 
     #[test]
     fn each_language_reads_its_own_file() {
-        assert_eq!(native_text(UiLanguage::English).menu.quit, "Quit openSkydive");
-        assert_eq!(native_text(UiLanguage::SimplifiedChinese).menu.quit, "退出 openSkydive");
+        assert_eq!(native_text(UiLanguage::English).menu.quit, "Quit MueKwa");
+        assert_eq!(native_text(UiLanguage::SimplifiedChinese).menu.quit, "退出 MueKwa");
     }
 
     #[test]

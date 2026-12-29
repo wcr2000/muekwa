@@ -178,7 +178,7 @@ def _numbers(runs: Sequence[Run]) -> str:
 
 
 def default_model(python: Path) -> str:
-    asked = subprocess.run([str(python), "-c", "from openskydive_bridge.model_config import DEFAULT_MODEL; print(DEFAULT_MODEL)"],
+    asked = subprocess.run([str(python), "-c", "from muekwa_bridge.model_config import DEFAULT_MODEL; print(DEFAULT_MODEL)"],
                            capture_output=True, text=True, check=True)
     return asked.stdout.strip()
 

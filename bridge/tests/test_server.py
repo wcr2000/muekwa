@@ -11,13 +11,13 @@ from contextlib import suppress
 
 import pytest
 
-from openskydive_bridge.code_loop import RESET_WAIT
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.jiuwen_agent import ABORT_WAIT
-from openskydive_bridge.server import LET_GO_SECONDS, end_within, let_go_within, serve
-from openskydive_bridge.protocol import parse_command
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge.code_loop import RESET_WAIT
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.jiuwen_agent import ABORT_WAIT
+from muekwa_bridge.server import LET_GO_SECONDS, end_within, let_go_within, serve
+from muekwa_bridge.protocol import parse_command
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 START = '{"dir":"command","type":"start","task":"t1","text":"Export this report as a PDF","mode":"act"}\n'
 EOF_LINE = ""
@@ -183,7 +183,7 @@ async def test_a_request_that_waits_for_a_run_to_end_does_not_begin_once_the_app
 # worker on this Python. All three end by themselves after 20 s. Then it leaves, as end_within does.
 LEAVES = """
 import subprocess, sys
-from openskydive_bridge import server
+from muekwa_bridge import server
 server.ORPHAN_SECONDS = 1
 driver = 'sleep 20 & echo $!; "$0" -c "import time; time.sleep(20)" $1 & echo $!; wait'
 deaf = subprocess.Popen(["/bin/sh", "-c", driver, *(sys.argv[1:] or [sys.executable])], stdin=subprocess.PIPE,
@@ -217,7 +217,7 @@ def test_the_worker_of_a_driver_in_another_python_ends_with_the_bridge_too(tmp_p
         venv.create(tmp_path / "driver", with_pip=False)
         python, argument = str(tmp_path / "driver/bin/python"), ""
     asked = """
-from openskydive_bridge import driver_patches
+from muekwa_bridge import driver_patches
 driver_patches.REQUIRED = {}
 driver_patches._asked(sys.argv[1])
 """
@@ -243,7 +243,7 @@ def _leaves(locale, program, *driver):
 
 
 def test_the_bridge_leaves_also_when_it_cannot_look_for_what_it_started():
-    program = "import os; from openskydive_bridge import server; os.environ['PATH'] = ''; server.leave(1)"
+    program = "import os; from muekwa_bridge import server; os.environ['PATH'] = ''; server.leave(1)"
     assert subprocess.run([sys.executable, "-c", program], capture_output=True, timeout=15).returncode == 1
 
 

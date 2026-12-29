@@ -42,14 +42,14 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "bridge"))
 sys.path.insert(0, str(HERE))
 
-from openskydive_bridge.arbiter import BUTTON_PRIORITY, VOICE_SOFT, Action, Signal, voice_soft_hold  # noqa: E402
-from openskydive_bridge.live_port import LiveEvent  # noqa: E402
-from openskydive_bridge.live_voice import LiveVoice, VoiceHands  # noqa: E402
-from openskydive_bridge.authorizer import agreed_click  # noqa: E402
-from openskydive_bridge.locate_model import Located  # noqa: E402
-from openskydive_bridge.run_log import RunLog  # noqa: E402
-from openskydive_bridge.watch_area import area_preview, model_view  # noqa: E402
-from openskydive_bridge.watch_click import WatchAndClick  # noqa: E402
+from muekwa_bridge.arbiter import BUTTON_PRIORITY, VOICE_SOFT, Action, Signal, voice_soft_hold  # noqa: E402
+from muekwa_bridge.live_port import LiveEvent  # noqa: E402
+from muekwa_bridge.live_voice import LiveVoice, VoiceHands  # noqa: E402
+from muekwa_bridge.authorizer import agreed_click  # noqa: E402
+from muekwa_bridge.locate_model import Located  # noqa: E402
+from muekwa_bridge.run_log import RunLog  # noqa: E402
+from muekwa_bridge.watch_area import area_preview, model_view  # noqa: E402
+from muekwa_bridge.watch_click import WatchAndClick  # noqa: E402
 from tests.area_scenes import AREA, LIT, SIZE, Board, cell_box, cell_centre, render  # noqa: E402
 from tests.desk_fakes import StillDesk  # noqa: E402
 from tests.test_always_ask import authorizer_for  # noqa: E402
@@ -218,10 +218,10 @@ class Hands:
 
 
 def app_locator():
-    """The local model the app would load (OPENSKYDIVE_LOCATE and its weights), or exit saying why not."""
+    """The local model the app would load (MUEKWA_LOCATE and its weights), or exit saying why not."""
     import os
 
-    from openskydive_bridge.locate_model import Unavailable, choose
+    from muekwa_bridge.locate_model import Unavailable, choose
 
     backend = choose(os.environ)
     if isinstance(backend, Unavailable):

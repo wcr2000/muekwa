@@ -3,12 +3,12 @@
 
 import pytest
 
-from openskydive_bridge.arbiter import pause_button, resume_button, voice_pause
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import (ANSWER_ECHO_ZH, ANSWER_ONLY_EN, ANSWER_ONLY_ZH, ANSWER_OVER_VOICE_ZH, ANSWER_PAUSED_EN,
+from muekwa_bridge.arbiter import pause_button, resume_button, voice_pause
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import (ANSWER_ECHO_ZH, ANSWER_ONLY_EN, ANSWER_ONLY_ZH, ANSWER_OVER_VOICE_ZH, ANSWER_PAUSED_EN,
                                            ANSWER_PAUSED_ZH, ANSWER_SLOW_EN, ANSWER_SLOW_ZH, TOO_QUIET_ZH, UNFINISHED_ZH,
                                            VOICE_CANNOT_RESUME, _Turn)
-from openskydive_bridge.voice_decide import restates
+from muekwa_bridge.voice_decide import restates
 
 from .spoken_consent import JUST_AFTER, LATER, READ, STEP, TIMES, WHILE_READ, Asked
 

@@ -4,11 +4,11 @@ import base64
 
 import pytest
 
-from openskydive_bridge import live_voice
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.speech_detect import SpeechDetector
-from openskydive_bridge.voice_overlap import PLAYER_MAX_S, Overlap
+from muekwa_bridge import live_voice
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.speech_detect import SpeechDetector
+from muekwa_bridge.voice_overlap import PLAYER_MAX_S, Overlap
 
 from .test_live_voice import SLOW, App, FakeBackend, ear, kept_open
 from .test_local_words import FakeSpotter

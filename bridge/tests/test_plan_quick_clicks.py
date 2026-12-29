@@ -7,15 +7,15 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from openskydive_bridge import authorizer as authorizer_module
-from openskydive_bridge import driver_options
-from openskydive_bridge.authorizer import BRIDGE_ONLY_NOTE, quick_element_click
-from openskydive_bridge.code_apps import Reading
-from openskydive_bridge.gate import Gate, takes_over_input
-from openskydive_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
-from openskydive_bridge.plan_runner import PlanRun, PlanState, Reply
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.window_frames import DeliveredFrames
+from muekwa_bridge import authorizer as authorizer_module
+from muekwa_bridge import driver_options
+from muekwa_bridge.authorizer import BRIDGE_ONLY_NOTE, quick_element_click
+from muekwa_bridge.code_apps import Reading
+from muekwa_bridge.gate import Gate, takes_over_input
+from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
+from muekwa_bridge.plan_runner import PlanRun, PlanState, Reply
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.window_frames import DeliveredFrames
 
 from .test_always_ask import authorizer_for
 from .test_plan_runner import Calculator, Watch, plan, press, runner
@@ -483,7 +483,7 @@ async def test_checks_looks_and_the_models_report_never_use_an_early_picture(las
     """An early picture may show the app half-way, so nothing is judged by it and the model never gets it: each check,
     each look at a pressed button and the plan's report come from a call of their own that asks for no early picture."""
     pytest.importorskip("openjiuwen")  # CI's bridge job runs without it; its bridge-jiuwen job has it
-    from openskydive_bridge.jiuwen_tools import RunPlanTool
+    from muekwa_bridge.jiuwen_tools import RunPlanTool
 
     driver = PicturedDriver()
 
@@ -512,7 +512,7 @@ async def test_checks_looks_and_the_models_report_never_use_an_early_picture(las
 
 async def test_a_key_the_driver_refuses_after_a_quick_click_ends_the_plan_with_one_late_read(monkeypatch):
     """The new read after a refused call is for computer_use only: a plan reads the app itself, and as late as ever."""
-    from openskydive_bridge import plan_runner
+    from muekwa_bridge import plan_runner
 
     monkeypatch.setattr(plan_runner, "sys", SimpleNamespace(platform="win32"))
 

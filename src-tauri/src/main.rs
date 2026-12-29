@@ -6,7 +6,7 @@ fn main() {
     if !cfg!(debug_assertions) {
         attach_parent_console();
     }
-    openskydive_lib::run()
+    muekwa_lib::run()
 }
 
 /// GUI builds have no console. Preserve redirected pipes, in particular the MCP transport.

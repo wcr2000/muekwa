@@ -2,7 +2,7 @@
 (``one_form``), in every pair of the table."""
 import pytest
 
-from openskydive_bridge.voice_numbers import han_digits, one_form
+from muekwa_bridge.voice_numbers import han_digits, one_form
 
 VALUES = {
     "0.05": ["0.05"], "0.5": [".5", "0.5", "half"], "0.50": [".50", "0.50"],

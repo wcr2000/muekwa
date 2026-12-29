@@ -22,7 +22,7 @@ import time
 import _posixshmem
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from openskydive_bridge import screen_stream as ss  # noqa: E402
+from muekwa_bridge import screen_stream as ss  # noqa: E402
 
 PAGE = 16384
 WORD = struct.Struct("<Q")
@@ -67,7 +67,7 @@ def main():
     p.add_argument("--no-frames", action="store_true")
     # as the helper: a callback whose frame is not published (no pixels, another status) before the idle ones
     p.add_argument("--unpublished-before-idle", action="store_true")
-    # as the helper: the app in front, published each tick (--front-pid; --front-is-own flags it as openSkydive's)
+    # as the helper: the app in front, published each tick (--front-pid; --front-is-own flags it as MueKwa's)
     p.add_argument("--front-own")
     p.add_argument("--front-pid", type=int, default=4242)
     p.add_argument("--front-is-own", action="store_true")

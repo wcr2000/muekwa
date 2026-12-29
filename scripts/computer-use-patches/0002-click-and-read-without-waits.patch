@@ -1,6 +1,6 @@
 What: two options for a caller that reads the window itself, both off by default. On Windows every capture first
   waits until 500 ms after the driver's last input (Native.SettleRecentInput, then DwmFlush), and a click is followed
-  by an image read of the window. openSkydive's watch_and_click area loop paid about 0.8 s per click and 0.6-0.75 s
+  by an image read of the window. MueKwa's watch_and_click area loop paid about 0.8 s per click and 0.6-0.75 s
   per background check read for them, and the driver runs one call at a time, so clicks queued behind the reads.
   - Computer.click(..., observe="none") and App.press_key(..., observe="none"): no read after this input
     (observation_status "not_requested"). Every check before the input stays: the target's preview and window
@@ -12,14 +12,14 @@ What: two options for a caller that reads the window itself, both off by default
   - In Windows MCP workers with global input disabled, reject allow_foreground=True before a read can
     raise a window, including when that option comes from a dictionary.
 Default behaviour changed: no. Only explicit foreground preparation in a restricted Windows worker is refused.
-Systems: Python engine (all three) and the Windows C# helper. openSkydive passes click/read options on Windows
+Systems: Python engine (all three) and the Windows C# helper. MueKwa passes click/read options on Windows
   (watch_click.QUICK_CLICK, watch_area.QUICK_CHECK) and App.press_key(..., observe="none") on macOS/Windows for
   its bridge-owned Instant fast path; the Authorizer refuses observe=/settle= in model and external driver code.
 Linux driver commit: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a
 Driver commit: a42ba925ad758566959737faf4af3d5f4f3e957c (scripts/computer-use.ref).
 Upstream: issue/PR: TODO (to be offered upstream by the maintainer). The upstream version may also document both
   options in interface_adapter/mcp/instructions.py; that hunk is left out here, so that the model is not taught
-  options openSkydive refuses from its code.
+  options MueKwa refuses from its code.
 Remove when: click_code and check_code can skip the waits through upstream options, and Windows workers with
   global input disabled also reject foreground preparation on reads.
 Checked on the previous driver (8f79c0b): Windows Server 2025, A100 (12-18): the helper builds with /warnaserror+; tests/unit_tests/

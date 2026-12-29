@@ -1,5 +1,5 @@
 //! What cloud voice needs before it can be turned on: a key for the picked provider and two local speech models.
-//! The bridge's Python knows where the models go and fetches them (`openskydive_bridge.voice_models`).
+//! The bridge's Python knows where the models go and fetches them (`muekwa_bridge.voice_models`).
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -36,19 +36,19 @@ pub fn needs(source: VoiceSource) -> &'static [&'static str] {
         VoiceSource::OpenAi | VoiceSource::GptLive => &["OPENAI_API_KEY"],
         VoiceSource::OpenRouter => &["OPENROUTER_API_KEY"],
         VoiceSource::Qwen => &crate::brain::NEEDS,
-        VoiceSource::AsrChat => &["OPENSKYDIVE_LIVE_BACKEND", "OPENSKYDIVE_LIVE_CHAT_API_BASE"],
+        VoiceSource::AsrChat => &["MUEKWA_LIVE_BACKEND", "MUEKWA_LIVE_CHAT_API_BASE"],
     }
 }
 
 /// The variables a voice takes and does without: a chat server on this computer may need no key.
 fn takes(source: VoiceSource) -> &'static [&'static str] {
     match source {
-        VoiceSource::AsrChat => &["OPENSKYDIVE_LIVE_CHAT_API_KEY", "OPENSKYDIVE_LIVE_CHAT_MODEL", "OPENSKYDIVE_LIVE_CHAT_VISION"],
+        VoiceSource::AsrChat => &["MUEKWA_LIVE_CHAT_API_KEY", "MUEKWA_LIVE_CHAT_MODEL", "MUEKWA_LIVE_CHAT_VISION"],
         _ => &[],
     }
 }
 
-/// Whether the person gave openSkydive this voice's key: pasted here, or in use for tasks. One that is only in the
+/// Whether the person gave MueKwa this voice's key: pasted here, or in use for tasks. One that is only in the
 /// shell may be there for another tool.
 fn given(source: VoiceSource, settings: &Settings, vault: &dyn KeyVault) -> bool {
     let task_key = key_variable(&settings.model.provider);

@@ -1,12 +1,12 @@
 """b) The local model (GUI-Actor-2B): first-call time, time per frame, hits, and its score as a "not found" signal.
 
-Runs the backend this machine has (MLX on Apple silicon, else PyTorch; OPENSKYDIVE_LOCATE_BACKEND
+Runs the backend this machine has (MLX on Apple silicon, else PyTorch; MUEKWA_LOCATE_BACKEND
 picks one). Needs it installed in the bridge venv and the pinned files (docs/local-model.md). It
 checks both first and stops with the reason if either is missing; it never installs or downloads.
 
 Five parts:
 1. first call, in two fresh processes: loading at the first call (the default) and
-   OPENSKYDIVE_LOCATE_PRELOAD=1 with ``--gap`` seconds between building and the first call. Recorded:
+   MUEKWA_LOCATE_PRELOAD=1 with ``--gap`` seconds between building and the first call. Recorded:
    each one's first-call time (no threshold: it decides the default).
 2. grid (no desktop): ``--frames`` pictures of PR #6's 16x16 click benchmark drawn here (640 pt grid at
    2x, one lit cell, instruction "click the blue square" as in PR #6). Judged: p50 time per frame
@@ -171,9 +171,9 @@ def first_call(mode: str, gap: float) -> dict:
     """In this process: build the backend the way the agent does, then time the first locate."""
     import random as _random
 
-    from openskydive_bridge.locate_model import Unavailable, choose, preload
+    from muekwa_bridge.locate_model import Unavailable, choose, preload
 
-    env = dict(os.environ, **({"OPENSKYDIVE_LOCATE_PRELOAD": "1"} if mode == "preload" else {}))
+    env = dict(os.environ, **({"MUEKWA_LOCATE_PRELOAD": "1"} if mode == "preload" else {}))
     built = time.monotonic()
     backend = choose(env)
     if isinstance(backend, Unavailable):
@@ -190,7 +190,7 @@ def first_call(mode: str, gap: float) -> dict:
 
 def ready() -> str | None:
     """Why this machine cannot run the model now, or None."""
-    from openskydive_bridge.locate_model import Unavailable, choose
+    from muekwa_bridge.locate_model import Unavailable, choose
 
     found = choose(os.environ)
     return found.reason if isinstance(found, Unavailable) else None
@@ -213,12 +213,12 @@ async def run(args) -> dict:
                                  capture_output=True, text=True, timeout=600)
             measured["first_call"].append(json.loads(out.stdout.strip().splitlines()[-1]) if out.returncode == 0
                                           else {"mode": mode, "error": out.stderr[-500:]})
-        from openskydive_bridge.locate_model import choose
+        from muekwa_bridge.locate_model import choose
 
         backend = choose(os.environ)
         backend.load()
 
-    from openskydive_bridge.locate import MIN_SCORE
+    from muekwa_bridge.locate import MIN_SCORE
 
     times, hits, present = [], 0, []
     raw = {"grid_hit": [], "grid_miss": [], "grid_absent": [], "small_whole_hit": [], "small_whole_miss": [],
@@ -298,8 +298,8 @@ async def answers(backend, rng) -> dict:
     """
     from io import BytesIO
 
-    from openskydive_bridge.locate import Locate
-    from openskydive_bridge.window_frames import Frame
+    from muekwa_bridge.locate import Locate
+    from muekwa_bridge.window_frames import Frame
 
     class InMemory:
         def __init__(self, image):
@@ -331,8 +331,8 @@ def mlx_memory() -> dict | None:
 
 
 async def star(args, backend, rng) -> dict:
-    from openskydive_bridge.locate import Locate
-    from openskydive_bridge.pixels import decode
+    from muekwa_bridge.locate import Locate
+    from muekwa_bridge.pixels import decode
 
     title = f"OSD star {secrets.token_hex(3)}"
     times, hits, judged, reads = [], 0, 0, []
@@ -343,7 +343,7 @@ async def star(args, backend, rng) -> dict:
         frames = DryStar()
         cleanup = []
     else:
-        from openskydive_bridge.window_frames import DeliveredFrames
+        from muekwa_bridge.window_frames import DeliveredFrames
 
         connection = await common.real_driver()
         cleanup = [connection.close]
@@ -428,7 +428,7 @@ class DryModel:
     name = "dry"
 
     def locate(self, image, description):
-        from openskydive_bridge.locate_model import Located
+        from muekwa_bridge.locate_model import Located
 
         rgb = image.convert("RGB")
         if "star" in description:
@@ -468,7 +468,7 @@ class DryStar:
 
         from PIL import Image, ImageDraw
 
-        from openskydive_bridge.window_frames import RULERS, Frame
+        from muekwa_bridge.window_frames import RULERS, Frame
 
         image = Image.new("RGB", (1200 + RULERS[0], 900 + RULERS[1]), (232, 232, 232))
         image.paste((255, 255, 255), (0, 0, 1200, 900))

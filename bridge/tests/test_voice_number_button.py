@@ -5,11 +5,11 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import live_voice
-from openskydive_bridge.arbiter import pause_button
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import AS_ONE_EN, TOO_QUIET_EN, TOO_QUIET_ZH
-from openskydive_bridge.voice_numbers import ask_both, is_no, read_back
+from muekwa_bridge import live_voice
+from muekwa_bridge.arbiter import pause_button
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import AS_ONE_EN, TOO_QUIET_EN, TOO_QUIET_ZH
+from muekwa_bridge.voice_numbers import ask_both, is_no, read_back
 
 from .test_live_voice import SLOW, App, Steerable, call, ear
 from .test_live_voice_answer import FakeQwen, asking

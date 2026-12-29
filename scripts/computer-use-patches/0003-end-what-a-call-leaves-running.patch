@@ -28,7 +28,7 @@ What: a computer_use call's code can leave a thread or another program running a
     open and native cleanup pending); a process that could not be ended is logged and keeps it pending. A process
     that has exited, or is exiting, when it is ended again counts as ended, not as a failure (the job lists it
     until it is gone: OpenProcess gives ERROR_INVALID_PARAMETER, TerminateProcess ERROR_ACCESS_DENIED).
-  - leftover.REVISION (7), which openSkydive's bridge checks before it uses the driver.
+  - leftover.REVISION (7), which MueKwa's bridge checks before it uses the driver.
 Default behaviour changed: yes, only for code that leaves threads or processes running: its call is marked an
   error and the worker is reset (its Python variables are cleared). A call that leaves nothing behaves as before.
 Systems: macOS (libproc), Linux (/proc), Windows (job listing, Toolhelp parent and image map).
@@ -46,9 +46,9 @@ Tests changed: two driver test stand-ins for the native helper (a plain child ho
   tests/fixtures/mcp_worker_errors.py. The Windows job stand-ins of test_mcp_worker_failures.py list their members
   (none), as the patched job does.
 Not covered: native threads made through ctypes; the thread count, which only the worker can see (code past
-  openSkydive's check could change it); a program that leaves both the worker's process group and its
+  MueKwa's check could change it); a program that leaves both the worker's process group and its
   descendants (setsid and a double fork, open -a, launchctl, osascript asking another app); on Windows a process
-  started outside the job (WMI, schtasks, COM). openSkydive's bridge refuses code that could do any of these
+  started outside the job (WMI, schtasks, COM). MueKwa's bridge refuses code that could do any of these
   before it runs (code_check.py); this patch is the next line, not a sandbox.
 
 diff --git a/computer_use_engine/native/connection.py b/computer_use_engine/native/connection.py
@@ -137,7 +137,7 @@ index 0000000..3aac610
 +  launcher). Every other one counts, whenever it was started.
 +
 +Threads can be seen only from inside the worker, so they are counted there. Processes are listed by the session,
-+from outside the worker (``posix_strays``, ``job_strays``): code that got past openSkydive's check could change
++from outside the worker (``posix_strays``, ``job_strays``): code that got past MueKwa's check could change
 +what the worker reports, but not the process table. The worker's report says only which processes the SDK started
 +(``owned``), and the session takes that only for a process whose place fits (a direct child of the worker that
 +leads its own session, as the native helper does; macOS's ``open`` launcher).
@@ -158,7 +158,7 @@ index 0000000..3aac610
 +# default executor (asyncio.to_thread), told apart by that executor.
 +DRIVER_THREADS = frozenset({"computer-use-session"})
 +
-+# openSkydive's patch 0003, as its bridge checks for it (bridge/openskydive_bridge/driver_patches.py): raised with
++# MueKwa's patch 0003, as its bridge checks for it (bridge/muekwa_bridge/driver_patches.py): raised with
 +# each change to the patch that the bridge relies on.
 +REVISION = 7
 +

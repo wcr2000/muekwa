@@ -14,7 +14,7 @@ import installed
 sys.path.insert(0, str(installed.QA.parent / "build/nullius/app"))
 from nullius.catalogue.benchmarks.skybench import driver, native
 from nullius.standard.calls import relay
-from openskydive_bridge.model_config import DEFAULT_MODEL
+from muekwa_bridge.model_config import DEFAULT_MODEL
 from pydantic import BaseModel
 
 demo_platform = installed.demo_platform
@@ -76,7 +76,7 @@ class Result(BaseModel):
 
 def play(trial: driver.Task, app: str, home: Path, gateway: str) -> dict:
     env = installed.settings(home, relay.PLACEHOLDER_KEY)
-    env["OPENSKYDIVE_GATEWAY_URL"] = gateway
+    env["MUEKWA_GATEWAY_URL"] = gateway
     with process([app], env) as child:
         link = native.endpoint(child, home / "mcp.json")
         return native.play(trial, link, native.safari if sys.platform == "darwin" else chromium)

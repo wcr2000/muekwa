@@ -1,4 +1,4 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Build the installers
 
@@ -14,16 +14,16 @@ to do when the pinned commit changes: [scripts/computer-use-patches/README.md](.
 scripts/build-dmg.sh
 ```
 
-This builds `openSkydive.app` and a disk image you drag into Applications. The app includes the agent: a
+This builds `MueKwa.app` and a disk image you drag into Applications. The app includes the agent: a
 portable Python 3.12 with computer-use and its helper, built by `scripts/bundle-runtime.sh` (about 4 minutes on an
 Apple silicon Mac). On Apple silicon the runtime also has the local model's MLX backend (about 460 MB unpacked,
 without the dataset, audio and video packages mlx-vlm asks for and GUI-Actor never loads); the model's weights are
 not bundled ([docs/local-model.md](local-model.md)). The disk image (not with `--universal`) is compressed with LZMA
 (`ULMO`) in a separate `hdiutil convert` step, because `hdiutil create` leaves unused space in a compressed image. The app
-also includes the screen stream helper, `Contents/Helpers/OpenSkydiveScreenStream.app`, built by
-`scripts/build-screen-stream.sh` and signed on its own with the fixed identifier `dev.thinkflowlab.openskydive.capture`
+also includes the screen stream helper, `Contents/Helpers/MueKwaScreenStream.app`, built by
+`scripts/build-screen-stream.sh` and signed on its own with the fixed identifier `com.muekwa.desktop.capture`
 (with `APPLE_SIGNING_IDENTITY`: that identity and the hardened runtime), so the user's Screen Recording permission
-for it survives updates. On first use the app copies it to `~/Library/Application Support/openSkydive/` and runs that
+for it survives updates. On first use the app copies it to `~/Library/Application Support/MueKwa/` and runs that
 copy ([docs/local-model.md](local-model.md#the-screen-stream-macos)). Add `--install` to copy the app into `/Applications` straight away. Without `APPLE_SIGNING_IDENTITY`
 the build is ad-hoc signed. The first time, open it, then choose Open Anyway in System Settings → Privacy &
 Security.
@@ -63,11 +63,11 @@ input from the agent's while it clicks or types; without them, a key of yours du
 
 To check a built `.deb` as a user gets it, run `scripts/check-linux-install.sh` on a machine where you have sudo and
 an X display, and that you do not mind changing: it installs the package with apt, checks the installed app (the
-screen stream helper, the runtime, a first frame from the stream, `openskydive --doctor`, the app starting), and
+screen stream helper, the runtime, a first frame from the stream, `muekwa --doctor`, the app starting), and
 removes it again. It asks for your password twice. It passes when it ends with "Installed, checked and removed".
 
 ```bash
-DISPLAY=:0 scripts/check-linux-install.sh src-tauri/target/release/bundle/deb/openSkydive_0.3.4_arm64.deb
+DISPLAY=:0 scripts/check-linux-install.sh src-tauri/target/release/bundle/deb/MueKwa_0.3.4_arm64.deb
 ```
 
 The nightly build runs it on x86_64, on ubuntu-24.04 (the `linux-deb-install` job). No arm64 machine runs it in
@@ -80,7 +80,7 @@ driver on their python3 (`scripts/linux_driver_pythons.py check`), and checks th
 `.github/workflows/build.yml` builds the installers for all three systems on GitHub
 every night from `main`, and on demand with `gh workflow run build.yml --ref <branch>`. It attaches them to the
 run as artifacts. Pushing a `v*` tag also creates a draft GitHub Release with them, named
-`openSkydive-macOS.dmg`, `openSkydive-Windows-setup.exe` and `openSkydive-Linux.deb`, and a `SHA256SUMS`
+`MueKwa-macOS.dmg`, `MueKwa-Windows-setup.exe` and `MueKwa-Linux.deb`, and a `SHA256SUMS`
 file. The download buttons in the [README](../README.md#download) link to these names. A maintainer
 publishes the draft from the Releases page after checking it. Until then the download buttons and the app's
 update check still get the previous release, because both read the latest published release. A second run
@@ -103,9 +103,9 @@ hand.
 
 ## Before publishing a draft release
 
-1. A `v*` tag starts Build installers. Check [release-check](https://github.com/ThinkFlowLab/openSkydive/actions/workflows/release-check.yml)
+1. A `v*` tag starts Build installers. Check [release-check](https://github.com/wcr2000/muekwa/actions/workflows/release-check.yml)
    for the tagged commit on all three systems. A successful build also starts
-   [release-installed](https://github.com/ThinkFlowLab/openSkydive/actions/workflows/release-installed.yml).
+   [release-installed](https://github.com/wcr2000/muekwa/actions/workflows/release-installed.yml).
    Both checks run from `main`. Keep the `release-check` environment limited to that branch.
 2. Review the results before publishing. A missing run needs a manual check. Rerunning the build does not request
    a fresh comparison. A red result needs investigation or an explicit decision to accept it.
@@ -150,7 +150,7 @@ demo pages' made-up contents to OpenRouter.
 ## Test an installed release
 
 Run `gh workflow run release-installed.yml --ref main -f build_run=RUN_ID` with the numeric ID of a successful
-[Build installers](https://github.com/ThinkFlowLab/openSkydive/actions/workflows/build.yml) tag run while its
+[Build installers](https://github.com/wcr2000/muekwa/actions/workflows/build.yml) tag run while its
 artifacts are available. The tag must still point to the built commit on `main`.
 
 Each GitHub runner installs its package and asks the app through MCP to calculate 12 × 7. The check reads 84 from
@@ -170,7 +170,7 @@ an execution error. An absent row means the runner did not report that attempt. 
 
 macOS keeps a permission for the app it was given to. It recognises an app signed without a certificate by its exact
 files, so each release counts as another app: people must turn on Accessibility and Screen Recording for **Jiuwen CUA**
-again, and macOS no longer lets openSkydive read the API keys an earlier version saved. A certificate the maintainers
+again, and macOS no longer lets MueKwa read the API keys an earlier version saved. A certificate the maintainers
 make themselves fixes both. It costs nothing and needs no Apple account. **Open Anyway** still appears on the first
 install; only an Apple Developer ID removes that.
 
@@ -178,14 +178,14 @@ install; only an Apple Developer ID removes that.
 One maintainer runs this on their own Mac, outside the repository. Each command asks for a password:
 
 ```bash
-mkdir -p -m 700 ~/openskydive-keys && cd ~/openskydive-keys
-/usr/bin/openssl req -x509 -newkey rsa:3072 -sha256 -days 7300 -subj "/CN=openSkydive Releases" -addext "basicConstraints=critical,CA:false" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" -keyout mac-key.pem -out mac-cert.pem
+mkdir -p -m 700 ~/muekwa-keys && cd ~/muekwa-keys
+/usr/bin/openssl req -x509 -newkey rsa:3072 -sha256 -days 7300 -subj "/CN=MueKwa Releases" -addext "basicConstraints=critical,CA:false" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning" -keyout mac-key.pem -out mac-cert.pem
 /usr/bin/openssl pkcs12 -export -inkey mac-key.pem -in mac-cert.pem -out mac-cert.p12
 ```
 
-`mac-cert.p12` and `mac-key.pem` are secret: whoever has them can sign a program that macOS treats as openSkydive. Two
+`mac-cert.p12` and `mac-key.pem` are secret: whoever has them can sign a program that macOS treats as MueKwa. Two
 maintainers keep `mac-cert.p12` and its password in a password manager. Neither goes into the repository, a chat or an
-issue. Once both copies are safe and the steps below are done, delete the folder `~/openskydive-keys`.
+issue. Once both copies are safe and the steps below are done, delete the folder `~/muekwa-keys`.
 
 Protect the repository first, then add the certificate. On GitHub:
 
@@ -215,18 +215,18 @@ certificate for tests.
 
 ### The update key
 
-A second key signs the files that an installed app can update itself with: `openSkydive-macOS.app.tar.gz` and the
+A second key signs the files that an installed app can update itself with: `MueKwa-macOS.app.tar.gz` and the
 Windows installer. A release also gets `latest.json`, which has the version, the addresses and
 the signatures. **Install and restart** in Settings reads them.
 
 One maintainer makes the key once, in a checkout after `npm ci`. The command asks for a password:
 
 ```bash
-npx tauri signer generate -w ~/openskydive-keys/update.key
+npx tauri signer generate -w ~/muekwa-keys/update.key
 ```
 
 Add what is in `update.key` to the `release` environment as the secret `UPDATE_KEY`
-(`pbcopy < ~/openskydive-keys/update.key` copies it without showing it), and its password as `UPDATE_KEY_PASSWORD`. Two
+(`pbcopy < ~/muekwa-keys/update.key` copies it without showing it), and its password as `UPDATE_KEY_PASSWORD`. Two
 maintainers keep both in a password manager. If the key is lost, installed apps accept no further update, and everyone
 must install one version by hand.
 

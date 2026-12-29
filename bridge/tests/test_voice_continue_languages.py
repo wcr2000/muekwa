@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-import openskydive_bridge
-from openskydive_bridge.voice_decide import (DEFAULT, LOCAL_DIFFERS, PAUSE, QUIET, RELEASE, RESUME, UNFINISHED,
+import muekwa_bridge
+from muekwa_bridge.voice_decide import (DEFAULT, LOCAL_DIFFERS, PAUSE, QUIET, RELEASE, RESUME, UNFINISHED,
                                              Heard, State, decide)
-from openskydive_bridge.voice_numbers import is_english_yes
+from muekwa_bridge.voice_numbers import is_english_yes
 
 from .test_voice_go_on import app_with, says
 from .test_voice_resume import ear, holder
@@ -18,7 +18,7 @@ PAUSED = State(running=True, voice_paused=True, paused_at_start=True)
 OTHER_LANGUAGES = [("Продолжай.", "BREDO JA"), ("Продолжить.", "BRADOLGE"), ("Weiter.", "VITA"), ("Continúa.", "CONTINU"),
                    ("再開して。", "SAY GUYS"), ("계속해.", "KISO"), ("استمر.", "STAMIR"), ("تابع.", "代"), ("Vai avanti.", "VAYAVANTI")]
 GO_ON_PHRASES = [phrase for lists in json.loads(
-    (Path(openskydive_bridge.__file__).parent / "spoken_go_on.json").read_text(encoding="utf-8")).values() for phrase in lists["go_on"]]
+    (Path(muekwa_bridge.__file__).parent / "spoken_go_on.json").read_text(encoding="utf-8")).values() for phrase in lists["go_on"]]
 
 
 def go_on(cloud, local, kind="resume", **more):

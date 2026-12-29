@@ -10,7 +10,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from openskydive_bridge.model_config import DEFAULT_MODEL, KEY_VARIABLES
+from muekwa_bridge.model_config import DEFAULT_MODEL, KEY_VARIABLES
 
 import model_proxy
 import run_demo
@@ -56,7 +56,7 @@ def run(item, record):
                 (menu / calc.name).symlink_to(calc)
                 env.update(XDG_DATA_DIRS=str(data), XDG_DATA_HOME=str(Path(out) / "user-data"))
                 env["DEMO_PRIVATE_XVFB"] = "1"
-                env["OPENSKYDIVE_RUN_LOGS"] = "off"
+                env["MUEKWA_RUN_LOGS"] = "off"
                 result = subprocess.run([
                     sys.executable, str(run_demo.HERE / "run_demo.py"), "--worker", "--agent", "jiuwen",
                     "--items", item, "--runs", "0", "--seeds", "2" if item == "export" else "12", "--out", out,

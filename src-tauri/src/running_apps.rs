@@ -10,9 +10,9 @@ use crate::said::Said;
 /// Listing starts the computer-use helper, which takes a few seconds.
 pub const TIMEOUT: Duration = Duration::from_secs(20);
 
-/// Runs `openskydive_bridge.running_apps` from the bridge folder, which needs no working directory.
+/// Runs `muekwa_bridge.running_apps` from the bridge folder, which needs no working directory.
 const LISTER: &str =
-    "import sys; sys.path.insert(0, sys.argv[1]); from openskydive_bridge.running_apps import main; main()";
+    "import sys; sys.path.insert(0, sys.argv[1]); from muekwa_bridge.running_apps import main; main()";
 
 /// The JSON list of names the lister prints, among whatever else is printed.
 pub fn parse(output: &str) -> Option<Vec<String>> {

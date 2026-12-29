@@ -8,10 +8,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import local_status, screen_stream, screen_text
-from openskydive_bridge.local_status import status, stream_effect, watch_unavailable
-from openskydive_bridge.locate_model import OnFirstUse, Pinned, Unavailable, choose
-from openskydive_bridge.messages import Message
+from muekwa_bridge import local_status, screen_stream, screen_text
+from muekwa_bridge.local_status import status, stream_effect, watch_unavailable
+from muekwa_bridge.locate_model import OnFirstUse, Pinned, Unavailable, choose
+from muekwa_bridge.messages import Message
 
 WORDS = Path(__file__).parent / "fixtures" / "local-reasons.json"
 HERE = {"version": lambda name: "5.27.1", "installed": lambda name: True, "gpu": lambda: True}
@@ -24,10 +24,10 @@ def broken_copy(source: Path, target: Path) -> None:
 
 def reasons(folder: Path) -> dict[str, str | None]:
     """One reason for each thing that can be in the way, by a name for it."""
-    env = {"OPENSKYDIVE_LOCATE_WEIGHTS": str(folder)}
+    env = {"MUEKWA_LOCATE_WEIGHTS": str(folder)}
     found = {
-        "off": choose({"OPENSKYDIVE_LOCATE": "off"}), "choice": choose({"OPENSKYDIVE_LOCATE_BACKEND": "cuda"}),
-        "mlx elsewhere": choose({"OPENSKYDIVE_LOCATE_BACKEND": "mlx"}, system="win32", machine="AMD64", **HERE),
+        "off": choose({"MUEKWA_LOCATE": "off"}), "choice": choose({"MUEKWA_LOCATE_BACKEND": "cuda"}),
+        "mlx elsewhere": choose({"MUEKWA_LOCATE_BACKEND": "mlx"}, system="win32", machine="AMD64", **HERE),
         "no files": choose(env, system="darwin", machine="arm64", **HERE),
         "nothing installed": choose(env, system="darwin", machine="arm64", **HERE | {"installed": lambda name: False}),
         "no gpu, nothing installed": choose(env, system="linux", machine="x86_64", **HERE | {"installed": lambda name: name == "torch", "gpu": lambda: False}),
@@ -39,13 +39,13 @@ def reasons(folder: Path) -> dict[str, str | None]:
     found["wrong files"] = choose(env, system="darwin", machine="arm64", manifest=FILE, **HERE)
     said = {name: one.reason for name, one in found.items() if isinstance(one, Unavailable)}
     assert not any(isinstance(one, OnFirstUse) for one in found.values())
-    said["background input"] = watch_unavailable({"OPENSKYDIVE_BACKGROUND_INPUT": "1"}, "win32", True, lambda: 5.0)
+    said["background input"] = watch_unavailable({"MUEKWA_BACKGROUND_INPUT": "1"}, "win32", True, lambda: 5.0)
     said["no text"] = watch_unavailable({}, "freebsd", False, lambda: 5.0)
     said["no ocr"] = watch_unavailable({}, "linux", False, lambda: 5.0)
-    said["on the cpu"] = watch_unavailable({"OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, "darwin", True, lambda: 5.0)
+    said["on the cpu"] = watch_unavailable({"MUEKWA_LOCATE_DEVICE": "cpu"}, "darwin", True, lambda: 5.0)
     said["no idle time"] = watch_unavailable({}, "darwin", True, None)
-    said["classic"] = local_status.agent_unavailable({"OPENSKYDIVE_AGENT": "classic"})
-    said["misspelt"] = local_status.agent_unavailable({"OPENSKYDIVE_AGENT": "jiuwn"})
+    said["classic"] = local_status.agent_unavailable({"MUEKWA_AGENT": "classic"})
+    said["misspelt"] = local_status.agent_unavailable({"MUEKWA_AGENT": "jiuwn"})
     said["text read by the driver"] = screen_text.unavailable("darwin")
     helper = folder / "helper"
     said["stream elsewhere"] = stream_effect("win32", screen_stream.offered("sunos"))
@@ -87,7 +87,7 @@ def test_the_status_keeps_the_code_and_names_no_user_in_the_text_or_the_values(m
     found = status({}, "darwin", backend=SimpleNamespace(), idle=lambda: 5.0, stream=Message("local.helperNotBuilt", path=path, command="scripts/b.sh"))
     assert found["stream"].code == "local.areaSlow" and found["stream"].values["why"].values == {"path": "~/Library/x/helper", "command": "scripts/b.sh"}
     assert "ann" not in json.dumps([found["stream"], found["stream"].say])
-    classic = status({"OPENSKYDIVE_AGENT": "classic"}, "darwin", backend=Unavailable("none"))
+    classic = status({"MUEKWA_AGENT": "classic"}, "darwin", backend=Unavailable("none"))
     assert classic["reason"].code == "local.classic"
 
 

@@ -2,7 +2,7 @@
 rest of the sentence is the same too."""
 import pytest
 
-from openskydive_bridge.voice_numbers import ask_whole, to_compare
+from muekwa_bridge.voice_numbers import ask_whole, to_compare
 
 from .test_live_voice import App, LiveEvent, ear
 from .test_local_words import FakeSpotter

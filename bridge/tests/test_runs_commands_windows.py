@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.runs_commands import Kind, chord
-from openskydive_bridge.runs_commands_windows import Field, Process, System, Window, WindowsApps, shortcut, subsystem
+from muekwa_bridge.runs_commands import Kind, chord
+from muekwa_bridge.runs_commands_windows import Field, Process, System, Window, WindowsApps, shortcut, subsystem
 
 PANE = r'"\\?\C:\Windows\system32\conhost.exe" --headless --width 80 --height 30 --signal 0x5a4 --server 0x5a0'
 HELPER = r"\??\C:\Windows\system32\conhost.exe 0x4"
@@ -305,8 +305,8 @@ def test_a_store_app_goes_by_its_windows_title(read):
 
 
 def test_a_front_that_cannot_be_told(read):
-    bar = Window(900, 90, "Tauri Window", "openSkydive")
-    assert not read([Process(90, 10, "openskydive.exe")], [bar], bar).front_known
+    bar = Window(900, 90, "Tauri Window", "MueKwa")
+    assert not read([Process(90, 10, "muekwa.exe")], [bar], bar).front_known
     assert not read([], [], None).front_known
     assert not read([], [], Window(901, 999, "Gone")).front_known  # its process has ended
 
@@ -368,7 +368,7 @@ def test_a_console_program_with_a_window_of_its_own_counts_where_it_is_the_app_a
     assert "tool" in behind.commands and (behind.open, behind.front) == (False, None)
 
 
-BRIDGE, WORKER = Process(60, 10, "openskydive-bridge.exe"), Process(61, 60, "python.exe")
+BRIDGE, WORKER = Process(60, 10, "muekwa-bridge.exe"), Process(61, 60, "python.exe")
 DRIVER = Process(62, 61, "computer-use-driver.exe")
 OVERLAY = Window(620, 62, "WindowsForms10.Window.0.app.0.2c040a7_r6_ad1")
 CMD = Process(70, 10, "cmd.exe")
@@ -376,7 +376,7 @@ CMD = Process(70, 10, "cmd.exe")
 
 @pytest.fixture
 def with_driver(tmp_path):
-    """The computer as read while openSkydive's own driver, a console program, shows a window of its own."""
+    """The computer as read while MueKwa's own driver, a console program, shows a window of its own."""
     def reader(processes=(BRIDGE, WORKER, DRIVER), windows=(OVERLAY,), front=NOTE, *, kinds=None, **more):
         fake = Fake(tmp_path, [EXPLORER, NOTEPAD, *processes], [DESKTOP, NOTE, *windows], front,
                     kinds={DRIVER.program: CONSOLE, WORKER.program: CONSOLE, CMD.program: CONSOLE, **(kinds or {})},

@@ -124,7 +124,7 @@ class Session:
     model: Counts
     clock: Clock
     log: Callable[[str], object]  # gets each event of the bridge as a line
-    closes_small_windows: bool  # after a command that opens one; openSkydive goes past it on Windows
+    closes_small_windows: bool  # after a command that opens one; MueKwa goes past it on Windows
 
     def __post_init__(self) -> None:
         self._first = self.browser.window()

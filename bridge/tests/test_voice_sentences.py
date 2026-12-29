@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import live_voice, voice_numbers
-from openskydive_bridge.live_port import STEER, STOP, LiveEvent
-from openskydive_bridge.messages import says
+from muekwa_bridge import live_voice, voice_numbers
+from muekwa_bridge.live_port import STEER, STOP, LiveEvent
+from muekwa_bridge.messages import says
 
 from .test_live_voice import App, ear
 

@@ -1,7 +1,7 @@
 """The driver's server process ends while the bridge runs on: the next call starts a new one.
 
 The computer-use library's connection is started once and does not notice that its server ended, so before this every
-later call failed at once ("ClosedResourceError") until openSkydive was started again.
+later call failed at once ("ClosedResourceError") until MueKwa was started again.
 
 The real connection against a stand-in MCP server that touches no desktop; it writes down each call it gets. Needs the
 computer-use agent (not installed in CI, which runs the bridge alone). Only processes started here are ended.
@@ -18,14 +18,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_connection, driver_leftovers, driver_patches, jiuwen_agent, real_desktop
-from openskydive_bridge.code_loop import Worker
-from openskydive_bridge.driver import run_step
-from openskydive_bridge.driver_connection import BEGAN_ANEW, FORGET, RESET_TOOL, DriverConnection, kept
-from openskydive_bridge.id_ledger import STALE_IDS
-from openskydive_bridge.messages import Message
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge import driver_connection, driver_leftovers, driver_patches, jiuwen_agent, real_desktop
+from muekwa_bridge.code_loop import Worker
+from muekwa_bridge.driver import run_step
+from muekwa_bridge.driver_connection import BEGAN_ANEW, FORGET, RESET_TOOL, DriverConnection, kept
+from muekwa_bridge.id_ledger import STALE_IDS
+from muekwa_bridge.messages import Message
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.real_agent import RealAgent
 from .test_driver_session import CLICK, read_given, said, tool_output  # noqa: F401 - a fixture
 from .test_plan_runner import Calculator, plan, press, runner
 

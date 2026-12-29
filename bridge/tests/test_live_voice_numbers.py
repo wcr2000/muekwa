@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import ONE_HEARING, LiveEvent
-from openskydive_bridge.live_voice import AS_ONE_EN
-from openskydive_bridge.voice_numbers import heard_once, is_yes, needs_checking, read_back
+from muekwa_bridge.live_port import ONE_HEARING, LiveEvent
+from muekwa_bridge.live_voice import AS_ONE_EN
+from muekwa_bridge.voice_numbers import heard_once, is_yes, needs_checking, read_back
 
 from .test_live_voice import SLOW, App, Steerable, call, ear
 from .test_live_voice_clarify import Responds

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from openskydive_bridge import screenshot_budget as budget
+from muekwa_bridge import screenshot_budget as budget
 
 
 def picture(size=(160, 90)):

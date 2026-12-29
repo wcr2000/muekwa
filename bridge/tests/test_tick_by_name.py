@@ -5,10 +5,10 @@ import sys
 import pytest
 from tests.test_press_by_name import TREES, Shop, _on_a_mac, said, tree  # noqa: F401 - the fixture runs for each test here
 
-import openskydive_bridge.session as session_mod
-from openskydive_bridge.controls import checkbox, titled
-from openskydive_bridge.instant import Target, match
-from openskydive_bridge.run_log import RunLog
+import muekwa_bridge.session as session_mod
+from muekwa_bridge.controls import checkbox, titled
+from muekwa_bridge.instant import Target, match
+from muekwa_bridge.run_log import RunLog
 
 
 @pytest.fixture(params=sorted(TREES))
@@ -43,7 +43,7 @@ def test_what_is_no_name_of_a_box_or_a_tab(words, action):
     ("untick rush", 4, ("[x]", "[ ]"), "“Rush” is not ticked any more.", [4]),
     ("tick rush", 4, ("[x]", "[x]"), "“Rush” is already ticked. Nothing was pressed.", []),
     ("untick rush", 4, ("[ ]", "[ ]"), "“Rush” is not ticked. Nothing was pressed.", []),
-    ("tick rush", 4, ("[ ]", "[ ]"), "Pressed “Rush”. openSkydive could not see a change.", [4]),
+    ("tick rush", 4, ("[ ]", "[ ]"), "Pressed “Rush”. MueKwa could not see a change.", [4]),
 ))
 @pytest.mark.asyncio
 async def test_a_box_is_pressed_only_when_it_is_in_the_other_state(words, number, boxes, summary, pressed):

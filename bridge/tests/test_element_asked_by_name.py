@@ -11,7 +11,7 @@ import pytest
 
 pytest.importorskip("openjiuwen")  # test_call_target_check needs it
 
-from openskydive_bridge.element_labels import ElementLabels  # noqa: E402
+from muekwa_bridge.element_labels import ElementLabels  # noqa: E402
 
 from . import test_call_target_check  # noqa: E402
 from .driver_fixtures import calculator  # noqa: E402

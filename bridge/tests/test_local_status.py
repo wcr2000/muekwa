@@ -1,14 +1,14 @@
 import pytest
 
-from openskydive_bridge import local_status
-from openskydive_bridge.local_status import status, stream_effect, watch_unavailable, without_paths
-from openskydive_bridge.locate_model import Unavailable
+from muekwa_bridge import local_status
+from muekwa_bridge.local_status import status, stream_effect, watch_unavailable, without_paths
+from muekwa_bridge.locate_model import Unavailable
 
 READABLE = lambda: 5.0  # noqa: E731 - the desktop's idle time, readable
 DEFAULT = {}  # the jiuwen agent is the default
-CLASSIC = {"OPENSKYDIVE_AGENT": "classic"}
+CLASSIC = {"MUEKWA_AGENT": "classic"}
 BACKEND = object()  # a backend that is there (not loaded: status never loads it)
-GUIDE = "https://github.com/ThinkFlowLab/openSkydive/blob/main/docs/local-model.md"
+GUIDE = "https://github.com/wcr2000/muekwa/blob/main/docs/local-model.md"
 
 
 def test_no_backend_says_why_without_the_user() -> None:
@@ -36,9 +36,9 @@ def test_the_classic_agent_comes_first_even_when_both_tools_could_be_offered() -
 
 
 def test_a_misspelt_agent_is_named_as_the_bridge_names_it() -> None:
-    found = status({"OPENSKYDIVE_AGENT": "jiuwn"}, "darwin", backend=BACKEND, idle=READABLE, stream=None)
+    found = status({"MUEKWA_AGENT": "jiuwn"}, "darwin", backend=BACKEND, idle=READABLE, stream=None)
     assert found["agent"] is False
-    assert found["reason"].startswith("OPENSKYDIVE_AGENT='jiuwn' is not an agent")
+    assert found["reason"].startswith("MUEKWA_AGENT='jiuwn' is not an agent")
 
 
 def test_without_the_screen_stream_windows_reads_every_cycle_and_linux_has_no_area_mode() -> None:
@@ -58,7 +58,7 @@ def test_linux_without_text_recognition_offers_locate_only(monkeypatch) -> None:
 
 
 def test_the_cpu_and_an_unreadable_idle_time_are_the_reasons_local_tools_gives() -> None:
-    assert watch_unavailable({"OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, "darwin", True, READABLE) == local_status.ON_CPU
+    assert watch_unavailable({"MUEKWA_LOCATE_DEVICE": "cpu"}, "darwin", True, READABLE) == local_status.ON_CPU
     assert watch_unavailable({}, "darwin", True, None) == local_status.NO_IDLE
     assert watch_unavailable({}, "win32", False, READABLE) is None  # the driver reads the text there
 
@@ -122,7 +122,7 @@ def test_a_users_folder_after_a_scheme_with_no_host_a_colon_or_a_flag_is_still_l
     r"\\srv\Users\Bob Lee\x",
 ])
 def test_a_second_users_folder_on_the_line_is_left_out_too(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), without_paths(said, r"C:\Users\Ann Smith"), _no_paths(said)):
         assert "Bob" not in left and "Lee" not in left and "Ann" not in left and "Smith" not in left, (said, left)
@@ -139,7 +139,7 @@ def test_a_second_users_folder_on_the_line_is_left_out_too(said) -> None:
     r"'\\Alice-PC\c$\Users\Bob Lee'",
 ])
 def test_a_users_folder_on_a_unc_share_leaves_out_the_host_and_the_name(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said)):
         for word in ("Alice", "Bob", "Lee", "Carol", "Dan"):
@@ -153,7 +153,7 @@ def test_a_users_folder_on_a_unc_share_leaves_out_the_host_and_the_name(said) ->
     "/Users/Ann Smith/Ann Smith Docs/x.pdf", r"C:\Users\Ann Smith\x.txt and D:\Backup\Ann Smith\y.txt",
 ])
 def test_a_users_name_again_further_along_the_path_or_line_is_left_out_too(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), without_paths(said, r"C:\Users\Ann Smith"), _no_paths(said)):
         assert "ann" not in left.lower() and "smith" not in left.lower(), (said, left)
@@ -165,7 +165,7 @@ def test_a_users_name_again_further_along_the_path_or_line_is_left_out_too(said)
 ])
 def test_a_one_letter_user_name_leaves_a_drive_path_to_its_own_rule(said, kept) -> None:
     # The name "c" is not a drive letter: "C:\..." further on is still a path, and its folders go.
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said)):
         assert kept not in left and "~:" not in left, (said, left)
@@ -177,7 +177,7 @@ def test_a_one_letter_user_name_leaves_a_drive_path_to_its_own_rule(said, kept) 
 ])
 def test_a_name_in_a_url_or_before_another_path_is_left_out_again_further_on(said) -> None:
     # Better too much left out than a name let through: every user folder's name counts, in a URL or not.
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said)):
         assert "ann" not in left.lower() and "smith" not in left.lower(), (said, left)
@@ -193,7 +193,7 @@ def test_a_name_in_a_url_or_before_another_path_is_left_out_again_further_on(sai
 def test_a_long_text_is_scrubbed_in_well_under_a_second(said) -> None:
     import time
 
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     assert len(said) >= 64_000
     for scrub in (lambda text: without_paths(text, "/nobody"), _no_paths):
@@ -212,7 +212,7 @@ def test_this_machines_home_name_again_further_along_is_left_out_too() -> None:
     r"cannot open \Users\Bob Lee\notes.txt", r"\Users\Bob Lee", r'open "\Users\Bob Lee" now', r"(\Users\Bob Lee)",
 ])
 def test_a_users_folder_with_no_drive_leaves_out_the_name(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said)):
         assert "Bob" not in left and "Lee" not in left, (said, left)
@@ -232,12 +232,12 @@ def test_a_users_folder_next_to_or_inside_a_url_is_left_out_too(said) -> None:
 
 def test_other_folders_keep_their_last_part_and_urls_stay() -> None:
     nowhere = "/nobody"
-    assert without_paths("in /usr/lib/openSkydive/bridge/runtime/bin/python3 now", nowhere) == "in …/python3 now"
-    assert without_paths(r"at C:\Program Files\openSkydive\bridge", nowhere) == r"at …\bridge"
+    assert without_paths("in /usr/lib/MueKwa/bridge/runtime/bin/python3 now", nowhere) == "in …/python3 now"
+    assert without_paths(r"at C:\Program Files\MueKwa\bridge", nowhere) == r"at …\bridge"
     assert without_paths(r"on \\server\share\John\x.txt now", nowhere) == r"on …\x.txt now"
     assert without_paths(f"see {GUIDE}", nowhere) == f"see {GUIDE}"
     assert without_paths("on darwin/arm64", nowhere) == "on darwin/arm64"
-    assert without_paths("in ~/.cache/openskydive/locate", nowhere) == "in ~/.cache/openskydive/locate"
+    assert without_paths("in ~/.cache/muekwa/locate", nowhere) == "in ~/.cache/muekwa/locate"
 
 
 @pytest.mark.parametrize("said", [
@@ -246,7 +246,7 @@ def test_other_folders_keep_their_last_part_and_urls_stay() -> None:
 ])
 def test_a_chinese_name_is_left_out_again_with_no_space_around_it(said) -> None:
     # Chinese is written without spaces between words: the name shows again inside a run of other characters.
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         assert "张三" not in left and "王小明" not in left, (said, left)
@@ -257,7 +257,7 @@ def test_a_chinese_name_is_left_out_again_with_no_space_around_it(said) -> None:
     (r"C:\Users\ann_smith\x; annsmith", "annsmith"), ("/Users/ann-marie/x then annmarie", "annmarie"),
 ])
 def test_a_names_words_written_run_together_are_left_out_too(said, gone) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         assert gone not in left.lower(), (said, left)
@@ -269,7 +269,7 @@ def test_a_names_words_written_run_together_are_left_out_too(said, gone) -> None
     ("/var/lib/张三", "/var/lib/张三/x 张三的"),
 ])
 def test_this_machines_home_outside_the_usual_folders_leaves_its_name_out_too(home, said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, home), _no_paths(said, home)):
         assert "ann" not in left.lower() and "张三" not in left, (home, said, left)
@@ -277,7 +277,7 @@ def test_this_machines_home_outside_the_usual_folders_leaves_its_name_out_too(ho
 
 @pytest.mark.parametrize("home", ["/", "C:\\", "", "/home/c"])
 def test_a_home_with_no_name_or_a_drive_letter_for_one_leaves_drive_paths_to_their_rule(home) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     said = r"/srv/x and C:\Windows\System32\drivers\etc\hosts"
     for left in (without_paths(said, home), _no_paths(said, home)):
@@ -288,7 +288,7 @@ def test_a_home_with_no_name_or_a_drive_letter_for_one_leaves_drive_paths_to_the
 def test_a_users_home_written_with_a_tilde_and_their_name_leaves_the_name_out_of_the_path(said) -> None:
     # The name is left out of the path only: "~half/full" and "~ms/frame" are written the same way, so a word
     # after "~" is never taken out all over the text.
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         assert "ann" not in left.lower() and "张三" not in left, (said, left)
@@ -299,7 +299,7 @@ def test_a_users_home_written_with_a_tilde_and_their_name_leaves_the_name_out_of
     (r"C:\Temp\~tmp\a.bin failed; tmp is full", "tmp is full"), ("/x/~cache/y; the cache is cold", "the cache is cold"),
 ])
 def test_a_word_after_a_tilde_is_not_taken_out_elsewhere(said, kept) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         assert kept in left, (said, left)
@@ -309,7 +309,7 @@ def test_a_word_after_a_tilde_is_not_taken_out_elsewhere(said, kept) -> None:
 def test_a_long_run_of_tildes_is_scrubbed_in_well_under_a_second(said) -> None:
     import time
 
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for scrub in (lambda text: without_paths(text, "/nobody"), lambda text: _no_paths(text, "/nobody")):
         began = time.monotonic()
@@ -318,25 +318,25 @@ def test_a_long_run_of_tildes_is_scrubbed_in_well_under_a_second(said) -> None:
 
 
 @pytest.mark.parametrize(("home", "said"), [
-    ("/var/lib/openskydive", f"see {GUIDE}; set OPENSKYDIVE_AGENT=classic"), ("/srv/agent", "the agent and the model"),
+    ("/var/lib/muekwa", f"see {GUIDE}; set MUEKWA_AGENT=classic"), ("/srv/agent", "the agent and the model"),
     ("/root", "the root cause"), ("/data", "the app data"), (r"D:\agent", "the agent and the model"),
 ])
 def test_a_home_outside_the_usual_folders_takes_no_word_unless_the_home_itself_is_in_the_text(home, said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     assert _no_paths(said, home) == _no_paths(said, "/nobody") and without_paths(said, home) == without_paths(said, "/nobody")
 
 
-@pytest.mark.parametrize("home", ["/var/lib/openskydive", "/srv/agent", "/root", "/data"])
+@pytest.mark.parametrize("home", ["/var/lib/muekwa", "/srv/agent", "/root", "/data"])
 def test_this_files_cases_hold_whatever_this_machines_home_is(home, monkeypatch) -> None:
     # _no_paths and status take this machine's home when given none: the cases above must not depend on it.
     monkeypatch.setenv("HOME", home)
     monkeypatch.setenv("USERPROFILE", home)
     test_the_classic_agent_comes_first_even_when_both_tools_could_be_offered()
     test_a_misspelt_agent_is_named_as_the_bridge_names_it()
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
-    for said in (f"see {GUIDE}", "OPENSKYDIVE_AGENT=classic", "the agent and the model", "root cause", "app data"):
+    for said in (f"see {GUIDE}", "MUEKWA_AGENT=classic", "the agent and the model", "root cause", "app data"):
         assert _no_paths(said) == _no_paths(said, "/nobody") and without_paths(said) == without_paths(said, "/nobody"), (home, said)
 
 
@@ -350,7 +350,7 @@ def test_this_files_cases_hold_whatever_this_machines_home_is(home, monkeypatch)
 def test_a_name_glued_to_other_scripts_or_written_another_way_is_left_out(said, names) -> None:
     import unicodedata
 
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         folded = unicodedata.normalize("NFC", left).lower()
@@ -359,7 +359,7 @@ def test_a_name_glued_to_other_scripts_or_written_another_way_is_left_out(said, 
 
 @pytest.mark.parametrize("said", ["about ~2 GB at ~/x", "~/.cache/x is ~5 MB", "use ~ for home, ~200/s"])
 def test_a_tilde_before_a_number_or_alone_takes_no_name(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         for word in ("GB", "MB", "home", "about", "use"):
@@ -374,7 +374,7 @@ def test_a_tilde_before_a_number_or_alone_takes_no_name(said) -> None:
 def test_many_different_user_names_in_a_long_text_are_scrubbed_in_well_under_a_second(said, gone) -> None:
     import time
 
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     said = said[:100_000]
     for scrub in (lambda text: without_paths(text, "/nobody"), lambda text: _no_paths(text, "/nobody")):
@@ -389,7 +389,7 @@ def test_many_different_user_names_in_a_long_text_are_scrubbed_in_well_under_a_s
     (r"C:\Users\ann\AppData\Roaming", "the owner is ann"), ("/home/ann/.local/share", "the owner is ann"),
 ])
 def test_a_home_inside_a_users_folder_gives_that_users_name_not_its_last_folder(home, said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, home), _no_paths(said, home)):
         assert "ann" not in left and left.startswith(said.split(" ann")[0].split()[0]), (home, left)
@@ -401,7 +401,7 @@ def test_a_home_inside_a_users_folder_gives_that_users_name_not_its_last_folder(
     ("/data", "/srv/data/x and app data", "app data"),
 ])
 def test_a_home_outside_the_usual_folders_counts_only_as_a_whole_path(home, said, kept) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, home), _no_paths(said, home)):
         assert kept in left, (home, said, left)
@@ -416,7 +416,7 @@ def test_a_home_outside_the_usual_folders_counts_only_as_a_whole_path(home, said
 def test_a_home_outside_the_usual_folders_is_found_with_either_slash_and_composed(home, said) -> None:
     import unicodedata
 
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, home), _no_paths(said, home)):
         folded = unicodedata.normalize("NFC", left).lower()
@@ -425,7 +425,7 @@ def test_a_home_outside_the_usual_folders_is_found_with_either_slash_and_compose
 
 @pytest.mark.parametrize("said", ["scp host:~ann/x.txt .", "cc -I~ann/include x.c", "./~ann/x", "a~ann/y"])
 def test_a_tilde_home_glued_to_a_flag_a_host_or_a_folder_leaves_the_name_out_of_the_path(said) -> None:
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     for left in (without_paths(said, "/nobody"), _no_paths(said, "/nobody")):
         assert "ann" not in left, (said, left)
@@ -437,7 +437,7 @@ def test_many_user_names_sharing_a_start_stay_quick(size) -> None:
     # the text has full-width letters, must not break that.
     import time
 
-    from openskydive_bridge.watch_area import without_user_folders
+    from muekwa_bridge.watch_area import without_user_folders
 
     said = " ".join(f"/home/user{chr(97 + n % 26)}{chr(97 + n // 26 % 26)}{chr(97 + n // 676 % 26)}q/f some words"
                     for n in range(30000))[:size]

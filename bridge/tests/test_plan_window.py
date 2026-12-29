@@ -5,14 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.arbiter import Arbiter
-from openskydive_bridge.authorizer import Authorizer
-from openskydive_bridge.confirmation import Confirmations
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.jiuwen_agent import ToolkitDesktop
-from openskydive_bridge.plan_steps import InvalidStep, read_plan, step_code
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.arbiter import Arbiter
+from muekwa_bridge.authorizer import Authorizer
+from muekwa_bridge.confirmation import Confirmations
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.jiuwen_agent import ToolkitDesktop
+from muekwa_bridge.plan_steps import InvalidStep, read_plan, step_code
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp
 
 from .test_plan_runner import HELD, RENUMBERED, Calculator, PlanRun, Reply, Watch, plan, press, runner
 
@@ -277,7 +277,7 @@ async def test_the_look_just_before_the_step_does_not_end_its_accounting(window,
         return await authorizer.may_look(code)
 
     if not asked:
-        monkeypatch.setattr("openskydive_bridge.plan_runner.RECHECK_AFTER", -1)
+        monkeypatch.setattr("muekwa_bridge.plan_runner.RECHECK_AFTER", -1)
     desktop = ToolkitDesktop(SimpleNamespace(connection=Connection(), call=call), authorizer, look=look)
     outcome = await PlanRun(desktop)(plan(types(risky=asked, **window)))
     assert outcome.records[0].get("rechecked", False) == bool(window)

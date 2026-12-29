@@ -3,7 +3,7 @@ import sys
 
 PROGRAM = """
 import os, sys
-from openskydive_bridge.stdio import claim_stdout
+from muekwa_bridge.stdio import claim_stdout
 events = claim_stdout()
 print("library chatter")
 os.write(1, b"raw chatter\\n")

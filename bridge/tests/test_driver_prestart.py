@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from openskydive_bridge.real_agent import PRESTART, with_prestart
+from muekwa_bridge.real_agent import PRESTART, with_prestart
 
 HERE = "worker" if sys.platform == "win32" else "1"
 
@@ -41,7 +41,7 @@ def test_a_value_set_where_the_bridge_starts_wins(value):
 @pytest.mark.parametrize("agent", ["RealAgent", "JiuwenAgent"])
 def test_both_agents_launch_the_driver_with_the_switch_on(agent, monkeypatch):
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge import jiuwen_agent, real_agent
+    from muekwa_bridge import jiuwen_agent, real_agent
 
     monkeypatch.setattr(jiuwen_agent, "area_possible", lambda env: False)
     cls = getattr(real_agent if agent == "RealAgent" else jiuwen_agent, agent)

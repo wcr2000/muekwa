@@ -3,7 +3,7 @@ What: on Linux, `Element.click(settle="reported")` is answered without reading t
   The driver ends every input with an observation of the window. On Linux that is a tree of all its controls, asked of the
   application over AT-SPI: a median 931 ms after a click in GNOME Calculator and 253 ms after one on a web page, more
   than everything else in the click together (15 and 12 clicks, driver commit below with patches 0002-0026).
-  A caller that gives this option says that it does not judge that observation. openSkydive's run_plan gives it for a
+  A caller that gives this option says that it does not judge that observation. MueKwa's run_plan gives it for a
   click with no check of its own that is followed by a click on another numbered element. It never looked at the answer
   of such a click, and it reads the next element again just before it clicks it.
   Patch 0013 has the option for Windows, where the picture is only taken sooner: there most of the time was a fixed wait.

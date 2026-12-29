@@ -132,7 +132,7 @@ async def test_an_undelivered_change_spoken_over_by_a_backchannel_still_leaves_t
 
 async def test_one_thing_done_does_not_deliver_another():
     # Review: "下一个不要了，改成搜百度": the cancel was done, the change was not taken; the task must not go on.
-    from openskydive_bridge.live_voice import _Turn
+    from muekwa_bridge.live_voice import _Turn
     app = running()
     turn = _Turn(1, task_epoch=0)
     turn.intents, turn.done = ["cancel_next", "steer"], ["cancel_next"]
@@ -182,7 +182,7 @@ async def test_a_short_sentence_the_model_heard_with_no_transcript_keeps_the_tas
 async def test_only_a_short_noise_that_never_left_this_machine_lets_the_task_go_on():
     # The rule, on the sentence itself: no words, under NOISE_UNDER_S, and its audio never sent. Today a sentence stays
     # here only when it could not be handed over (no connection), so in practice a sentence with no words holds.
-    from openskydive_bridge.live_voice import _Turn
+    from muekwa_bridge.live_voice import _Turn
     app = running()
     turn = _Turn(1, task_epoch=0, began=10.0)
     turn.ended, turn.local = 10.7, True
@@ -234,7 +234,7 @@ async def test_a_no_speech_word_does_not_release_a_sentence_with_words():
 # Ported from #278 (Codex's fix for the same P0), in RFC v2 terms: the change and the resume are the ear's intents.
 @pytest.mark.parametrize("reason", ["refused", "timeout"])
 async def test_a_failed_spoken_change_blocks_the_next_old_step_until_resume(monkeypatch, reason):
-    from openskydive_bridge import session as session_module
+    from muekwa_bridge import session as session_module
 
     monkeypatch.setattr(session_module, "VOICE_STEER_WAIT_S", 0.02)
     # FakeAgent cannot take a change. No real desktop input occurs.
@@ -261,7 +261,7 @@ async def test_a_failed_spoken_change_blocks_the_next_old_step_until_resume(monk
 
 
 async def test_losing_voice_during_a_change_does_not_release_the_old_plan(monkeypatch):
-    from openskydive_bridge import session as session_module
+    from muekwa_bridge import session as session_module
 
     monkeypatch.setattr(session_module, "VOICE_STEER_WAIT_S", 0.1)
     app = App(overlay=False)
@@ -282,7 +282,7 @@ async def test_losing_voice_during_a_change_does_not_release_the_old_plan(monkey
 
 @pytest.mark.parametrize("cancel", [True, False])
 async def test_an_unacknowledged_change_survives_a_second_sentence(monkeypatch, cancel):
-    from openskydive_bridge import session as session_module
+    from muekwa_bridge import session as session_module
 
     monkeypatch.setattr(session_module, "VOICE_STEER_WAIT_S", 0.05)
     app = App(overlay=False)
@@ -310,7 +310,7 @@ async def test_an_unacknowledged_change_survives_a_second_sentence(monkeypatch, 
 async def test_a_late_change_never_lands_on_a_new_run_of_the_same_task(monkeypatch):
     # Ported from #278: the change was on its way when voice went off and the task was stopped; a new run under the
     # same task id must not take it, nor be paused or let go by its late result.
-    from openskydive_bridge import session as session_module
+    from muekwa_bridge import session as session_module
 
     monkeypatch.setattr(session_module, "VOICE_STEER_WAIT_S", 0.1)
     app = App(overlay=False)

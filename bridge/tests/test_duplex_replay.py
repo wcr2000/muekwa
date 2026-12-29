@@ -70,7 +70,7 @@ def test_the_native_replays_bridge_starts_the_task_from_the_first_spoken_sentenc
                 *({"type": "voice_pcm", "pcm": base64.b64encode(pcm).decode("ascii")} for pcm in SPEECH)]
     with subprocess.Popen([sys.executable, "-u", str(REPLAY / "duplex_pipe.py")], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, encoding="utf-8",
-                          env={**os.environ, "OPENSKYDIVE_QA_QWEN_SCRIPT": language}) as bridge:
+                          env={**os.environ, "MUEKWA_QA_QWEN_SCRIPT": language}) as bridge:
         overdue = threading.Timer(30, bridge.kill)
         overdue.start()
         for command in commands:

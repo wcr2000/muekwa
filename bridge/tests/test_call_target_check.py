@@ -12,13 +12,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import element_labels
-from openskydive_bridge.authorizer import NOT_RUN
-from openskydive_bridge.element_labels import ElementLabels
-from openskydive_bridge.id_ledger import PLANNED_BEFORE, STALE_IDS
-from openskydive_bridge.jiuwen_agent import JiuwenAgent
-from openskydive_bridge.real_agent import RealAgent
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import element_labels
+from muekwa_bridge.authorizer import NOT_RUN
+from muekwa_bridge.element_labels import ElementLabels
+from muekwa_bridge.id_ledger import PLANNED_BEFORE, STALE_IDS
+from muekwa_bridge.jiuwen_agent import JiuwenAgent
+from muekwa_bridge.real_agent import RealAgent
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .driver_delivery import element_read, element_reply
 from .driver_fixtures import calculator
@@ -77,7 +77,7 @@ def agent_with_rail(kind: str, desk: Desk, monkeypatch):
     else:
         import computer_use_agent
 
-        from openskydive_bridge import real_agent
+        from muekwa_bridge import real_agent
 
         made = {}
 
@@ -315,7 +315,7 @@ def element_read_code(number: int) -> str:
 
 @pytest.mark.parametrize("kind", KINDS)
 async def test_private_mode_reads_nothing_of_another_app(kind, monkeypatch):
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     desk = Desk("button Pay +¥30")
     notes, asked, _ = await in_a_session(kind, desk, monkeypatch, [("Click 8", CLICK_EIGHT)], scope=OneApp("Notes"))
@@ -327,7 +327,7 @@ async def test_the_task_s_result_checks_keep_what_they_know_after_the_element_re
     # A Calculator task: the bridge knows its keys from the model's read (task_outcome). The element read before
     # the call is one element with no app header: it must not empty them.
     # A session makes these checks on macOS only (Session._outcome), so it is told it runs there, on every platform.
-    monkeypatch.setattr("openskydive_bridge.session.sys", SimpleNamespace(platform="darwin"))
+    monkeypatch.setattr("muekwa_bridge.session.sys", SimpleNamespace(platform="darwin"))
     desk = Desk()
     seen = {}
     agent, rail = agent_with_rail(kind, desk, monkeypatch)
@@ -352,7 +352,7 @@ async def test_the_task_s_result_checks_keep_what_they_know_after_the_element_re
 
 
 def test_which_elements_a_call_acts_on():
-    from openskydive_bridge.element_check import Target, targets
+    from muekwa_bridge.element_check import Target, targets
 
     app = 'computer.app("Notes")'
     assert targets(f"{app}.element(5).click()") == [Target("Notes", 5)]
@@ -532,7 +532,7 @@ class Keypad(Desk):
 
 async def click_on(number, desk, kind, monkeypatch, platform="win32"):
     monkeypatch.setitem(globals(), "calculator", lambda: EQUALS)
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys", SimpleNamespace(platform=platform))
     notes, asked, _ = await in_a_session(kind, desk, monkeypatch, [("Press =", f"{APP}.element({number}).click()")],
                                          change="never")
     assert asked == []

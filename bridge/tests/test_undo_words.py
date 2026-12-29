@@ -1,8 +1,8 @@
 """Which sentences ask to undo what was typed."""
 import pytest
 
-from openskydive_bridge.live_voice import follows, now_said
-from openskydive_bridge.undo_words import asks_undo
+from muekwa_bridge.live_voice import follows, now_said
+from muekwa_bridge.undo_words import asks_undo
 
 YES = ["undo", "Undo that.", "undo it", "undo this!", "ok, undo that please", "Okay undo that", "no, undo that", "Oh no, undo it",
        "please undo what you just did", "undo what you did", "undo your last change", "undo the last change", "revert that", "Revert it.",

@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from openskydive_bridge.speech_detect import BLOCK_BYTES, ConfirmDetector, FloorDetector, SpeechDetector, silero_path
+from muekwa_bridge.speech_detect import BLOCK_BYTES, ConfirmDetector, FloorDetector, SpeechDetector, silero_path
 
 from .test_live_voice import App
 from .test_local_words import FakeSpotter, to_model
@@ -122,7 +122,7 @@ async def test_a_start_taken_back_lets_go_of_the_hold_and_sends_nothing():
 
 @pytest.mark.skipif(not SILERO_HERE, reason="needs silero_vad.onnx, sherpa-onnx and numpy on this machine")
 def test_by_default_the_model_starts_speech_and_clicks_never_hold_the_hands():
-    from openskydive_bridge.speech_detect import SileroDetector, default_detector
+    from muekwa_bridge.speech_detect import SileroDetector, default_detector
 
     assert isinstance(default_detector(), SileroDetector)
     rng = random.Random(3)
@@ -136,7 +136,7 @@ def test_by_default_the_model_starts_speech_and_clicks_never_hold_the_hands():
 
 
 def test_without_the_model_loudness_starts_speech(monkeypatch):
-    from openskydive_bridge import speech_detect
+    from muekwa_bridge import speech_detect
 
     monkeypatch.setattr(speech_detect, "silero_path", lambda: None)
     assert isinstance(speech_detect.default_detector(), FloorDetector)

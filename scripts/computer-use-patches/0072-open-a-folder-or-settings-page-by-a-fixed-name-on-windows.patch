@@ -45,7 +45,7 @@ What: on Windows a folder or a Settings page opens by a fixed name.
   driver then ends its collecting in that time and answers with what it has read, marked as incomplete the way a read
   past its own budget is, and it leaves out the second pass over the whole tree when too little time is left for one.
   It is no limit on the call: nothing is cancelled, and the window stays open. Without it a read is as before.
-  openSkydive gives it for the read before the agent's first turn (session/read_within.py says that the driver can).
+  MueKwa gives it for the read before the agent's first turn (session/read_within.py says that the driver can).
 Default behaviour changed: yes, for opening an app too: its window is enough, the driver no longer waits for the call,
   and the read that opens it waits for its elements.
 Systems: Windows. The macOS and Linux drivers behave as before.
@@ -910,8 +910,8 @@ index e381eb6a18d778f01f0e88cb278e0b27ffad93d1..127deffef541a239eb983bb40fafc0f4
          run["cancellation"].track_executor(self.executor)
          scope = application_activity_scope.set(message.get("activityScope"))
          token = _runs.set(run)
--        from computer_use.session import agreed_paste, element_baseline, real_keys  # what this call's reads may set (openSkydive patch 0009)
-+        from computer_use.session import agreed_paste, element_baseline, read_within, real_keys  # what this call's reads may set (openSkydive patch 0009)
+-        from computer_use.session import agreed_paste, element_baseline, real_keys  # what this call's reads may set (MueKwa patch 0009)
++        from computer_use.session import agreed_paste, element_baseline, read_within, real_keys  # what this call's reads may set (MueKwa patch 0009)
  
          element_baseline.run_started(message.get("baseline"))
          agreed_paste.run_started(message.get("agreedPaste"))

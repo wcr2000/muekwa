@@ -4,11 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_options, local_status, preamble
-from openskydive_bridge.gate import Decision, Gate, OutOfScope
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import driver_options, local_status, preamble
+from muekwa_bridge.gate import Decision, Gate, OutOfScope
+from muekwa_bridge.scope import EveryApp, OneApp
 
-SWITCH = "OPENSKYDIVE_BACKGROUND_INPUT"
+SWITCH = "MUEKWA_BACKGROUND_INPUT"
 
 
 @pytest.fixture
@@ -25,9 +25,9 @@ def background(monkeypatch):
 def test_every_driver_launch_gets_the_same_input_policy(monkeypatch, system, value, directed):
     connection = pytest.importorskip("computer_use_agent.connection")
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.real_agent import RealAgent
-    from openskydive_bridge.real_desktop import ComputerUseDesktop
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_desktop import ComputerUseDesktop
 
     monkeypatch.setattr(driver_options, "sys", SimpleNamespace(platform=system), raising=False)
     monkeypatch.setattr(connection, "McpConnection", lambda config: config)

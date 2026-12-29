@@ -17,9 +17,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.code_check import ALLOWED_MODULES, check
-from openskydive_bridge.code_loop import CLEARED_SAID, Worker, loop_refusal
-from openskydive_bridge.real_agent import RealAgent, screen
+from muekwa_bridge.code_check import ALLOWED_MODULES, check
+from muekwa_bridge.code_loop import CLEARED_SAID, Worker, loop_refusal
+from muekwa_bridge.real_agent import RealAgent, screen
 
 from .test_code_loop import BLUE_BOX, LoopAgent, LoopingDriver, tool_output
 from .test_session import Overlay
@@ -434,7 +434,7 @@ async def test_repro_a_stop_with_no_task_going_resets_the_worker(leftover, monke
     await overlay.until("done")
     await _until(lambda: driver.resets == 1)
     assert await driver.settled() > 0  # the failed reset left it clicking
-    from openskydive_bridge.code_loop import NOT_CLEARED_TOLD
+    from muekwa_bridge.code_loop import NOT_CLEARED_TOLD
 
     assert NOT_CLEARED_TOLD in overlay.of("done")[0].fields["summary"]  # the user is told it was not confirmed
     await overlay.send("stop", task="t1")
@@ -481,7 +481,7 @@ async def test_a_driven_step_after_a_pause_is_told_the_variables_are_gone():
 async def test_repro_a_reset_the_driver_did_not_confirm_is_told_and_tried_again():
     """Review 12-18: a failed reset between calls was only logged. The model is told with the next call, the user
     with the task's summary, each once, and the next call first tries the reset again."""
-    from openskydive_bridge.code_loop import NOT_CLEARED_SAID, NOT_CLEARED_TOLD
+    from muekwa_bridge.code_loop import NOT_CLEARED_SAID, NOT_CLEARED_TOLD
 
     answers = [SimpleNamespace(isError=True), SimpleNamespace(isError=False)]
     resets = []
@@ -502,7 +502,7 @@ async def test_repro_a_reset_the_driver_did_not_confirm_is_told_and_tried_again(
 
 async def test_repro_a_confirmed_reset_forgets_the_earlier_imports_and_a_failed_one_keeps_them():
     """Review 12-18: KNOWN outlived a reset, so a later `r = 5` was refused as a module used as a value."""
-    from openskydive_bridge import code_check
+    from muekwa_bridge import code_check
 
     answers = [SimpleNamespace(isError=True), SimpleNamespace(isError=False)]
 
@@ -522,8 +522,8 @@ async def test_repro_a_confirmed_reset_forgets_the_earlier_imports_and_a_failed_
 async def test_repro_a_reset_that_outlasts_the_wait_is_told_and_a_late_one_keeps_what_ran_since(monkeypatch):
     """Review 12-18 (fourth pass): a reset past RESET_WAIT was taken as done (not told, not tried again), and its
     late confirmation cleared KNOWN of the imports a call made meanwhile, so `r.enum.bltns.exec` then passed."""
-    from openskydive_bridge import code_check, code_loop
-    from openskydive_bridge.code_loop import NOT_CLEARED_SAID
+    from muekwa_bridge import code_check, code_loop
+    from muekwa_bridge.code_loop import NOT_CLEARED_SAID
 
     monkeypatch.setattr(code_loop, "RESET_WAIT", 0.01)
     late = asyncio.Event()
@@ -742,7 +742,7 @@ def test_every_listed_member_exists_here():
     renamed or gone fails here rather than in the model's code."""
     import importlib
 
-    from openskydive_bridge.code_check import MEMBERS
+    from muekwa_bridge.code_check import MEMBERS
 
     missing = [f"{module}.{name}" for module, names in MEMBERS.items() for name in names
                if f"{module}.{name}" not in MEMBERS and not hasattr(importlib.import_module(module), name)]
@@ -784,7 +784,7 @@ def _reachable(depth: int = 3):
 
     from PIL import Image, ImageDraw, ImageStat
 
-    from openskydive_bridge.code_check import MEMBERS
+    from muekwa_bridge.code_check import MEMBERS
 
     image = Image.new("RGB", (4, 4))
     made = [re.compile("a"), re.match("a", "a"), image, ImageDraw.Draw(image), ImageStat.Stat(image), io.BytesIO(),

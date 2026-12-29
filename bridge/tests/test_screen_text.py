@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from openskydive_bridge import screen_text
-from openskydive_bridge.point_check import text_checker, text_at
-from openskydive_bridge.window_frames import RULERS, Frame
+from muekwa_bridge import screen_text
+from muekwa_bridge.point_check import text_checker, text_at
+from muekwa_bridge.window_frames import RULERS, Frame
 
 
 def _box(x, y, w, h):

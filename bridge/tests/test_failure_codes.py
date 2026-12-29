@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import agent_choice, chat_wire, live_brain, model_config, protocol
-from openskydive_bridge.failure import reason_for
-from openskydive_bridge.messages import Message, says
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.real_agent import NOT_INSTALLED
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.run import Run
-from openskydive_bridge.task_outcome import app_blocker
-from openskydive_bridge.textedit_save import TextEditSave
+from muekwa_bridge import agent_choice, chat_wire, live_brain, model_config, protocol
+from muekwa_bridge.failure import reason_for
+from muekwa_bridge.messages import Message, says
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.real_agent import NOT_INSTALLED
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.run import Run
+from muekwa_bridge.task_outcome import app_blocker
+from muekwa_bridge.textedit_save import TextEditSave
 
 ADDRESS = "https://openrouter.ai/settings/credits"
 

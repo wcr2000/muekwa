@@ -14,8 +14,8 @@ import pytest
 from tests import live_path  # noqa: F401
 from instant_live import Clock
 from instant_pages import Browser
-from openskydive_bridge.computer_media import computer_media
-from openskydive_bridge.protocol import Command
+from muekwa_bridge.computer_media import computer_media
+from muekwa_bridge.protocol import Command
 from tests.test_instant import _wait_for
 from tests.test_local_answers import Told
 

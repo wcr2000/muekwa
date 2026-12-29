@@ -9,7 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/background-mode.yml
-      - bridge/openskydive_bridge/**
+      - bridge/muekwa_bridge/**
       - qa/demo/demo_platform.py
       - qa/live/background*
       - qa/live/bridge_task.py

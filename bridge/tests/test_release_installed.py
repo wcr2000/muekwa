@@ -119,12 +119,12 @@ def test_a_missing_bridge_cannot_pass(tmp_path: Path) -> None:
 
 
 def test_app_runs_with_isolated_settings_and_without_a_checkout(tmp_path: Path) -> None:
-    with patch.dict(os.environ, {"OPENSKYDIVE_BRIDGE_DIR": "source", "OPENSKYDIVE_FAKE": "1", "PYTHONPATH": "source"}):
+    with patch.dict(os.environ, {"MUEKWA_BRIDGE_DIR": "source", "MUEKWA_FAKE": "1", "PYTHONPATH": "source"}):
         env = installed.settings(tmp_path, "test-only")
-    assert env["OPENSKYDIVE_HOME"] == str(tmp_path)
-    assert env["OPENSKYDIVE_MCP_FILE"] == str(tmp_path / "mcp.json")
+    assert env["MUEKWA_HOME"] == str(tmp_path)
+    assert env["MUEKWA_MCP_FILE"] == str(tmp_path / "mcp.json")
     assert env["OPENROUTER_API_KEY"] == "test-only"
-    assert not {"OPENSKYDIVE_BRIDGE_DIR", "OPENSKYDIVE_FAKE", "PYTHONPATH"}.intersection(env)
+    assert not {"MUEKWA_BRIDGE_DIR", "MUEKWA_FAKE", "PYTHONPATH"}.intersection(env)
     assert json.loads((tmp_path / "settings.json").read_text()) == {
         "mcpEnabled": True, "micOn": False, "setupSeen": True, "keepHistory": False,
         "checkUpdates": False, "lastVersion": "999.0.0",

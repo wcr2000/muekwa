@@ -4,7 +4,7 @@ import ast
 
 import pytest
 
-from openskydive_bridge.code_apps import FRONT, UNKNOWN, UNNAMED, App, CodeApps
+from muekwa_bridge.code_apps import FRONT, UNKNOWN, UNNAMED, App, CodeApps
 
 T = App("Terminal")
 OPEN = 'app = computer.app("Terminal")'
@@ -160,7 +160,7 @@ def ordered(code):
 
 def test_every_kind_of_syntax_that_can_hold_input_was_looked_at():
     """A new one in a later Python counts as not known until ``_Order`` goes through it."""
-    from openskydive_bridge.code_apps import _Order
+    from muekwa_bridge.code_apps import _Order
 
     unknown = type("New", (ast.stmt,), {"_fields": ("value",)})(value=ast.parse("app.click()").body[0].value)
     method = unknown.value.func

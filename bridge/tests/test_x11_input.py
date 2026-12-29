@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from openskydive_bridge import x11
-from openskydive_bridge.desk_input import KINDS, AreaInput, X11Desk
+from muekwa_bridge import x11
+from muekwa_bridge.desk_input import KINDS, AreaInput, X11Desk
 
 OPCODE = 131
 

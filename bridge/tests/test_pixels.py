@@ -3,7 +3,7 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from openskydive_bridge.pixels import RADIUS, Unreadable, box_around, compare, decode
+from muekwa_bridge.pixels import RADIUS, Unreadable, box_around, compare, decode
 
 
 def png(image: Image.Image) -> bytes:

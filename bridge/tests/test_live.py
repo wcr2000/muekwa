@@ -1,6 +1,6 @@
 """Live runs: the real bridge, the real computer-use agent, the real model and the real screen.
 
-Skipped unless OPENSKYDIVE_LIVE=1, because they cost a little and read what is on screen.
+Skipped unless MUEKWA_LIVE=1, because they cost a little and read what is on screen.
 They use dry run, so nothing is clicked or typed: the dry-run test checks that every call
 which really ran only looked. Run them with scripts/test-live.sh.
 """
@@ -17,25 +17,25 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.gate import is_input
-from openskydive_bridge.protocol import parse_command
-from openskydive_bridge.real_agent import RealAgent
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge.gate import is_input
+from muekwa_bridge.protocol import parse_command
+from muekwa_bridge.real_agent import RealAgent
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
-LIVE = os.environ.get("OPENSKYDIVE_LIVE") == "1"
+LIVE = os.environ.get("MUEKWA_LIVE") == "1"
 ENDINGS = ("done", "failed", "stopped")
 # The first call builds the agent and starts the native helper; a few model calls follow.
 RUN_TIMEOUT = 240
 
-pytestmark = [pytest.mark.live, pytest.mark.skipif(not LIVE, reason="live run: set OPENSKYDIVE_LIVE=1")]
+pytestmark = [pytest.mark.live, pytest.mark.skipif(not LIVE, reason="live run: set MUEKWA_LIVE=1")]
 
 
 def run_bridge(text: str, mode: str, env: dict[str, str], log: Path, timeout: float = RUN_TIMEOUT) -> list[dict]:
     """Starts the real bridge, gives it one task and returns its events up to the end of the task."""
     with log.open("w") as errors:
         bridge = subprocess.Popen(
-            [sys.executable, "-m", "openskydive_bridge"],
+            [sys.executable, "-m", "muekwa_bridge"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True, env=env,
         )
         lines: queue.Queue[str] = queue.Queue()
@@ -60,8 +60,8 @@ def run_bridge(text: str, mode: str, env: dict[str, str], log: Path, timeout: fl
 
 
 def bridge_env(**overrides: str) -> dict[str, str]:
-    env = {**os.environ, "PYTHONUNBUFFERED": "1", "OPENSKYDIVE_PROVIDER": "openrouter"}
-    env.pop("OPENSKYDIVE_MODEL", None)
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "MUEKWA_PROVIDER": "openrouter"}
+    env.pop("MUEKWA_MODEL", None)
     env.update(overrides)
     return env
 

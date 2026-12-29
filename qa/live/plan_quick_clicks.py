@@ -1,4 +1,4 @@
-"""Does leaving out the picture after a click (OPENSKYDIVE_PLAN_QUICK_CLICKS, driver patch 0027) lose or misplace clicks?
+"""Does leaving out the picture after a click (MUEKWA_PLAN_QUICK_CLICKS, driver patch 0027) lose or misplace clicks?
 
 Windows only, no model and no key. Real clicks on Calculator: 20 a pass in a fixed order, as run_plan carries them out
 (its checks of each element included), 10 passes with every picture and 10 without, taken in turn. The display after
@@ -82,7 +82,7 @@ def judge(halves: list[dict]) -> tuple[int, str]:
 
 
 async def half(desktop, app: int, digits: str) -> dict:
-    from openskydive_bridge.plan_runner import PlanRun
+    from muekwa_bridge.plan_runner import PlanRun
 
     # Read first, and click Clear rather than press Escape: the driver takes no key for an app it has not read yet.
     clear = button((await desktop.read(f'computer.app({app}).read(view="tree", full=True)')).text, "Clear")
@@ -107,8 +107,8 @@ async def half(desktop, app: int, digits: str) -> dict:
 async def with_desktops(work) -> None:
     """``work``, given run_plan's desktop without the setting and with it, on one connection to the driver."""
     from computer_use_agent.toolkit import ComputerUseToolkit
-    from openskydive_bridge import driver_options
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
+    from muekwa_bridge import driver_options
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
 
     env = {**os.environ, driver_options.PLAN_QUICK_CLICKS: "1"}
     option = driver_options.plan_quick_clicks(env)

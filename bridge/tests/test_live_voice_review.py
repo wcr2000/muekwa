@@ -7,9 +7,9 @@ import threading
 
 import pytest
 
-from openskydive_bridge.arbiter import VOICE_SOFT
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import Ledger
+from muekwa_bridge.arbiter import VOICE_SOFT
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import Ledger
 
 from .test_live_voice import SLOW, App, FakeBackend, Steerable, call
 from .test_local_words import FakeSpotter, spoken, to_model
@@ -365,7 +365,7 @@ async def test_a_spoken_change_keeps_the_hands_held_until_the_app_sends_it():
 
 
 async def test_a_spoken_change_the_app_does_not_send_is_told_not_taken(monkeypatch):
-    from openskydive_bridge import session as session_module
+    from muekwa_bridge import session as session_module
 
     monkeypatch.setattr(session_module, "VOICE_STEER_WAIT_S", 0.05)
     agent = Steerable([("Reading", "app.read()")] * 3, step_delay=SLOW)
@@ -385,7 +385,7 @@ async def test_a_spoken_change_the_app_does_not_send_is_told_not_taken(monkeypat
 # The inbox demo, voice off: the agent must see and do exactly what it does on a bridge without cloud voice.
 
 
-from openskydive_bridge.fake_agent import FakeAgent  # noqa: E402
+from muekwa_bridge.fake_agent import FakeAgent  # noqa: E402
 
 
 class Recording(FakeAgent):

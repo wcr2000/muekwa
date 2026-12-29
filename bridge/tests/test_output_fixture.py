@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from openskydive_bridge.commands.sound import Level
+from muekwa_bridge.commands.sound import Level
 from tests.live_output import check_output
 from tests.test_sound import FakeSound
 

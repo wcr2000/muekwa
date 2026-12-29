@@ -9,10 +9,10 @@ from unittest import mock
 
 import pytest
 
-from openskydive_bridge import close_app, session as session_module
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import close_app, session as session_module
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import OneApp
 
 from .test_instant import FakeDesktop
 from .test_live_voice import SLOW, App, LiveEvent, Steerable, ear

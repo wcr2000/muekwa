@@ -915,8 +915,8 @@ describe("an area agreement, while the bar lets clicks through", () => {
   });
 
   it("keeps the core's notice when the bar could not be made clickable again", () => {
-    const state = run([busy, { ...free, notice: "openSkydive could not be made clickable again" }], working());
-    expect(state).toMatchObject({ hands: null, handsNotice: "openSkydive could not be made clickable again" });
+    const state = run([busy, { ...free, notice: "MueKwa could not be made clickable again" }], working());
+    expect(state).toMatchObject({ hands: null, handsNotice: "MueKwa could not be made clickable again" });
   });
 });
 
@@ -1222,7 +1222,7 @@ describe("the voice alert", () => {
   });
 
   it("says why the helper ended, with cloud voice off and also when voice stops with it", () => {
-    const reason = "The last task did not end, so openSkydive ended its helper";
+    const reason = "The last task did not end, so MueKwa ended its helper";
     const ended: OverlayInput = { type: "helper_ended", reason };
     expect(run([...started, ended]).voiceAlert).toBe(reason);
     expect(run([...started, voiceOn, ended, { type: "live_voice", on: false, connected: false, spent_usd: 0, reason: "Voice stopped with the agent. Turn Cloud voice on again." }]).voiceAlert).toBe(reason);

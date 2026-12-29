@@ -15,13 +15,13 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
-from openskydive_bridge import realtime_backend, local_words, speech_detect
-from openskydive_bridge.arbiter import VOICE
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_voice import LiveVoice
-from openskydive_bridge.protocol import parse_command
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import realtime_backend, local_words, speech_detect
+from muekwa_bridge.arbiter import VOICE
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_voice import LiveVoice
+from muekwa_bridge.protocol import parse_command
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 
 CHANGED = ("interrupted", "held", "taken", "changed")
@@ -132,7 +132,7 @@ async def replay(args):
                                            long_reply_s=args.long_reply_s)
             live = LiveVoice(factory, hands, em, cap_usd_per_hour=args.cap)
         else:
-            env = dict(os.environ, OPENSKYDIVE_LIVE_BACKEND=provider)
+            env = dict(os.environ, MUEKWA_LIVE_BACKEND=provider)
             factory = lambda: realtime_backend.create_backend(env)
             live = LiveVoice(factory, hands, em, cap_usd_per_hour=args.cap,
                              detector_factory=speech_detect.default_detector,

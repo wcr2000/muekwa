@@ -2,7 +2,7 @@
 //! on this Mac only.
 //!
 //! Both run in the app's own process, so the Microphone and Speech Recognition permissions the person gives
-//! openSkydive apply, with the reasons from Info.plist.
+//! MueKwa apply, with the reasons from Info.plist.
 
 use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
@@ -38,7 +38,7 @@ const SEND_AUDIO_TO_APPLE: bool = false;
 
 /// Plays this 16 kHz WAV file instead of opening the microphone, to check the whole path without anyone
 /// speaking. For development only.
-const WAV_VARIABLE: &str = "OPENSKYDIVE_VOICE_WAV";
+const WAV_VARIABLE: &str = "MUEKWA_VOICE_WAV";
 
 /// How long to wait for the person to answer a permission prompt.
 const ASK_TIMEOUT: Duration = Duration::from_secs(120);

@@ -15,7 +15,7 @@ from PIL import Image, ImageChops
 import installed
 from computer_use import Computer
 from computer_use.errors import ComputerUseError
-from openskydive_bridge.remote_control import RemoteControl
+from muekwa_bridge.remote_control import RemoteControl
 from server import DemoServer
 
 TRIALS = ((1, 0), *((seed, run) for run in (1, 2, 3) for seed in (1, 2, 3)))

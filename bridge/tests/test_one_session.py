@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import live_brain, live_gemini, one_session
-from openskydive_bridge.live_port import INSTRUCTIONS, INTENT, INTENT_TOOL, INTENTS
-from openskydive_bridge.one_session import MARK, ConnectionClosed, OneSession
+from muekwa_bridge import live_brain, live_gemini, one_session
+from muekwa_bridge.live_port import INSTRUCTIONS, INTENT, INTENT_TOOL, INTENTS
+from muekwa_bridge.one_session import MARK, ConnectionClosed, OneSession
 
 from .fake_gemini_live import NOISE, Call, Say, Session, gemini, speech
 from .test_live_brain import SYSTEM, TOOLS, png, result
@@ -237,7 +237,7 @@ async def test_the_setup_and_every_later_rule_have_both_sets_of_tools():
 
 
 async def test_my_language_goes_with_the_shared_setup_when_the_voice_opens_it():
-    from openskydive_bridge.languages import LANGUAGES
+    from muekwa_bridge.languages import LANGUAGES
 
     async with gemini(Model()) as server:
         ear = Ear(session_on(server))
@@ -555,7 +555,7 @@ async def _to_the_end(monkeypatch, *late, words="I have done it", then=(), delay
     told, ran, history = [], [], [SYSTEM, {"role": "user", "content": "Open the form and fill in Ann"}]
     async with gemini(model) as server:
         session = session_on(server)
-        brain = live_brain.LiveBrain({"OPENSKYDIVE_BRAIN": "gemini-live", "GEMINI_API_KEY": "k"}, wire=session.brain, start=False)
+        brain = live_brain.LiveBrain({"MUEKWA_BRAIN": "gemini-live", "GEMINI_API_KEY": "k"}, wire=session.brain, start=False)
         for n in range(5):
             reply = await asyncio.wait_for(brain.ask(history, TOOLS), 40)
             if not reply.calls:
@@ -784,7 +784,7 @@ async def test_a_note_s_late_finish_does_not_end_the_task_when_the_connection_co
     async with gemini(model) as server:
         session = session_on(server)
         await Ear(session, lambda: True).open()
-        brain = live_brain.LiveBrain({"OPENSKYDIVE_BRAIN": "gemini-live", "GEMINI_API_KEY": "k"}, wire=session.brain, start=False)
+        brain = live_brain.LiveBrain({"MUEKWA_BRAIN": "gemini-live", "GEMINI_API_KEY": "k"}, wire=session.brain, start=False)
         history = [SYSTEM, {"role": "user", "content": "Open the form and fill in Ann"}]
         first = await brain.ask(history, TOOLS)
         history += result(first.calls[0]["id"], "Window 0 step", png(100, 50))
@@ -1368,7 +1368,7 @@ async def test_a_task_stopped_in_the_middle_of_a_reply_leaves_the_line_in_order(
 
 
 async def test_nothing_said_seen_or_secret_is_logged_or_raised(caplog):
-    caplog.set_level(logging.DEBUG, logger="openskydive_bridge")
+    caplog.set_level(logging.DEBUG, logger="muekwa_bridge")
     model = Model([Call("start_task", {"text": "secret page"})])
     async with gemini(model) as server:
         session = session_on(server)
@@ -1460,7 +1460,7 @@ async def test_a_slow_answer_that_has_begun_is_waited_for(monkeypatch):
 
 async def test_a_typed_task_goes_to_the_server_the_setting_names():
     async with gemini(lambda turn: [Call("finish", {"answer": "done"})]) as server:
-        session = OneSession({"GEMINI_API_KEY": KEY, "OPENSKYDIVE_GEMINI_URL": server.url})
+        session = OneSession({"GEMINI_API_KEY": KEY, "MUEKWA_GEMINI_URL": server.url})
         brain = session.brain()
         await brain.open("Follow the task.", ())
         await brain.text("Open the settings.")
@@ -1473,7 +1473,7 @@ async def test_a_typed_task_goes_to_the_server_the_setting_names():
 
 @pytest.mark.parametrize("asked, used", [(None, 100_000), ("40000", 40_000), ("5", 20_000), ("900000", 100_000), ("many", 100_000)])
 def test_where_the_brain_starts_again_can_be_lowered(asked, used):
-    env = {"GEMINI_API_KEY": KEY, **({} if asked is None else {"OPENSKYDIVE_LIVE_REOPEN_AT": asked})}
+    env = {"GEMINI_API_KEY": KEY, **({} if asked is None else {"MUEKWA_LIVE_REOPEN_AT": asked})}
     assert OneSession(env).brain().reopen_at == used
 
 

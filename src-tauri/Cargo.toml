@@ -1,12 +1,12 @@
 [package]
-name = "openskydive"
+name = "muekwa"
 version = "0.3.4"
 description = "A glass overlay that lets an agent operate your computer"
 edition = "2021"
 license = "Apache-2.0"
 
 [lib]
-name = "openskydive_lib"
+name = "muekwa_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -29,7 +29,7 @@ time = { version = "0.3", features = ["macros", "parsing", "local-offset"] }
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 
 [features]
-# For qa/update only: installs the update at OPENSKYDIVE_TEST_UPDATE when the app starts, without a click.
+# For qa/update only: installs the update at MUEKWA_TEST_UPDATE when the app starts, without a click.
 update-test = []
 
 [dev-dependencies]

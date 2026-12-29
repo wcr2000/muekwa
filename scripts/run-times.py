@@ -8,8 +8,8 @@
   uv run scripts/run-times.py FOLDER|FILE...  the logs named instead
   uv run scripts/run-times.py --limit 5       only the latest five
 
-The folder is the one `bridge/openskydive_bridge/run_log.py` writes to: the folder
-OPENSKYDIVE_RUN_LOGS names, or `runs` beside the file the app writes for the bridge.
+The folder is the one `bridge/muekwa_bridge/run_log.py` writes to: the folder
+MUEKWA_RUN_LOGS names, or `runs` beside the file the app writes for the bridge.
 Times are seconds. Preparing is from the task coming in to the first model call (building
 the agent and connecting the driver are in it); model is the model calls; driver is the
 tool calls, which run through the driver; steps is the run and check of each `run_plan`
@@ -32,20 +32,20 @@ import statistics
 import sys
 from pathlib import Path
 
-APP_ID = "dev.thinkflowlab.openskydive"  # as in bridge/openskydive_bridge/app_link.py
+APP_ID = "com.muekwa.desktop"  # as in bridge/muekwa_bridge/app_link.py
 RESULT = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,40}")  # answered, stopped, or an exception's name
 PHASES = ("preparing", "model", "driver", "steps", "total")
 
 
 def default_folder(env: dict, platform: str = sys.platform, home: Path | None = None) -> Path | None:
     """Where run logs go, or None when they are turned off: run_log.folder, without the bridge."""
-    chosen = (env.get("OPENSKYDIVE_RUN_LOGS") or "").strip()
+    chosen = (env.get("MUEKWA_RUN_LOGS") or "").strip()
     if chosen.lower() in ("off", "0", "false", "no"):
         return None
     if chosen:
         return Path(chosen).expanduser()
-    if env.get("OPENSKYDIVE_MCP_FILE"):
-        return Path(env["OPENSKYDIVE_MCP_FILE"]).parent / "runs"
+    if env.get("MUEKWA_MCP_FILE"):
+        return Path(env["MUEKWA_MCP_FILE"]).parent / "runs"
     home = home or Path.home()
     if platform == "darwin":
         data = home / "Library" / "Application Support"
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     if not paths:
         folder = default_folder(os.environ)
         if folder is None:
-            print("Run logs are off (OPENSKYDIVE_RUN_LOGS), so there is nothing to read.", file=sys.stderr)
+            print("Run logs are off (MUEKWA_RUN_LOGS), so there is nothing to read.", file=sys.stderr)
             return 1
         paths = [folder]
     files = log_files(paths, args.limit)

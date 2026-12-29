@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "openSkydive",
+  "productName": "MueKwa",
   "version": "0.3.4",
-  "identifier": "dev.thinkflowlab.openskydive",
+  "identifier": "com.muekwa.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -34,7 +34,7 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "../bridge/openskydive_bridge": "bridge/openskydive_bridge"
+      "../bridge/muekwa_bridge": "bridge/muekwa_bridge"
     },
     "macOS": {
       "minimumSystemVersion": "14.0",

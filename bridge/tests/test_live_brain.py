@@ -15,15 +15,15 @@ from types import SimpleNamespace
 
 import pytest
 from PIL import Image
-from openskydive_bridge.code_loop import clicks_repeatedly
+from muekwa_bridge.code_loop import clicks_repeatedly
 
-from openskydive_bridge import code_check, gate, live_brain, live_qwen, typed_text
-from openskydive_bridge.authorizer import INTERRUPTED, NOT_RUN
-from openskydive_bridge.confirmation import STEERED_NOTE
-from openskydive_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.preamble import _PREAMBLES
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import code_check, gate, live_brain, live_qwen, typed_text
+from muekwa_bridge.authorizer import INTERRUPTED, NOT_RUN
+from muekwa_bridge.confirmation import STEERED_NOTE
+from muekwa_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.preamble import _PREAMBLES
+from muekwa_bridge.scope import OneApp
 
 from .driver_fixtures import CALCULATOR
 from .test_element_labels import TOO_MUCH
@@ -32,7 +32,7 @@ from .test_late_answer import window as shop_window
 SYSTEM = {"role": "system", "content": "You are the jiuwen agent (a long prompt the brain does not send)."}
 TOOLS = [{"type": "function", "function": {"name": n, "description": "", "parameters": {"type": "object"}}}
          for n in ("computer_use", "run_plan")]
-ENV = {"OPENSKYDIVE_BRAIN": "qwen-omni", "DASHSCOPE_API_KEY": "k", "DASHSCOPE_REGION": "cn-beijing",
+ENV = {"MUEKWA_BRAIN": "qwen-omni", "DASHSCOPE_API_KEY": "k", "DASHSCOPE_REGION": "cn-beijing",
        "DASHSCOPE_WORKSPACE_ID": "ws-test"}
 
 
@@ -589,7 +589,7 @@ def test_a_grown_context_or_too_many_pictures_reopens():
 
 
 def test_the_spend_cap_stops_the_next_call():
-    b = brain([live_brain.Reply(calls=[act(1, "apps")], usd=0.6, input_tokens=5)], OPENSKYDIVE_BRAIN_CAP_USD="0.5")
+    b = brain([live_brain.Reply(calls=[act(1, "apps")], usd=0.6, input_tokens=5)], MUEKWA_BRAIN_CAP_USD="0.5")
     history = [SYSTEM, {"role": "user", "content": "Task"}]
     ask(b, history)
     with pytest.raises(live_brain.SpendCapped):
@@ -598,20 +598,20 @@ def test_the_spend_cap_stops_the_next_call():
 
 def test_the_log_has_no_text(tmp_path):
     log = tmp_path / "brain.jsonl"
-    b = brain([[act(1, "type", app=1, title="secret title", text="secret")]], OPENSKYDIVE_BRAIN_LOG=str(log))
+    b = brain([[act(1, "type", app=1, title="secret title", text="secret")]], MUEKWA_BRAIN_LOG=str(log))
     ask(b, [SYSTEM, {"role": "user", "content": "secret task"}])
     assert "secret" not in log.read_text(encoding="utf-8")
 
 
 def test_choice_and_relay_address_are_checked():
     assert live_brain.chosen({}) is None and live_brain.model_name({}) is None
-    assert live_brain.chosen({"OPENSKYDIVE_BRAIN": " Qwen-Omni "}) == live_brain.QWEN_OMNI
-    assert live_brain.chosen({"OPENSKYDIVE_BRAIN": "gemini-live"}) == live_brain.GEMINI_LIVE
+    assert live_brain.chosen({"MUEKWA_BRAIN": " Qwen-Omni "}) == live_brain.QWEN_OMNI
+    assert live_brain.chosen({"MUEKWA_BRAIN": "gemini-live"}) == live_brain.GEMINI_LIVE
     with pytest.raises(ValueError, match="'gemini' is not a brain: set it to 'qwen-omni' or 'gemini-live' or 'qwen4-local', or leave it"):
-        live_brain.chosen({"OPENSKYDIVE_BRAIN": "gemini"})
-    assert live_qwen.address({"OPENSKYDIVE_QWEN_URL": "ws://127.0.0.1:18521/api-ws/v1/realtime?model=m"})
+        live_brain.chosen({"MUEKWA_BRAIN": "gemini"})
+    assert live_qwen.address({"MUEKWA_QWEN_URL": "ws://127.0.0.1:18521/api-ws/v1/realtime?model=m"})
     with pytest.raises(ValueError):
-        live_qwen.address({"OPENSKYDIVE_QWEN_URL": "wss://example.com/api-ws/v1/realtime?model=m"})
+        live_qwen.address({"MUEKWA_QWEN_URL": "wss://example.com/api-ws/v1/realtime?model=m"})
 
 
 def test_picture_size_reads_png_and_jpeg_headers():
@@ -897,7 +897,7 @@ def test_a_reopened_connection_gets_the_stored_numbered_tree():
 
 
 def preamble_act():
-    from openskydive_bridge import preamble
+    from muekwa_bridge import preamble
     return preamble.mode_preamble("act") + "\n\n"
 
 
@@ -997,7 +997,7 @@ def test_pictures_can_be_sent_smaller_as_jpeg_while_points_use_the_drivers_size(
     assert live_brain.picture_size(small) == (1000, 500) and base64.b64decode(small)[:2] == b"\xff\xd8"
     assert live_brain.cheaper(big, 0) == big and live_brain.cheaper("not a picture", 1000) == "not a picture"
     b = brain([[act(1, "look", app=1)], [act(2, "click", app=1, title="t", at=[500, 500])]],
-              OPENSKYDIVE_BRAIN_PICTURE_MAX="1000")
+              MUEKWA_BRAIN_PICTURE_MAX="1000")
     history = [SYSTEM, {"role": "user", "content": "Go"}]
     ask(b, history)
     code = ask(b, history + result("c1", "w", big)).calls[0]["args"]["code"]
@@ -1860,7 +1860,7 @@ def test_with_the_check_set_a_first_finish_is_sent_back_once_to_compare_with_the
     pic = png(100, 100)
     b = brain([[act(1, "look", app=1)], [act(2, "click", app=1, title="A", element=1)],
                [act(3, "finish", answer="done")], [act(4, "finish", answer="done, A shown")]],
-              OPENSKYDIVE_BRAIN_CHECK="1")
+              MUEKWA_BRAIN_CHECK="1")
     history = [SYSTEM, {"role": "user", "content": "Go"}]
     ask(b, history)
     history += result("c1", "w", pic)
@@ -2196,7 +2196,7 @@ def test_when_looks_keep_failing_the_brain_stops_relooking_and_the_model_hears_t
 
 
 # ---- which brain, and the wire it is given ------------------------------------------------------------------------
-GEMINI = {"OPENSKYDIVE_BRAIN": "gemini-live"}
+GEMINI = {"MUEKWA_BRAIN": "gemini-live"}
 
 
 def test_an_unpriced_region_is_refused_when_the_brain_is_made_and_one_wire_serves_each_connection():
@@ -2710,7 +2710,7 @@ def test_a_long_note_is_kept_and_a_cut_one_shows_it():
 
 
 def test_the_progress_note_asks_for_what_did_not_work():
-    from openskydive_bridge.one_session import NOTE_BY_CALL
+    from muekwa_bridge.one_session import NOTE_BY_CALL
 
     assert all("did not work" in note for note in (live_brain.NOTE, NOTE_BY_CALL))
 
@@ -2784,9 +2784,9 @@ def test_the_read_between_two_actions_of_a_group_does_not_go_on_in_another_windo
 
 @pytest.mark.parametrize("read", [False, True])
 def test_the_code_of_a_step_may_run_in_every_mode_and_asks_no_more_than_before(read):
-    from openskydive_bridge.code_check import check
-    from openskydive_bridge.code_loop import clicks_repeatedly as again
-    from openskydive_bridge.gate import needs_confirmation
+    from muekwa_bridge.code_check import check
+    from muekwa_bridge.code_loop import clicks_repeatedly as again
+    from muekwa_bridge.gate import needs_confirmation
 
     args = {"app": 1, "element": 7, "title": "Click OK"}
     step = live_brain.translate("click", args, None, read=read, window=2)
@@ -4193,7 +4193,7 @@ def test_a_reset_that_the_open_itself_tells_of_is_answered_with_a_look_as_before
 
 
 def test_the_log_does_not_call_a_list_after_an_open_a_new_session(tmp_path):
-    b = brain([[act(1, "open", app_name="Terminal", title="Open Terminal")], [act(2, "apps")]], OPENSKYDIVE_BRAIN_LOG=str(tmp_path / "log"))
+    b = brain([[act(1, "open", app_name="Terminal", title="Open Terminal")], [act(2, "apps")]], MUEKWA_BRAIN_LOG=str(tmp_path / "log"))
     b._log_path = str(tmp_path / "log")
     history = [SYSTEM, {"role": "user", "content": "Install it"}]
     ask(b, history + result(ask(b, history).calls[0]["id"], TERMINAL, png(100, 99)))

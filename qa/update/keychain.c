@@ -10,7 +10,7 @@
 
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
-    static const char service[] = "openskydive-update-check", account[] = "KEY", secret[] = "not-a-key";
+    static const char service[] = "muekwa-update-check", account[] = "KEY", secret[] = "not-a-key";
     SecKeychainRef keychain;
     SecKeychainSetUserInteractionAllowed(false);
     OSStatus status = SecKeychainOpen(argv[2], &keychain);

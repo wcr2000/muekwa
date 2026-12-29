@@ -10,8 +10,8 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import locate_weights
-from openskydive_bridge.locate_model import (
+from muekwa_bridge import locate_weights
+from muekwa_bridge.locate_model import (
     REPO,
     REVISION,
     WEIGHTS_FILE,
@@ -24,8 +24,8 @@ from openskydive_bridge.locate_model import (
     hub_cache,
     weights_folder,
 )
-from openskydive_bridge.local_status import without_paths
-from openskydive_bridge.locate_weights import GUIDE, Pinned, WeightsError, stage, verify
+from muekwa_bridge.local_status import without_paths
+from muekwa_bridge.locate_weights import GUIDE, Pinned, WeightsError, stage, verify
 
 CONTENT = {WEIGHTS_FILE: b"weights", "config.json": b'{"a": 1}', "tokenizer.json": b'{"t": 2}'}
 MANIFEST = {name: Pinned(len(data), hashlib.sha256(data).hexdigest()) for name, data in CONTENT.items()}
@@ -77,16 +77,16 @@ def test_linux_windows_and_macs_without_mlx_get_pytorch_where_it_is_installed(tm
 
 def test_a_backend_can_be_named(tmp_path):
     env = snapshot(tmp_path)
-    assert pick({**env, "OPENSKYDIVE_LOCATE_BACKEND": "torch"}).name == "gui-actor-2b-torch"
-    found = pick({**env, "OPENSKYDIVE_LOCATE_BACKEND": "mlx"}, "linux", "aarch64")
+    assert pick({**env, "MUEKWA_LOCATE_BACKEND": "torch"}).name == "gui-actor-2b-torch"
+    found = pick({**env, "MUEKWA_LOCATE_BACKEND": "mlx"}, "linux", "aarch64")
     assert isinstance(found, Unavailable) and "MLX needs Apple silicon" in found.reason
-    assert isinstance(pick({**env, "OPENSKYDIVE_LOCATE_BACKEND": "onnx"}), Unavailable)
+    assert isinstance(pick({**env, "MUEKWA_LOCATE_BACKEND": "onnx"}), Unavailable)
 
 
 def test_turned_off_means_unavailable_whatever_the_machine(tmp_path):
     env = snapshot(tmp_path)
     for value in ("off", "OFF", "0", "false", "no"):
-        assert pick({**env, "OPENSKYDIVE_LOCATE": value}) == Unavailable("turned off with OPENSKYDIVE_LOCATE")
+        assert pick({**env, "MUEKWA_LOCATE": value}) == Unavailable("turned off with MUEKWA_LOCATE")
 
 
 @pytest.mark.parametrize(("system", "machine"), [("win32", "AMD64"), ("linux", "aarch64"), ("darwin", "x86_64")])
@@ -100,8 +100,8 @@ def test_without_pytorch_and_without_a_gpu_it_says_so_before_pytorch_is_download
     env, without = snapshot(tmp_path), lambda name: name != "torch"
     found = pick(env, "win32", "AMD64", installed=without, gpu=lambda: False)
     assert "PyTorch is not installed (torch missing)" in found.reason
-    assert "no GPU for it was found" in found.reason and "OPENSKYDIVE_LOCATE_DEVICE=cpu" in found.reason
-    named = pick({**env, "OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, "win32", "AMD64", installed=without, gpu=lambda: False)
+    assert "no GPU for it was found" in found.reason and "MUEKWA_LOCATE_DEVICE=cpu" in found.reason
+    named = pick({**env, "MUEKWA_LOCATE_DEVICE": "cpu"}, "win32", "AMD64", installed=without, gpu=lambda: False)
     assert "no GPU" not in named.reason and GUIDE in named.reason
 
 
@@ -131,8 +131,8 @@ def test_a_file_of_another_size_is_refused_before_anything_is_read(tmp_path):
 def test_a_folder_named_by_the_setting_is_used_instead_of_the_cache(tmp_path):
     env = snapshot(tmp_path / "cache")
     folder = Path(env["HF_HUB_CACHE"]) / f"models--{REPO.replace('/', '--')}" / "snapshots" / REVISION
-    assert weights_folder({"OPENSKYDIVE_LOCATE_WEIGHTS": str(folder)}, MANIFEST) == folder
-    assert isinstance(weights_folder({"OPENSKYDIVE_LOCATE_WEIGHTS": str(tmp_path / "none")}, MANIFEST), Unavailable)
+    assert weights_folder({"MUEKWA_LOCATE_WEIGHTS": str(folder)}, MANIFEST) == folder
+    assert isinstance(weights_folder({"MUEKWA_LOCATE_WEIGHTS": str(tmp_path / "none")}, MANIFEST), Unavailable)
 
 
 # Content, not names: a blob named by the right hash, or a plain file, with other bytes of the same size.
@@ -151,8 +151,8 @@ async def test_a_failed_content_check_leaves_the_weights_folder_to_the_log_and_o
         tmp_path, monkeypatch, caplog):
     """The pinned size with another hash is offered (choosing reads no content) and fails at the first call; the
     reason names the weights folder, and the model may be a remote one: only the bridge's log may hold it."""
-    from openskydive_bridge.locate import Locate
-    from openskydive_bridge.window_frames import Frame
+    from muekwa_bridge.locate import Locate
+    from muekwa_bridge.window_frames import Frame
 
     from .test_locate import Frames, png
 
@@ -160,7 +160,7 @@ async def test_a_failed_content_check_leaves_the_weights_folder_to_the_log_and_o
     env = snapshot(tmp_path, {WEIGHTS_FILE: b"WEIGHTS"})
     backend = pick(env)
     assert not isinstance(backend, Unavailable)
-    with caplog.at_level("WARNING", logger="openskydive_bridge.locate"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.locate"):
         found = await Locate(Frames(Frame(png(), 300, 200, time.time(), on_screen=True)), backend)(
             {"app": "A", "target": "x"})
     assert found.point is None and found.text == "Not available: the local model cannot run here; go on without it."
@@ -231,12 +231,12 @@ def fake_backends(monkeypatch):
         def locate(self, image, description):
             return Located(1, 2, 0.5)
 
-    mlx = ModuleType("openskydive_bridge.gui_actor_mlx")
+    mlx = ModuleType("muekwa_bridge.gui_actor_mlx")
     mlx.GuiActorMLX = lambda folder, timing=False: Model("mlx", folder, timing)
-    torch_backend = ModuleType("openskydive_bridge.gui_actor_torch")
+    torch_backend = ModuleType("muekwa_bridge.gui_actor_torch")
     torch_backend.GuiActorTorch = lambda folder, settings, torch: Model(("torch", settings), folder)
-    monkeypatch.setitem(sys.modules, "openskydive_bridge.gui_actor_mlx", mlx)
-    monkeypatch.setitem(sys.modules, "openskydive_bridge.gui_actor_torch", torch_backend)
+    monkeypatch.setitem(sys.modules, "muekwa_bridge.gui_actor_mlx", mlx)
+    monkeypatch.setitem(sys.modules, "muekwa_bridge.gui_actor_torch", torch_backend)
     return loads
 
 
@@ -250,7 +250,7 @@ def test_pytorch_on_a_shared_card_waits_for_memory_instead_of_failing_for_good(t
     loads = fake_backends(monkeypatch)
     free = [3.0]
     monkeypatch.setitem(sys.modules, "torch", fake_torch(free))
-    backend = pick({**snapshot(tmp_path), "OPENSKYDIVE_LOCATE_BACKEND": "torch"}, "linux", "aarch64")
+    backend = pick({**snapshot(tmp_path), "MUEKWA_LOCATE_BACKEND": "torch"}, "linux", "aarch64")
     with pytest.raises(NotNow, match="only 3.0 GB free on cuda"):
         backend.locate(None, "x")
     assert backend.failed is None and loads == []
@@ -319,7 +319,7 @@ def test_out_of_memory_while_loading_is_not_now_and_tried_again():
 
 
 def test_pytorch_is_available_only_with_a_transformers_it_has_run_the_model_on(tmp_path):
-    env = {**snapshot(tmp_path), "OPENSKYDIVE_LOCATE_BACKEND": "torch"}
+    env = {**snapshot(tmp_path), "MUEKWA_LOCATE_BACKEND": "torch"}
     for good in ("5.27.1", "5.28.0", "5.99.0"):
         assert pick(env, "linux", "aarch64", version=lambda name, v=good: v).name == "gui-actor-2b-torch", good
     for bad in ("4.49.0", "4.52.4", "4.57.6", "5.0.0", "5.27.0", "6.0.0", None, "nonsense"):
@@ -349,7 +349,7 @@ def test_running_out_of_memory_on_mps_or_the_cpu_is_tried_again_later():
 
 def test_pytorch_needs_torchvision_too_for_the_models_processor(tmp_path):
     """transformers' Qwen2-VL processor builds its video part with torchvision (4.57 and 5.27 both)."""
-    env = {**snapshot(tmp_path), "OPENSKYDIVE_LOCATE_BACKEND": "torch"}
+    env = {**snapshot(tmp_path), "MUEKWA_LOCATE_BACKEND": "torch"}
     found = pick(env, "linux", "aarch64", installed=lambda name: name != "torchvision")
     assert isinstance(found, Unavailable) and "torchvision missing" in found.reason
 
@@ -359,14 +359,14 @@ def test_a_machine_without_a_gpu_is_offered_locate_only_when_the_cpu_is_named(tm
     for system, machine in (("win32", "AMD64"), ("linux", "x86_64")):
         found = pick(env, system, machine, gpu=lambda: False)
         assert isinstance(found, Unavailable) and "no GPU" in found.reason
-        assert "OPENSKYDIVE_LOCATE_DEVICE=cpu" in found.reason and "1.9 s" in found.reason
-        named = pick({**env, "OPENSKYDIVE_LOCATE_DEVICE": "cpu"}, system, machine, gpu=lambda: False)
+        assert "MUEKWA_LOCATE_DEVICE=cpu" in found.reason and "1.9 s" in found.reason
+        named = pick({**env, "MUEKWA_LOCATE_DEVICE": "cpu"}, system, machine, gpu=lambda: False)
         assert named.name == "gui-actor-2b-torch"
     assert pick(env, "linux", "aarch64", gpu=lambda: True).name == "gui-actor-2b-torch"
 
 
 def test_a_gpu_is_looked_for_without_importing_torch():
-    from openskydive_bridge.locate_model import gpu_present
+    from muekwa_bridge.locate_model import gpu_present
 
     assert gpu_present("darwin", "arm64", which=lambda name: None)  # Apple silicon: MPS
     assert gpu_present("linux", "aarch64", which=lambda name: "/usr/bin/nvidia-smi" if name == "nvidia-smi" else None)
@@ -377,13 +377,13 @@ def test_a_gpu_is_looked_for_without_importing_torch():
 @pytest.mark.parametrize("value, on", [("1", True), ("", False), ("0", False), ("yes", False)])
 def test_the_timing_switch_reaches_the_mlx_backend_only_when_it_is_1(tmp_path, monkeypatch, value, on):
     fake_backends(monkeypatch)
-    backend = pick({**snapshot(tmp_path), "OPENSKYDIVE_MODEL_TIMING": value})
+    backend = pick({**snapshot(tmp_path), "MUEKWA_MODEL_TIMING": value})
     backend.locate(None, "x")
     assert backend.load().timing is on
 
 
 def test_a_stopwatch_that_is_off_times_nothing_and_forces_nothing():
-    from openskydive_bridge.locate_model import Stopwatch
+    from muekwa_bridge.locate_model import Stopwatch
 
     forced, clock = [], iter([10.0, 10.1, 10.4, 10.45]).__next__
     off = Stopwatch(False, lambda *arrays: forced.append(arrays), clock)

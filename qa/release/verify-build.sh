@@ -6,7 +6,7 @@ expected='"success"'
 if [[ "${1:-}" = --requested ]]; then expected=null; fi
 build=$(jq -er --argjson expected "$expected" '
   select(.path == ".github/workflows/build.yml" and .event == "push" and .conclusion == $expected
-    and .head_repository.full_name == "ThinkFlowLab/openSkydive"
+    and .head_repository.full_name == "wcr2000/muekwa"
     and (.head_branch | test("^v[^/]*\\z")))
   | [.head_branch, .head_sha] | @tsv') || { echo "Expected a release tag push from Build installers with the required result" >&2; exit 1; }
 IFS=$'\t' read -r tag sha <<<"$build"

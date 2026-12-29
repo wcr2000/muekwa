@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import user_input
+from muekwa_bridge.arbiter import user_input
 
 from .test_live_voice import App, FakeBackend, LiveEvent, ear
 from .test_local_words import FakeSpotter

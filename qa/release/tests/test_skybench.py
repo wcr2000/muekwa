@@ -106,8 +106,8 @@ class Release(unittest.TestCase):
             env = options["env"]
             self.assertEqual(command, ["installed-app"])
             self.assertEqual(env["OPENROUTER_API_KEY"], "nullius-relay")
-            self.assertTrue(env["OPENSKYDIVE_GATEWAY_URL"].startswith("http://127.0.0.1:"))
-            Path(env["OPENSKYDIVE_MCP_FILE"]).touch()
+            self.assertTrue(env["MUEKWA_GATEWAY_URL"].startswith("http://127.0.0.1:"))
+            Path(env["MUEKWA_MCP_FILE"]).touch()
             return Mock(**{"poll.return_value": None})
 
         calls = [{"cost_usd": .01, "status": 200}, {"cost_usd": .02, "status": 200}]

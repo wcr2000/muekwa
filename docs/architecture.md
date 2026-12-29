@@ -1,8 +1,8 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Agent architecture
 
-openSkydive has two ways to turn what you say into clicks and keys. In one, the model that picks the actions gets
+MueKwa has two ways to turn what you say into clicks and keys. In one, the model that picks the actions gets
 text. In the other, it hears your speech.
 
 | Name | How it works | Settings → Models → How tasks run |
@@ -138,7 +138,7 @@ slower than these runs, with a smaller lead for end-to-end or none. Every run, t
 
 ## Option F: everything on the Mac (research)
 
-F is not in the app. Its code and records are in a [draft pull request](https://github.com/Yunaik/openSkydive/pull/4).
+F is not in the app. Its code and records are in a [draft pull request](https://github.com/Yunaik/MueKwa/pull/4).
 It is a cascaded design with both models on the Mac: Parakeet turns speech into text, and Qwen4 35B-A3B (4-bit) looks at
 a new picture of the window for each step and picks the action.
 

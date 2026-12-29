@@ -208,7 +208,7 @@ describe("updates", () => {
 
   it("shows the running version when no newer release was found", async () => {
     await open("updates");
-    expect(text()).toContain("openSkydive 0.1.0");
+    expect(text()).toContain("MueKwa 0.1.0");
     expect(text()).not.toContain("Update available");
     expect(text()).toContain("Up to date");
     expect(() => button("Download")).toThrow();
@@ -330,7 +330,7 @@ describe("updates", () => {
     await flush();
     expect(api.installs).toEqual(["v0.2.0", "v0.2.0"]);
     api.moves({ state: "installing" });
-    expect(text()).toContain("Installing. openSkydive closes and opens again.");
+    expect(text()).toContain("Installing. MueKwa closes and opens again.");
     expect(names()).toEqual([]);
   });
 
@@ -341,11 +341,11 @@ describe("updates", () => {
   });
 
   it("says why an install could not begin", async () => {
-    api.refuseInstall = "Close the other openSkydive, or the agent that uses it, then install.";
+    api.refuseInstall = "Close the other MueKwa, or the agent that uses it, then install.";
     await openInstallable();
     button("Install and restart").click();
     await flush();
-    expect(text()).toContain("Could not install: Close the other openSkydive");
+    expect(text()).toContain("Could not install: Close the other MueKwa");
     expect(names()).toContain("Install and restart");
   });
 
@@ -367,7 +367,7 @@ describe("updates", () => {
     await open("updated");
     expect(root.querySelector("h1")?.textContent).toBe("Updates");
     expect(notice()?.textContent).toContain("Updated to 0.3.3");
-    expect(notice()?.textContent).toContain("openSkydive is ready. Press ⌥Space to open it.");
+    expect(notice()?.textContent).toContain("MueKwa is ready. Press ⌥Space to open it.");
     await view.show("history");
     expect(notice()).toBeNull();
     await view.show("updates");
@@ -394,7 +394,7 @@ describe("updates", () => {
     await view.show("history");
     await view.show("updates");
     expect(notice()).toBeNull();
-    expect(text()).toContain("openSkydive 0.1.0");
+    expect(text()).toContain("MueKwa 0.1.0");
   });
 
   it("names the key that does open the bar after an update", async () => {
@@ -410,7 +410,7 @@ describe("updates", () => {
   it("names no key after an update where none opens the bar", async () => {
     api.trouble = { open: { keys: "Alt+Space", instead: null }, stop: false };
     await open("updated");
-    expect(notice()?.textContent).toContain("openSkydive is ready.");
+    expect(notice()?.textContent).toContain("MueKwa is ready.");
     expect(notice()?.textContent).not.toContain("Press");
 
     api.trouble = { open: null, stop: false };
@@ -461,7 +461,7 @@ describe("models", () => {
     api.localModel = {
       status: "warn",
       text: "Fast local model: off: PyTorch is not installed (torch missing).",
-      fix: "To turn on the fast local model, see https://github.com/ThinkFlowLab/openSkydive/blob/main/docs/local-model.md#with-the-installed-app",
+      fix: "To turn on the fast local model, see https://github.com/wcr2000/muekwa/blob/main/docs/local-model.md#with-the-installed-app",
       tested: true,
     };
     await open("models");
@@ -592,11 +592,11 @@ describe("models", () => {
       };
       await open("models");
       const servers = (): (string | null)[] => [...root.querySelectorAll(".saved-model .hint")].map((each) => each.textContent);
-      expect(servers()).toEqual(["https://server-b/v1", "https://server-a/v1", "https://server-a/v1", "OPENSKYDIVE_API_BASE"]);
+      expect(servers()).toEqual(["https://server-b/v1", "https://server-a/v1", "https://server-a/v1", "MUEKWA_API_BASE"]);
       await press("Use Custom server · model-a (https://server-a/v1)");
       expect(api.saved.at(-1)).toMatchObject({ model: { provider: "custom", model: "model-a" }, customAddress: "https://server-a/v1" });
       expect(names()[0]).toBe("Custom server · model-a");
-      await press("Use Custom server · model-c (OPENSKYDIVE_API_BASE)");
+      await press("Use Custom server · model-c (MUEKWA_API_BASE)");
       expect(api.saved.at(-1)).toMatchObject({ model: { provider: "custom", model: "model-c" }, customAddress: null });
       await press("Remove Custom server · model-b (https://server-a/v1)");
       expect(api.saved.at(-1)?.savedModels).toEqual([custom("model-a", "https://server-a/v1"), custom("model-b", "https://server-b/v1"), custom("model-c")]);
@@ -1313,7 +1313,7 @@ describe("start at login", () => {
     await open("appearance");
     expect(box().checked).toBe(false);
     expect(box().disabled).toBe(false);
-    expect(text()).toContain("Opens openSkydive when you sign in. The microphone stays off and no task starts.");
+    expect(text()).toContain("Opens MueKwa when you sign in. The microphone stays off and no task starts.");
   });
 
   it("is on when the system has the login item", async () => {
@@ -1787,7 +1787,7 @@ describe("privacy and safety", () => {
     await open("privacy");
     change(byLabel("Private mode"), true);
     await flush();
-    change(byLabel("Let other agents use openSkydive (MCP)"), true);
+    change(byLabel("Let other agents use MueKwa (MCP)"), true);
     await flush();
     expect(api.saved.at(-1)).toMatchObject({ privateMode: true, mcpEnabled: true });
   });

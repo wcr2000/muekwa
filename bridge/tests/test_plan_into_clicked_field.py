@@ -6,7 +6,7 @@ the current one is unknown, so the plan refused to type, although the app says t
 
 import pytest
 
-from openskydive_bridge.plan_runner import RENUMBERED, PlanRun, Reply
+from muekwa_bridge.plan_runner import RENUMBERED, PlanRun, Reply
 
 from .test_plan_input_own_way import Clock, Form, Hands, click_in, run, tree_text, type_there
 

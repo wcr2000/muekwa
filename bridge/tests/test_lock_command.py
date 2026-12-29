@@ -8,10 +8,10 @@ from unittest.mock import Mock
 import pytest
 from tests.test_local_answers import Command, Told, _wait_for
 
-from openskydive_bridge import computer_lock
-from openskydive_bridge.computer_lock import lock_for
-from openskydive_bridge.instant import lock_request
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_lock
+from muekwa_bridge.computer_lock import lock_for
+from muekwa_bridge.instant import lock_request
+from muekwa_bridge.scope import OneApp
 
 
 @pytest.mark.parametrize("words", ["lock the screen", "lock my laptop", "lock pc", "锁屏", "把电脑锁起来", "锁定屏幕"])

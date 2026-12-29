@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import code_loop
-from openskydive_bridge.arbiter import Arbiter, pause_button, resume_button, stop
-from openskydive_bridge.code_check import check
-from openskydive_bridge.code_loop import (
+from muekwa_bridge import code_loop
+from muekwa_bridge.arbiter import Arbiter, pause_button, resume_button, stop
+from muekwa_bridge.code_check import check
+from muekwa_bridge.code_loop import (
     PAUSED_NOTE,
     STEP_HINT,
     STOPPED_NOTE,
@@ -27,8 +27,8 @@ from openskydive_bridge.code_loop import (
     repeat_refusal,
     watches_and_clicks,
 )
-from openskydive_bridge.openjiuwen_shapes import Call
-from openskydive_bridge.real_agent import RealAgent, screen
+from muekwa_bridge.openjiuwen_shapes import Call
+from muekwa_bridge.real_agent import RealAgent, screen
 
 from .test_session import Overlay
 

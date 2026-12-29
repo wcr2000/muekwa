@@ -8,9 +8,9 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw
 
-from openskydive_bridge.pixel_check import CHANGED, UNCHANGED, UNKNOWN, region_verdict
-from openskydive_bridge.pixels import decode
-from openskydive_bridge.window_frames import Frame
+from muekwa_bridge.pixel_check import CHANGED, UNCHANGED, UNKNOWN, region_verdict
+from muekwa_bridge.pixels import decode
+from muekwa_bridge.window_frames import Frame
 
 SIZE = (1944, 1215)
 
@@ -150,7 +150,7 @@ async def test_a_tick_still_counts_when_the_point_is_off_the_boxs_centre():
 
 
 def test_the_model_is_told_the_three_results_apart_and_never_to_repeat_a_step_that_cannot_be_told():
-    from openskydive_bridge.pixel_check import Verdict, logged, told
+    from muekwa_bridge.pixel_check import Verdict, logged, told
 
     changed = told(Verdict(CHANGED, "the pixels around (900, 400) changed (61 pixels changed over 18x16 px)"))
     unchanged = told(Verdict(UNCHANGED, "the pixels around (900, 400) did not change within 1.5 s"))

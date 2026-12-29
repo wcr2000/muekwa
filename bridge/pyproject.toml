@@ -1,7 +1,7 @@
 [project]
-name = "openskydive-bridge"
+name = "muekwa-bridge"
 version = "0.3.4"
-description = "Adapts the openJiuwen computer-use agent to the openSkydive overlay protocol."
+description = "Adapts the openJiuwen computer-use agent to the MueKwa overlay protocol."
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "pywin32>=306; sys_platform == 'win32'",
@@ -32,19 +32,19 @@ local-torch = ["torch>=2.4", "torchvision", "transformers>=5.27.1,<6", "safetens
 local-ocr = ["rapidocr_onnxruntime>=1.3,<2", "pillow>=13,<14"]
 
 [project.scripts]
-openskydive-bridge = "openskydive_bridge.__main__:main"
-openskydive-mcp = "openskydive_bridge.mcp_server:main"
+muekwa-bridge = "muekwa_bridge.__main__:main"
+muekwa-mcp = "muekwa_bridge.mcp_server:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["openskydive_bridge"]
+packages = ["muekwa_bridge"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-markers = ["live: runs the real agent and model; skipped unless OPENSKYDIVE_LIVE=1 (scripts/test-live.sh)",
+markers = ["live: runs the real agent and model; skipped unless MUEKWA_LIVE=1 (scripts/test-live.sh)",
            "driver_patches: checks the installed driver's patches (other tests stand in for a patched one)"]

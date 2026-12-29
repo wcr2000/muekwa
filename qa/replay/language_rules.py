@@ -14,7 +14,7 @@ from pathlib import Path
 
 BRIDGE = Path(__file__).resolve().parents[2] / "bridge"
 sys.path.insert(0, str(BRIDGE))
-from openskydive_bridge.gate import needs_confirmation  # noqa: E402
+from muekwa_bridge.gate import needs_confirmation  # noqa: E402
 
 CASES = BRIDGE / "tests" / "language_cases.jsonl"
 CODE = {"click": "app.element(5).click()", "type": 'app.element(5).type_text("Ada")'}

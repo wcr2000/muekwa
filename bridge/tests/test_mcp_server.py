@@ -13,9 +13,9 @@ from mcp.shared.memory import create_connected_server_and_client_session  # noqa
 from mcp.types import CancelledNotification, CancelledNotificationParams, ClientNotification  # noqa: E402
 from mcp.server.fastmcp.exceptions import ToolError  # noqa: E402
 
-from openskydive_bridge.app_link import AppLink, AppUnavailable, Endpoint  # noqa: E402
-from openskydive_bridge.mcp_server import EVERY_TOOL_SET, build_server, tool_sets  # noqa: E402
-from openskydive_bridge.remote_control import RemoteControl  # noqa: E402
+from muekwa_bridge.app_link import AppLink, AppUnavailable, Endpoint  # noqa: E402
+from muekwa_bridge.mcp_server import EVERY_TOOL_SET, build_server, tool_sets  # noqa: E402
+from muekwa_bridge.remote_control import RemoteControl  # noqa: E402
 
 from .fake_app import TOKEN, FakeApp, until  # noqa: E402
 
@@ -109,9 +109,9 @@ async def test_act_tells_the_calling_agent_how_it_is_checked_and_shown():
     assert sorted(tools["act"].inputSchema["required"]) == ["code", "title"]
 
 
-async def test_every_tool_says_what_it_does_to_openskydive():
+async def test_every_tool_says_what_it_does_to_muekwa():
     tools = await build_server(RemoteControl(absent), EVERY_TOOL_SET).list_tools()
-    assert all("openSkydive" in tool.description for tool in tools)
+    assert all("MueKwa" in tool.description for tool in tools)
 
 
 async def test_run_task_tells_the_calling_agent_what_to_expect():
@@ -185,14 +185,14 @@ async def test_a_mode_that_may_not_be_set_fails_the_tool_with_the_reason():
         server, remote = serving(app)
         with pytest.raises(ToolError) as error:
             await server.call_tool("set_mode", {"mode": "act"})
-        assert "openSkydive did not change its mode: only the user can change that to act" in str(error.value)
+        assert "MueKwa did not change its mode: only the user can change that to act" in str(error.value)
         await remote.close()
 
 
 async def test_without_the_app_the_tool_fails_with_what_to_do():
     with pytest.raises(ToolError) as error:
         await build_server(RemoteControl(absent), EVERY_TOOL_SET).call_tool("run_task", {"text": "Export this report"})
-    assert "openSkydive is not running, or MCP is off in Settings → Privacy and safety" in str(error.value)
+    assert "MueKwa is not running, or MCP is off in Settings → Privacy and safety" in str(error.value)
 
 
 async def test_a_busy_app_fails_the_tool_with_a_plain_sentence():
@@ -201,7 +201,7 @@ async def test_a_busy_app_fails_the_tool_with_a_plain_sentence():
         server, remote = serving(app)
         with pytest.raises(ToolError) as error:
             await server.call_tool("run_task", {"text": "Export this report"})
-        assert "openSkydive is busy with another task" in str(error.value)
+        assert "MueKwa is busy with another task" in str(error.value)
         await remote.close()
 
 
@@ -211,8 +211,8 @@ async def test_the_program_finds_the_app_through_its_file_and_serves_the_tools(t
         location.write_text(json.dumps({"port": app.port, "token": TOKEN}))
         program = StdioServerParameters(
             command=sys.executable,
-            args=["-m", "openskydive_bridge.mcp_server"],
-            env={"OPENSKYDIVE_MCP_FILE": str(location), "PATH": os.environ.get("PATH", "")},
+            args=["-m", "muekwa_bridge.mcp_server"],
+            env={"MUEKWA_MCP_FILE": str(location), "PATH": os.environ.get("PATH", "")},
         )
         async with stdio_client(program) as (reading, writing), ClientSession(reading, writing) as session:
             await session.initialize()

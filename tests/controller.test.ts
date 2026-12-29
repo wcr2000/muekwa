@@ -982,7 +982,7 @@ describe("settings that could not be read", () => {
 });
 
 describe("a request lost with a helper that restarted", () => {
-  const reason = "The last task did not end, so openSkydive ended its helper";
+  const reason = "The last task did not end, so MueKwa ended its helper";
   const lost = (sharing: Sharing, ask: () => void): void => {
     let id = 0;
     controller = new Controller({ transport, render: (state) => shown.push(state), clock: () => now, newTaskId: () => `t${++id}`, openPane: () => {}, preferences: { sharing } });

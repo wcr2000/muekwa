@@ -9,12 +9,12 @@ from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 
-from openskydive_bridge.confirmation import TAKE_OVER_ALLOW
+from muekwa_bridge.confirmation import TAKE_OVER_ALLOW
 from speech import recording, speak
 from spoken import ENDINGS, VOICE_PAUSES, VoiceBridge
 
 SENTENCE = "On the planner test page, type the name Ada, pick Banana, light the star, then submit the form."
-STREAMING = {"OPENSKYDIVE_BRAIN": "gemini-live"}  # as Settings, Models, How tasks run, Streaming
+STREAMING = {"MUEKWA_BRAIN": "gemini-live"}  # as Settings, Models, How tasks run, Streaming
 ROOT = Path(__file__).resolve().parents[2]
 
 

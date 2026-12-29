@@ -22,7 +22,7 @@ from websockets.sync.client import connect
 from instant_bench import _activate_pid_macos, _find_chrome
 from instant_commands import Tab, Window
 from instant_live import Clock
-from openskydive_bridge import instant
+from muekwa_bridge import instant
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>{name}</title>
 <body style="margin:0;height:5000px;font:60px sans-serif;background:linear-gradient({colour},#fff)">
@@ -91,7 +91,7 @@ FLAGS = ("--no-first-run", "--no-default-browser-check", "--disable-search-engin
 
 
 def page(name: str) -> str:
-    controls = NAMED if os.environ.get("OPENSKYDIVE_TEST_NAMED") == "true" else CONTROLS
+    controls = NAMED if os.environ.get("MUEKWA_TEST_NAMED") == "true" else CONTROLS
     return PAGE.format(name=name, colour=COLOURS[name], field=FIELD if name == "Three" else "",
                        controls=controls if name == "Two" else "", lines=LINES)
 
@@ -178,7 +178,7 @@ def port_in(profile: Path) -> int | None:
 
 
 def _test_browser() -> str:
-    name = os.environ.get("OPENSKYDIVE_TEST_BROWSER")
+    name = os.environ.get("MUEKWA_TEST_BROWSER")
     if name == "brave":
         brave = shutil.which("brave-browser")
         if not brave:
@@ -200,7 +200,7 @@ class Browser:
         self._clock = clock
         self._server = _Server(("127.0.0.1", 0), _Pages)
         threading.Thread(target=self._server.serve_forever, name="instant-pages", daemon=True).start()
-        self._folder = tempfile.TemporaryDirectory(prefix="openskydive-instant-", ignore_cleanup_errors=True)
+        self._folder = tempfile.TemporaryDirectory(prefix="muekwa-instant-", ignore_cleanup_errors=True)
         self._profile = Path(self._folder.name)
         self._chrome = [program, f"--user-data-dir={self._profile}", *FLAGS, *chrome_flags, "--new-window"]
         self._process = self._open("--window-position=40,60", "--window-size=700,600", self._url("Other", "localhost"))

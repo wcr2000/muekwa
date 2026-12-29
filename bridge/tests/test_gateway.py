@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import doctor, real_agent
-from openskydive_bridge.model_config import from_env
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge import doctor, real_agent
+from muekwa_bridge.model_config import from_env
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.real_agent import RealAgent
 
 
 PROXIES = ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "no_proxy", "ALL_PROXY", "all_proxy")
@@ -34,7 +34,7 @@ def servers():
 def settings_env(provider, model, **more):
     listed = json.loads((Path(doctor.__file__).parent / "providers.json").read_text(encoding="utf-8"))
     key = next(item["keyVariable"] for item in listed if item["id"] == provider)
-    return {"OPENSKYDIVE_PROVIDER": provider, "OPENSKYDIVE_MODEL": model, key: "sk-secret", **more}
+    return {"MUEKWA_PROVIDER": provider, "MUEKWA_MODEL": model, key: "sk-secret", **more}
 
 
 def client_of(env):
@@ -48,11 +48,11 @@ def client_of(env):
     ("openai", "gpt-5.5"), ("google", "gemini-3-pro")])
 @pytest.mark.parametrize("effort", [None, "none", "minimal", "high"])
 def test_a_gateway_is_sent_what_the_provider_would_be(provider, model, effort):
-    env = settings_env(provider, model, **({"OPENSKYDIVE_REASONING": effort} if effort else {}))
+    env = settings_env(provider, model, **({"MUEKWA_REASONING": effort} if effort else {}))
     asked = dict(messages=[{"role": "system", "content": "Be brief."}, {"role": "user", "content": "Hello"}],
                  tools=None, temperature=None, top_p=None, model=None, stop=None, max_tokens=None, stream=True)
     plain, through = (client_of(e)._build_request_params(**asked)
-                      for e in (env, {**env, "OPENSKYDIVE_GATEWAY_URL": "https://gateway.example/v1"}))
+                      for e in (env, {**env, "MUEKWA_GATEWAY_URL": "https://gateway.example/v1"}))
     assert through == plain
 
 
@@ -100,12 +100,12 @@ def test_a_gateway_on_this_computer_is_reached_past_a_proxy(monkeypatch):
     for name in ("http_proxy", "HTTPS_PROXY"):
         monkeypatch.setenv(name, proxy.url)
     monkeypatch.setenv("NO_PROXY", "kept.example")
-    env = settings_env("openai", "m", OPENSKYDIVE_GATEWAY_URL=gateway.url + "/v1")
+    env = settings_env("openai", "m", MUEKWA_GATEWAY_URL=gateway.url + "/v1")
     assert doctor._ping(from_env(env), env, doctor.send_request).ok
     assert len(gateway.seen) == 1 and proxy.seen == []
     before = dict(os.environ)
     for provider in ("openai", "anthropic", "google", "openrouter"):
-        env = settings_env(provider, "m", OPENSKYDIVE_GATEWAY_URL=gateway.url + "/v1")
+        env = settings_env(provider, "m", MUEKWA_GATEWAY_URL=gateway.url + "/v1")
         asyncio.run(sent(client_of(env)))
     assert len(gateway.seen) == 5 and proxy.seen == []
     assert dict(os.environ) == before
@@ -120,7 +120,7 @@ async def sent(client):
 
 def test_without_a_gateway_here_the_clients_keep_their_proxies(monkeypatch):
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:3128")
-    for more in ({}, {"OPENSKYDIVE_GATEWAY_URL": "https://gateway.example/v1"}):
+    for more in ({}, {"MUEKWA_GATEWAY_URL": "https://gateway.example/v1"}):
         made = client_of(settings_env("openai", "m", **more))._build_async_openai_client()
         assert made._client._mounts
 
@@ -145,7 +145,7 @@ def ask(env, stream=False):
 def test_a_models_request_goes_no_further_than_the_gateway(provider, stream):
     other = Server(200)
     gateway = Server(307, {"Location": other.url + "/taken"})
-    ask(settings_env(provider, "m", OPENSKYDIVE_GATEWAY_URL=gateway.url), stream)
+    ask(settings_env(provider, "m", MUEKWA_GATEWAY_URL=gateway.url), stream)
     assert gateway.seen and "sk-secret" in str(gateway.seen[0][1]) and other.seen == []
 
 
@@ -155,21 +155,21 @@ def test_a_models_request_reaches_a_gateway_here_past_a_proxy(monkeypatch, provi
     proxy, gateway = Server(200), Server(200)
     for name in ("http_proxy", "HTTP_PROXY"):
         monkeypatch.setenv(name, proxy.url)
-    ask(settings_env(provider, "m", OPENSKYDIVE_GATEWAY_URL=gateway.url), stream)
+    ask(settings_env(provider, "m", MUEKWA_GATEWAY_URL=gateway.url), stream)
     assert gateway.seen and proxy.seen == []
 
 
 @pytest.mark.parametrize("ending", ["", "/", "/v1", "/v1/", "/v1/messages"])
 def test_a_ping_asks_anthropics_gateway_where_the_agent_does(ending):
     gateway = Server(200)
-    env = settings_env("anthropic", "m", OPENSKYDIVE_GATEWAY_URL=gateway.url + ending)
+    env = settings_env("anthropic", "m", MUEKWA_GATEWAY_URL=gateway.url + ending)
     ask(env)
     doctor._ping(from_env(env), env, doctor.send_request)
     assert {path for path, _ in gateway.seen} == {"/v1/messages"} and len(gateway.seen) >= 2
 
 
 def test_a_model_client_that_cannot_be_kept_to_the_gateway_is_refused():
-    with pytest.raises(AgentFailed, match="OPENSKYDIVE_GATEWAY_URL"):
+    with pytest.raises(AgentFailed, match="MUEKWA_GATEWAY_URL"):
         real_agent._reach(object(), "https://gateway.example", True)
 
 
@@ -177,7 +177,7 @@ def test_a_model_client_that_cannot_be_kept_to_the_gateway_is_refused():
 def test_a_ping_does_not_follow_the_gateway_elsewhere(provider):
     other = Server(200)
     gateway = Server(302, {"Location": other.url + "/taken"})
-    env = settings_env(provider, "m", OPENSKYDIVE_GATEWAY_URL=gateway.url)
+    env = settings_env(provider, "m", MUEKWA_GATEWAY_URL=gateway.url)
     assert not doctor._ping(from_env(env), env, doctor.send_request).ok
     assert len(gateway.seen) == 1 and other.seen == []
 
@@ -185,5 +185,5 @@ def test_a_ping_does_not_follow_the_gateway_elsewhere(provider):
 def test_the_anthropic_client_follows_no_redirect_of_a_gateway():
     env = settings_env("anthropic", "claude-haiku-5-5")
     plain = client_of(env)._build_async_anthropic_client()
-    through = client_of({**env, "OPENSKYDIVE_GATEWAY_URL": "https://gateway.example"})._build_async_anthropic_client()
+    through = client_of({**env, "MUEKWA_GATEWAY_URL": "https://gateway.example"})._build_async_anthropic_client()
     assert plain._client.follow_redirects is True and through._client.follow_redirects is False

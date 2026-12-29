@@ -32,7 +32,7 @@ function nameOf({ provider, model }: SavedModel, text: UiText): string {
 /** Which server a custom model is on, or the variable that says it; null for the providers with an address of their own. */
 function serverOf({ provider, address }: SavedModel): string | null {
   if (!hasOwnAddress(provider)) return null;
-  return address === undefined ? "OPENSKYDIVE_API_BASE" : address;
+  return address === undefined ? "MUEKWA_API_BASE" : address;
 }
 
 function title(text: string, server: string | null): HTMLElement {

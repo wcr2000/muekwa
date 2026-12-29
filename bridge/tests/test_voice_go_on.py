@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import voice_decide as vd
+from muekwa_bridge import voice_decide as vd
 
 from .test_live_voice import SLOW, App, LiveEvent, Steerable
 from .test_local_words import FakeSpotter, spoken

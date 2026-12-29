@@ -5,10 +5,10 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import voice_pause
-from openskydive_bridge.live_gemini import GeminiLive, cost_usd
-from openskydive_bridge.live_port import REPLACED, LiveEvent
-from openskydive_bridge.live_voice import ALL_AGAIN_EN, ALL_AGAIN_ZH
+from muekwa_bridge.arbiter import voice_pause
+from muekwa_bridge.live_gemini import GeminiLive, cost_usd
+from muekwa_bridge.live_port import REPLACED, LiveEvent
+from muekwa_bridge.live_voice import ALL_AGAIN_EN, ALL_AGAIN_ZH
 
 from .fake_gemini_live import Call, gemini, speech
 from .test_live_gemini import DONE, SPEECH, WORDS, backend, call, say

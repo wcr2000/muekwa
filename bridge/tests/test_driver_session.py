@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import code_loop, live_brain
-from openskydive_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS
-from openskydive_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
-from openskydive_bridge.real_agent import RESET_TOOL, RealAgent
+from muekwa_bridge import code_loop, live_brain
+from muekwa_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS
+from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
+from muekwa_bridge.real_agent import RESET_TOOL, RealAgent
 
 
 @pytest.fixture(autouse=True)
@@ -169,9 +169,9 @@ async def test_the_reset_notice_says_the_old_element_numbers_name_other_elements
 async def test_the_jiuwen_agent_gives_the_brain_its_run_log_and_checks_its_element_numbers(monkeypatch):
     pytest.importorskip("computer_use_agent", reason="the jiuwen agent needs computer-use; CI installs only .[dev,mcp]")
     pytest.importorskip("openjiuwen", reason="the jiuwen agent needs openJiuwen; CI installs only .[dev,mcp]")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
-    env = {live_brain.BRAIN_VARIABLE: live_brain.QWEN_OMNI, "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off",
+    env = {live_brain.BRAIN_VARIABLE: live_brain.QWEN_OMNI, "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off",
            "DASHSCOPE_API_KEY": "k", "DASHSCOPE_REGION": "cn-beijing", "DASHSCOPE_WORKSPACE_ID": "ws-test"}
     made = []
     real = live_brain.model

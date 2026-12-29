@@ -7,13 +7,13 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.authorizer import REPEAT_ENDED, Agreement
-from openskydive_bridge.desk_input import LATE, POINTER_TOLERANCE, AreaInput, Keys, MacDesk, desk_input
-from openskydive_bridge.hands import NO_ANSWER, READY_TIMEOUT, REFUSED, HandsHold
-from openskydive_bridge.protocol import Event, encode_event, parse_command
-from openskydive_bridge.session import Session
-from openskydive_bridge.watch_area import GRACE, TO_STOP, WORST_EXTRA_CLICKS, worst_stop_after
-from openskydive_bridge.watch_click import WatchAndClick
+from muekwa_bridge.authorizer import REPEAT_ENDED, Agreement
+from muekwa_bridge.desk_input import LATE, POINTER_TOLERANCE, AreaInput, Keys, MacDesk, desk_input
+from muekwa_bridge.hands import NO_ANSWER, READY_TIMEOUT, REFUSED, HandsHold
+from muekwa_bridge.protocol import Event, encode_event, parse_command
+from muekwa_bridge.session import Session
+from muekwa_bridge.watch_area import GRACE, TO_STOP, WORST_EXTRA_CLICKS, worst_stop_after
+from muekwa_bridge.watch_click import WatchAndClick
 
 from .desk_fakes import StillDesk, overlay_freed, overlay_ready
 from .test_always_ask import authorizer_for
@@ -287,7 +287,7 @@ def test_a_refusal_a_new_instruction_or_a_pause_after_busy_says_free_once(how):
             elif how == "revoke_all":
                 authorizer.revoke_all()
             else:
-                from openskydive_bridge.arbiter import pause_button
+                from muekwa_bridge.arbiter import pause_button
 
                 arbiter.signal(pause_button("Paused"))
         return result

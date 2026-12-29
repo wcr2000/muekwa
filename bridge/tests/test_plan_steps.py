@@ -4,11 +4,11 @@ import ast
 
 import pytest
 
-from openskydive_bridge import plan_steps
-from openskydive_bridge.gate import Decision, Gate, is_input, takes_over_input
-from openskydive_bridge.plan_runner import refusal_kind
-from openskydive_bridge.chords import normalize_chord, risky_chord, unreadable_chord
-from openskydive_bridge.plan_steps import (
+from muekwa_bridge import plan_steps
+from muekwa_bridge.gate import Decision, Gate, is_input, takes_over_input
+from muekwa_bridge.plan_runner import refusal_kind
+from muekwa_bridge.chords import normalize_chord, risky_chord, unreadable_chord
+from muekwa_bridge.plan_steps import (
     Expect,
     Step,
     check_is_input,
@@ -38,8 +38,8 @@ from openskydive_bridge.plan_steps import (
     unusable,
     window_state,
 )
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.tree_lines import elements_on
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.tree_lines import elements_on
 
 from .driver_fixtures import CHROME_FORM, calculator
 from .test_element_labels import TOO_MUCH
@@ -731,7 +731,7 @@ def test_a_window_title_with_a_semicolon_is_read():
 
 
 def test_the_prompt_says_how_to_check_a_typed_sum_and_to_end_with_done():
-    from openskydive_bridge.plan_steps import PROMPT_SECTION
+    from muekwa_bridge.plan_steps import PROMPT_SECTION
 
     text = " ".join(PROMPT_SECTION.split())
     assert "display often shows the whole entry (`text 12×7`)" in text
@@ -743,7 +743,7 @@ def test_the_prompt_says_how_to_check_a_typed_sum_and_to_end_with_done():
 def test_the_prompt_offers_run_plan_from_a_screenshot_too():
     """(qa/demo 12-18) On pages drawn in a canvas there is no tree, and the model never chose run_plan while
     its section began 'Once you have read an app's tree'; it batched the same clicks in computer_use code."""
-    from openskydive_bridge.plan_steps import PROMPT_SECTION, TOOL_DESCRIPTION
+    from muekwa_bridge.plan_steps import PROMPT_SECTION, TOOL_DESCRIPTION
 
     text = " ".join(PROMPT_SECTION.split())
     assert "Once you have read an app's tree or its screenshot" in text
@@ -756,7 +756,7 @@ def test_the_prompt_offers_run_plan_from_a_screenshot_too():
 def test_a_type_step_types_at_most_max_type_chars_and_says_to_split_longer_text():
     """(review of #159, N2) A step that sends input is cut at 15 s, and a cut type step has typed only part of its
     text: longer text is refused before anything runs, with how to send it."""
-    from openskydive_bridge.plan_steps import MAX_TYPE_CHARS
+    from muekwa_bridge.plan_steps import MAX_TYPE_CHARS
 
     def typing(text):
         return {"kind": "type", "title": "Notes", "element": 5, "label": "Name", "text": text, "expect": {"kind": "none"}}
@@ -769,7 +769,7 @@ def test_a_type_step_types_at_most_max_type_chars_and_says_to_split_longer_text(
 def test_a_plan_with_a_type_step_too_long_anywhere_runs_none_of_its_steps():
     """(review of #163, 1) The text's length does not depend on the screen, so a type step too long anywhere in the
     plan refuses the whole plan: the valid steps before it do not type half of what the model meant."""
-    from openskydive_bridge.plan_steps import MAX_TYPE_CHARS
+    from muekwa_bridge.plan_steps import MAX_TYPE_CHARS
 
     hello = {"kind": "type", "title": "a", "text": "Hello ", "expect": {"kind": "none"}}
     long = {"kind": "type", "title": "b", "text": "x" * (MAX_TYPE_CHARS + 1), "expect": {"kind": "none"}}
@@ -782,7 +782,7 @@ def test_a_plan_with_a_type_step_too_long_anywhere_runs_none_of_its_steps():
 def test_the_type_limit_counts_utf16_units_so_an_emoji_counts_twice():
     """(review of #163, 4) A driver that sends one key event per UTF-16 unit types an emoji as two: the limit counts
     those units, so text of emoji stays as quick to type as the same number of plain characters."""
-    from openskydive_bridge.plan_steps import MAX_TYPE_CHARS, type_length
+    from muekwa_bridge.plan_steps import MAX_TYPE_CHARS, type_length
 
     assert type_length("a中é") == 3 and type_length("😀") == 2
     half = "😀" * (MAX_TYPE_CHARS // 2)
@@ -797,7 +797,7 @@ def test_a_type_step_with_a_lone_surrogate_is_refused_as_invalid_not_a_codec_err
     step now, and, like a step too long, it refuses the whole plan."""
     import json
 
-    from openskydive_bridge.plan_steps import type_length
+    from muekwa_bridge.plan_steps import type_length
 
     lone = json.loads('"a\\ud800b"')
     assert type_length(lone) == 3
@@ -811,7 +811,7 @@ def test_a_type_step_with_a_lone_surrogate_is_refused_as_invalid_not_a_codec_err
 
 
 def test_a_check_found_only_inside_typed_text_is_the_plans_input():
-    from openskydive_bridge.plan_steps import check_is_input
+    from muekwa_bridge.plan_steps import check_is_input
 
     typed = [read_step({"kind": "type", "title": "Name", "text": "Ada", "expect": {"kind": "none"}}, None)]
     before, after = 'text field Name, Value: ""', 'text field Name, Value: "Hello Ada!"'

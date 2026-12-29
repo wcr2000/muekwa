@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import element_check
-from openskydive_bridge.app_bindings import App, Bindings, resolve
-from openskydive_bridge.authorizer import MENU_CLOSES
-from openskydive_bridge.element_check import ElementCheck, Target
-from openskydive_bridge.element_labels import ElementLabels, without_element_reads
-from openskydive_bridge.live_brain import translate
-from openskydive_bridge.plan_runner import Reply
-from openskydive_bridge.task_outcome import TaskOutcome
+from muekwa_bridge import element_check
+from muekwa_bridge.app_bindings import App, Bindings, resolve
+from muekwa_bridge.authorizer import MENU_CLOSES
+from muekwa_bridge.element_check import ElementCheck, Target
+from muekwa_bridge.element_labels import ElementLabels, without_element_reads
+from muekwa_bridge.live_brain import translate
+from muekwa_bridge.plan_runner import Reply
+from muekwa_bridge.task_outcome import TaskOutcome
 
 from .test_always_ask import authorizer_for
 
@@ -185,7 +185,7 @@ async def test_a_read_cut_by_the_time_limit_says_so(monkeypatch):
     ('text field Search, Value: "a"', 'text field Search, Value: "b"'),
 ])
 def test_a_field_whose_value_changed_is_the_same_element(before, now):
-    from openskydive_bridge.element_labels import same_element
+    from muekwa_bridge.element_labels import same_element
 
     assert same_element([before], [now])
 
@@ -196,7 +196,7 @@ def test_a_field_whose_value_changed_is_the_same_element(before, now):
     ("button Beta", "link Beta"),
 ])
 def test_a_renamed_or_other_element_is_not_the_same(before, now):
-    from openskydive_bridge.element_labels import same_element
+    from muekwa_bridge.element_labels import same_element
 
     assert not same_element([before], [now])
 
@@ -219,7 +219,7 @@ def test_a_driver_element_read_is_still_cut():
 async def test_code_check_refuses_before_the_resolver_reads_any_name(monkeypatch):
     """The resolver trusts that refused code never runs (``global``, ``exec``, classes): screen() must refuse it
     before the element check resolves the call or reads anything."""
-    from openskydive_bridge import real_agent
+    from muekwa_bridge import real_agent
 
     order = []
     real_check = real_agent.check

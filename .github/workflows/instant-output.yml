@@ -3,19 +3,19 @@ on:
   pull_request:
     paths:
       - .github/workflows/instant-output.yml
-      - bridge/openskydive_bridge/weather.py
+      - bridge/muekwa_bridge/weather.py
       - bridge/tests/test_weather.py
-      - bridge/openskydive_bridge/commands/answers.py
-      - bridge/openskydive_bridge/session.py
-      - bridge/openskydive_bridge/commands/sound.py
-      - bridge/openskydive_bridge/computer_sound.py
-      - bridge/openskydive_bridge/native_output.py
-      - bridge/openskydive_bridge/local_agent.py
+      - bridge/muekwa_bridge/commands/answers.py
+      - bridge/muekwa_bridge/session.py
+      - bridge/muekwa_bridge/commands/sound.py
+      - bridge/muekwa_bridge/computer_sound.py
+      - bridge/muekwa_bridge/native_output.py
+      - bridge/muekwa_bridge/local_agent.py
       - bridge/tests/live_output.py
       - bridge/tests/live_timers.py
-      - bridge/openskydive_bridge/commands/timers.py
-      - bridge/openskydive_bridge/timer_file.py
-      - bridge/openskydive_bridge/timer_agent.py
+      - bridge/muekwa_bridge/commands/timers.py
+      - bridge/muekwa_bridge/timer_file.py
+      - bridge/muekwa_bridge/timer_agent.py
       - bridge/tests/test_output_fixture.py
       - bridge/tests/test_sound.py
       - bridge/tests/test_native_output.py

@@ -10,11 +10,11 @@ from PIL import Image
 pytest.importorskip("computer_use_agent", reason="the jiuwen agent needs computer-use; CI installs only .[dev,mcp]")
 pytest.importorskip("openjiuwen", reason="the jiuwen agent needs openJiuwen; CI installs only .[dev,mcp]")
 
-from openskydive_bridge import jiuwen_local_tools, locate_model  # noqa: E402
-from openskydive_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
-from openskydive_bridge.locate import PROMPT_SECTION as LOCATE_SECTION  # noqa: E402
-from openskydive_bridge.locate_model import Located, Unavailable  # noqa: E402
-from openskydive_bridge.plan_steps import PROMPT_SECTION as PLAN_SECTION  # noqa: E402
+from muekwa_bridge import jiuwen_local_tools, locate_model  # noqa: E402
+from muekwa_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
+from muekwa_bridge.locate import PROMPT_SECTION as LOCATE_SECTION  # noqa: E402
+from muekwa_bridge.locate_model import Located, Unavailable  # noqa: E402
+from muekwa_bridge.plan_steps import PROMPT_SECTION as PLAN_SECTION  # noqa: E402
 
 from .desk_fakes import StillDesk  # noqa: E402
 from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply  # noqa: E402
@@ -75,7 +75,7 @@ def _system(request: dict) -> str:
 
 async def test_without_a_local_model_the_tools_and_prompt_are_the_fast_paths(monkeypatch):
     off = await _first_request({})  # the stand-in env turns locate off
-    unavailable = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Unavailable("no backend"), monkeypatch)
+    unavailable = await _first_request({"MUEKWA_LOCATE": ""}, Unavailable("no backend"), monkeypatch)
     assert [t["function"]["name"] for t in off["tools"]] == FAST_PATH_TOOLS
     assert "## locate" not in _system(off) and PLAN_SECTION.strip() in _system(off)
     assert json.dumps(unavailable["tools"]) == json.dumps(off["tools"])
@@ -84,7 +84,7 @@ async def test_without_a_local_model_the_tools_and_prompt_are_the_fast_paths(mon
 
 async def test_with_a_local_model_locate_is_offered_with_its_prompt(monkeypatch):
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: None)  # where input cannot be read
-    request = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": ""}, Model(), monkeypatch)
     assert [t["function"]["name"] for t in request["tools"]] == [*FAST_PATH_TOOLS, "locate"]
     system = _system(request)
     assert LOCATE_SECTION.strip() in system and system.index("## locate") > system.index("## run_plan")
@@ -92,15 +92,15 @@ async def test_with_a_local_model_locate_is_offered_with_its_prompt(monkeypatch)
 
 
 async def test_where_input_can_be_read_watch_and_click_is_offered_too(monkeypatch):
-    from openskydive_bridge.watch_click import PROMPT_SECTION as WATCH_SECTION
+    from muekwa_bridge.watch_click import PROMPT_SECTION as WATCH_SECTION
 
-    from openskydive_bridge import foreground
+    from muekwa_bridge import foreground
 
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
     monkeypatch.setattr(jiuwen_local_tools.sys, "platform", "darwin")
     monkeypatch.setattr(foreground, "front_reader", lambda: lambda: 5)
     monkeypatch.setattr(jiuwen_local_tools, "desk_input", lambda system=None: StillDesk())
-    request = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": ""}, Model(), monkeypatch)
     assert [t["function"]["name"] for t in request["tools"]] == [*FAST_PATH_TOOLS, "locate", "watch_and_click"]
     system = _system(request)
     assert WATCH_SECTION.strip() in system and system.index("## watch_and_click") > system.index("## locate")
@@ -108,7 +108,7 @@ async def test_where_input_can_be_read_watch_and_click_is_offered_too(monkeypatc
 
 
 async def test_on_linux_with_text_recognition_of_its_own_watch_and_click_and_its_area_mode_are_offered(monkeypatch):
-    from openskydive_bridge import foreground, screen_text
+    from muekwa_bridge import foreground, screen_text
 
     recognize = lambda image: {"source": "linuxRapidOCR", "lines": []}  # noqa: E731
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
@@ -116,13 +116,13 @@ async def test_on_linux_with_text_recognition_of_its_own_watch_and_click_and_its
     monkeypatch.setattr(screen_text, "recognizer", lambda system=None: recognize)
     monkeypatch.setattr(foreground, "front_reader", lambda: lambda: 5)
     monkeypatch.setattr(jiuwen_local_tools, "desk_input", lambda system=None: StillDesk())
-    request = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": ""}, Model(), monkeypatch)
     assert [t["function"]["name"] for t in request["tools"]] == [*FAST_PATH_TOOLS, "locate", "watch_and_click"]
     assert "region" in request["tools"][-1]["function"]["parameters"]["properties"]
 
 
 def test_on_linux_the_loops_looks_and_locates_check_read_the_text_with_it(monkeypatch):
-    from openskydive_bridge import screen_text
+    from muekwa_bridge import screen_text
 
     recognize = lambda image: {"source": "linuxRapidOCR", "lines": []}  # noqa: E731
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
@@ -143,26 +143,26 @@ def test_on_linux_the_loops_looks_and_locates_check_read_the_text_with_it(monkey
 
 
 async def test_where_the_pointer_and_input_by_kind_cannot_be_read_region_is_not_offered(monkeypatch):
-    from openskydive_bridge import foreground
+    from muekwa_bridge import foreground
 
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
     monkeypatch.setattr(jiuwen_local_tools.sys, "platform", "darwin")
     monkeypatch.setattr(foreground, "front_reader", lambda: lambda: 5)
     monkeypatch.setattr(jiuwen_local_tools, "desk_input", lambda system=None: None)
-    request = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": ""}, Model(), monkeypatch)
     tool = request["tools"][-1]["function"]
     assert tool["name"] == "watch_and_click" and "region" not in tool["parameters"]["properties"]
 
 
 async def test_where_the_app_in_front_cannot_be_read_region_is_not_offered(monkeypatch):
     """R5: the area mode cannot run without reading the app in front, so neither the schema nor the prompt has it."""
-    from openskydive_bridge import foreground
-    from openskydive_bridge.watch_click import CONTROL_DESCRIPTION, CONTROL_SECTION, REGION_SECTION
+    from muekwa_bridge import foreground
+    from muekwa_bridge.watch_click import CONTROL_DESCRIPTION, CONTROL_SECTION, REGION_SECTION
 
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
     monkeypatch.setattr(jiuwen_local_tools.sys, "platform", "darwin")
     monkeypatch.setattr(foreground, "front_reader", lambda: None)  # as where nothing can read the app in front
-    request = await _first_request({"OPENSKYDIVE_LOCATE": ""}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": ""}, Model(), monkeypatch)
     tool = request["tools"][-1]["function"]
     assert tool["name"] == "watch_and_click" and "region" not in tool["parameters"]["properties"]
     assert tool["description"] == CONTROL_DESCRIPTION and "region" not in tool["description"]
@@ -170,14 +170,14 @@ async def test_where_the_app_in_front_cannot_be_read_region_is_not_offered(monke
     assert CONTROL_SECTION.strip() in system and REGION_SECTION.strip() not in system
 
 
-@pytest.mark.parametrize("platform, env", [("linux", {}), ("darwin", {"OPENSKYDIVE_LOCATE_DEVICE": "cpu"})])
+@pytest.mark.parametrize("platform, env", [("linux", {}), ("darwin", {"MUEKWA_LOCATE_DEVICE": "cpu"})])
 async def test_without_text_recognition_or_on_the_cpu_watch_and_click_is_not_offered(monkeypatch, platform, env):
-    from openskydive_bridge import screen_text
+    from muekwa_bridge import screen_text
 
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 5.0)
     monkeypatch.setattr(jiuwen_local_tools.sys, "platform", platform)
     monkeypatch.setattr(screen_text, "recognizer", lambda system=None: None)  # Linux without RapidOCR
-    request = await _first_request({"OPENSKYDIVE_LOCATE": "", **env}, Model(), monkeypatch)
+    request = await _first_request({"MUEKWA_LOCATE": "", **env}, Model(), monkeypatch)
     assert [t["function"]["name"] for t in request["tools"]] == [*FAST_PATH_TOOLS, "locate"]
     assert "## watch_and_click" not in _system(request)
 
@@ -189,7 +189,7 @@ async def test_a_locate_call_reads_the_window_through_the_bridge_and_answers_a_p
         tool_reply(("locate", {"app": "Calculator", "target": "the 7 key"})),
         text_reply("Found it."),
     ])
-    agent = JiuwenAgent({**model.env, "OPENSKYDIVE_LOCATE": ""})
+    agent = JiuwenAgent({**model.env, "MUEKWA_LOCATE": ""})
     agent._agent = agent._build()
     connection = PictureConnection()
     agent._agent.toolkit.connection = connection
@@ -205,7 +205,7 @@ async def test_a_locate_call_reads_the_window_through_the_bridge_and_answers_a_p
         model.close()
     code = 'computer.app("Calculator").read(view="image")'
     keep = 'osd_locate_1 = computer.app("Calculator").point((40, 30))'
-    from openskydive_bridge.point_check import MARK, check_code
+    from muekwa_bridge.point_check import MARK, check_code
 
     mark = asked[-1][1].split("print(")[1].split("'")[1]  # a new random marker each check
     assert mark.startswith(MARK) and len(mark) == len(MARK) + 32
@@ -223,7 +223,7 @@ async def test_a_refused_read_reaches_neither_the_driver_nor_the_model(monkeypat
     backend = Model()
     monkeypatch.setattr(jiuwen_local_tools, "choose", lambda env: backend)
     model = ScriptedModel([tool_reply(("locate", {"app": "Mail", "target": "Send"})), text_reply("ok")])
-    agent = JiuwenAgent({**model.env, "OPENSKYDIVE_LOCATE": ""})
+    agent = JiuwenAgent({**model.env, "MUEKWA_LOCATE": ""})
     agent._agent = agent._build()
     connection = PictureConnection()
     agent._agent.toolkit.connection = connection
@@ -243,10 +243,10 @@ def test_preload_is_off_by_default_and_loads_in_the_background_when_on():
     loads = []
     backend = locate_model.OnFirstUse("stand-in", lambda: loads.append(1) or Model())
     assert locate_model.preload({}, backend) is None and loads == []
-    thread = locate_model.preload({"OPENSKYDIVE_LOCATE_PRELOAD": "1"}, backend)
+    thread = locate_model.preload({"MUEKWA_LOCATE_PRELOAD": "1"}, backend)
     thread.join(1)
     assert loads == [1] and backend.loaded
-    assert locate_model.preload({"OPENSKYDIVE_LOCATE_PRELOAD": "1"}, Model()) is None  # nothing to load
+    assert locate_model.preload({"MUEKWA_LOCATE_PRELOAD": "1"}, Model()) is None  # nothing to load
 
 
 class SceneConnection(Connection):
@@ -277,14 +277,14 @@ async def test_watch_and_click_clicks_through_the_toolkit_so_the_bridge_sees_its
     monkeypatch.setattr(jiuwen_local_tools, "choose", lambda env: backend)
     monkeypatch.setattr(jiuwen_local_tools, "desktop_idle", lambda: lambda: 100.0)  # no input from the user
     monkeypatch.setattr(jiuwen_local_tools.sys, "platform", "darwin")
-    from openskydive_bridge import foreground
+    from muekwa_bridge import foreground
 
     monkeypatch.setattr(foreground, "front_reader", lambda: lambda: 5)  # the app in front, as read after a click
     model = ScriptedModel([
         tool_reply(("watch_and_click", {"app": "Wizard", "target": "the Next button", "max_clicks": 2})),
         text_reply("Done."),
     ])
-    agent = JiuwenAgent({**model.env, "OPENSKYDIVE_LOCATE": ""})
+    agent = JiuwenAgent({**model.env, "MUEKWA_LOCATE": ""})
     agent._agent = agent._build()
     connection = SceneConnection()
     agent._agent.toolkit.connection = connection
@@ -335,7 +335,7 @@ def test_watch_and_clicks_looks_are_asked_of_the_look_answer_not_the_step_one(mo
 def test_with_region_the_area_way_comes_first_and_not_following_a_moving_target_is_said_of_the_control_way_alone():
     """A model that read "does not follow a target that moves" first took it for the whole tool and clicked a game's
     moving cell one computer_use step at a time; without `region` the text is as it was."""
-    from openskydive_bridge import watch_click
+    from muekwa_bridge import watch_click
 
     _, description, section = watch_click.offered(True)
     for text in (" ".join(description.split()), " ".join(section.split())):
@@ -354,7 +354,7 @@ def test_with_region_the_area_way_comes_first_and_not_following_a_moving_target_
 @pytest.mark.parametrize("region, ended, said", [(True, "changed", True), (False, "changed", False),
                                                   (True, "limit_seconds", False)])
 async def test_a_control_run_that_ended_on_a_moved_target_says_to_give_region_where_it_is_offered(region, ended, said):
-    from openskydive_bridge import watch_click
+    from muekwa_bridge import watch_click
 
     async def loop(inputs):
         return watch_click.Clicked("Clicked “cell” 1 times in 1.4 s; stopped: the control changed or moved.",
@@ -368,7 +368,7 @@ async def test_a_control_run_that_ended_on_a_moved_target_says_to_give_region_wh
 def test_with_region_the_model_is_told_to_give_the_whole_grid_not_where_the_target_is_now():
     """On the desktop a region that left out the grid's last column and rows ended the clicking 7 s in, and the cloud
     model took 10 s to call again; the schema, description and prompt all say to give the whole grid."""
-    from openskydive_bridge import watch_click
+    from muekwa_bridge import watch_click
 
     schema, description, section = watch_click.offered(True)
     for text in (schema["properties"]["region"]["description"], description, section):

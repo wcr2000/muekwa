@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.protocol import parse_command
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.protocol import parse_command
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .test_session import SEND, Overlay, acting
 

@@ -6,15 +6,15 @@ from decimal import Decimal
 
 import pytest
 
-from openskydive_bridge import commands, session as session_mod
-from openskydive_bridge.commands.answers import converted, written
-from openskydive_bridge.commands.sound import Sound
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.instant import answer, match
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import EveryApp, OneApp, Scope
-from openskydive_bridge.session import Session
-from openskydive_bridge.undo_log import Field
+from muekwa_bridge import commands, session as session_mod
+from muekwa_bridge.commands.answers import converted, written
+from muekwa_bridge.commands.sound import Sound
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.instant import answer, match
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import EveryApp, OneApp, Scope
+from muekwa_bridge.session import Session
+from muekwa_bridge.undo_log import Field
 from tests.test_commands import CHROME
 from tests.test_instant import FakeDesktop, RecordingPlanner, _auto_ack_keys, _wait_for
 

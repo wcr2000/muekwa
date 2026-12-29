@@ -9,8 +9,8 @@ pytest.importorskip("computer_use_agent")
 from computer_use_agent.rails import ComputerUseRail  # noqa: E402
 from openjiuwen.core.foundation.llm import AssistantMessage, ToolCall, ToolMessage, UserMessage  # noqa: E402
 
-from openskydive_bridge.jiuwen_rails import HintRail  # noqa: E402
-from openskydive_bridge.plan_runner import APP_NOW  # noqa: E402
+from muekwa_bridge.jiuwen_rails import HintRail  # noqa: E402
+from muekwa_bridge.plan_runner import APP_NOW  # noqa: E402
 
 LONG = "x" * 60_000  # three of these pass computer-use's 150k-character budget for tool replies
 
@@ -180,8 +180,8 @@ async def test_the_picture_rail_keeps_the_newest_picture_and_changes_nothing():
 
     from PIL import Image
 
-    from openskydive_bridge.jiuwen_rails import PictureRail
-    from openskydive_bridge.voice_screen import LatestPicture
+    from muekwa_bridge.jiuwen_rails import PictureRail
+    from muekwa_bridge.voice_screen import LatestPicture
 
     out = io.BytesIO()
     Image.new("RGB", (800, 600), (0, 0, 255)).save(out, "PNG")
@@ -259,9 +259,9 @@ async def test_the_keys_with_their_numbers_are_not_dropped_for_a_later_line_with
 async def test_a_keypad_in_the_first_look_is_one_line_and_the_model_s_next_read_lists_its_keys():
     """12-25: the calculator the bridge had read was given as 28 numbered buttons, and the model pressed them one by
     one; in a read of its own they are one line that says they can be typed (screen_keys.py)."""
-    from openskydive_bridge.first_look import exchange, look_code
-    from openskydive_bridge.jiuwen_rails import FirstLookRail
-    from openskydive_bridge.screen_keys import ScreenKeys
+    from muekwa_bridge.first_look import exchange, look_code
+    from muekwa_bridge.jiuwen_rails import FirstLookRail
+    from muekwa_bridge.screen_keys import ScreenKeys
 
     from .test_screen_keys import CALC, READ, SHORT
 
@@ -278,8 +278,8 @@ async def test_a_keypad_in_the_first_look_is_one_line_and_the_model_s_next_read_
 async def test_the_model_s_first_view_of_a_keypad_says_to_type_on_it(closed):
     """Through the agent's own rails: an opened Calculator given as thirty numbered buttons was pressed key by key, so
     the time won by opening it first was lost again (12-25, Windows)."""
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.open_first import Hints
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.open_first import Hints
 
     from .test_open_first import RUNNING, Toolkit, act, agent_with, authorizing
     from .test_screen_keys import CALC, READ, SHORT
@@ -309,7 +309,7 @@ async def test_the_model_s_first_view_of_a_keypad_says_to_type_on_it(closed):
 
 @pytest.mark.parametrize("live", [False, True])
 async def test_a_read_keypad_is_one_line_for_every_agent_but_the_live_model(live):
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .test_open_first import RUNNING, Toolkit, agent_with
     from .test_screen_keys import CALC, SHORT

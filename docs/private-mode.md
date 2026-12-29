@@ -1,4 +1,4 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Private mode
 
@@ -15,7 +15,7 @@ says so, and **Retry** runs it again with what you share. After you turn Private
 with its conversation. That task does not appear in History either, also after you turn Private mode off. The same holds
 for a request that waited because no app was picked.
 
-Before each step runs, openSkydive checks the step's Python code. The check passes a step only if every use of
+Before each step runs, MueKwa checks the step's Python code. The check passes a step only if every use of
 the desktop is `computer.app("Mail")`, with the name of the app you picked. It refuses:
 
 - screenshots and reads of the whole screen,
@@ -36,29 +36,29 @@ reading openJiuwen's source. It was not tested on each system.
 
 ## When the settings file cannot be read
 
-An edit by hand that leaves out a brace, for example, makes `settings.json` unreadable. openSkydive then keeps a copy of
-the file as `settings-unreadable.json` in the same folder. The bar says so when openSkydive starts, when you open the bar,
+An edit by hand that leaves out a brace, for example, makes `settings.json` unreadable. MueKwa then keeps a copy of
+the file as `settings-unreadable.json` in the same folder. The bar says so when MueKwa starts, when you open the bar,
 and after a change in Settings. While a task or its result is on the bar, that waits until you dismiss the result.
 
-- **When openSkydive starts**, Private mode is on with no app picked, and nothing is written to History. The values that
+- **When MueKwa starts**, Private mode is on with no app picked, and nothing is written to History. The values that
   can still be read are kept. Where the switches for asking cannot be read, it asks before every step. Choose again in
   Settings → Privacy and safety; that save replaces the file.
-- **While openSkydive runs**, it goes on with the choices it had before, also when the file is deleted. The next change
+- **While MueKwa runs**, it goes on with the choices it had before, also when the file is deleted. The next change
   you save replaces the file.
-- **When openSkydive may not read or replace the file**, no change can be saved. Give your account access to the file and
-  its folder, then start openSkydive again. Or move the file away and choose again in Settings, which makes a new file.
-  If you start openSkydive again before that, it uses its defaults: Private mode off, "Ask before every click" off and
+- **When MueKwa may not read or replace the file**, no change can be saved. Give your account access to the file and
+  its folder, then start MueKwa again. Or move the file away and choose again in Settings, which makes a new file.
+  If you start MueKwa again before that, it uses its defaults: Private mode off, "Ask before every click" off and
   History on.
 
 After you repair the file by hand, open the bar. The bar, the windows and the agent then all use the repaired file. The same
 holds for any other edit of the file by hand. The first change you save after the damage keeps the file it replaces as
-`settings-unreadable.json`, also a repaired one. There is one such copy: a later one takes its place. openSkydive never reads
+`settings-unreadable.json`, also a repaired one. There is one such copy: a later one takes its place. MueKwa never reads
 it. To use it again, repair it, put it back as `settings.json` and open the bar.
 
 ## What Private mode does not guarantee
 
 - **Code written to get past the check could still reach another app.** The check reads the code text before
-  it runs. The code then runs as Python with openSkydive's rights, and openJiuwen has no setting that limits it
+  it runs. The code then runs as Python with MueKwa's rights, and openJiuwen has no setting that limits it
   to one app. The check refuses only the routes listed above. Python may have other routes that the check
   misses.
 - **What the shared app shows goes to the model**, including anything from another app that it displays, such

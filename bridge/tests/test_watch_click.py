@@ -10,11 +10,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import watch_click
-from openskydive_bridge.gate import Gate, takes_over_input
-from openskydive_bridge.locate_model import Located
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.watch_click import MAX_CLICKS, MAX_SECONDS, TARGET_LIMIT, TextFrames, WatchAndClick, click_code
+from muekwa_bridge import watch_click
+from muekwa_bridge.gate import Gate, takes_over_input
+from muekwa_bridge.locate_model import Located
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.watch_click import MAX_CLICKS, MAX_SECONDS, TARGET_LIMIT, TextFrames, WatchAndClick, click_code
 
 from .control_scenes import Button, Text, page, window
 
@@ -282,11 +282,11 @@ async def test_a_point_outside_the_window_or_a_guess_is_never_asked_about():
 
 
 async def test_a_model_that_cannot_run_ends_it_with_no_local_folder_in_what_the_model_is_told():
-    from openskydive_bridge.locate_model import BackendError
+    from muekwa_bridge.locate_model import BackendError
 
     class Broken(Model):
         def locate(self, image, description):
-            raise BackendError("model.safetensors in /Users/someone/.cache/openskydive is not the pinned revision")
+            raise BackendError("model.safetensors in /Users/someone/.cache/muekwa is not the pinned revision")
 
     desk = Desk()
     done = await loop(desk, Broken(desk))({"app": "Wizard", "target": "Next"})
@@ -339,14 +339,14 @@ async def test_without_a_way_to_see_your_input_it_does_not_run():
 
 
 def test_the_loops_own_input_watch_says_whether_the_desktop_can_be_read():
-    from openskydive_bridge.watch_click import input_watch
+    from muekwa_bridge.watch_click import input_watch
 
     assert input_watch(lambda: 5.0).readable() and not input_watch(lambda: None).readable()
     assert not input_watch(None).readable()
 
 
 async def test_your_input_between_clicks_a_cycle_apart_stops_it_with_its_own_watch():
-    from openskydive_bridge.watch_click import input_watch
+    from muekwa_bridge.watch_click import input_watch
 
     now, idle = [100.0], [0.0]
     watch = input_watch(lambda: idle[0])
@@ -421,10 +421,10 @@ async def test_a_reply_without_the_picture_or_the_lines_gives_no_look():
 # --- with the bridge's own Authorizer (review round 3, N2) -------------------------------------------------------
 
 def authorizer_for(confirm=False):
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.run import Run
 
     confirmations, questions = Confirmations(), []
 
@@ -496,7 +496,7 @@ async def test_another_app_in_front_after_the_first_click_stops_the_control_mode
 # --- the audit of 4b6e648: one window, the app in front, the agreement's end -------------------------------------
 
 def test_the_check_code_reads_the_window_it_is_given():
-    from openskydive_bridge.point_check import check_code
+    from muekwa_bridge.point_check import check_code
 
     mark = "OSD_POINT_CHECK_" + "0" * 32
     assert check_code("Wizard", mark, 3).startswith(
@@ -530,7 +530,7 @@ async def test_a_picture_that_does_not_say_its_window_is_never_asked_about():
 
 
 async def test_with_the_real_authorizer_the_agreement_is_revoked_when_the_loop_ends():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     authorizer, _, questions = authorizer_for(confirm=True)
     desk, tokens = Desk([NEXT, NEXT, NEXT, page(Button("Install", 150, 200))]), []
@@ -579,7 +579,7 @@ async def test_your_input_pauses_the_bridges_run_through_the_real_authorizer():
 
 
 def test_the_area_modes_half_second_grace_counts_input_after_it_and_not_before():
-    from openskydive_bridge.watch_click import input_watch
+    from muekwa_bridge.watch_click import input_watch
 
     now, last = [100.0], [None]
     watch = input_watch(lambda: 100.0 if last[0] is None else now[0] - last[0])
@@ -601,8 +601,8 @@ async def test_a_new_instruction_through_the_session_ends_the_agreement_at_once(
     """follow_up -> the arbiter's steer -> the jiuwen agent's steer -> Authorizer.revoke_all, with the session's own parts."""
     import asyncio as aio
 
-    from openskydive_bridge.authorizer import Agreement, REPEAT_ENDED
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.authorizer import Agreement, REPEAT_ENDED
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .test_session import Overlay
 
@@ -636,8 +636,8 @@ async def test_your_input_from_0_6_s_after_the_yes_stops_the_control_mode_with_a
     """The review's probe on the real LoopInput: the loop's own clicks every 0.2 s, then your input from 0.6 s after
     the yes on. With the bridge's 2 s grace and its chain, your input followed on from its clicks and was taken for
     the answer's until 2.44 s (5 more clicks); with the area mode's half second it stops at once."""
-    from openskydive_bridge.watch_area import GRACE, WORST_EXTRA_CLICKS
-    from openskydive_bridge.watch_click import input_watch
+    from muekwa_bridge.watch_area import GRACE, WORST_EXTRA_CLICKS
+    from muekwa_bridge.watch_click import input_watch
 
     now, own, yes = [100.0], [float("-inf")], [None]
     sent: list[float] = []
@@ -695,7 +695,7 @@ THE_WINDOW = object()  # CoverSource's first frame: the window's own picture, as
 
 
 def shot_of(scene):
-    from openskydive_bridge.pixels import decode
+    from muekwa_bridge.pixels import decode
 
     return SimpleNamespace(seq=1, image=decode(scene.frame.data))
 
@@ -776,8 +776,8 @@ async def test_on_linux_a_window_over_the_control_or_an_unreadable_cover_or_a_mo
 
 
 async def test_on_linux_a_stream_that_cannot_be_had_is_tried_once_more_then_nothing_is_asked():
-    from openskydive_bridge.frame_source import Refused
-    from openskydive_bridge.watch_area import OPEN_AGAIN
+    from muekwa_bridge.frame_source import Refused
+    from muekwa_bridge.watch_area import OPEN_AGAIN
 
     desk = Desk()
     opener, calls = opening("the screen stream could not start: the helper did not answer in 2 s",
@@ -814,7 +814,7 @@ def holds(held, now, late):
 
 
 async def test_on_linux_a_pause_your_input_the_time_limit_or_an_old_picture_during_the_cover_read_sends_no_click():
-    from openskydive_bridge.watch_click import MAX_AGE
+    from muekwa_bridge.watch_click import MAX_AGE
 
     for what in ("pause", "resumed", "input", "time", "age", "front"):
         now, held, hands, late, app = [100.0], [0], Hands(), [0.0], [5]
@@ -858,7 +858,7 @@ async def test_on_linux_a_stream_whose_first_frame_is_another_windows_is_not_use
 
 
 async def test_on_linux_a_cover_read_too_old_is_asked_again_and_twice_too_old_sends_nothing():
-    from openskydive_bridge.watch_area import COVER_SEND_MAX
+    from muekwa_bridge.watch_area import COVER_SEND_MAX
 
     source = CoverSource(age=COVER_SEND_MAX + 0.02)
     opener, _ = opening(source)
@@ -899,17 +899,17 @@ async def test_on_linux_a_window_check_that_fails_ends_it_as_unsafe():
     assert done.ended == "unsafe" and done.clicks == 0 and "OSError" in done.text and source.closed
 
 
-async def test_on_linux_a_window_over_the_control_says_it_may_be_openskydives_own():
+async def test_on_linux_a_window_over_the_control_says_it_may_be_muekwas_own():
     opener, _ = opening(CoverSource(covered_after=0))
     done = await loop(Desk(), system="linux", frames=opener)({"app": "Wizard", "target": "Next", "max_clicks": 3})
-    assert done.ended == "covered" and "openSkydive's own bar" in done.text and "area mode" in done.text
+    assert done.ended == "covered" and "MueKwa's own bar" in done.text and "area mode" in done.text
 
 
 async def test_the_reason_a_stream_could_not_be_had_names_no_path_of_this_machine():
     opener, _ = opening("the screen stream could not start: [Errno 2] No such file or directory: "
-                        "'/usr/lib/openSkydive/bridge/screen-stream-linux/openskydive-screen-stream'",
+                        "'/usr/lib/MueKwa/bridge/screen-stream-linux/muekwa-screen-stream'",
                         "the screen stream could not start: the screen stream helper is not built "
-                        "(/home/someone/openSkydive/build/native/linux/openskydive-screen-stream); run "
+                        "(/home/someone/MueKwa/build/native/linux/muekwa-screen-stream); run "
                         "scripts/build-screen-stream.sh")
     done = await loop(Desk(), system="linux", frames=opener)({"app": "Wizard", "target": "Next", "max_clicks": 3})
     assert done.ended == "unsafe" and "/usr/lib" not in done.text and "/home/" not in done.text
@@ -929,7 +929,7 @@ async def test_on_windows_the_control_mode_takes_the_control_and_clicks_as_on_ma
 # --- limits the model makes up ----------------------------------------------------------------------------------
 
 def test_the_limits_are_described_as_the_users_to_give_and_the_region_in_the_windows_own_pixels():
-    from openskydive_bridge.watch_click import ONLY_ASKED, offered
+    from muekwa_bridge.watch_click import ONLY_ASKED, offered
 
     for region in (True, False):
         schema, _, section = offered(region)
@@ -950,13 +950,13 @@ def test_the_limits_are_described_as_the_users_to_give_and_the_region_in_the_win
     ("not json", "limit_clicks", None),
 ])
 def test_a_limit_is_told_back_only_when_the_model_gave_it_and_the_run_ended_there(arguments, ended, told):
-    from openskydive_bridge.watch_click import _given_limit
+    from muekwa_bridge.watch_click import _given_limit
 
     assert _given_limit(arguments, ended) == told
 
 
 async def test_on_linux_the_desktops_own_ui_over_the_control_ends_it_without_the_hint_about_our_bar():
-    from openskydive_bridge import shell_ui
+    from muekwa_bridge import shell_ui
 
     source = CoverSource()
     source.cover = lambda: (True, shell_ui.OVERVIEW, 0.0)
@@ -964,11 +964,11 @@ async def test_on_linux_the_desktops_own_ui_over_the_control_ends_it_without_the
     desk = Desk()
     done = await loop(desk, system="linux", frames=opener)({"app": "Wizard", "target": "Next", "max_clicks": 3})
     assert done.ended == "covered" and done.clicks == 0 and clicks(desk) == []
-    assert "overview" in done.text and "openSkydive's own bar" not in done.text
+    assert "overview" in done.text and "MueKwa's own bar" not in done.text
 
 
 @pytest.mark.parametrize("said, left", [
-    (r"the helper C:\Program Files\openSkydive\screen-stream.exe failed", "the helper a file failed"),
+    (r"the helper C:\Program Files\MueKwa\screen-stream.exe failed", "the helper a file failed"),
     (r"not built (C:\Users\Ann Smith\osk\helper.exe); run the build", "not built; run the build"),
     (r"on \\server\share\osk\helper.exe now", "on a file now"),
     ("open /usr/lib/x.so failed", "open a file failed"),
@@ -981,7 +981,7 @@ async def test_on_linux_the_desktops_own_ui_over_the_control_ends_it_without_the
     ("in /home/smith, john/osk/h now", "in a file now"),
 ])
 def test_paths_are_left_out_of_a_reason_with_any_name_in_them(said, left):
-    from openskydive_bridge.watch_area import _no_paths
+    from muekwa_bridge.watch_area import _no_paths
 
     assert _no_paths(said) == left
 
@@ -991,7 +991,7 @@ def test_paths_are_left_out_of_a_reason_with_any_name_in_them(said, left):
 @pytest.mark.parametrize("what, ended", [("front", "front_changed"), ("age", None), ("input", "user_input"),
                                          ("pause", "paused")])
 async def test_without_a_stream_what_comes_while_the_bridge_answers_about_a_click_sends_no_click(what, ended):
-    from openskydive_bridge.watch_click import MAX_AGE
+    from muekwa_bridge.watch_click import MAX_AGE
 
     now, app, held, hands = [100.0], [5], [0], Hands()
     desk = Desk(clock=lambda: now[0])
@@ -1023,7 +1023,7 @@ async def test_without_a_stream_what_comes_while_the_bridge_answers_about_a_clic
 
 
 async def test_the_pictures_age_counts_the_read_of_the_app_in_front():
-    from openskydive_bridge.watch_click import MAX_AGE
+    from muekwa_bridge.watch_click import MAX_AGE
 
     now = [100.0]
     desk = Desk(clock=lambda: now[0])

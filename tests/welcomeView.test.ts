@@ -81,7 +81,7 @@ const demoCard = async (): Promise<void> => {
 };
 const START = "What should run your tasks?";
 const CONNECT = "Connect a cloud model";
-const PERMISSIONS = "Let openSkydive see and click";
+const PERMISSIONS = "Let MueKwa see and click";
 
 describe("the first page", () => {
   it("asks what runs the tasks, then connects it, then asks for the permissions", async () => {
@@ -100,7 +100,7 @@ describe("the first page", () => {
   it("leaves the model out on Not now, and goes back to the first page", async () => {
     await start();
     await click("Not now");
-    expect(title()).toBe("Let openSkydive see and click");
+    expect(title()).toBe("Let MueKwa see and click");
     await click("Back");
     expect(title()).toBe(START);
   });
@@ -162,7 +162,7 @@ describe("the first page", () => {
     expect(root.textContent).toContain("Step 2 of 4");
     await click("Connect");
     await click("Continue");
-    expect([api.inUse.provider, title()]).toEqual(["ollama", "Let openSkydive see and click"]);
+    expect([api.inUse.provider, title()]).toEqual(["ollama", "Let MueKwa see and click"]);
   });
 
   it("asks for the ChatGPT sign-in first, and says what Connect uses of the plan after it", async () => {

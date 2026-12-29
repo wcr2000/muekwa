@@ -13,10 +13,10 @@
   ${If} $UpdateMode <> 1
     SetShellVarContext current
     Push $0
-    ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "openSkydive"
-    ${If} $0 == '"$INSTDIR\openskydive.exe"'
-    ${OrIf} $0 == "$INSTDIR\openskydive.exe"
-      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "openSkydive"
+    ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MueKwa"
+    ${If} $0 == '"$INSTDIR\muekwa.exe"'
+    ${OrIf} $0 == "$INSTDIR\muekwa.exe"
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "MueKwa"
     ${EndIf}
     Pop $0
     RMDir /r "$LOCALAPPDATA\${BUNDLEID}\EBWebView"
@@ -28,5 +28,5 @@
 ; runtime stays: a person may have added PyTorch to it. Tauri checks for a running app only after this hook.
 !macro NSIS_HOOK_PREINSTALL
   !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
-  RMDir /r "$INSTDIR\bridge\openskydive_bridge"
+  RMDir /r "$INSTDIR\bridge\muekwa_bridge"
 !macroend

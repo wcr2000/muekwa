@@ -1,6 +1,6 @@
-# Contributing to openSkydive
+# Contributing to MueKwa
 
-Thanks for helping. openSkydive sees your screen and clicks and types in your apps, so a few rules below keep
+Thanks for helping. MueKwa sees your screen and clicks and types in your apps, so a few rules below keep
 it safe to run. Everything else is here to make your first pull request quick.
 
 ## Ways to help without writing code
@@ -9,17 +9,17 @@ it safe to run. Everything else is here to make your first pull request quick.
   OS, display scale, keyboard layout, language or app. A success is useful too.
 - **Reproduce an open bug**, or confirm that a fix works for you, on the issue or pull request.
 - **Review a pull request.** Read the change, ask a question, or describe a case the author missed.
-- **Answer a question** in [Q&A](https://github.com/ThinkFlowLab/openSkydive/discussions/categories/q-a).
+- **Answer a question** in [Q&A](https://github.com/wcr2000/muekwa/discussions/categories/q-a).
 - **Improve the docs.** If a step in the README did not work for you, the fix is a good first pull request.
 
 ## Find something to work on
 
-- Issues labelled [`good first issue`](https://github.com/ThinkFlowLab/openSkydive/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
-  are small and say what done looks like. [`help wanted`](https://github.com/ThinkFlowLab/openSkydive/issues?q=is%3Aopen+label%3A%22help+wanted%22)
+- Issues labelled [`good first issue`](https://github.com/wcr2000/muekwa/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+  are small and say what done looks like. [`help wanted`](https://github.com/wcr2000/muekwa/issues?q=is%3Aopen+label%3A%22help+wanted%22)
   issues are larger.
 - Say on the issue that you are taking it, so two people do not build the same thing.
 - Small fixes and docs can go straight to a pull request. For a new feature, a change to the protocol, or
-  anything that changes when the agent asks first, open a [proposal](https://github.com/ThinkFlowLab/openSkydive/issues/new?template=proposal.yml)
+  anything that changes when the agent asks first, open a [proposal](https://github.com/wcr2000/muekwa/issues/new?template=proposal.yml)
   and agree on the scope before you build it.
 
 ## Set up a checkout
@@ -29,14 +29,14 @@ On macOS also the Command Line Tools (`xcode-select --install`); on Debian or Ub
 `scripts/linux-packages.txt`.
 
 ```bash
-git clone https://github.com/<you>/openSkydive && cd openSkydive
+git clone https://github.com/<you>/MueKwa && cd MueKwa
 scripts/start.sh --demo
 ```
 
 The first run takes a few minutes, once. It installs the agent and the bridge into `bridge/.venv` and the
 overlay's packages into `node_modules`, then opens the overlay with a scripted agent. `--demo` needs no model
 key and clicks nothing. To run the real agent, start without `--demo` and add a key:
-[Quick start](README.md#quick-start). On Windows and Linux, while the installed app runs, set `OPENSKYDIVE_HOME` to
+[Quick start](README.md#quick-start). On Windows and Linux, while the installed app runs, set `MUEKWA_HOME` to
 another folder first; otherwise only the installed app's bar opens.
 
 The bridge is installed with the extras `dev`, `mcp` and `live`, as continuous integration installs it; the tests
@@ -104,7 +104,7 @@ To change the logo or the menu bar glyph, edit `brand/app-icon.svg` or `brand/tr
 
 ## Where things live
 
-The README says what openSkydive is, how to start it and what a person must know before running it. Settings,
+The README says what MueKwa is, how to start it and what a person must know before running it. Settings,
 steps and limits go into a guide in [`docs/`](docs/README.md). A new guide gets a line in that index.
 
 `README.zh-CN.md` is a translation of `README.md`, with the same sections in the same order. Change both in the same pull
@@ -116,13 +116,13 @@ request. The guides are in English only.
 | Overlay state, shortcuts, the protocol in TypeScript | `src/core/` |
 | The Settings and welcome windows | `src/settings/`, `src/welcome/` |
 | Windows, tray, hotkeys, keychain, the bridge process, the MCP socket | `src-tauri/src/` |
-| When the agent asks first | `bridge/openskydive_bridge/gate.py`, `confirmation.py` |
-| Pause, resume and stop | `bridge/openskydive_bridge/arbiter.py`, `hands_off.py` |
-| Private mode: which apps the agent may use | `bridge/openskydive_bridge/scope.py` |
-| Models and providers | `bridge/openskydive_bridge/providers.json`, `model_config.py` |
-| The agents | `jiuwen_agent.py` (default), `real_agent.py` (classic, `OPENSKYDIVE_AGENT=classic`), `fake_agent.py` (`--demo` and tests) |
-| The MCP server | `bridge/openskydive_bridge/mcp_server.py` |
-| Keys kept out of text and logs | `bridge/openskydive_bridge/redact.py` |
+| When the agent asks first | `bridge/muekwa_bridge/gate.py`, `confirmation.py` |
+| Pause, resume and stop | `bridge/muekwa_bridge/arbiter.py`, `hands_off.py` |
+| Private mode: which apps the agent may use | `bridge/muekwa_bridge/scope.py` |
+| Models and providers | `bridge/muekwa_bridge/providers.json`, `model_config.py` |
+| The agents | `jiuwen_agent.py` (default), `real_agent.py` (classic, `MUEKWA_AGENT=classic`), `fake_agent.py` (`--demo` and tests) |
+| The MCP server | `bridge/muekwa_bridge/mcp_server.py` |
+| Keys kept out of text and logs | `bridge/muekwa_bridge/redact.py` |
 | The contract every part tests against | `protocol/fixtures.jsonl` |
 | Installers | `scripts/build-dmg.sh`, `scripts/build-exe.ps1`, `scripts/build-linux.sh`, `scripts/bundle-runtime.*` |
 | Logo and icons | `brand/`, then `scripts/export-icons.sh` |
@@ -154,7 +154,7 @@ request. The guides are in English only.
 The agent asks before a step whose title, code or pressed button names something hard to take back: sending,
 deleting, paying, buying, publishing.
 
-1. Add the words to `_RISKY_ELSEWHERE` in `bridge/openskydive_bridge/gate.py`. Words that confirm a dialog
+1. Add the words to `_RISKY_ELSEWHERE` in `bridge/muekwa_bridge/gate.py`. Words that confirm a dialog
    ("OK", "Confirm") go into `_CONFIRM`, which is read only in a button's label. Chinese, Japanese and Korean go
    into `_RISKY_CJK`.
 2. Leave out words that also have a harmless meaning, and say so in the comment above the list, as it does for
@@ -170,15 +170,15 @@ deleting, paying, buying, publishing.
 The interface's words are in `src/i18n`: one JSON file per language, with the same keys. `en.json` is the original.
 
 1. Copy `src/i18n/en.json` to `src/i18n/<tag>.json`, add the bridge's sentences
-   (`bridge/openskydive_bridge/messages.json`) under `bridge`, and translate the values. Keep each `{placeholder}`; it may move within
+   (`bridge/muekwa_bridge/messages.json`) under `bridge`, and translate the values. Keep each `{placeholder}`; it may move within
    its text. Where English has `one` and `other` forms, add the forms your language needs (`few`, `many`).
    The app's own checks of a spoken answer know English and Chinese only: where a text tells people to say “yes”, “no” or
    “continue”, keep that word as it is.
-   A yes to a number that was read back also counts in the languages of `bridge/openskydive_bridge/spoken_yes.json`.
+   A yes to a number that was read back also counts in the languages of `bridge/muekwa_bridge/spoken_yes.json`.
    To add one, list what is a clear yes on its own under `yes`, and what only counts beside a yes (“ok”, “right”) under
    `beside`. Leave out a word that means something else in another language there, and add cases to
    `bridge/tests/test_spoken_yes.py`.
-   A spoken “continue” in Latin letters counts when all of it is in `bridge/openskydive_bridge/spoken_go_on.json`. Leave
+   A spoken “continue” in Latin letters counts when all of it is in `bridge/muekwa_bridge/spoken_go_on.json`. Leave
    out what could also be English (French “continue”).
 2. Add the tag and the language's own name to `src/i18n/locales.json`, and the file to `TEXT` in `src/i18n/index.ts`.
 3. Add the language to `UiLanguage` in `src-tauri/src/settings.rs` and to `native_text` in `src-tauri/src/native_text.rs`,
@@ -188,7 +188,7 @@ The interface's words are in `src/i18n`: one JSON file per language, with the sa
    screen says in your language to that folder, to read through. On a Mac, `qa/overlay-webkit/run.sh dist/screens --no-window --gallery`
    also shows whether all of it fits, and saves a picture of every screen.
 
-The bridge writes its sentences in English, in `bridge/openskydive_bridge/messages.json`, and sends each with its code
+The bridge writes its sentences in English, in `bridge/muekwa_bridge/messages.json`, and sends each with its code
 (`Message` in `messages.py`). The pages show the translation under `bridge` in the language's file, and code compares the code,
 never the sentence. A value may be such a sentence itself: it then goes on in lower case after a word. A new sentence needs a code: a
 test of the bridge fails when one that a person reads goes out without. What cloud voice says aloud or on the bar is in the language
@@ -200,7 +200,7 @@ The pages show it with `wordsOf` (`src/core/said.ts`). In an event, and in what 
 the code of each field beside the English (`Said::put`, `with_says`). `--doctor`, logs and other agents get the English.
 
 macOS asks for the microphone and speech recognition with the text in `src-tauri/macos/<tag>.lproj/InfoPlist.strings`, in the
-language of the system, or the one picked for openSkydive in System Settings. English is in `src-tauri/Info.plist`. Add the folder for
+language of the system, or the one picked for MueKwa in System Settings. English is in `src-tauri/Info.plist`. Add the folder for
 your language to `src-tauri/tauri.macos.conf.json`; `cargo test --lib` names one that is missing.
 
 Still in English: in the setup check, the parts of the agent that do not load and why its helper cannot run; what a
@@ -215,14 +215,14 @@ change what an English text says, translate it again, or delete the old translat
 
 ### Add a model provider
 
-1. Add it to `bridge/openskydive_bridge/providers.json`: its id, name, address (`null` only when the person
+1. Add it to `bridge/muekwa_bridge/providers.json`: its id, name, address (`null` only when the person
    enters it), the variable that holds its key and the page where people get one. Use `null` for the key and its page
    when it runs locally. Set `suggestedModel` to one model whose maker documents image input and tool calls over the API
    the bridge uses, and say in the pull request whether you ran a desktop task with it. Leave it empty when the server
    names its own models. The bridge, the app's core and its windows all read this file: the welcome window and Settings
    then offer the provider, and `redact.py` scrubs its key.
 2. If it needs more than an OpenAI-compatible client, choose its client in `resolve` in
-   `bridge/openskydive_bridge/model_config.py`.
+   `bridge/muekwa_bridge/model_config.py`.
 3. Add it to [docs/models.md](docs/models.md) and [docs/privacy.md](docs/privacy.md), and to the provider lists in the
    README.
 
@@ -231,7 +231,7 @@ tests of `src-tauri/src/keys.rs`.
 
 ### Add an MCP tool
 
-Tools live in `bridge/openskydive_bridge/mcp_server.py`, in the `drive` set (`begin`, `observe`, `act`,
+Tools live in `bridge/muekwa_bridge/mcp_server.py`, in the `drive` set (`begin`, `observe`, `act`,
 `finish`) or the `handoff` set (`run_task`, `set_mode`). Add a test to `bridge/tests/test_mcp_server.py` and
 describe the tool in [docs/mcp.md](docs/mcp.md).
 

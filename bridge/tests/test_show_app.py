@@ -9,16 +9,16 @@ import time
 
 import pytest
 
-from openskydive_bridge import driver_patches, foreground
-from openskydive_bridge.arbiter import Action, Arbiter, Signal, resume_button, stop, voice_soft_hold
-from openskydive_bridge.authorizer import Authorizer
-from openskydive_bridge.confirmation import Confirmations
-from openskydive_bridge.foreground import MacShow, WindowsShow, pick_window, running_bundle
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.hands_off import HandsOff
-from openskydive_bridge.plan_runner import Reply
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import driver_patches, foreground
+from muekwa_bridge.arbiter import Action, Arbiter, Signal, resume_button, stop, voice_soft_hold
+from muekwa_bridge.authorizer import Authorizer
+from muekwa_bridge.confirmation import Confirmations
+from muekwa_bridge.foreground import MacShow, WindowsShow, pick_window, running_bundle
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.hands_off import HandsOff
+from muekwa_bridge.plan_runner import Reply
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp, OneApp
 
 APPS = ("app=0 'Notes' (running) · 1 window 'Shopping'\n"
         "app=1 'TextEdit' (running) · 2 windows 'Untitled', \"Bob's letter\"\n"
@@ -28,7 +28,7 @@ APPS = ("app=0 'Notes' (running) · 1 window 'Shopping'\n"
 @pytest.fixture
 def app_input_leaves_your_hands(monkeypatch):
     """As on macOS and Windows, wherever the tests run: the driver acts on an app without the real mouse and keyboard."""
-    from openskydive_bridge import session
+    from muekwa_bridge import session
 
     monkeypatch.setattr(session, "APP_INPUT_TAKES_OVER", False)
 
@@ -274,9 +274,9 @@ LISTING = '''
     bundleID="com.apple.Notes"
     bundle path="/System/Applications/Notes.app"
     pid = 4242 type="Foreground" flavor=3
- 3) "openSkydive" ASN:0x0-0x2b02b:
-    bundleID="dev.thinkflowlab.openskydive"
-    bundle path="/Applications/openSkydive.app"
+ 3) "MueKwa" ASN:0x0-0x2b02b:
+    bundleID="com.muekwa.desktop"
+    bundle path="/Applications/MueKwa.app"
     pid = 99 type="Foreground" flavor=3
 '''
 
@@ -291,9 +291,9 @@ def test_an_app_shown_in_the_persons_language_is_found_by_that_name_or_its_bundl
     assert running_bundle(listing, "Notes") == "/System/Applications/Notes.app"
 
 
-@pytest.mark.parametrize("name", ["loginwindow", "openSkydive", "Calculator", ""],
+@pytest.mark.parametrize("name", ["loginwindow", "MueKwa", "Calculator", ""],
                          ids=["no-window", "own-bar", "not-running", "empty"])
-def test_an_app_with_no_window_openskydive_itself_or_one_not_running_is_not_found(name):
+def test_an_app_with_no_window_muekwa_itself_or_one_not_running_is_not_found(name):
     assert running_bundle(LISTING, name) is None
 
 
@@ -320,7 +320,7 @@ def test_on_macos_and_windows_something_shows_apps_and_elsewhere_nothing():
 # --- Windows: the app's window restored and made the foreground window --------------------------------------------
 # A faked user32: these run on every OS. Checked on a real Windows desktop as the pull request says.
 
-WINDOWS = [(0x10, "openSkydive", "openSkydive"), (0x20, "Untitled - Notepad", "notepad"),
+WINDOWS = [(0x10, "MueKwa", "MueKwa"), (0x20, "Untitled - Notepad", "notepad"),
            (0x30, "Calculator", "ApplicationFrameHost"), (0x40, "notes.txt - Notepad", "notepad")]
 
 
@@ -334,7 +334,7 @@ def test_the_window_is_picked_by_its_program_and_titles_never_by_a_title_that_on
     assert pick_window(others[:2], "Notes") is None
 
 
-REGISTERED = {0x10: ("openSkydive",), 0x20: ("Notepad", "Vendor.Notepad"), 0x30: ("Rechner", "Vendor.Calculator!App"),
+REGISTERED = {0x10: ("MueKwa",), 0x20: ("Notepad", "Vendor.Notepad"), 0x30: ("Rechner", "Vendor.Calculator!App"),
               0x50: ("Microsoft Edge", "MSEdge"), 0x51: ("Microsoft Edge", "MSEdge"), 0x60: ("Mail", "Vendor.Mail")}
 
 
@@ -375,7 +375,7 @@ def test_on_windows_a_browser_on_another_page_than_when_it_was_listed_is_brought
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows names its windows' apps")
 def test_on_windows_a_window_says_the_app_it_belongs_to():
 
-    from openskydive_bridge.window_app import names_of_window
+    from muekwa_bridge.window_app import names_of_window
 
     user32 = ctypes.windll.user32
     user32.CreateWindowExW.restype = user32.GetShellWindow.restype = ctypes.c_void_p
@@ -388,15 +388,15 @@ def test_on_windows_a_window_says_the_app_it_belongs_to():
         _give_app_id(window, "Microsoft.Windows.Explorer")
         names = names_of_window(window)
         assert names[-1] == "Microsoft.Windows.Explorer" and all(names)
-        _give_app_id(window, "OpenSkydive.Test.NotRegistered")
-        assert names_of_window(window) == ("OpenSkydive.Test.NotRegistered",)
+        _give_app_id(window, "MueKwa.Test.NotRegistered")
+        assert names_of_window(window) == ("MueKwa.Test.NotRegistered",)
     finally:
         user32.DestroyWindow(ctypes.c_void_p(window))
     assert names_of_window(0) == ()
 
 
 def test_an_apps_id_is_never_looked_up_as_a_path():
-    from openskydive_bridge.window_app import _registered_name
+    from muekwa_bridge.window_app import _registered_name
 
     for path in ("C:\\app.exe", "folder/app", "shell:Startup"):
         assert _registered_name(None, None, path) is None  # with no shell to ask, asking would fail
@@ -405,7 +405,7 @@ def test_an_apps_id_is_never_looked_up_as_a_path():
 def _give_app_id(window, app):
     from ctypes import byref, c_void_p
 
-    from openskydive_bridge import window_app as w
+    from muekwa_bridge import window_app as w
 
     ctypes.windll.ole32.CoInitializeEx(None, 0)
     store, value = c_void_p(), w._Value(kind=w._TEXT)
@@ -664,11 +664,11 @@ def test_a_driver_without_patch_0075_gives_no_program(monkeypatch):
 def test_the_bridge_can_show_apps_unless_it_is_the_demo(monkeypatch, fake, shown):
     from types import SimpleNamespace
 
-    from openskydive_bridge import __main__ as main
+    from muekwa_bridge import __main__ as main
 
     monkeypatch.setattr(main, "app_shower", lambda: "shower")
     # The old launch-time variable no longer decides anything: the overlay's mode does, per task.
-    monkeypatch.setenv("OPENSKYDIVE_WORK_IN_BACKGROUND", "1")
+    monkeypatch.setenv("MUEKWA_WORK_IN_BACKGROUND", "1")
     assert (main._show(SimpleNamespace(fake=fake)) == "shower") is shown
 
 
@@ -712,7 +712,7 @@ async def test_set_mode_carries_background_to_a_follow_up_and_back():
 async def test_background_mode_asks_first_as_act_does():
     from .test_session import SEND, Overlay
 
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge.fake_agent import FakeAgent
 
     overlay = Overlay(FakeAgent([SEND]), show=Shown())
     await overlay.start(background=True)
@@ -725,7 +725,7 @@ async def test_background_mode_never_pauses_for_your_mouse_or_keyboard():
     """In Background you go on using the computer: your hands do not pause the task, before a step or while it thinks."""
     from .test_session import CLICK, READ, Hands, Overlay
 
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge.fake_agent import FakeAgent
 
     hands = Hands(active=True)
     overlay = Overlay(FakeAgent([READ, CLICK], step_delay=0.02), confirm=False, hands_off=hands, show=Shown())
@@ -738,7 +738,7 @@ async def test_background_mode_never_pauses_for_your_mouse_or_keyboard():
 async def test_act_mode_still_pauses_for_your_mouse_or_keyboard_after_a_background_task():
     from .test_session import CLICK, Hands, Overlay
 
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge.fake_agent import FakeAgent
 
     hands = Hands(active=True)
     overlay = Overlay(FakeAgent([CLICK]), confirm=False, hands_off=hands, show=Shown())
@@ -754,7 +754,7 @@ async def test_act_mode_still_pauses_for_your_mouse_or_keyboard_after_a_backgrou
 async def test_a_step_that_takes_over_your_mouse_and_keyboard_still_asks_in_background_mode():
     from .test_session import TAKE_OVER, Hands, Overlay
 
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge.fake_agent import FakeAgent
 
     overlay = Overlay(FakeAgent([TAKE_OVER]), hands_off=Hands(active=True), show=Shown())
     await overlay.start(background=True)
@@ -769,7 +769,7 @@ async def test_in_background_mode_your_hands_pause_a_step_that_takes_over_your_m
     2026-12-21): a step that does is asked first, and if you are using them, it waits for Resume, as in Act."""
     from .test_session import TAKE_OVER, Hands, Overlay
 
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge.fake_agent import FakeAgent
 
     hands = Hands(active=True)
     overlay = Overlay(FakeAgent([TAKE_OVER]), hands_off=hands, show=Shown())
@@ -809,7 +809,7 @@ async def test_in_background_mode_your_hands_pause_a_step_that_takes_over_while_
 
 @pytest.mark.usefixtures("app_input_leaves_your_hands")
 async def test_in_background_mode_your_hands_do_not_pause_the_steps_after_a_takeover(monkeypatch):
-    from openskydive_bridge import authorizer
+    from muekwa_bridge import authorizer
 
     from .test_session import CLICK, TAKE_OVER, Hands, Overlay, Scripted
 
@@ -882,7 +882,7 @@ async def test_with_a_real_hands_off_your_input_through_a_takeover_step_pauses_t
 
 @pytest.mark.usefixtures("app_input_leaves_your_hands")
 async def test_with_a_real_hands_off_background_steps_long_after_a_takeover_do_not_pause(monkeypatch):
-    from openskydive_bridge import authorizer
+    from muekwa_bridge import authorizer
 
     from .test_session import CLICK, TAKE_OVER, Overlay, Scripted
 
@@ -965,8 +965,8 @@ async def test_in_background_mode_app_input_asks_where_the_driver_may_use_the_re
     """On Linux the driver brings the app forward for typing and for some clicks, and its receipt does not say so."""
     from .test_session import Overlay
 
-    from openskydive_bridge import session
-    from openskydive_bridge.fake_agent import FakeAgent
+    from muekwa_bridge import session
+    from muekwa_bridge.fake_agent import FakeAgent
 
     monkeypatch.setattr(session, "APP_INPUT_TAKES_OVER", shared)
     look = ("Look", 'app = computer.app("Notes")\napp.read()')

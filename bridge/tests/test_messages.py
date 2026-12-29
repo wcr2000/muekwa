@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import protocol
-from openskydive_bridge.arbiter import Arbiter, pause_button, user_input, voice_pause, voice_soft_hold
-from openskydive_bridge.authorizer import YOU_MOVED
-from openskydive_bridge.mapping import EventMapper
-from openskydive_bridge.messages import Message, sentence_of
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.session import PAUSED_BY_USER, YOU_MOVED_WHILE_VOICE
+from muekwa_bridge import protocol
+from muekwa_bridge.arbiter import Arbiter, pause_button, user_input, voice_pause, voice_soft_hold
+from muekwa_bridge.authorizer import YOU_MOVED
+from muekwa_bridge.mapping import EventMapper
+from muekwa_bridge.messages import Message, sentence_of
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.session import PAUSED_BY_USER, YOU_MOVED_WHILE_VOICE
 
 
 def line(fields, keys=()):

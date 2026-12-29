@@ -3,9 +3,9 @@ the words say nothing else."""
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import ANSWER_SLOW_ZH, NO_YES_WORD, TOO_QUIET_ZH
-from openskydive_bridge.voice_numbers import is_own_yes, is_yes
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import ANSWER_SLOW_ZH, NO_YES_WORD, TOO_QUIET_ZH
+from muekwa_bridge.voice_numbers import is_own_yes, is_yes
 
 from .test_live_voice import App, ear
 from .test_live_voice_answer import ear as allows

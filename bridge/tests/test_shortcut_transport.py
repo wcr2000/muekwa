@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_patches
-from openskydive_bridge.instant_agent import _WithRealKeys
-from openskydive_bridge.real_desktop import ComputerUseDesktop
+from muekwa_bridge import driver_patches
+from muekwa_bridge.instant_agent import _WithRealKeys
+from muekwa_bridge.real_desktop import ComputerUseDesktop
 
 from .test_agreed_paste import KINDS, agent_of
 from .test_driver_patches import PATCHED, _other_python

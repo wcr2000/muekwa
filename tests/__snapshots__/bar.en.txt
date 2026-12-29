@@ -163,22 +163,22 @@ data-chip: Collapse · K1
 - placeholder: Type a task, like “list my windows”
 - Not listening while the box has text you typed.
 + placeholder: Type what to do (voice is not available here)
-+ title: Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen openSkydive. You can type instead.
++ title: Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen MueKwa. You can type instead.
 
 ## dictation is off, core.dictation.notOnThisMac
 (as before, but)
-- title: Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen openSkydive. You can type instead.
-+ title: Speech recognition for de-DE does not run on this Mac, and openSkydive does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
+- title: Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen MueKwa. You can type instead.
++ title: Speech recognition for de-DE does not run on this Mac, and MueKwa does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
 
 ## dictation is off, core.microphone.off
 (as before, but)
-- title: Speech recognition for de-DE does not run on this Mac, and openSkydive does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
-+ title: The microphone is off for openSkydive. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
+- title: Speech recognition for de-DE does not run on this Mac, and MueKwa does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
++ title: The microphone is off for MueKwa. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
 
 ## dictation stopped
 (as before, but)
 - placeholder: Type what to do (voice is not available here)
-- title: The microphone is off for openSkydive. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
+- title: The microphone is off for MueKwa. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
 - aria-label: Run
 - data-chip: Run · Enter
 - title: It clicks and types for you, with the app in front.
@@ -402,11 +402,11 @@ data-chip: Collapse · K1
 (as before, but)
 - Demo mode · Plays a scripted walkthrough without clicking.
 - Switch to real model
-+ Demo mode (--demo) · Restart without --demo or unset OPENSKYDIVE_FAKE to run a real model.
++ Demo mode (--demo) · Restart without --demo or unset MUEKWA_FAKE to run a real model.
 
 ## choice not saved
 (as before, but)
-- Demo mode (--demo) · Restart without --demo or unset OPENSKYDIVE_FAKE to run a real model.
+- Demo mode (--demo) · Restart without --demo or unset MUEKWA_FAKE to run a real model.
 - Try
 - Play the 4-step demo
 + Your choice was not saved: E1
@@ -473,7 +473,7 @@ aria-label: Stop
 data-chip: Stop
 step 2
 Show all 2 steps
-openSkydive
+MueKwa
 send it?
 See the whole question to turn on send.
 Show the rest
@@ -834,8 +834,8 @@ aria-label: Collapse
 data-chip: Collapse · K1
 
 ## the core ended the task, updating, pill
-title: openSkydive is installing an update
-openSkydive is installing an update
+title: MueKwa is installing an update
+MueKwa is installing an update
 title: Retry: Runs the same request again.
 aria-label: Retry
 data-chip: Retry
@@ -882,7 +882,7 @@ export the report
 0:00
 step 1
 step 2
-openSkydive is installing an update
+MueKwa is installing an update
 title: Retry: Runs the same request again.
 aria-label: Retry
 data-chip: Retry
@@ -1005,8 +1005,8 @@ aria-label: Collapse
 data-chip: Collapse · K1
 
 ## the bar stays unclickable
-title: openSkydive could not be made clickable again: the bar may not take clicks (HTTP 401); Esc may still be held (HTTP 401). Restart it if it stays so.
-openSkydive could not be made clickable again: the bar may not take clicks (HTTP 401); Esc may still be held (HTTP 401). Restart it if it stays so.
+title: MueKwa could not be made clickable again: the bar may not take clicks (HTTP 401); Esc may still be held (HTTP 401). Restart it if it stays so.
+MueKwa could not be made clickable again: the bar may not take clicks (HTTP 401); Esc may still be held (HTTP 401). Restart it if it stays so.
 title: Stop: Ends the task at once. Its key works in any app.
 aria-label: Stop
 data-chip: Stop
@@ -1199,8 +1199,8 @@ data-chip: Collapse · K1
 ## settings unread, copied, pill
 title: Your settings could not be read
 Your settings could not be read
-title: openSkydive goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, openSkydive uses it the next time you open the bar.
-openSkydive goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, openSkydive uses it the next time you open the bar.
+title: MueKwa goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, MueKwa uses it the next time you open the bar.
+MueKwa goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, MueKwa uses it the next time you open the bar.
 title: Dismiss: Closes this. A finished task stays in History.
 aria-label: Dismiss
 data-chip: Dismiss
@@ -1236,7 +1236,7 @@ aria-label: Settings
 data-chip: Settings
 Listening
 Your settings could not be read
-openSkydive goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, openSkydive uses it the next time you open the bar.
+MueKwa goes on with the choices it had before. settings.json could not be read in full (line 12, column 7). A copy of it is kept as settings-unreadable.json, and saving a change replaces it. If you repair the file, MueKwa uses it the next time you open the bar.
 Check your provider, model ID, server address, or API key in Settings → Models.
 Open Models
 title: Collapse: Puts the bar away. A task that runs stays on screen as the small bar.
@@ -1246,8 +1246,8 @@ data-chip: Collapse · K1
 ## settings unread, blocked, pill
 title: Your settings could not be read
 Your settings could not be read
-title: openSkydive started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: openSkydive cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start openSkydive again. Or move the file away and choose again in Settings, which makes a new file. If you start openSkydive again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
-openSkydive started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: openSkydive cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start openSkydive again. Or move the file away and choose again in Settings, which makes a new file. If you start openSkydive again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
+title: MueKwa started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: MueKwa cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start MueKwa again. Or move the file away and choose again in Settings, which makes a new file. If you start MueKwa again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
+MueKwa started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: MueKwa cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start MueKwa again. Or move the file away and choose again in Settings, which makes a new file. If you start MueKwa again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
 title: Dismiss: Closes this. A finished task stays in History.
 aria-label: Dismiss
 data-chip: Dismiss
@@ -1283,7 +1283,7 @@ aria-label: Settings
 data-chip: Settings
 Listening
 Your settings could not be read
-openSkydive started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: openSkydive cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start openSkydive again. Or move the file away and choose again in Settings, which makes a new file. If you start openSkydive again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
+MueKwa started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too. No change can be saved yet: MueKwa cannot read and replace settings.json (Permission denied (os error 13)). Give your account access to the file and its folder, then start MueKwa again. Or move the file away and choose again in Settings, which makes a new file. If you start MueKwa again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on.
 Check your provider, model ID, server address, or API key in Settings → Models.
 Open Models
 title: Collapse: Puts the bar away. A task that runs stays on screen as the small bar.
@@ -1778,7 +1778,7 @@ data-chip: Expand · K1
 + 0:00
 + step 2
 + Show all 2 steps
-+ openSkydive
++ MueKwa
 + title: Collapse: Puts the bar away. A task that runs stays on screen as the small bar.
 + aria-label: Collapse
 + data-chip: Collapse · K1
@@ -1811,7 +1811,7 @@ aria-label: Stop
 data-chip: Stop
 step 2
 Show all 2 steps
-openSkydive
+MueKwa
 send it?
 alt: The area the clicks are limited to
 Text in the area, as read from your window
@@ -3057,7 +3057,7 @@ data-chip: Expand · K1
 + Waiting for you
 + I heard 1500. Is that right?
 + Show all 2 steps
-+ openSkydive
++ MueKwa
 + send it?
 + title: send
 + send
@@ -3207,25 +3207,25 @@ data-chip: Collapse · K1
 + title: maker/m1
 + m1
 + saved
-+ Enjoying openSkydive?
++ Enjoying MueKwa?
 + Star on GitHub
 + Already starred
 + Hide
 
 ## mascot idle
-aria-label: openSkydive: ready. Click to open.
+aria-label: MueKwa: ready. Click to open.
 
 ## mascot thinking
-aria-label: openSkydive: Thinking
+aria-label: MueKwa: Thinking
 
 ## mascot working
-aria-label: openSkydive: Working
+aria-label: MueKwa: Working
 
 ## mascot guiding
-aria-label: openSkydive: mark 1
+aria-label: MueKwa: mark 1
 
 ## mascot guiding, nothing named
-aria-label: openSkydive: Guiding
+aria-label: MueKwa: Guiding
 
 ## failed.agentStopped, panel
 Failed
@@ -3289,11 +3289,11 @@ data-chip: Collapse · K1
 ## failed.helperEnded, panel
 (as before, but)
 - The computer-use agent is not installed
-+ The last task did not end, so openSkydive ended its helper
++ The last task did not end, so MueKwa ended its helper
 
 ## failed.notDriven, panel
 (as before, but)
-- The last task did not end, so openSkydive ended its helper
+- The last task did not end, so MueKwa ended its helper
 + This bridge cannot be driven by another agent
 
 ## failed.privateMode, panel
@@ -3356,16 +3356,16 @@ data-chip: Collapse · K1
 ## failed.reasoningRefused, panel
 (as before, but)
 - The provider doesn't offer that model, or its address is wrong (404). Check both in Settings → Models. The provider says: E1
-+ The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
++ The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
 
 ## failed.thinkingRefused, panel
 (as before, but)
-- The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
-+ Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
+- The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
++ Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
 
 ## failed.tooLarge, panel
 (as before, but)
-- Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
+- Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
 + The model request was too large (HTTP 413). Start a new task for the remaining steps or choose a provider that accepts larger requests in Settings → Models.
 
 ## failed.modelRefused, panel
@@ -3446,13 +3446,13 @@ data-chip: Collapse · K1
 ## failed.gatewayUnsure, panel
 (as before, but)
 - E1 contains a character that a key cannot have.
-+ The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
++ The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
 + Check your provider, model ID, server address, or API key in Settings → Models.
 + Open Models
 
 ## failed.localOnly, panel
 (as before, but)
-- The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
+- The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
 + E1 must be the address of a model server on this computer, such as http://127.0.0.1:18094/v1: with this option, pictures and window text stay on this computer.
 
 ## failed.localNoModel, panel
@@ -3490,36 +3490,36 @@ data-chip: Collapse · K1
 - The local model server stopped before its answer was complete. E1
 - Check your provider, model ID, server address, or API key in Settings → Models.
 - Open Models
-+ The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
++ The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
 
 ## failed.unpatchedElsewhere, panel
 (as before, but)
-- The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
-+ The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
+- The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
++ The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
 
 ## failed.driverUnreadable, panel
 (as before, but)
-- The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
-+ The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
+- The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
++ The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
 
 ## failed.driverEnded, panel
 (as before, but)
-- The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
+- The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
 + The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
 
 ## failed.driverNotRestarted, panel
 (as before, but)
 - The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
-+ The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
++ The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
 
 ## failed.driverLeftBehind, panel
 (as before, but)
-- The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
-+ The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
+- The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
++ The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
 
 ## failed.instantUnsure, panel
 (as before, but)
-- The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
+- The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
 + This command may or may not have run: E1.
 
 ## failed.scheduleMissing, panel
@@ -3555,16 +3555,16 @@ data-chip: Collapse · K1
 ## failed.instantFailed, panel
 (as before, but)
 - Use one duration of up to seven days for a reminder.
-+ openSkydive could not finish this command: E1.
++ MueKwa could not finish this command: E1.
 
 ## failed.undoFailed, panel
 (as before, but)
-- openSkydive could not finish this command: E1.
-+ openSkydive could not finish putting back the old text. Please look at the field.
+- MueKwa could not finish this command: E1.
++ MueKwa could not finish putting back the old text. Please look at the field.
 
 ## failed.wechatEmpty, panel
 (as before, but)
-- openSkydive could not finish putting back the old text. Please look at the field.
+- MueKwa could not finish putting back the old text. Please look at the field.
 + The WeChat message box is empty. Check the recipient and draft.
 
 ## failed.wechatNotSent, panel
@@ -3575,21 +3575,21 @@ data-chip: Collapse · K1
 ## failed.stepNotSent, panel
 (as before, but)
 - WeChat reported a failed send. Check the conversation.
-+ This step was not done: E1. openSkydive could not tell what would happen to its input.
++ This step was not done: E1. MueKwa could not tell what would happen to its input.
 
 ## failed.appNotReadInTime, panel
 (as before, but)
-- This step was not done: E1. openSkydive could not tell what would happen to its input.
-+ This step was not done: E1. openSkydive could not find out in time which app would get the input.
+- This step was not done: E1. MueKwa could not tell what would happen to its input.
++ This step was not done: E1. MueKwa could not find out in time which app would get the input.
 
 ## failed.stepNotSentPlain, panel
 (as before, but)
-- This step was not done: E1. openSkydive could not find out in time which app would get the input.
-+ A step was not done. openSkydive could not tell what would happen to its input.
+- This step was not done: E1. MueKwa could not find out in time which app would get the input.
++ A step was not done. MueKwa could not tell what would happen to its input.
 
 ## failed.noSdk, panel
 (as before, but)
-- A step was not done. openSkydive could not tell what would happen to its input.
+- A step was not done. MueKwa could not tell what would happen to its input.
 + Select an SDK before creating the project.
 
 ## failed.blockedSave, panel
@@ -3640,7 +3640,7 @@ data-chip: Collapse · K1
 ## failed.pressUnsure, panel
 (as before, but)
 - Could not verify the exact text. Check the content and capitalization.
-+ openSkydive cannot tell whether it pressed “E1”. Look at the app before you try again.
++ MueKwa cannot tell whether it pressed “E1”. Look at the app before you try again.
 
 ## failed.agentStopped, pill
 title: The agent stopped unexpectedly
@@ -3682,13 +3682,13 @@ data-chip: Expand · K1
 (as before, but)
 - title: The computer-use agent is not installed
 - The computer-use agent is not installed
-+ title: The last task did not end, so openSkydive ended its helper
-+ The last task did not end, so openSkydive ended its helper
++ title: The last task did not end, so MueKwa ended its helper
++ The last task did not end, so MueKwa ended its helper
 
 ## failed.notDriven, pill
 (as before, but)
-- title: The last task did not end, so openSkydive ended its helper
-- The last task did not end, so openSkydive ended its helper
+- title: The last task did not end, so MueKwa ended its helper
+- The last task did not end, so MueKwa ended its helper
 + title: This bridge cannot be driven by another agent
 + This bridge cannot be driven by another agent
 
@@ -3773,20 +3773,20 @@ data-chip: Expand · K1
 (as before, but)
 - title: The provider doesn't offer that model, or its address is wrong (404). Check both in Settings → Models. The provider says: E1
 - The provider doesn't offer that model, or its address is wrong (404). Check both in Settings → Models. The provider says: E1
-+ title: The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
-+ The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
++ title: The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
++ The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
 
 ## failed.thinkingRefused, pill
 (as before, but)
-- title: The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
-- The model refused its earlier reasoning because openSkydive trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
-+ title: Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
-+ Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
+- title: The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
+- The model refused its earlier reasoning because MueKwa trims old screenshots. Choose the model by its full name, such as claude-sonnet-5-5, in Settings → Models.
++ title: Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
++ Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
 
 ## failed.tooLarge, pill
 (as before, but)
-- title: Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
-- Anthropic refused openSkydive's thinking setting (beta thinking-binding-controls-2026-08-01), so openSkydive needs an update. Until then, choose another provider in Settings → Models.
+- title: Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
+- Anthropic refused MueKwa's thinking setting (beta thinking-binding-controls-2026-08-01), so MueKwa needs an update. Until then, choose another provider in Settings → Models.
 + title: The model request was too large (HTTP 413). Start a new task for the remaining steps or choose a provider that accepts larger requests in Settings → Models.
 + The model request was too large (HTTP 413). Start a new task for the remaining steps or choose a provider that accepts larger requests in Settings → Models.
 
@@ -3885,13 +3885,13 @@ data-chip: Expand · K1
 (as before, but)
 - title: E1 contains a character that a key cannot have.
 - E1 contains a character that a key cannot have.
-+ title: The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
-+ The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
++ title: The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
++ The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
 
 ## failed.localOnly, pill
 (as before, but)
-- title: The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
-- The installed openJiuwen makes its model connection in a way openSkydive does not know, so the key could leave your gateway. Unset OPENSKYDIVE_GATEWAY_URL, or run the setup again.
+- title: The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
+- The installed openJiuwen makes its model connection in a way MueKwa does not know, so the key could leave your gateway. Unset MUEKWA_GATEWAY_URL, or run the setup again.
 + title: E1 must be the address of a model server on this computer, such as http://127.0.0.1:18094/v1: with this option, pictures and window text stay on this computer.
 + E1 must be the address of a model server on this computer, such as http://127.0.0.1:18094/v1: with this option, pictures and window text stay on this computer.
 
@@ -3941,27 +3941,27 @@ data-chip: Expand · K1
 (as before, but)
 - title: The local model server stopped before its answer was complete. E1
 - The local model server stopped before its answer was complete. E1
-+ title: The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
-+ The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
++ title: The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
++ The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
 
 ## failed.unpatchedElsewhere, pill
 (as before, but)
-- title: The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
-- The computer-use driver installed here lacks openSkydive's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
-+ title: The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
-+ The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
+- title: The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
+- The computer-use driver installed here lacks MueKwa's patch E1, or has an older version of it. The driver needs compatible worker cleanup. Run scripts\setup-agent.ps1 on Windows, or scripts/setup-agent.sh on macOS and Linux.
++ title: The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
++ The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
 
 ## failed.driverUnreadable, pill
 (as before, but)
-- title: The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
-- The computer-use driver in the Python that OPENSKYDIVE_DRIVER_PYTHON names lacks openSkydive's patch E1, or has an older version of it. openSkydive's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset OPENSKYDIVE_DRIVER_PYTHON.
-+ title: The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
-+ The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
+- title: The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
+- The computer-use driver in the Python that MUEKWA_DRIVER_PYTHON names lacks MueKwa's patch E1, or has an older version of it. MueKwa's setup does not change that Python: install a driver with the patches of scripts/computer-use-patches there, or unset MUEKWA_DRIVER_PYTHON.
++ title: The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
++ The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
 
 ## failed.driverEnded, pill
 (as before, but)
-- title: The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
-- The driver's Python in OPENSKYDIVE_DRIVER_PYTHON could not be asked for its driver: E1
+- title: The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
+- The driver's Python in MUEKWA_DRIVER_PYTHON could not be asked for its driver: E1
 + title: The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
 + The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
 
@@ -3969,20 +3969,20 @@ data-chip: Expand · K1
 (as before, but)
 - title: The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
 - The computer-use driver stopped during this step. The step may or may not have run, and it is not run again. Look at the screen before you go on.
-+ title: The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
-+ The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
++ title: The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
++ The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
 
 ## failed.driverLeftBehind, pill
 (as before, but)
-- title: The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
-- The computer-use driver stopped and could not be started again. Try again, or restart openSkydive.
-+ title: The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
-+ The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
+- title: The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
+- The computer-use driver stopped and could not be started again. Try again, or restart MueKwa.
++ title: The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
++ The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
 
 ## failed.instantUnsure, pill
 (as before, but)
-- title: The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
-- The computer-use driver stopped, and openSkydive could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart openSkydive.
+- title: The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
+- The computer-use driver stopped, and MueKwa could not make sure that its last step has ended, so it did not start the driver again. Check the screen, then restart MueKwa.
 + title: This command may or may not have run: E1.
 + This command may or may not have run: E1.
 
@@ -4032,20 +4032,20 @@ data-chip: Expand · K1
 (as before, but)
 - title: Use one duration of up to seven days for a reminder.
 - Use one duration of up to seven days for a reminder.
-+ title: openSkydive could not finish this command: E1.
-+ openSkydive could not finish this command: E1.
++ title: MueKwa could not finish this command: E1.
++ MueKwa could not finish this command: E1.
 
 ## failed.undoFailed, pill
 (as before, but)
-- title: openSkydive could not finish this command: E1.
-- openSkydive could not finish this command: E1.
-+ title: openSkydive could not finish putting back the old text. Please look at the field.
-+ openSkydive could not finish putting back the old text. Please look at the field.
+- title: MueKwa could not finish this command: E1.
+- MueKwa could not finish this command: E1.
++ title: MueKwa could not finish putting back the old text. Please look at the field.
++ MueKwa could not finish putting back the old text. Please look at the field.
 
 ## failed.wechatEmpty, pill
 (as before, but)
-- title: openSkydive could not finish putting back the old text. Please look at the field.
-- openSkydive could not finish putting back the old text. Please look at the field.
+- title: MueKwa could not finish putting back the old text. Please look at the field.
+- MueKwa could not finish putting back the old text. Please look at the field.
 + title: The WeChat message box is empty. Check the recipient and draft.
 + The WeChat message box is empty. Check the recipient and draft.
 
@@ -4060,27 +4060,27 @@ data-chip: Expand · K1
 (as before, but)
 - title: WeChat reported a failed send. Check the conversation.
 - WeChat reported a failed send. Check the conversation.
-+ title: This step was not done: E1. openSkydive could not tell what would happen to its input.
-+ This step was not done: E1. openSkydive could not tell what would happen to its input.
++ title: This step was not done: E1. MueKwa could not tell what would happen to its input.
++ This step was not done: E1. MueKwa could not tell what would happen to its input.
 
 ## failed.appNotReadInTime, pill
 (as before, but)
-- title: This step was not done: E1. openSkydive could not tell what would happen to its input.
-- This step was not done: E1. openSkydive could not tell what would happen to its input.
-+ title: This step was not done: E1. openSkydive could not find out in time which app would get the input.
-+ This step was not done: E1. openSkydive could not find out in time which app would get the input.
+- title: This step was not done: E1. MueKwa could not tell what would happen to its input.
+- This step was not done: E1. MueKwa could not tell what would happen to its input.
++ title: This step was not done: E1. MueKwa could not find out in time which app would get the input.
++ This step was not done: E1. MueKwa could not find out in time which app would get the input.
 
 ## failed.stepNotSentPlain, pill
 (as before, but)
-- title: This step was not done: E1. openSkydive could not find out in time which app would get the input.
-- This step was not done: E1. openSkydive could not find out in time which app would get the input.
-+ title: A step was not done. openSkydive could not tell what would happen to its input.
-+ A step was not done. openSkydive could not tell what would happen to its input.
+- title: This step was not done: E1. MueKwa could not find out in time which app would get the input.
+- This step was not done: E1. MueKwa could not find out in time which app would get the input.
++ title: A step was not done. MueKwa could not tell what would happen to its input.
++ A step was not done. MueKwa could not tell what would happen to its input.
 
 ## failed.noSdk, pill
 (as before, but)
-- title: A step was not done. openSkydive could not tell what would happen to its input.
-- A step was not done. openSkydive could not tell what would happen to its input.
+- title: A step was not done. MueKwa could not tell what would happen to its input.
+- A step was not done. MueKwa could not tell what would happen to its input.
 + title: Select an SDK before creating the project.
 + Select an SDK before creating the project.
 
@@ -4151,8 +4151,8 @@ data-chip: Expand · K1
 (as before, but)
 - title: Could not verify the exact text. Check the content and capitalization.
 - Could not verify the exact text. Check the content and capitalization.
-+ title: openSkydive cannot tell whether it pressed “E1”. Look at the app before you try again.
-+ openSkydive cannot tell whether it pressed “E1”. Look at the app before you try again.
++ title: MueKwa cannot tell whether it pressed “E1”. Look at the app before you try again.
++ MueKwa cannot tell whether it pressed “E1”. Look at the app before you try again.
 
 ## nothing changed
 Failed
@@ -5070,7 +5070,7 @@ aria-label: Stop
 data-chip: Stop
 step 2
 Show all 2 steps
-openSkydive
+MueKwa
 E1?
 title: send
 send
@@ -6830,11 +6830,11 @@ data-chip: Collapse · K1
 ## done.notSeen
 (as before, but)
 - The tab “E1” is already showing.
-+ Pressed “E1”. openSkydive could not see a change.
++ Pressed “E1”. MueKwa could not see a change.
 
 ## done.shortcutSent
 (as before, but)
-- Pressed “E1”. openSkydive could not see a change.
+- Pressed “E1”. MueKwa could not see a change.
 + Shortcut sent.
 
 ## done.notMoved
@@ -6929,16 +6929,16 @@ data-chip: Collapse · K1
 ## done.notCleared
 (as before, but)
 - A step may have clicked E1 (text on the screen), which was not planned. Look at the app.
-+ openSkydive could not confirm that the computer-use driver ended what this task's code left running. If the computer does something you did not ask for, press Stop, or quit and restart openSkydive.
++ MueKwa could not confirm that the computer-use driver ended what this task's code left running. If the computer does something you did not ask for, press Stop, or quit and restart MueKwa.
 
 ## done.withheld
 (as before, but)
-- openSkydive could not confirm that the computer-use driver ended what this task's code left running. If the computer does something you did not ask for, press Stop, or quit and restart openSkydive.
-+ openSkydive could not go on: its computer-use helper did not confirm that it restarted, so a step of this run might have clicked. Start the task again. If this message comes back, quit and restart openSkydive.
+- MueKwa could not confirm that the computer-use driver ended what this task's code left running. If the computer does something you did not ask for, press Stop, or quit and restart MueKwa.
++ MueKwa could not go on: its computer-use helper did not confirm that it restarted, so a step of this run might have clicked. Start the task again. If this message comes back, quit and restart MueKwa.
 
 ## done.privateNow
 (as before, but)
-- openSkydive could not go on: its computer-use helper did not confirm that it restarted, so a step of this run might have clicked. Start the task again. If this message comes back, quit and restart openSkydive.
+- MueKwa could not go on: its computer-use helper did not confirm that it restarted, so a step of this run might have clicked. Start the task again. If this message comes back, quit and restart MueKwa.
 + Not run: Private mode turned on before anything was sent.
 
 ## done.interrupted
@@ -7468,4 +7468,4 @@ data-chip: Collapse · K1
 + Put back the text in E1, in the window "E1"
 
 ## mascot prompt
-aria-label: openSkydive: Listening
+aria-label: MueKwa: Listening

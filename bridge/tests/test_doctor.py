@@ -15,12 +15,12 @@ from urllib.request import Request
 
 import pytest
 
-from openskydive_bridge import doctor
-from openskydive_bridge.doctor import Ping, Probe, probe
-from openskydive_bridge.real_agent import OPENJIUWEN_LOGS
-from openskydive_bridge.redact import Redactor
+from muekwa_bridge import doctor
+from muekwa_bridge.doctor import Ping, Probe, probe
+from muekwa_bridge.real_agent import OPENJIUWEN_LOGS
+from muekwa_bridge.redact import Redactor
 
-OPENROUTER = {"OPENSKYDIVE_PROVIDER": "openrouter", "OPENSKYDIVE_MODEL": "a/b", "OPENROUTER_API_KEY": "sk-secret"}
+OPENROUTER = {"MUEKWA_PROVIDER": "openrouter", "MUEKWA_MODEL": "a/b", "OPENROUTER_API_KEY": "sk-secret"}
 BRIDGE = Path(__file__).parents[1]
 ANSWER = json.dumps({"choices": [{"message": {"content": "OK"}}]}).encode()
 
@@ -77,7 +77,7 @@ def test_everything_in_place_without_ping_reports_no_problem_and_sends_nothing()
 
 
 def test_default_runtime_can_import_live_tracks_without_the_optional_webrtc_packages(monkeypatch):
-    module = "openskydive_bridge.live_rtc"
+    module = "muekwa_bridge.live_rtc"
     monkeypatch.delitem(sys.modules, module, raising=False)
     for package in ("aiortc", "av"):
         monkeypatch.setitem(sys.modules, package, None)
@@ -110,7 +110,7 @@ def test_the_module_that_builds_the_agent_is_named_when_only_its_package_imports
 
 def test_an_optional_device_adapter_without_its_package_is_not_a_runtime_problem(tmp_path: Path) -> None:
     """The driver's computer_use.devices holds adapters for phones, each needing a package installed on its own
-    (harmony_phone needs openjiuwen-computeruse-harmonyos). openSkydive's own code does not import them and the
+    (harmony_phone needs openjiuwen-computeruse-harmonyos). MueKwa's own code does not import them and the
     installers do not carry those packages, so the check leaves them out and still walks the rest of computer_use."""
     for module in ("devices/__init__.py", "devices/harmony_phone.py", "mobile/__init__.py", "mobile/session.py"):
         (tmp_path / module).parent.mkdir(parents=True, exist_ok=True)
@@ -193,7 +193,7 @@ def test_the_names_checked_are_the_ones_the_jiuwen_agent_imports_from_openjiuwen
     import inspect
     import textwrap
 
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     tree = ast.parse(textwrap.dedent(inspect.getsource(JiuwenAgent._build)))
     imported = {(node.module, alias.name) for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
@@ -220,8 +220,8 @@ def test_a_method_a_client_overrides_that_a_release_renamed_is_named(method: str
 
 def test_the_methods_checked_are_the_ones_the_clients_override() -> None:
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.chatgpt_client import ChatGPTClient
-    from openskydive_bridge.gemini_client import GeminiOpenAIClient
+    from muekwa_bridge.chatgpt_client import ChatGPTClient
+    from muekwa_bridge.gemini_client import GeminiOpenAIClient
 
     module_name, class_name = doctor.OPENAI_BASE
     base = getattr(importlib.import_module(module_name), class_name)
@@ -314,22 +314,22 @@ def test_a_helper_that_cannot_run_gives_its_reason() -> None:
 
 
 def test_demo_needs_no_key_and_is_never_pinged() -> None:
-    env = {"OPENSKYDIVE_PROVIDER": "demo", "OPENSKYDIVE_MODEL": "scripted"}
+    env = {"MUEKWA_PROVIDER": "demo", "MUEKWA_MODEL": "scripted"}
     assert probe(True, env, READY, never) == Probe(runtime=None, model=None, ping=None)
 
 
 def test_an_unknown_provider_is_a_model_problem() -> None:
-    result = probe(False, {"OPENSKYDIVE_PROVIDER": "acme"}, READY, never)
+    result = probe(False, {"MUEKWA_PROVIDER": "acme"}, READY, never)
     assert result.model is not None and "acme" in result.model
 
 
 def test_a_custom_endpoint_without_an_address_is_a_model_problem() -> None:
-    result = probe(False, {"OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_MODEL": "m"}, READY, never)
-    assert result.model is not None and "OPENSKYDIVE_API_BASE" in result.model
+    result = probe(False, {"MUEKWA_PROVIDER": "custom", "MUEKWA_MODEL": "m"}, READY, never)
+    assert result.model is not None and "MUEKWA_API_BASE" in result.model
 
 
 def test_a_missing_key_is_not_a_model_problem_and_skips_the_ping() -> None:
-    env = {"OPENSKYDIVE_PROVIDER": "openrouter", "OPENSKYDIVE_MODEL": "a/b"}
+    env = {"MUEKWA_PROVIDER": "openrouter", "MUEKWA_MODEL": "a/b"}
     assert probe(True, env, READY, never) == Probe(runtime=None, model=None, ping=None)
 
 
@@ -347,7 +347,7 @@ def test_a_ping_asks_the_chosen_model_for_a_short_answer_with_the_key() -> None:
 
 def test_deepseek_ping_uses_the_builtin_endpoint_and_selected_model() -> None:
     sent, send = answers(ANSWER)
-    env = {"OPENSKYDIVE_PROVIDER": "deepseek", "OPENSKYDIVE_MODEL": "deepseek-chat", "DEEPSEEK_API_KEY": "placeholder"}
+    env = {"MUEKWA_PROVIDER": "deepseek", "MUEKWA_MODEL": "deepseek-chat", "DEEPSEEK_API_KEY": "placeholder"}
     assert probe(True, env, READY, send).ping == Ping(ok=True, reason="")
     [request] = sent
     assert request.full_url == "https://api.deepseek.com/chat/completions"
@@ -358,7 +358,7 @@ def test_deepseek_ping_uses_the_builtin_endpoint_and_selected_model() -> None:
 
 def test_a_local_model_is_pinged_without_a_key() -> None:
     sent, send = answers(ANSWER)
-    probe(True, {"OPENSKYDIVE_PROVIDER": "ollama", "OPENSKYDIVE_MODEL": "llama3"}, READY, send)
+    probe(True, {"MUEKWA_PROVIDER": "ollama", "MUEKWA_MODEL": "llama3"}, READY, send)
     assert sent[0].full_url == "http://localhost:11434/v1/chat/completions"
     assert sent[0].get_header("Authorization") is None
 
@@ -412,8 +412,8 @@ def test_the_probe_prints_one_json_line_without_the_key(capsys: pytest.CaptureFi
 
 def run_module(model: dict[str, str], *arguments: str) -> subprocess.CompletedProcess[str]:
     # PYTHONPATH makes the probe this checkout's, whatever copy of the bridge the environment has installed.
-    env = {**os.environ, "PYTHONPATH": str(BRIDGE), "OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_MODEL": "m", **model}
-    command = [sys.executable, "-m", "openskydive_bridge.doctor", *arguments]
+    env = {**os.environ, "PYTHONPATH": str(BRIDGE), "MUEKWA_PROVIDER": "custom", "MUEKWA_MODEL": "m", **model}
+    command = [sys.executable, "-m", "muekwa_bridge.doctor", *arguments]
     # The probe runs from a folder of its own, which it must leave empty: openJiuwen writes ./logs unless told not to.
     with tempfile.TemporaryDirectory() as folder:
         result = subprocess.run(command, env=env, cwd=folder, capture_output=True, text=True, timeout=60)
@@ -423,7 +423,7 @@ def run_module(model: dict[str, str], *arguments: str) -> subprocess.CompletedPr
 
 def run_probe(*arguments: str) -> subprocess.CompletedProcess[str]:
     # Port 9 on loopback refuses at once, so the ping fails without the network.
-    return run_module({"OPENSKYDIVE_API_BASE": "http://127.0.0.1:9/v1"}, *arguments)
+    return run_module({"MUEKWA_API_BASE": "http://127.0.0.1:9/v1"}, *arguments)
 
 
 def test_the_module_pings_only_when_asked() -> None:
@@ -439,13 +439,13 @@ def test_the_module_refuses_an_unknown_argument() -> None:
 
 def test_the_module_prints_a_failed_ping_without_the_key_it_echoes() -> None:
     key = "c7-41d9e8b2f06a35"  # no generic shape matches it: only its variable's value can catch it
-    endpoint = {"OPENSKYDIVE_API_BASE": f"http://127.0.0.1:9/{key}/v1", "OPENSKYDIVE_API_KEY": key}
+    endpoint = {"MUEKWA_API_BASE": f"http://127.0.0.1:9/{key}/v1", "MUEKWA_API_KEY": key}
     line = run_module(endpoint, "--ping").stdout
     assert key not in line
     assert json.loads(line)["ping"]["reason"].startswith("Couldn't reach http://127.0.0.1:9/[redacted]/v1")
 
 
-ANTHROPIC = {"OPENSKYDIVE_PROVIDER": "anthropic", "OPENSKYDIVE_MODEL": "claude-opus-5-5", "ANTHROPIC_API_KEY": "sk-ant"}
+ANTHROPIC = {"MUEKWA_PROVIDER": "anthropic", "MUEKWA_MODEL": "claude-opus-5-5", "ANTHROPIC_API_KEY": "sk-ant"}
 MESSAGE = json.dumps({"type": "message", "role": "assistant", "content": [{"type": "text", "text": "OK"}]}).encode()
 
 
@@ -469,8 +469,8 @@ def test_a_chat_completions_answer_from_provider_anthropic_fails_the_ping() -> N
     assert result.ping is not None and not result.ping.ok
 
 
-PLAN = {"OPENSKYDIVE_PROVIDER": "chatgpt", "OPENSKYDIVE_MODEL": "gpt-6.1-terra", "OPENAI_API_KEY": "sk-billed-by-the-call"}
-WITH_TOKEN = {**PLAN, "OPENSKYDIVE_CHATGPT_TOKEN": "c7-41d9e8b2f06a35"}
+PLAN = {"MUEKWA_PROVIDER": "chatgpt", "MUEKWA_MODEL": "gpt-6.1-terra", "OPENAI_API_KEY": "sk-billed-by-the-call"}
+WITH_TOKEN = {**PLAN, "MUEKWA_CHATGPT_TOKEN": "c7-41d9e8b2f06a35"}
 STREAMED = b'event: response.created\ndata: {"type": "response.created"}\n\nevent: response.completed\ndata: {"type": "response.completed"}\n\n'
 
 
@@ -485,7 +485,7 @@ def test_a_chatgpt_plan_is_pinged_with_the_apps_token_and_never_with_a_key() -> 
     assert body["store"] is False and body["stream"] is True
 
 
-@pytest.mark.parametrize("env", [PLAN, {**PLAN, "OPENSKYDIVE_CHATGPT_TOKEN": " "}])
+@pytest.mark.parametrize("env", [PLAN, {**PLAN, "MUEKWA_CHATGPT_TOKEN": " "}])
 def test_a_plan_without_a_token_is_not_pinged(env: dict[str, str]) -> None:
     assert probe(True, env, READY, never).ping is None  # the app's own check says why there is none
 
@@ -525,7 +525,7 @@ def test_a_plan_whose_address_cannot_be_reached_says_so() -> None:
 
 
 def test_a_plan_is_not_pinged_where_the_agents_runtime_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(sys.modules, "openskydive_bridge.chatgpt_client", None)
+    monkeypatch.setitem(sys.modules, "muekwa_bridge.chatgpt_client", None)
     assert probe(True, WITH_TOKEN, missing("computer_use_agent"), never).ping is None
 
 
@@ -535,10 +535,10 @@ def test_the_plans_token_is_in_no_text() -> None:
 
 def test_ping_contacts_only_the_saved_provider_endpoint_even_with_other_provider_keys_set() -> None:
     env = {
-        "OPENSKYDIVE_PROVIDER": "custom",
-        "OPENSKYDIVE_MODEL": "saved-model",
-        "OPENSKYDIVE_API_BASE": "http://127.0.0.1:18081/v1",
-        "OPENSKYDIVE_API_KEY": "sk-custom-only",
+        "MUEKWA_PROVIDER": "custom",
+        "MUEKWA_MODEL": "saved-model",
+        "MUEKWA_API_BASE": "http://127.0.0.1:18081/v1",
+        "MUEKWA_API_KEY": "sk-custom-only",
         "GEMINI_API_KEY": "sk-gemini-decoy",
         "OPENAI_API_KEY": "sk-openai-decoy",
     }
@@ -551,7 +551,7 @@ def test_ping_contacts_only_the_saved_provider_endpoint_even_with_other_provider
 
 def test_the_probe_carries_what_the_local_model_status_says() -> None:
     said = {"agent": False, "locate": False, "watch_and_click": False, "reason": "no local model backend", "stream": None}
-    local = ModuleType("openskydive_bridge.local_status")
+    local = ModuleType("muekwa_bridge.local_status")
     setattr(local, "status", lambda env: said)
 
     def load(name: str) -> ModuleType:

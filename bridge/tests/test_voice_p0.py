@@ -1,6 +1,6 @@
 """Rapid speech and the visible reason for a blocked resume."""
 
-from openskydive_bridge.arbiter import pause_button
+from muekwa_bridge.arbiter import pause_button
 from .test_live_voice import App, LiveEvent, call, ear
 
 

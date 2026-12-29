@@ -12,11 +12,11 @@ export TAURI_SIGNING_PRIVATE_KEY_PASSWORD=test
 TAURI_SIGNING_PRIVATE_KEY="$(cat "$work/key")"
 export TAURI_SIGNING_PRIVATE_KEY
 mkdir "$work/release"
-for file in openSkydive-macOS.app.tar.gz openSkydive-Windows-setup.exe; do head -c 100000 /dev/urandom >"$work/release/$file"; done
+for file in MueKwa-macOS.app.tar.gz MueKwa-Windows-setup.exe; do head -c 100000 /dev/urandom >"$work/release/$file"; done
 "$ROOT/scripts/sign-updates.sh" "v$(node -p "require('$ROOT/src-tauri/tauri.conf.json').version")" "$work/release" "$work/key.pub"
 verify() { "$ROOT/scripts/verify-updates.sh" "$work/release" "$work/key.pub"; }
 verify
-for file in openSkydive-macOS.app.tar.gz openSkydive-Windows-setup.exe; do
+for file in MueKwa-macOS.app.tar.gz MueKwa-Windows-setup.exe; do
   cp "$work/release/$file" "$work/original"
   printf x >>"$work/release/$file"
   if verify 2>/dev/null; then fail "$file: a changed file is accepted"; fi

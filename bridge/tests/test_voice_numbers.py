@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge.voice_numbers import (
+from muekwa_bridge.voice_numbers import (
     find_conflict,
     find_quote_conflict,
     heard_once,

@@ -11,10 +11,10 @@ import pytest
 from PIL import Image, features
 from tests.test_local_answers import Told
 
-from openskydive_bridge import computer_capture
-from openskydive_bridge.computer_capture import capture_for, save_screen
-from openskydive_bridge.instant import wants_screenshot
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_capture
+from muekwa_bridge.computer_capture import capture_for, save_screen
+from muekwa_bridge.instant import wants_screenshot
+from muekwa_bridge.scope import OneApp
 
 
 @pytest.mark.parametrize("words", ["take a screenshot", "screen shot", "截图", "截个屏", "take a screenshot of my whole screen"])

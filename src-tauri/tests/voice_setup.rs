@@ -1,11 +1,11 @@
 //! What cloud voice needs: which keys the bridge gets, what is missing, and how the models' download ends.
 
-use openskydive_lib::brain;
-use openskydive_lib::keys::KeyVault;
-use openskydive_lib::model_ref::ModelRef;
-use openskydive_lib::settings::{QwenRegion, QwenWorkspace, Settings, TaskModel, VoiceSource};
-use openskydive_lib::said::Said;
-use openskydive_lib::voice_setup::{check_connection, credentials, download, in_use, key, models, on_open, no_answer, KeyState, Models};
+use muekwa_lib::brain;
+use muekwa_lib::keys::KeyVault;
+use muekwa_lib::model_ref::ModelRef;
+use muekwa_lib::settings::{QwenRegion, QwenWorkspace, Settings, TaskModel, VoiceSource};
+use muekwa_lib::said::Said;
+use muekwa_lib::voice_setup::{check_connection, credentials, download, in_use, key, models, on_open, no_answer, KeyState, Models};
 use std::sync::Mutex;
 
 struct Vault(&'static [&'static str]);
@@ -53,15 +53,15 @@ fn only_the_picked_voices_variables_reach_the_bridge() {
 #[test]
 fn a_chat_server_set_up_in_the_shell_is_ready_with_its_optional_values_or_without() {
     let local = |name: &str| match name {
-        "OPENSKYDIVE_LIVE_BACKEND" => Some("asr-chat".into()),
-        "OPENSKYDIVE_LIVE_CHAT_API_BASE" => Some("http://localhost:11434/v1".into()),
+        "MUEKWA_LIVE_BACKEND" => Some("asr-chat".into()),
+        "MUEKWA_LIVE_CHAT_API_BASE" => Some("http://localhost:11434/v1".into()),
         _ => None,
     };
     let settings = picked(VoiceSource::AsrChat);
     assert_eq!(state(VoiceSource::AsrChat, &settings, &local).0, KeyState::Ready);
     assert_eq!(credentials(&settings, &local, &Vault(&[])).len(), 2);
     let names: Vec<_> = credentials(&settings, &everything, &Vault(&[])).into_iter().map(|(name, _)| name).collect();
-    assert!(names.contains(&"OPENSKYDIVE_LIVE_CHAT_API_KEY".to_string()) && names.contains(&"OPENSKYDIVE_LIVE_CHAT_MODEL".to_string()));
+    assert!(names.contains(&"MUEKWA_LIVE_CHAT_API_KEY".to_string()) && names.contains(&"MUEKWA_LIVE_CHAT_MODEL".to_string()));
     assert_eq!(state(VoiceSource::AsrChat, &settings, &nothing).0, KeyState::Missing);
 }
 
@@ -136,7 +136,7 @@ fn runtime(arguments: &str, lines: &str, code: i32) -> tempfile::TempDir {
     std::fs::create_dir_all(&bin).unwrap();
     let python = bin.join("python3");
     std::fs::write(&python, format!(
-        "#!/bin/sh\n[ \"$*\" = \"-B -s -E -m openskydive_bridge.{arguments}\" ] && cat <<'END'\n{lines}\nEND\nexit {code}\n"
+        "#!/bin/sh\n[ \"$*\" = \"-B -s -E -m muekwa_bridge.{arguments}\" ] && cat <<'END'\n{lines}\nEND\nexit {code}\n"
     )).unwrap();
     std::fs::set_permissions(&python, std::fs::Permissions::from_mode(0o755)).unwrap();
     dir

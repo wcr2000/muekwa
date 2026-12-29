@@ -5,9 +5,9 @@ about and not run; the model is told to use the menu bar or a keyboard shortcut.
 
 import pytest
 
-from openskydive_bridge.authorizer import MENU_CLOSES, MENU_MAY_CLOSE
-from openskydive_bridge.element_labels import ElementLabels
-from openskydive_bridge.live_brain import translate
+from muekwa_bridge.authorizer import MENU_CLOSES, MENU_MAY_CLOSE
+from muekwa_bridge.element_labels import ElementLabels
+from muekwa_bridge.live_brain import translate
 
 from .test_always_ask import authorizer_for
 

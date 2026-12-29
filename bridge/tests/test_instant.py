@@ -16,10 +16,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from openskydive_bridge import authorizer as authorizer_mod, code_check, code_loop, driver_patches, instant, instant_agent, session as session_mod
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.gate import keys_to_front, takes_over_input
-from openskydive_bridge.instant import (
+from muekwa_bridge import authorizer as authorizer_mod, code_check, code_loop, driver_patches, instant, instant_agent, session as session_mod
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.gate import keys_to_front, takes_over_input
+from muekwa_bridge.instant import (
     ABORT_PREFIX,
     MARKER_SENT,
     MARKER_VERIFIED,
@@ -30,10 +30,10 @@ from openskydive_bridge.instant import (
     plan,
     target_matches,
 )
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.runs_commands import Apps
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.runs_commands import Apps
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 
 
 class FakeDesktop:
@@ -152,9 +152,9 @@ def _driver_with_real_keys(monkeypatch):
 
 def test_enabled_switch():
     assert instant.enabled({}) is True
-    assert instant.enabled({"OPENSKYDIVE_INSTANT": "1"}) is True
-    assert instant.enabled({"OPENSKYDIVE_INSTANT": "0"}) is False
-    assert instant.enabled({"OPENSKYDIVE_INSTANT": " 0 "}) is False
+    assert instant.enabled({"MUEKWA_INSTANT": "1"}) is True
+    assert instant.enabled({"MUEKWA_INSTANT": "0"}) is False
+    assert instant.enabled({"MUEKWA_INSTANT": " 0 "}) is False
 
 
 @pytest.mark.parametrize("app,expected", [
@@ -325,9 +325,9 @@ def test_windows_leaves_it_to_the_agent_where_real_keys_cannot_go(monkeypatch, c
     def built(platform):
         return build_step(match("next tab"), target=chrome, scope=EveryApp(), platform=platform, cached_binding=cached)
 
-    monkeypatch.setenv("OPENSKYDIVE_BACKGROUND_INPUT", "1")
+    monkeypatch.setenv("MUEKWA_BACKGROUND_INPUT", "1")
     assert built("win32") is None and built("darwin") is not None
-    monkeypatch.delenv("OPENSKYDIVE_BACKGROUND_INPUT")
+    monkeypatch.delenv("MUEKWA_BACKGROUND_INPUT")
     assert built("win32") is not None
     monkeypatch.setattr(driver_patches, "offers_real_keys", lambda: False)
     assert built("win32") is None and built("darwin") is not None
@@ -642,10 +642,10 @@ def test_real_driver_pipeline_matches_middle_ellipsis_titles_and_skips_untitled_
     """Handles computer-use's middle-ellipsis title truncation and Chrome's transient untitled zoom bubble."""
     # 1. Middle-ellipsis truncated title returned by list_windows
     full_title = (
-        "ThinkFlowLab/openSkydive: Open-source alternative to OpenAI Skydive. "
+        "wcr2000/muekwa: Open-source alternative to OpenAI Skydive. "
         "Control your desktop by voice, text or MCP with any model. macOS, Windows and Linux."
     )
-    truncated = "ThinkFlowLab/openSkydive: Ope…l. macOS, Windows and Linux."
+    truncated = "wcr2000/muekwa: Ope…l. macOS, Windows and Linux."
     step_trunc = plan(
         "zoom in",
         target=Target("Google Chrome", window=101, title=full_title),
@@ -1292,7 +1292,7 @@ async def test_acceptance_stop_mid_dispatch_resets_worker_and_closes_cleanly():
 
 
 def test_mac_target_reader_handles_own_bar_and_active_app(monkeypatch):
-    """macOS reader resolves the underlying browser window + title when openSkydive's bar has focus, and fails closed otherwise."""
+    """macOS reader resolves the underlying browser window + title when MueKwa's bar has focus, and fails closed otherwise."""
     monkeypatch.setattr(instant, "_mac_front_state", lambda: ("own", None))
     monkeypatch.setattr(
         instant,
@@ -1365,8 +1365,8 @@ async def test_acceptance_app_switch_during_confirmation_never_raises_old_browse
 @pytest.mark.asyncio
 async def test_before_dispatch_accepts_cancelled_kwarg_when_cut_before_start():
     """driver.run_step forwards cancelled=True cleanly when limited() cuts before worker start."""
-    from openskydive_bridge.code_loop import Worker
-    from openskydive_bridge.driver import run_step
+    from muekwa_bridge.code_loop import Worker
+    from muekwa_bridge.driver import run_step
 
     desktop = FakeDesktop()
     worker = Worker()
@@ -1881,7 +1881,7 @@ async def test_instant_stage_timing_separates_all_stages_and_writes_privacy_safe
     """#513 First PR: separates target_lookup, build_step, authorize, recheck, driver_call and in-script
     CUA lookup/input/verify timings without changing dispatch or leaking user text/titles to RunLog."""
     import json
-    from openskydive_bridge.instant import InstantTiming, TIMING_PREFIX
+    from muekwa_bridge.instant import InstantTiming, TIMING_PREFIX
 
     class TimedDesktop(FakeDesktop):
         async def call(self, title: str, code: str, *, real_keys: str | None = None,
@@ -1983,7 +1983,7 @@ async def test_instant_stage_timing_separates_all_stages_and_writes_privacy_safe
 async def test_instant_stage_timing_reports_combined_driver_time_in_private_mode_and_dry_guide_not_run(monkeypatch):
     """OneApp (Private mode) forbids imports so driver_timing_combined=True is explicitly reported;
     Dry run and Guide record outcome='not_run' with zero driver calls."""
-    from openskydive_bridge.instant import InstantTiming
+    from muekwa_bridge.instant import InstantTiming
 
     # On Windows a shortcut in Private mode goes to the agent (tested above): no driver time to report there.
     monkeypatch.setattr(session_mod, "PLATFORM", "darwin")
@@ -2044,7 +2044,7 @@ async def test_instant_stage_timing_reports_combined_driver_time_in_private_mode
 @pytest.mark.asyncio
 async def test_instant_stage_timing_abort_records_lookup_only_and_abort_code():
     """When in-script window lookup aborts, timing records lookup_ms + abort_code with zero input_ms."""
-    from openskydive_bridge.instant import InstantTiming, TIMING_PREFIX
+    from muekwa_bridge.instant import InstantTiming, TIMING_PREFIX
 
     events: list[Event] = []
     timings: list[InstantTiming] = []
@@ -2082,7 +2082,7 @@ async def test_instant_stage_timing_abort_records_lookup_only_and_abort_code():
 
 def test_every_app_generated_script_emits_real_timing_marker_when_executed():
     """Executing the generated EveryApp script emits numeric INSTANT_TIMING alongside outcome marker."""
-    from openskydive_bridge.instant_agent import _parse_outcome, _parse_script_timings
+    from muekwa_bridge.instant_agent import _parse_outcome, _parse_script_timings
 
     tab_step = instant.plan(
         "next tab",
@@ -2146,11 +2146,11 @@ def test_every_app_generated_script_emits_real_timing_marker_when_executed():
 @pytest.mark.asyncio
 async def test_observe_none_still_refused_for_model_and_external_driver_but_allowed_for_instant(monkeypatch):
     """Model code and external MCP Driver steps must never pass observe='none'; only bridge-owned Instant may."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer, BRIDGE_ONLY_NOTE
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer, BRIDGE_ONLY_NOTE
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
 
     events: list[Event] = []
     run = Run("t-auth", events.append, keys_timeout=0.5)
@@ -2215,7 +2215,7 @@ async def test_observe_none_still_refused_for_model_and_external_driver_but_allo
 @pytest.mark.asyncio
 async def test_instant_skip_postwrite_observe_flag_tracks_driver_support(monkeypatch):
     """InstantTiming.input_includes_postwrite_observation accurately tracks supports_press_key_observe_none()."""
-    from openskydive_bridge.instant import InstantTiming, TIMING_PREFIX
+    from muekwa_bridge.instant import InstantTiming, TIMING_PREFIX
 
     for supported in (True, False):
         monkeypatch.setattr(instant, "supports_press_key_observe_none", lambda s=supported: s)
@@ -2247,7 +2247,7 @@ async def test_instant_skip_postwrite_observe_flag_tracks_driver_support(monkeyp
 async def test_instant_window_binding_cache_hits_on_warm_worker_and_invalidates_strictly(monkeypatch):
     """Warm-worker (app_id, window_ref) binding is reused across consecutive commands on the same window,
     preserving tab verification via worker memory, and strictly invalidates on any state/safety change."""
-    from openskydive_bridge.instant import InstantTiming, BINDING_PREFIX, TIMING_PREFIX
+    from muekwa_bridge.instant import InstantTiming, BINDING_PREFIX, TIMING_PREFIX
 
     monkeypatch.setattr(instant, "supports_press_key_observe_none", lambda: True)
 
@@ -2501,7 +2501,7 @@ async def test_warm_cached_tab_switch_verification_uses_current_rechecked_title_
     """PR #527 review regression: warm cached tab switches must verify against the current command's
     rechecked title (never a stale title from an earlier command), normalize surrounding/blank whitespace
     on post-action catalogue titles, and emit 'sent' when no trustworthy pre-action title is available."""
-    from openskydive_bridge.instant import InstantTiming
+    from muekwa_bridge.instant import InstantTiming
 
     monkeypatch.setattr(instant, "supports_press_key_observe_none", lambda: True)
     monkeypatch.setattr(session_mod, "PLATFORM", platform_key)
@@ -2640,12 +2640,12 @@ async def test_warm_cached_tab_switch_verification_uses_current_rechecked_title_
 async def test_jiuwen_agent_gated_refuses_model_observe_none_without_bridge_owned():
     """PR #527 review regression: ordinary model-generated code going through JiuwenAgent._gated
     (without bridge_owned=True) must still be refused with BRIDGE_ONLY_NOTE."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer, BRIDGE_ONLY_NOTE
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer, BRIDGE_ONLY_NOTE
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.run import Run
 
     events: list[Event] = []
     run = Run("t-jiuwen-gate", events.append, keys_timeout=0.5)
@@ -2730,11 +2730,11 @@ async def test_a_command_with_real_keys_waits_until_the_bar_gave_the_keyboard_ba
 @pytest.mark.asyncio
 async def test_only_a_step_with_real_keys_may_use_the_persons_keyboard_unannounced():
     """Any other receipt of it makes every later input step count, as before: a step the gate did not see through."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
 
     looks: list[bool] = []
 
@@ -2812,7 +2812,7 @@ async def test_a_pause_or_a_stop_while_the_bar_has_the_keyboard_sends_nothing(mo
 
 @pytest.mark.parametrize("title, shown", (("Docs - Google Chrome ", "Docs - Google Chrome"), ("  ", None)))
 def test_windows_reads_the_browser_under_the_bar_with_its_program(monkeypatch, title, shown):
-    """The command was typed in openSkydive's bar, which is then in front."""
+    """The command was typed in MueKwa's bar, which is then in front."""
 
     class Show:
         def __init__(self, user32, kernel32):
@@ -2822,7 +2822,7 @@ def test_windows_reads_the_browser_under_the_bar_with_its_program(monkeypatch, t
             return instant.OWN_PROGRAM
 
         def _listed(self):
-            return [(1, "openSkydive", instant.OWN_PROGRAM), (42, title, "chrome")]
+            return [(1, "MueKwa", instant.OWN_PROGRAM), (42, title, "chrome")]
 
     monkeypatch.setattr(instant, "_user32", lambda: SimpleNamespace(GetForegroundWindow=lambda: 1, IsWindowEnabled=lambda window: True))
     monkeypatch.setattr(instant, "_kernel32", lambda: SimpleNamespace())

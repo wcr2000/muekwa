@@ -1,7 +1,7 @@
 """frame_source: which opener this machine has; where there is none, the area mode reads the driver."""
 
-from openskydive_bridge import frame_source, screen_stream
-from openskydive_bridge.area_stream import open_window_stream
+from muekwa_bridge import frame_source, screen_stream
+from muekwa_bridge.area_stream import open_window_stream
 
 
 def test_on_linux_the_screen_stream_where_offered_else_why_not(monkeypatch):
@@ -13,7 +13,7 @@ def test_on_linux_the_screen_stream_where_offered_else_why_not(monkeypatch):
 
 
 def test_on_linux_the_window_is_taken_by_itself(monkeypatch):
-    from openskydive_bridge import area_stream
+    from muekwa_bridge import area_stream
 
     opened = []
 

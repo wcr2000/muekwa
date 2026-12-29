@@ -17,7 +17,7 @@ import pytest
 # The echo is UTF-8, as the tests decode it: a Windows code page has no "✓" to print.
 ECHO = """
 import asyncio, sys
-from openskydive_bridge.stdio import stdin_reader
+from muekwa_bridge.stdio import stdin_reader
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -33,7 +33,7 @@ asyncio.run(main())
 # While the reader waits for a line, a worker thread imports numpy, as the agent's first build does.
 IMPORT_WHILE_READING = """
 import asyncio, importlib, sys
-from openskydive_bridge.stdio import stdin_reader
+from muekwa_bridge.stdio import stdin_reader
 
 async def main():
     read_line = stdin_reader()
@@ -50,8 +50,8 @@ asyncio.run(main())
 # Turns one finish command from stdin into the done event the bridge writes back.
 FINISH_UTF8 = """
 import asyncio
-from openskydive_bridge.protocol import Event, encode_event, parse_command
-from openskydive_bridge.stdio import claim_stdout, stdin_reader
+from muekwa_bridge.protocol import Event, encode_event, parse_command
+from muekwa_bridge.stdio import claim_stdout, stdin_reader
 
 async def main():
     events = claim_stdout()
@@ -134,7 +134,7 @@ def test_the_process_can_end_by_itself_while_its_input_is_open():
 
 
 def test_the_windows_reader_reads_only_bytes_that_wait(monkeypatch):
-    from openskydive_bridge import stdio
+    from muekwa_bridge import stdio
 
     incoming, outgoing = os.pipe()
     waiting = iter([0, 5, 0, None])
@@ -169,7 +169,7 @@ def test_the_old_thread_reader_still_hangs_here_so_the_test_above_means_somethin
     """If this runner stops showing the hang, the test above passes without proving the fix."""
     pytest.importorskip("numpy")
     old = IMPORT_WHILE_READING.replace(
-        "from openskydive_bridge.stdio import stdin_reader", "",
+        "from muekwa_bridge.stdio import stdin_reader", "",
     ).replace("read_line = stdin_reader()", "read_line = lambda: asyncio.to_thread(sys.stdin.readline)")
     child = _child(old)
     try:
@@ -192,10 +192,10 @@ def _read_line_within(child, seconds):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the pipe reader is the Windows path")
 def test_windows_reads_a_pipe_by_peeking_and_a_console_or_file_with_a_thread(tmp_path):
-    from openskydive_bridge import stdio
+    from muekwa_bridge import stdio
 
     program = (
-        "import sys; from openskydive_bridge import stdio; "
+        "import sys; from muekwa_bridge import stdio; "
         "print(stdio._line_source() == sys.stdin.readline)"
     )
     piped = subprocess.run([sys.executable, "-c", program], input=b"", capture_output=True, timeout=30)
@@ -211,8 +211,8 @@ def test_windows_reads_a_pipe_by_peeking_and_a_console_or_file_with_a_thread(tmp
 # The bridge's loop around a session whose stop lasts 8 s and then lets go. The timer ends the process in any case.
 STUCK_STOP = """
 import asyncio, os, sys, threading, time
-from openskydive_bridge.server import end_within, serve
-from openskydive_bridge.stdio import stdin_reader
+from muekwa_bridge.server import end_within, serve
+from muekwa_bridge.stdio import stdin_reader
 
 threading.Timer(15, os._exit, (9,)).start()
 

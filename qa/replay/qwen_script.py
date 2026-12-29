@@ -3,8 +3,8 @@ import asyncio
 import base64
 import json
 
-from openskydive_bridge.live_port import INTENT
-from openskydive_bridge.live_qwen import QwenLive
+from muekwa_bridge.live_port import INTENT
+from muekwa_bridge.live_qwen import QwenLive
 
 # What the user says, by the kind the scripted model gives it.
 WORDS = {

@@ -20,7 +20,7 @@ Not for: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a (it has no window-directed key
 Upstream: TODO
 Remove when: the driver itself refuses a shortcut whose modifiers it cannot set.
 Test: tests/native/windows (WindowKeyboardTests, WindowPasteTests). DirectedPair, which asks for the decision, is not in that
-  project: openSkydive's qa/live/browser_keys.py fails on a Windows desktop without that call.
+  project: MueKwa's qa/live/browser_keys.py fails on a Windows desktop without that call.
 
 diff --git a/os_adapter/windows/Sources/Control/Directed/DirectedPair.cs b/os_adapter/windows/Sources/Control/Directed/DirectedPair.cs
 index 32cac9a..1cd31b4 100644

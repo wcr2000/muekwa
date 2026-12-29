@@ -1,6 +1,6 @@
 """Does run_plan press the wrong thing when the app changes late, after a click with no picture?
 
-The companion of plan_quick_clicks.py (OPENSKYDIVE_PLAN_QUICK_CLICKS, driver patch 0027) for what Calculator never does.
+The companion of plan_quick_clicks.py (MUEKWA_PLAN_QUICK_CLICKS, driver patch 0027) for what Calculator never does.
 Windows only, no model and no key. Real clicks on a local page in a browser window of its own: a plan clicks Alpha, then
 Bravo, with no check. The click on Alpha changes a text of the page at once. Some time after the click on Alpha the page
 renames Bravo, swaps it with another button, or opens a dialog of the page over it. The page itself reports what each
@@ -120,7 +120,7 @@ def table(rows: list[dict]) -> str:
 
 
 async def trial(desktop, page: Page, app: int, number: int, kind: str, delay: int) -> dict:
-    from openskydive_bridge.plan_runner import PlanRun
+    from muekwa_bridge.plan_runner import PlanRun
 
     page.state = {"n": number, "kind": kind, "delay": delay}
     until = time.monotonic() + 10
@@ -186,7 +186,7 @@ def on_the_page(repeats: int, rows: list[dict]) -> None:
 
 
 def selftest() -> None:
-    from openskydive_bridge.gate import risky_words
+    from muekwa_bridge.gate import risky_words
 
     tree = "\t4 heading Trial 7\n\t5 button (focusable) Alpha | 6 button Bravo | 8 button Charlie, Actions: x\n"
     assert [button(tree, name) for name in ("Alpha", "Bravo", "Charlie", "Delta")] == [5, 6, 8, None]

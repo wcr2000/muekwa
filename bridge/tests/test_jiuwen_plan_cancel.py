@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import Arbiter, pause_button, resume_button, stop
-from openskydive_bridge.plan_runner import RENUMBERED
+from muekwa_bridge.arbiter import Arbiter, pause_button, resume_button, stop
+from muekwa_bridge.plan_runner import RENUMBERED
 
 from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
 from .test_jiuwen_agent import CalculatorDriver, _agent, _messages, _press, needs_computer_use  # noqa: F401
@@ -96,8 +96,8 @@ async def test_a_pause_during_a_plan_step_cuts_it_and_resets_the_driver(needs_co
 
 @pytest.mark.parametrize("tool", ["computer_use", "run_plan"])
 async def test_local_speech_interrupts_a_desktop_call_without_a_model_reply(needs_computer_use, tool, monkeypatch):
-    from openskydive_bridge import live_openai
-    from openskydive_bridge.speech_detect import SpeechDetector
+    from muekwa_bridge import live_openai
+    from muekwa_bridge.speech_detect import SpeechDetector
     from .test_gpt_live_preview import LOUD, Peer, until
     from .test_live_voice import App
 

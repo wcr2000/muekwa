@@ -24,7 +24,7 @@ last one does, and when the loop ends.
 
 **What it writes** (in `--out`, default `qa/replay/results/<time>/`, ignored by git):
 
-* `run.jsonl`: the run log, in the app's format (`bridge/openskydive_bridge/run_log.py`): timings only, no window
+* `run.jsonl`: the run log, in the app's format (`bridge/muekwa_bridge/run_log.py`): timings only, no window
   text;
 * `result.json`: clicks a minute, hits and wrong clicks, reaction to a new target (p50/p95), each cycle stage's
   median, how the loop ended, and the voice numbers, bound to the commit (and whether the tree was dirty), the
@@ -81,10 +81,10 @@ at a provider). The correction comes in its last second. `packets` in the output
 The same script plays through the Rust voice device, the overlay's controller and a bridge process, on a Mac:
 
 ```sh
-(cd src-tauri && OPENSKYDIVE_QA_QWEN_SCRIPT=zh cargo test --lib duplex_native_replay -- --ignored --nocapture)
+(cd src-tauri && MUEKWA_QA_QWEN_SCRIPT=zh cargo test --lib duplex_native_replay -- --ignored --nocapture)
 ```
 
-With `OPENSKYDIVE_QA_LONG_REPLY_S=12` it plays the long answer at its own speed and fails if a packet is missing.
+With `MUEKWA_QA_LONG_REPLY_S=12` it plays the long answer at its own speed and fails if a packet is missing.
 
 Neither run measures speech recognition, a real model or echo.
 

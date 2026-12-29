@@ -1,22 +1,22 @@
-"""The Qwen brain as the person's choice: the app sets OPENSKYDIVE_BRAIN from Settings, Private mode never runs it,
+"""The Qwen brain as the person's choice: the app sets MUEKWA_BRAIN from Settings, Private mode never runs it,
 and each run tells the panel which model it asks."""
 
 import asyncio
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge_main
-from openskydive_bridge import session as session_module
-from openskydive_bridge import live_brain, live_gemini, live_qwen
-from openskydive_bridge.chat_wire import ChatWire
-from openskydive_bridge.fake_agent import DEMO_SCRIPT, FakeAgent
-from openskydive_bridge.model_config import ConfigError
-from openskydive_bridge.session import Session
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge import __main__ as bridge_main
+from muekwa_bridge import session as session_module
+from muekwa_bridge import live_brain, live_gemini, live_qwen
+from muekwa_bridge.chat_wire import ChatWire
+from muekwa_bridge.fake_agent import DEMO_SCRIPT, FakeAgent
+from muekwa_bridge.model_config import ConfigError
+from muekwa_bridge.session import Session
+from muekwa_bridge.scope import EveryApp
 
 from .test_session import command
 
-BRAIN = {"OPENSKYDIVE_BRAIN": "qwen-omni"}
+BRAIN = {"MUEKWA_BRAIN": "qwen-omni"}
 
 
 def _args(*argv):
@@ -24,18 +24,18 @@ def _args(*argv):
 
 
 def _clean(monkeypatch):
-    for name in ("OPENSKYDIVE_BRAIN", "OPENSKYDIVE_AGENT", "OPENSKYDIVE_PROVIDER", "OPENSKYDIVE_MODEL"):
+    for name in ("MUEKWA_BRAIN", "MUEKWA_AGENT", "MUEKWA_PROVIDER", "MUEKWA_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
 
 @pytest.mark.parametrize("brain", ["qwen-omni", "gemini-live"])
 def test_private_mode_drops_the_brain_from_the_agents_environment(monkeypatch, brain):
     _clean(monkeypatch)
-    monkeypatch.setenv("OPENSKYDIVE_BRAIN", brain)
-    assert bridge_main._agent_env(_args())["OPENSKYDIVE_BRAIN"] == brain
+    monkeypatch.setenv("MUEKWA_BRAIN", brain)
+    assert bridge_main._agent_env(_args())["MUEKWA_BRAIN"] == brain
     for private in (_args("--private-app", "Mail"), _args("--private-app", "")):
         env = bridge_main._agent_env(private)
-        assert "OPENSKYDIVE_BRAIN" not in env
+        assert "MUEKWA_BRAIN" not in env
         assert bridge_main._task_model(private, env) == ("openrouter/qwen/qwen4-35b-a3b", False)
 
 
@@ -43,14 +43,14 @@ def test_the_label_names_the_brain_only_when_the_jiuwen_agent_runs_it(monkeypatc
     _clean(monkeypatch)
     args = _args()
     assert bridge_main._task_model(args, {}) == ("openrouter/qwen/qwen4-35b-a3b", False)
-    assert bridge_main._task_model(args, {"OPENSKYDIVE_PROVIDER": "ollama", "OPENSKYDIVE_MODEL": "qwen3-vl"}) == (
+    assert bridge_main._task_model(args, {"MUEKWA_PROVIDER": "ollama", "MUEKWA_MODEL": "qwen3-vl"}) == (
         "ollama/qwen3-vl", False)
     assert bridge_main._task_model(args, BRAIN) == (live_qwen.MODEL, True)
-    assert bridge_main._task_model(args, {"OPENSKYDIVE_BRAIN": "gemini-live"}) == (live_gemini.DEFAULT_MODEL, True)
+    assert bridge_main._task_model(args, {"MUEKWA_BRAIN": "gemini-live"}) == (live_gemini.DEFAULT_MODEL, True)
     # The classic agent has no brain seat: it runs the configured model, and the label says so.
-    assert bridge_main._task_model(args, {**BRAIN, "OPENSKYDIVE_AGENT": "classic"})[1] is False
+    assert bridge_main._task_model(args, {**BRAIN, "MUEKWA_AGENT": "classic"})[1] is False
     # A misspelt choice runs no model (each task fails with why): no label.
-    assert bridge_main._task_model(args, {"OPENSKYDIVE_BRAIN": "gemini"}) is None
+    assert bridge_main._task_model(args, {"MUEKWA_BRAIN": "gemini"}) is None
     assert bridge_main._task_model(_args("--fake"), BRAIN) is None
 
 
@@ -123,7 +123,7 @@ async def test_private_mode_leaves_a_task_of_the_configured_model_running():
 
 
 def test_the_brain_ignores_a_cap_that_is_not_a_finite_amount_zero_or_more():
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
 
     def cap(value):
         return live_brain.spend_cap({live_brain.CAP_VARIABLE: value})
@@ -137,8 +137,8 @@ def test_the_brain_ignores_a_cap_that_is_not_a_finite_amount_zero_or_more():
 
 
 # ---- qwen4-local: a model server on this computer ----
-LOCAL = {"OPENSKYDIVE_BRAIN": "qwen4-local", "OPENSKYDIVE_API_BASE": "http://127.0.0.1:18094/v1",
-         "OPENSKYDIVE_MODEL": "/models/qwen4"}
+LOCAL = {"MUEKWA_BRAIN": "qwen4-local", "MUEKWA_API_BASE": "http://127.0.0.1:18094/v1",
+         "MUEKWA_MODEL": "/models/qwen4"}
 
 
 def test_local_qwen4_needs_no_cloud_settings_and_is_named_by_its_folder(monkeypatch):
@@ -150,6 +150,6 @@ def test_local_qwen4_needs_no_cloud_settings_and_is_named_by_its_folder(monkeypa
 
 
 def test_local_qwen4_refuses_a_server_elsewhere_and_a_missing_model():
-    for env in ({**LOCAL, "OPENSKYDIVE_API_BASE": "https://openrouter.ai/api/v1"}, {**LOCAL, "OPENSKYDIVE_MODEL": ""}):
+    for env in ({**LOCAL, "MUEKWA_API_BASE": "https://openrouter.ai/api/v1"}, {**LOCAL, "MUEKWA_MODEL": ""}):
         with pytest.raises(ConfigError):
             live_brain.wires(env, None)

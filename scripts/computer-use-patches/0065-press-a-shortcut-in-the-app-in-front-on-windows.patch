@@ -1,7 +1,7 @@
 What: a shortcut such as Ctrl+S reaches a Windows app that is in front. The driver marks the modifier as held in the
   app's own input queue and then posts the key, but it refused to do that for the window in front. There it sent the
   modifier as a message only, which an app that asks Windows whether Ctrl is held (Notepad on Windows 11) does not
-  see, so Ctrl+S did nothing. openSkydive brings the app it works in to the front, so this was the usual case. The
+  see, so Ctrl+S did nothing. MueKwa brings the app it works in to the front, so this was the usual case. The
   driver now uses the queue of the shortcut's own window in front too. The key is still posted to that window, never
   to the desktop, so another app cannot receive it. It is not used while a key is physically held, or while the app
   has a menu open, is being moved or has captured the mouse: then the shortcut is sent as before.

@@ -5,9 +5,9 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import PAUSE, RESUME, STOP, LiveEvent
-from openskydive_bridge.live_voice import HELD_NOT_CAUGHT, NOT_CAUGHT
-from openskydive_bridge.voice_decide import hold
+from muekwa_bridge.live_port import PAUSE, RESUME, STOP, LiveEvent
+from muekwa_bridge.live_voice import HELD_NOT_CAUGHT, NOT_CAUGHT
+from muekwa_bridge.voice_decide import hold
 
 from .test_live_voice import App, Steerable, call, ear, SLOW
 
@@ -250,7 +250,7 @@ async def test_without_a_spotter_every_sentence_goes_to_the_model_as_before():
 
 
 async def test_a_spoken_go_on_never_ends_a_pause_your_hands_or_the_button_made():
-    from openskydive_bridge.arbiter import pause_button
+    from muekwa_bridge.arbiter import pause_button
 
     app = App(spotter=FakeSpotter("继续"))
     await app.voice_on()
@@ -304,7 +304,7 @@ def test_the_last_syllable_of_a_sentence_is_written_down(monkeypatch, tmp_path):
     np = pytest.importorskip("numpy")
     from types import SimpleNamespace
 
-    from openskydive_bridge import local_words
+    from muekwa_bridge import local_words
     monkeypatch.setitem(__import__("sys").modules, "sherpa_onnx", SimpleNamespace(
         OnlineRecognizer=SimpleNamespace(from_transducer=lambda **_: LateRecognizer())))
     for name in ("encoder.onnx", "decoder.onnx", "joiner.onnx"):

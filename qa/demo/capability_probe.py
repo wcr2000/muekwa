@@ -2,7 +2,7 @@
 
 Run by run_demo.py with the bridge's python, in the checkout's bridge/ folder and with the configuration's
 environment, so it asks the same functions the bridge asks when it builds its agent:
-  agent      jiuwen_agent.chosen(env): "jiuwen", or "default" for computer-use's own agent (OPENSKYDIVE_AGENT=classic
+  agent      jiuwen_agent.chosen(env): "jiuwen", or "default" for computer-use's own agent (MUEKWA_AGENT=classic
              since the jiuwen agent became the default; a bridge without the module: "default")
   run_plan   the jiuwen tools' run_plan tool is there (jiuwen_tools.TOOL)
   locate     locate_model.choose(env): the backend it would load, or why there is none (weights included)
@@ -18,23 +18,23 @@ import sys
 out = {"agent": None, "run_plan": None, "locate": None, "locate_reason": None, "watch": None, "watch_region": None,
        "watch_said": [], "errors": []}
 try:
-    from openskydive_bridge import jiuwen_agent
+    from muekwa_bridge import jiuwen_agent
     out["agent"] = "jiuwen" if jiuwen_agent.chosen(os.environ) else "default"
 except ImportError:
-    out["agent"] = "jiuwen" if (os.environ.get("OPENSKYDIVE_AGENT") or "").strip() else "default"
+    out["agent"] = "jiuwen" if (os.environ.get("MUEKWA_AGENT") or "").strip() else "default"
     if out["agent"] == "jiuwen":
         out["errors"].append("no jiuwen_agent in this bridge")
 except ValueError as e:
     out["errors"].append(str(e))
 if out["agent"] == "jiuwen":
     try:
-        from openskydive_bridge import jiuwen_tools
+        from muekwa_bridge import jiuwen_tools
         out["run_plan"] = getattr(jiuwen_tools, "TOOL", None) == "run_plan" and hasattr(jiuwen_tools, "RunPlanTool")
     except ImportError as e:
         out["run_plan"] = False
         out["errors"].append(f"jiuwen_tools: {e}")
     try:
-        from openskydive_bridge import locate_model
+        from muekwa_bridge import locate_model
         backend = locate_model.choose(os.environ)
         if isinstance(backend, locate_model.Unavailable):
             out["locate_reason"] = backend.reason

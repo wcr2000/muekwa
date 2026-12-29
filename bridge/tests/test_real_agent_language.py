@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge.real_agent import RealAgent
 
 CHINESE = re.compile(r"[一-鿿]")
 
@@ -16,7 +16,7 @@ async def _allow(title: str, code: str) -> bool:
 async def test_the_model_is_instructed_without_chinese(model_server):
     pytest.importorskip("computer_use_agent")
     api_base, requests = model_server
-    agent = RealAgent({"OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_API_BASE": api_base, "OPENSKYDIVE_MODEL": "m"})
+    agent = RealAgent({"MUEKWA_PROVIDER": "custom", "MUEKWA_API_BASE": api_base, "MUEKWA_MODEL": "m"})
     try:
         await agent.run("Where is the Chrome icon?", "c", lambda kind, data: None, _allow)
     finally:

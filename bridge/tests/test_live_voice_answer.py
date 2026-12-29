@@ -6,10 +6,10 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import session as session_module
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import ANSWER, INSTRUCTIONS, INSTRUCTIONS_WITH_ANSWERS, INTENT, LiveEvent
-from openskydive_bridge.live_voice import ANSWERS_OFF
+from muekwa_bridge import session as session_module
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import ANSWER, INSTRUCTIONS, INSTRUCTIONS_WITH_ANSWERS, INTENT, LiveEvent
+from muekwa_bridge.live_voice import ANSWERS_OFF
 
 from .test_live_voice import App, FakeBackend, call, silence, tone
 

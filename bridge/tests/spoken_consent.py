@@ -3,8 +3,8 @@ fake voice that reads questions aloud and sends transcripts in pieces, as Gemini
 
 import asyncio
 
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import LiveEvent
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import LiveEvent
 
 from .test_live_voice import App
 from .test_live_voice_answer import Overlay, until

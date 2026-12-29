@@ -57,7 +57,7 @@ class ProductPath:
         self.resets: list[dict] = []
 
     async def click(self, x: float, y: float, held=None) -> str | None:
-        from openskydive_bridge.code_loop import Cut, limited
+        from muekwa_bridge.code_loop import Cut, limited
 
         code = f"computer.click(at=({WINDOW[0] + x:g}, {WINDOW[1] + y:g}))"
         row = {"sent": time.monotonic()}
@@ -101,7 +101,7 @@ class StandInDesktop(ProductPath):
 class RealDesktop(ProductPath):
     def __init__(self):
         super().__init__()
-        from openskydive_bridge.real_desktop import ComputerUseDesktop
+        from muekwa_bridge.real_desktop import ComputerUseDesktop
 
         self._desktop = ComputerUseDesktop()
 
@@ -121,12 +121,12 @@ def read_arrivals(path: Path) -> list[float]:
 
 def detector_maker(name: str):
     """The detector LiveVoice gets: the bridge's own default (what __main__ passes), checked to be the one asked for."""
-    from openskydive_bridge import speech_detect
+    from muekwa_bridge import speech_detect
 
     made = type(speech_detect.default_detector()).__name__
     if made != name:
         raise SystemExit(f"default_detector() made {made}, not {name}: is sherpa-onnx importable and the Silero model "
-                         "at ~/.cache/openskydive/voice/silero_vad.onnx?")
+                         "at ~/.cache/muekwa/voice/silero_vad.onnx?")
     return speech_detect.default_detector, made
 
 

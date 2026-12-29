@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge.voice_numbers import in_digits
+from muekwa_bridge.voice_numbers import in_digits
 
 
 @pytest.mark.parametrize("words, digits", [

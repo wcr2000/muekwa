@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import element_labels
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
-from openskydive_bridge.undo_log import Field, Why
+from muekwa_bridge import element_labels
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
+from muekwa_bridge.undo_log import Field, Why
 from tests.test_instant import _auto_ack_keys
 from tests.test_session import CLICK, Scripted, command, plays
 from tests.undo_desktop import Box, UndoDesktop, Window
@@ -246,7 +246,7 @@ async def test_a_field_typed_into_again_after_a_change_is_told_once():
 
 
 async def test_what_the_last_request_asked_for_is_not_expected_of_the_undo(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.session.sys", SimpleNamespace(platform="darwin"))
+    monkeypatch.setattr("muekwa_bridge.session.sys", SimpleNamespace(platform="darwin"))
     async with bar(shop(Box("Name", "Ada")), [kept()], asked="把“Name”改为“Ada”，把“City”改为“Bob”") as said:
         ended = await said.says()
     assert (ended.type, words(ended)) == ("done", 'Put back the text in "Name".')
@@ -369,7 +369,7 @@ async def test_an_app_that_does_not_take_the_text_is_told_about(monkeypatch):
     async def sleep(seconds):
         waits.append(seconds)
 
-    monkeypatch.setattr("openskydive_bridge.undo_agent.asyncio", SimpleNamespace(**{**vars(asyncio), "sleep": sleep}))
+    monkeypatch.setattr("muekwa_bridge.undo_agent.asyncio", SimpleNamespace(**{**vars(asyncio), "sleep": sleep}))
     async with bar(shop(Box("Name", "Ada"), keeps_text=True), [kept("x")]) as said:
         ended = await said.says()
     assert waits == [0.15, 0.3, 0.6, 1.2], "it waits longer each time, as an app may show the text late"
@@ -378,14 +378,14 @@ async def test_an_app_that_does_not_take_the_text_is_told_about(monkeypatch):
 
 
 async def test_a_text_that_the_app_completes_is_not_said_to_be_the_person_s(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.undo_agent.AGAIN_S", 0)
+    monkeypatch.setattr("muekwa_bridge.undo_agent.AGAIN_S", 0)
     async with bar(shop(Box("Name", "Ada", completes=", Germany")), [kept("Berlin")]) as said:
         ended = await said.says()
     assert words(ended) == 'Not sure that the old text is back: "Name". Please look at it.'
 
 
 async def test_a_text_that_shows_letter_by_letter_counts(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.undo_agent.AGAIN_S", 0)
+    monkeypatch.setattr("muekwa_bridge.undo_agent.AGAIN_S", 0)
     box, shown = Box("Name", "Ada"), ["Ber", "Berl", "Berlin"]
     desktop = shop(box)
 
@@ -399,7 +399,7 @@ async def test_a_text_that_shows_letter_by_letter_counts(monkeypatch):
 
 
 async def test_a_text_that_the_app_shows_late_counts(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.undo_agent.AGAIN_S", 0)
+    monkeypatch.setattr("muekwa_bridge.undo_agent.AGAIN_S", 0)
     box, desktop = Box("Name", "Ada"), shop(keeps_text=True)
     desktop.apps["Shop"][0].boxes.append(box)
 
@@ -704,7 +704,7 @@ async def test_a_driver_that_does_not_start_is_told_in_plain_words(words_of_the_
 
 
 async def test_no_text_is_kept_past_its_time_after_an_undo_that_left_a_field(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.session.KEEP_S", 0.1)
+    monkeypatch.setattr("muekwa_bridge.session.KEEP_S", 0.1)
     async with bar(shop(Box("Name", "Bob")), [kept("old-text")]) as said:
         assert (await said.says()).type == "failed"
         await asyncio.sleep(0.15)

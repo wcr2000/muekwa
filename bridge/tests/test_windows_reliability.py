@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import foreground, live_voice, redact, screen_stream
+from muekwa_bridge import foreground, live_voice, redact, screen_stream
 
 
 def test_windows_logs_accept_unicode_and_still_scrub(monkeypatch):
@@ -90,7 +90,7 @@ def test_two_reservations_cannot_both_spend_the_last_dollar(tmp_path):
 
 def test_model_across_windows_volumes_is_verified_before_use(monkeypatch, tmp_path):
     from pathlib import Path
-    from openskydive_bridge import locate_weights as weights
+    from muekwa_bridge import locate_weights as weights
 
     source = tmp_path / "weights"
     source.write_bytes(b"model")

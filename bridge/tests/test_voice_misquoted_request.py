@@ -7,8 +7,8 @@ said ``text_len`` 0, as if the ear had quoted nothing.
 The transcripts are from those runs. The quotes are not: the run log does not keep them, so they are made up here."""
 import pytest
 
-from openskydive_bridge.voice_decide import NOT_GROUNDED, grounded, quote_edits, quote_gap
-from openskydive_bridge.voice_numbers import read_back
+from muekwa_bridge.voice_decide import NOT_GROUNDED, grounded, quote_edits, quote_gap
+from muekwa_bridge.voice_numbers import read_back
 
 from .test_live_voice import SLOW, App, LiveEvent, Steerable
 from .test_live_voice_clarify import Responds

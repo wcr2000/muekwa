@@ -8,13 +8,13 @@ import sys
 
 import pytest
 
-from openskydive_bridge.__main__ import BAR_VARIABLE
-from openskydive_bridge.arbiter import Arbiter
-from openskydive_bridge.authorizer import Agreement, Authorizer
-from openskydive_bridge.confirmation import Confirmations
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.__main__ import BAR_VARIABLE
+from muekwa_bridge.arbiter import Arbiter
+from muekwa_bridge.authorizer import Agreement, Authorizer
+from muekwa_bridge.confirmation import Confirmations
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp
 
 from .test_session import CLICK, NO_ASKING, READ, FakeAgent, Overlay, Scripted, event
 
@@ -127,7 +127,7 @@ def test_the_bridge_asks_for_the_bar_only_when_the_app_says_it_has_one(bar):
              {"type": "step", "id": "s1", "title": GLOBAL_CLICK[0], "code": GLOBAL_CLICK[1]},
              {"type": "pointer_ready"}, {"type": "finish", "summary": "Opened it"}]
     sent = "".join(json.dumps({"dir": "command", "task": "t1", **line}) + "\n" for line in lines)
-    bridge = subprocess.Popen([sys.executable, "-m", "openskydive_bridge", "--fake", "--no-confirm", "--step-delay", "0"],
+    bridge = subprocess.Popen([sys.executable, "-m", "muekwa_bridge", "--fake", "--no-confirm", "--step-delay", "0"],
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
     try:
         bridge.stdin.write(sent)

@@ -142,8 +142,8 @@ def question_problem(event, picture: bool) -> str | None:
     ``valid_preview`` takes, and ``screen_text`` and ``target`` within their limits, each as the line is sent
     (encoded and scrubbed as the bridge sends it). Otherwise the bench does not answer yes, and the scenario fails.
     """
-    from openskydive_bridge.authorizer import sent_scrub, valid_preview, valid_screen_text, valid_target
-    from openskydive_bridge.protocol import encode_event
+    from muekwa_bridge.authorizer import sent_scrub, valid_preview, valid_screen_text, valid_target
+    from muekwa_bridge.protocol import encode_event
 
     sent = json.loads(encode_event(event, sent_scrub()))
     question = sent.get("question")
@@ -170,13 +170,13 @@ def asked_problems(asked: list[dict]) -> list[str]:
 
 async def scenario(desk, backend, name: str, allow: bool, arguments: dict, during=None, **page) -> dict:
     """One watch_and_click run under the bridge's own Authorizer; ``during(task, clicks)`` acts meanwhile."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
-    from openskydive_bridge.watch_click import TextFrames, WatchAndClick, input_watch
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
+    from muekwa_bridge.watch_click import TextFrames, WatchAndClick, input_watch
 
     try:  # desk.close closes whatever desk.open opened, also when it fails half way
         app, call = await desk.open(name, **page)
@@ -241,7 +241,7 @@ def cycle_times(spans) -> list[float]:
 
 
 async def stop_after(task, clicks, arbiter):
-    from openskydive_bridge.arbiter import stop
+    from muekwa_bridge.arbiter import stop
 
     await asyncio.sleep(STOP_AFTER)
     arbiter.signal(stop())  # what the Stop button does: the run is held for good, and its task cancelled
@@ -373,7 +373,7 @@ async def reach_hits(desk, task, count: int, timeout: float = 30.0) -> bool:
 
 async def area_action(variant, desk, task, arbiter, hand) -> dict:
     """What the bench does in the scenarios it brings itself, after ``AREA_AFTER`` hits: when it acted, and how."""
-    from openskydive_bridge.arbiter import pause_button, stop
+    from muekwa_bridge.arbiter import pause_button, stop
 
     if not await reach_hits(desk, task, AREA_AFTER):
         return {"acted_at": None, "action": f"the page never counted {AREA_AFTER} hits"}
@@ -440,14 +440,14 @@ def outside_points(points, region) -> int:
 
 async def area_scenario(desk, backend, variant: str, seconds: float) -> dict:
     """One watch_and_click(region=...) on the board page's variant, under the bridge's own Authorizer (answered yes)."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.pixels import decode
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
-    from openskydive_bridge.watch_click import TextFrames, WatchAndClick, input_watch
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.pixels import decode
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
+    from muekwa_bridge.watch_click import TextFrames, WatchAndClick, input_watch
 
     try:
         app, call = await desk.open_grid(f"area_{variant}", PAGE_VARIANT.get(variant, variant))
@@ -732,7 +732,7 @@ async def run(args) -> dict:
         area_seconds = args.area_seconds or 4
     else:
         from locate_bench import ready
-        from openskydive_bridge.locate_model import choose
+        from muekwa_bridge.locate_model import choose
 
         why = ready()
         if why is not None:
@@ -798,8 +798,8 @@ class RealDesk:
     """The real driver and two throwaway Chrome windows per scenario."""
 
     def __init__(self, connection):
-        from openskydive_bridge.foreground import desktop_foreground, front_reader
-        from openskydive_bridge.hands_off import desktop_idle
+        from muekwa_bridge.foreground import desktop_foreground, front_reader
+        from muekwa_bridge.hands_off import desktop_idle
 
         self.connection = connection
         # As the bridge: the Authorizer's (brings your app back; macOS only, None on Windows) and the loop's reader of
@@ -807,7 +807,7 @@ class RealDesk:
         self.foreground = desktop_foreground()
         self._front = front_reader()
         self.idle = desktop_idle()
-        from openskydive_bridge.desk_input import desk_input
+        from muekwa_bridge.desk_input import desk_input
 
         self.desk = desk_input()  # your pointer, keys and buttons by kind (macOS), for the area mode
         self.windows, self.server, self.others = [], None, []
@@ -960,7 +960,7 @@ class DryDesk:
     def _look(self, code):
         from PIL import Image, ImageDraw, ImageFont
 
-        from openskydive_bridge.window_frames import RULERS
+        from muekwa_bridge.window_frames import RULERS
 
         width, height = self.SIZE
         image = Image.new("RGB", (width + RULERS[0], height + RULERS[1]), (232, 232, 232))
@@ -1029,7 +1029,7 @@ class DryAreaModel:
         self.calls = 0
 
     def locate(self, image, description):
-        from openskydive_bridge.locate_model import Located
+        from muekwa_bridge.locate_model import Located
 
         blobs = lit_blobs(image)
         call, self.calls = self.calls, self.calls + 1
@@ -1150,7 +1150,7 @@ class DryGrid(DryDesk):
     def _look(self, code):
         from PIL import Image, ImageDraw, ImageFont
 
-        from openskydive_bridge.window_frames import RULERS
+        from muekwa_bridge.window_frames import RULERS
 
         width, height = self.size
         image = Image.new("RGB", (width + RULERS[0], height + RULERS[1]), (232, 232, 232))

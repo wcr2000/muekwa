@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from openskydive_bridge import start_menu
+from muekwa_bridge import start_menu
 
 
 def test_only_names_are_given_each_once(monkeypatch):

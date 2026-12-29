@@ -9,15 +9,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import code_check, commands, driver_patches, session as session_mod
-from openskydive_bridge.commands.shortcut import Shortcut, chord_of, ctrl_or_cmd, everywhere, sentence
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.gate import keys_to_front, takes_over_input
-from openskydive_bridge.instant import ABORT_PREFIX, MARKER_PRESSED, VERIFIED_PLATFORMS, Intent, Target, build_step, match, plan
-from openskydive_bridge.chords import unreadable_chord
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import code_check, commands, driver_patches, session as session_mod
+from muekwa_bridge.commands.shortcut import Shortcut, chord_of, ctrl_or_cmd, everywhere, sentence
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.gate import keys_to_front, takes_over_input
+from muekwa_bridge.instant import ABORT_PREFIX, MARKER_PRESSED, VERIFIED_PLATFORMS, Intent, Target, build_step, match, plan
+from muekwa_bridge.chords import unreadable_chord
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 from tests.test_instant import FakeDesktop, RecordingPlanner, _auto_ack_keys, _wait_for
 
 MESSAGES = json.loads(Path(commands.__file__).parents[1].joinpath("messages.json").read_text(encoding="utf-8"))
@@ -133,7 +133,7 @@ CHROME = Target("Google Chrome", window=7, title="Docs - Google Chrome", visible
 @pytest.mark.parametrize("cached", (None, (3, 4)))
 @pytest.mark.parametrize("platform", sorted(VERIFIED_PLATFORMS))
 def test_it_becomes_a_step_that_sends_its_keys_to_that_window_only(command, platform, cached, monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.instant._mac_layout", lambda: "com.apple.keylayout.US")
+    monkeypatch.setattr("muekwa_bridge.instant._mac_layout", lambda: "com.apple.keylayout.US")
     step = build_step(Intent(command), target=CHROME, scope=EveryApp(), platform=platform, cached_binding=cached)
     if platform == "linux" and command in commands.scroll.COMMANDS:
         assert step is None

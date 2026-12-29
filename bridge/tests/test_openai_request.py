@@ -5,14 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.doctor import _request
-from openskydive_bridge.model_config import MAX_OUTPUT_TOKENS, for_provider, from_env
+from muekwa_bridge.doctor import _request
+from muekwa_bridge.model_config import MAX_OUTPUT_TOKENS, for_provider, from_env
 
 BODY = {"model": "m", "max_tokens": 500}
 
 
 def env_for(provider: str, model: str) -> dict[str, str]:
-    return {"OPENSKYDIVE_PROVIDER": provider, "OPENSKYDIVE_MODEL": model,
+    return {"MUEKWA_PROVIDER": provider, "MUEKWA_MODEL": model,
             "OPENAI_API_KEY": "k", "OPENROUTER_API_KEY": "k", "ANTHROPIC_API_KEY": "k"}
 
 
@@ -47,7 +47,7 @@ async def test_the_agent_sends_openai_a_request_with_tools_it_accepts(stream, pe
     import openai
     from openjiuwen.core.foundation.llm import UserMessage
 
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     sent = []
 
@@ -84,7 +84,7 @@ def test_openjiuwen_still_refuses_an_openai_reply_cut_off_at_the_limit(model):
     from openjiuwen.core.foundation.llm import AssistantMessage
     from openjiuwen.core.single_agent.agents.react_agent import ReActAgent
 
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     env = env_for("openai", model)
     config = SimpleNamespace(model_config_obj=RealAgent(env)._model(from_env(env)).model_config)

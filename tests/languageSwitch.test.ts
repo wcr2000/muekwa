@@ -43,7 +43,7 @@ describe("the bar that is open while the language changes", () => {
 
   it.each(Object.entries(states))("says %s as if it had been opened in that language", async (_, inputs) => {
     const drawn = async (...locales: UiLocale[]): Promise<string[]> => {
-      localStorage.setItem("openskydive.starPrompt", "2");
+      localStorage.setItem("muekwa.starPrompt", "2");
       const root = page();
       const show = createView(root, () => {}, () => NO_KEY_LABELS, true, async () => [], undefined, async () => {});
       let state: OverlayState = initialState({ uiLocale: locales[0]! });

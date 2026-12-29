@@ -1,20 +1,20 @@
-"""Where no app can be brought back (Windows, Linux on X11), the agent's keys do not go into openSkydive's own bar, which
+"""Where no app can be brought back (Windows, Linux on X11), the agent's keys do not go into MueKwa's own bar, which
 keeps the keyboard while the person types there."""
 
 import asyncio
 
 import pytest
 
-from openskydive_bridge import authorizer as authorizer_module
-from openskydive_bridge.arbiter import Arbiter, voice_soft_hold
-from openskydive_bridge.ask_first import AskFirst
-from openskydive_bridge.authorizer import NAME_THE_FIELD, NOT_RUN, THEIRS_UNLESS_ASKED, Authorizer
-from openskydive_bridge.confirmation import Confirmations
-from openskydive_bridge.driver import Worker, run_step
-from openskydive_bridge.fake_agent import DemoDesktop
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge import authorizer as authorizer_module
+from muekwa_bridge.arbiter import Arbiter, voice_soft_hold
+from muekwa_bridge.ask_first import AskFirst
+from muekwa_bridge.authorizer import NAME_THE_FIELD, NOT_RUN, THEIRS_UNLESS_ASKED, Authorizer
+from muekwa_bridge.confirmation import Confirmations
+from muekwa_bridge.driver import Worker, run_step
+from muekwa_bridge.fake_agent import DemoDesktop
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp
 
 from .test_normal_mode import CHAT, EXPLORER, LOGIN
 

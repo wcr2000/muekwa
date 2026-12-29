@@ -1,8 +1,8 @@
 """Start the bridge with the pause check's decisions logged (diagnosis only; product code is unchanged).
 
-  python diag_bridge.py --no-confirm        (instead of: python -m openskydive_bridge --no-confirm)
+  python diag_bridge.py --no-confirm        (instead of: python -m muekwa_bridge --no-confirm)
 
-Wraps openskydive_bridge.hands_off.HandsOff so every acting()/acted()/started() and every
+Wraps muekwa_bridge.hands_off.HandsOff so every acting()/acted()/started() and every
 user_active() decision is written, with the idle time it read and the last-input time it derived,
 to the JSONL file named by QA_DIAG_LOG. Times are time.monotonic() (the clock HandsOff uses) and
 CLOCK_UPTIME_RAW ns (the clock of skydive-input's "rx"), so the decisions line up with the input tap.
@@ -11,7 +11,7 @@ The wrapper calls the original methods and returns their results unchanged.
 import json, os, runpy, sys, threading, time
 
 from anthropic_proxy import point_anthropic_at_proxy
-from openskydive_bridge import hands_off as H
+from muekwa_bridge import hands_off as H
 
 LOG = open(os.environ["QA_DIAG_LOG"], "a", buffering=1)
 LOCK = threading.Lock()
@@ -55,5 +55,5 @@ for name, f in (("started", started), ("acting", acting), ("acted", acted), ("_r
     setattr(H.HandsOff, name, f)
 log("clock", note="mono and uptime_ns read together")
 point_anthropic_at_proxy()
-sys.argv = ["openskydive_bridge", *sys.argv[1:]]
-runpy.run_module("openskydive_bridge", run_name="__main__", alter_sys=True)
+sys.argv = ["muekwa_bridge", *sys.argv[1:]]
+runpy.run_module("muekwa_bridge", run_name="__main__", alter_sys=True)

@@ -9,9 +9,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from openskydive_bridge import messages
-from openskydive_bridge.messages import Message
-from openskydive_bridge.protocol import Event
+from muekwa_bridge import messages
+from muekwa_bridge.messages import Message
+from muekwa_bridge.protocol import Event
 
 ANSWER = {
     "id": "stand-in",
@@ -51,7 +51,7 @@ def model_server() -> Iterator[tuple[str, list[dict]]]:
 @pytest.fixture(autouse=True)
 def _no_earlier_imports():
     """code_check.KNOWN holds what earlier calls imported, process-wide: each test starts with none."""
-    from openskydive_bridge import code_check
+    from muekwa_bridge import code_check
 
     code_check.KNOWN.clear()
     yield
@@ -61,13 +61,13 @@ def _no_earlier_imports():
 @pytest.fixture(autouse=True)
 def _no_default_browser(monkeypatch):
     """No test reads this computer's default browser (test_default_browser.py says what Windows answers)."""
-    monkeypatch.setattr("openskydive_bridge.default_browser.name", lambda: None)
+    monkeypatch.setattr("muekwa_bridge.default_browser.name", lambda: None)
 
 
 @pytest.fixture(autouse=True)
 def _no_early_driver(monkeypatch):
     """On Windows the driver's server starts beside the agent's build: no test starts the one installed here."""
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     def none(self):
         raise RuntimeError("no driver in a test")
@@ -80,15 +80,15 @@ def _driver_patched(monkeypatch, request):
     """The tests stand in for the driver (or run an unpatched one): the check for its patches is
     test_driver_patches.py's to test."""
     if request.node.get_closest_marker("driver_patches") is None:
-        monkeypatch.setattr("openskydive_bridge.driver_patches.REQUIRED", {})
-        monkeypatch.setattr("openskydive_bridge.driver_patches.shortcut_driver_ready", lambda: True)
+        monkeypatch.setattr("muekwa_bridge.driver_patches.REQUIRED", {})
+        monkeypatch.setattr("muekwa_bridge.driver_patches.shortcut_driver_ready", lambda: True)
         # Nor does a test depend on whether the driver installed here has patch 0009, which adds a mark to each call: one
         # about the marks says so itself (test_element_baseline_marks.py).
-        monkeypatch.setattr("openskydive_bridge.driver_patches.offers_element_baseline", lambda: False)
+        monkeypatch.setattr("muekwa_bridge.driver_patches.offers_element_baseline", lambda: False)
         # Nor on patch 0011, which offers the ear two more fields on Linux and Windows (test_open_first.py).
-        monkeypatch.setattr("openskydive_bridge.driver_patches.offers_closed_apps", lambda: False)
+        monkeypatch.setattr("muekwa_bridge.driver_patches.offers_closed_apps", lambda: False)
         # Tests opt into driver-side shortcut checks explicitly.
-        monkeypatch.setattr("openskydive_bridge.driver_patches.offers_ask_first", lambda: False)
+        monkeypatch.setattr("muekwa_bridge.driver_patches.offers_ask_first", lambda: False)
 
 
 @pytest.fixture(autouse=True)
@@ -96,7 +96,7 @@ def _driver_without_quick_options(monkeypatch):
     """Tests run as with a driver that lacks patch 0002's options, whatever is installed and on whatever system: on
     Windows with the patched driver, the loop's clicks and background reads would carry them, and the tests' code
     shapes and stand-in reads are the plain ones. Tests of the options set ``driver_options.supported`` themselves."""
-    from openskydive_bridge import driver_options
+    from muekwa_bridge import driver_options
 
     monkeypatch.setattr(driver_options, "supported", lambda: False)
     monkeypatch.setattr(driver_options, "element_click_supported", lambda option: False)  # patches 0013, 0027
@@ -141,7 +141,7 @@ def _own_sentences_have_codes(monkeypatch):
 
     def note(event: Event, kind: str, fields: dict = {}) -> None:  # noqa: B006 - only read
         made(event, kind, fields)
-        if not sys._getframe(1).f_globals["__name__"].startswith("openskydive_bridge."):
+        if not sys._getframe(1).f_globals["__name__"].startswith("muekwa_bridge."):
             return  # an event a test makes itself
         texts = [(name, fields.get(name)) for name in READ.get(kind, ())]
         bare.extend(f"{kind}.{name}: {text}" for name, text in texts

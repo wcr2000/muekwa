@@ -9,10 +9,10 @@ import re
 
 import pytest
 
-from openskydive_bridge import keys
-from openskydive_bridge.plan_runner import PlanRun, Reply
-from openskydive_bridge.runs_commands import MAY_HAVE_MOVED, NAME_LEFT
-from openskydive_bridge.runs_commands_windows import Process, Window, WindowsApps
+from muekwa_bridge import keys
+from muekwa_bridge.plan_runner import PlanRun, Reply
+from muekwa_bridge.runs_commands import MAY_HAVE_MOVED, NAME_LEFT
+from muekwa_bridge.runs_commands_windows import Process, Window, WindowsApps
 
 from .test_harmless_asks import Run
 from .test_runs_commands_windows import CONSOLE, DESKTOP, EXPLORER, NOTE, NOTEPAD, Fake

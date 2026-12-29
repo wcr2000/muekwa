@@ -1,9 +1,9 @@
 """Linux UI smoke test with no compositor: the built app on Xvfb with openbox, the scripted agent, no model, no key.
 
   xvfb-run -a -s "-screen 0 1920x1080x24" sh -c 'openbox & sleep 1; bridge/.venv/bin/python qa/linux-smoke/smoke.py \
-      --app src-tauri/target/debug/openskydive'
+      --app src-tauri/target/debug/muekwa'
 
-It starts the app in demo mode (OPENSKYDIVE_FAKE=1) with its settings and data in a temporary folder, turns on the
+It starts the app in demo mode (MUEKWA_FAKE=1) with its settings and data in a temporary folder, turns on the
 MCP link there, and begins a task through it as another agent would, so the edge ring shows. The freshly started,
 idle app must answer that start; if it does not, that fails, and the bar is called up with its shortcut and the task
 begun again, to tell an idle-only failure from an app that takes no task at all. Then, on the X server:
@@ -36,8 +36,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "qa" / "live"))
 import linux_ring_check as ring  # noqa: E402
 
-from openskydive_bridge.app_link import AppLink, read_endpoint  # noqa: E402
-from openskydive_bridge.remote_control import RemoteControl  # noqa: E402
+from muekwa_bridge.app_link import AppLink, read_endpoint  # noqa: E402
+from muekwa_bridge.remote_control import RemoteControl  # noqa: E402
 
 RING_PX = 6  # src-tauri/src/ring.rs, at a scale of 1 (Xvfb)
 KNOWN = "bar"  # checks recorded but not judged, by the start of their line
@@ -137,7 +137,7 @@ def checks(windows: list[dict]) -> list[tuple[bool, str]]:
 async def begin(mcp_file: Path, x: "ring.X", results: list) -> RemoteControl | None:
     """Begin a task through the MCP link on the idle app; no answer fails. Then, to diagnose, once more after calling
     the bar up with its shortcut (Ctrl+Shift+Space), to tell whether the app could not take a task at all."""
-    from openskydive_bridge.remote_control import Busy, NoAnswer
+    from muekwa_bridge.remote_control import Busy, NoAnswer
 
     remote = RemoteControl(lambda: AppLink.open(read_endpoint(mcp_file)), accept_timeout=20)
     try:
@@ -204,11 +204,11 @@ def main() -> int:
         print(f"FAIL  no X display: {error}")
         return 1
 
-    home = Path(tempfile.mkdtemp(prefix="openskydive-home-"))
+    home = Path(tempfile.mkdtemp(prefix="muekwa-home-"))
     # Later than any version, so no notice of an update opens.
     (home / "settings.json").write_text(json.dumps({"mcpEnabled": True, "lastVersion": "999.0.0"}))
     mcp_file = home / "mcp.json"
-    env = {**os.environ, "OPENSKYDIVE_FAKE": "1", "OPENSKYDIVE_HOME": str(home), "OPENSKYDIVE_MCP_FILE": str(mcp_file),
+    env = {**os.environ, "MUEKWA_FAKE": "1", "MUEKWA_HOME": str(home), "MUEKWA_MCP_FILE": str(mcp_file),
            "RUST_BACKTRACE": "1"}
     log = out / "app.log"
     results: list[tuple[bool, str]] = []

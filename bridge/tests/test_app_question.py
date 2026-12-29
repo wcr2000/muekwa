@@ -2,10 +2,10 @@
 
 import pytest
 
-from openskydive_bridge.app_question import DISCARD, LEFT, REPLACE, said
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.preamble import mode_preamble
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.app_question import DISCARD, LEFT, REPLACE, said
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.preamble import mode_preamble
+from muekwa_bridge.scope import EveryApp
 
 from .test_always_ask import authorizer_for
 from .test_normal_mode import bridge, start
@@ -126,6 +126,6 @@ def test_what_the_words_say(words, answers):
 
 @pytest.mark.parametrize("platform", ["win32", "darwin", "linux"])
 def test_the_model_is_told_to_leave_the_question_open(monkeypatch, platform):
-    monkeypatch.setattr("openskydive_bridge.preamble.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.preamble.sys.platform", platform)
     assert "leave its question open" in mode_preamble("act")
     assert all("leave its question open" not in mode_preamble(mode) for mode in ("dry", "guide"))

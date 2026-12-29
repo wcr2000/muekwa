@@ -1,4 +1,4 @@
-"""Offline evaluation of the speech onset detector in noise (bridge/openskydive_bridge/speech_detect.py). Free.
+"""Offline evaluation of the speech onset detector in noise (bridge/muekwa_bridge/speech_detect.py). Free.
 
 Builds continuous 16 kHz streams: a noise bed the whole time, sentences laid on it at known times, and a stretch of
 noise alone. Each detector is fed 20 ms at a time, as LiveVoice feeds it, and judged on:
@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
-from openskydive_bridge import speech_detect  # noqa: E402
+from muekwa_bridge import speech_detect  # noqa: E402
 
 RATE = 16000
 SPEECH_DBFS = -20.0  # a sentence's RMS over its loud part

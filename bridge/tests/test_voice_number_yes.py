@@ -5,12 +5,12 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.arbiter import user_input
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import (AS_ONE_EN, TOO_QUIET_EN, TOO_QUIET_ZH, UNDELIVERED_EN, UNDELIVERED_ZH, UNFINISHED_EN,
+from muekwa_bridge import live_gemini
+from muekwa_bridge.arbiter import user_input
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import (AS_ONE_EN, TOO_QUIET_EN, TOO_QUIET_ZH, UNDELIVERED_EN, UNDELIVERED_ZH, UNFINISHED_EN,
                                            UNFINISHED_ZH)
-from openskydive_bridge.voice_numbers import ask_both, ask_whole, corrects_number, read_back
+from muekwa_bridge.voice_numbers import ask_both, ask_whole, corrects_number, read_back
 
 from .test_live_gemini import DONE, WORDS
 from .test_live_gemini import call as calls

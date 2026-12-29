@@ -360,7 +360,7 @@ index 85d408e..ffafec0 100644
          run["cancellation"].track_executor(self.executor)
          scope = application_activity_scope.set(message.get("activityScope"))
          token = _runs.set(run)
-+        from computer_use.session import element_baseline  # what this call's reads may set (openSkydive patch 0009)
++        from computer_use.session import element_baseline  # what this call's reads may set (MueKwa patch 0009)
 +
 +        element_baseline.run_started(message.get("baseline"))
          try:
@@ -415,7 +415,7 @@ index 0000000..d39f1c1
 +# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 +
 +"""An action on an element by number is refused when the element's role or name changed since the host's model last
-+saw it (openSkydive patch 0009). The host opts in; a read counts only when its call was marked and its output went
++saw it (MueKwa patch 0009). The host opts in; a read counts only when its call was marked and its output went
 +back to the host."""
 +
 +import asyncio

@@ -5,10 +5,10 @@ import json
 
 import pytest
 
-from openskydive_bridge import live_openai
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import Ledger, LiveVoice, VoiceHands
-from openskydive_bridge.speech_detect import SpeechDetector
+from muekwa_bridge import live_openai
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import Ledger, LiveVoice, VoiceHands
+from muekwa_bridge.speech_detect import SpeechDetector
 
 QUIET = bytes(640)
 LOUD = b"\x00\x40" * 320

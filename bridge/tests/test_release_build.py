@@ -21,7 +21,7 @@ def build(tmp_path: Path) -> dict[str, object]:
     git("update-ref", "refs/remotes/origin/main", "HEAD")
     git("tag", "v1")
     return {"event": "push", "path": ".github/workflows/build.yml", "head_sha": git("rev-parse", "HEAD"),
-            "head_branch": "v1", "head_repository": {"full_name": "ThinkFlowLab/openSkydive"}, "conclusion": "success"}
+            "head_branch": "v1", "head_repository": {"full_name": "wcr2000/muekwa"}, "conclusion": "success"}
 
 
 def verify(build: dict[str, object], tmp_path: Path, *options: str) -> subprocess.CompletedProcess[str]:
@@ -38,7 +38,7 @@ def test_published_build_matches_the_tag_on_main(build: dict[str, object], tmp_p
 @pytest.mark.parametrize("change", [
     {"event": "pull_request"}, {"event": "schedule"}, {"conclusion": "failure"}, {"head_sha": "a" * 40},
     {"path": ".github/workflows/untrusted.yml"}, {"head_branch": "main"}, {"head_branch": "v1~0"},
-    {"head_repository": {"full_name": "fork/openSkydive"}}, {"head_branch": "v1\nNEXT=1"},
+    {"head_repository": {"full_name": "fork/MueKwa"}}, {"head_branch": "v1\nNEXT=1"},
 ])
 def test_refuse_unrelated_artifacts(build: dict[str, object], tmp_path: Path, change: dict[str, object]) -> None:
     assert verify(build | change, tmp_path).returncode != 0

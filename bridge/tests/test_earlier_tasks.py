@@ -12,14 +12,14 @@ from computer_use_agent.history import remember_observations  # noqa: E402
 from computer_use_agent.outcome import MARKER  # noqa: E402
 from openjiuwen.core.foundation.llm import AssistantMessage, ToolCall, ToolMessage, UserMessage  # noqa: E402
 
-from openskydive_bridge import earlier_tasks  # noqa: E402
-from openskydive_bridge.earlier_tasks import EARLIER_NOTE, LEFT_OUT, leave_out  # noqa: E402
-from openskydive_bridge.code_loop import CLEARED_SAID, NAMES_GONE, NAMES_GONE_SAID  # noqa: E402
-from openskydive_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS  # noqa: E402
-from openskydive_bridge.open_first import UNFINISHED_NOTE, noted  # noqa: E402
-from openskydive_bridge.plan_runner import APP_NOW  # noqa: E402
-from openskydive_bridge.preamble import with_preamble  # noqa: E402
-from openskydive_bridge.restart import with_apps  # noqa: E402
+from muekwa_bridge import earlier_tasks  # noqa: E402
+from muekwa_bridge.earlier_tasks import EARLIER_NOTE, LEFT_OUT, leave_out  # noqa: E402
+from muekwa_bridge.code_loop import CLEARED_SAID, NAMES_GONE, NAMES_GONE_SAID  # noqa: E402
+from muekwa_bridge.id_ledger import RENUMBERED_SAID, STALE_IDS  # noqa: E402
+from muekwa_bridge.open_first import UNFINISHED_NOTE, noted  # noqa: E402
+from muekwa_bridge.plan_runner import APP_NOW  # noqa: E402
+from muekwa_bridge.preamble import with_preamble  # noqa: E402
+from muekwa_bridge.restart import with_apps  # noqa: E402
 
 from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply  # noqa: E402
 from .test_jiuwen_agent import _agent, _allow  # noqa: E402

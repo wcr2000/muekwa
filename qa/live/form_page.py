@@ -4,7 +4,7 @@ from the server, never from the agent.
 The page (``form_page.html``) polls ``/state`` and re-renders; real clicks on it post operations to
 ``/act``, and :meth:`DryPage.apply` changes the state. With ``?late=<ms>`` it shows each result that
 much later. Standard library only. Taken from the fast agent's planner
-(``openskydive.planner.dry_page``) so that the suite runs on a checkout without it.
+(``muekwa.planner.dry_page``) so that the suite runs on a checkout without it.
 """
 
 from __future__ import annotations

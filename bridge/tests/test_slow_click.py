@@ -21,8 +21,8 @@ pytest.importorskip("numpy", reason="qa/live's scripts need it")
 
 from PIL import Image  # noqa: E402
 
-from openskydive_bridge import live_brain  # noqa: E402
-from openskydive_bridge.preamble import _PREAMBLES  # noqa: E402
+from muekwa_bridge import live_brain  # noqa: E402
+from muekwa_bridge.preamble import _PREAMBLES  # noqa: E402
 
 from . import live_path  # noqa: E402, F401 - makes qa/live importable
 from .test_live_brain import SYSTEM, TOOLS, result  # noqa: E402
@@ -368,7 +368,7 @@ def test_the_whole_run_is_written_down_and_everything_it_opened_is_closed(more, 
     assert slow_click.main() == code
     rows = json.loads((tmp_path / "a" / "b" / "trials.json").read_text())
     assert len(rows) == 8 and began[-1] == 7 and len(closed) == 3
-    assert slow_click.os.environ["OPENSKYDIVE_BRAIN"] == "qwen4-local" and slow_click.os.environ["OPENSKYDIVE_LOCATE"] == "off"
+    assert slow_click.os.environ["MUEKWA_BRAIN"] == "qwen4-local" and slow_click.os.environ["MUEKWA_LOCATE"] == "off"
     assert [json.loads(line) for line in capsys.readouterr().out.splitlines()] == rows
     events = [json.loads(line) for line in (tmp_path / "a" / "b" / "events.jsonl").read_text().splitlines()]
     assert began[0].states[0] == {"n": 0, "counts": True, "after": 0, "reacts": False}

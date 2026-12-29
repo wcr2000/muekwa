@@ -5,9 +5,9 @@ import base64
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.speech_detect import SpeechDetector
-from openskydive_bridge.voice_overlap import DUCK_AHEAD_S, Overlap
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.speech_detect import SpeechDetector
+from muekwa_bridge.voice_overlap import DUCK_AHEAD_S, Overlap
 
 from .test_live_voice import App
 from .test_local_words import FakeSpotter

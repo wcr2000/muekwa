@@ -9,7 +9,7 @@ from pathlib import Path
 
 bridge = Path(sys.argv[1])
 sys.path.insert(0, str(bridge))  # as the app's `-m` from the bridge directory does
-from openskydive_bridge import screen_stream as ss  # noqa: E402
+from muekwa_bridge import screen_stream as ss  # noqa: E402
 
 helper = ss.linux_app_helper()
 if ss.helper_path() != helper:

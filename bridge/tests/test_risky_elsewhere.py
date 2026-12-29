@@ -12,9 +12,9 @@ import time
 
 import pytest
 
-from openskydive_bridge.authorizer import NOT_RUN
-from openskydive_bridge.element_labels import MAX_ELEMENTS, MAX_LABEL, ElementLabels, tree_labels
-from openskydive_bridge.gate import needs_confirmation, risky_element
+from muekwa_bridge.authorizer import NOT_RUN
+from muekwa_bridge.element_labels import MAX_ELEMENTS, MAX_LABEL, ElementLabels, tree_labels
+from muekwa_bridge.gate import needs_confirmation, risky_element
 
 from .test_plan_runner import Calculator, plan, runner
 from .test_session import Overlay, Scripted
@@ -334,7 +334,7 @@ def test_an_ordinary_short_label_still_does_not_ask(label):
 
 def _risky_element_before_review_7(label):
     """risky_element as it was on origin/main d034ec9."""
-    from openskydive_bridge import gate
+    from muekwa_bridge import gate
     for line in label.splitlines():
         role, name = gate._role_and_name(line)
         if role in gate._NOT_PRESSED or not name:
@@ -367,7 +367,7 @@ def test_the_quick_exit_lets_go_only_labels_the_full_reading_would_not_ask_about
     """risky_element first looks for a risky word among the label's runs of letters; with that look always
     passing, it decides the same for labels with roles, states, quotes, commas, underscores and CJK."""
     import random
-    from openskydive_bridge import gate
+    from muekwa_bridge import gate
     pieces = ["Delete", "delete_all", '"Send"', "(collapsed)", "[x]", ", Actions: AXPress", "Value: Submit", "post",
               "Оформить", "заказ", "ОФОРМИТЕ", "提交", "确定", "删除线", "Confirm", "Yes,", "now", "7", "Key", "Enviar",
               "Zahlen", "the", "blog", "secure text field", "button", "text", "row", "按钮", "\n",

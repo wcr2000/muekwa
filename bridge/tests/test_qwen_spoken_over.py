@@ -6,9 +6,9 @@ import json
 
 import pytest
 
-from openskydive_bridge.arbiter import voice_pause
-from openskydive_bridge.live_port import DROPPED, LiveEvent
-from openskydive_bridge.live_voice import SAY_AGAIN, SAY_AGAIN_ZH, UNDELIVERED_ZH
+from muekwa_bridge.arbiter import voice_pause
+from muekwa_bridge.live_port import DROPPED, LiveEvent
+from muekwa_bridge.live_voice import SAY_AGAIN, SAY_AGAIN_ZH, UNDELIVERED_ZH
 
 from .test_live_qwen import Offline
 from .test_live_voice import SLOW, App, Steerable, ear

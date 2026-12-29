@@ -1,4 +1,4 @@
-from openskydive_bridge.remote_state import RemoteState
+from muekwa_bridge.remote_state import RemoteState
 
 
 def event(kind, task="t1", **fields):
@@ -149,7 +149,7 @@ def test_losing_the_app_ends_a_running_task_as_lost():
     state = after(event("thinking"))
     state.lost()
     assert state.current.as_dict() == {
-        "task": "t1", "phase": "lost", "steps": [], "failure": "The connection to openSkydive was lost",
+        "task": "t1", "phase": "lost", "steps": [], "failure": "The connection to MueKwa was lost",
     }
     assert not state.busy and state.current.finished
 

@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from openskydive_bridge.computer_appearance import appearance_control
-from openskydive_bridge.computer_capture import _linux_folder, _windows_folder, capture_for
-from openskydive_bridge.computer_lock import _windows_locked, lock_for
+from muekwa_bridge.computer_appearance import appearance_control
+from muekwa_bridge.computer_capture import _linux_folder, _windows_folder, capture_for
+from muekwa_bridge.computer_lock import _windows_locked, lock_for
 from tests.test_local_answers import Told
 
 if sys.platform == "win32":

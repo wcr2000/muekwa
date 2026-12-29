@@ -4,12 +4,12 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import live_voice
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import ONE_HEARING, LiveEvent
-from openskydive_bridge.live_voice import AS_ONE_EN
-from openskydive_bridge.voice_refusal import NO_CREDIT
-from openskydive_bridge.voice_numbers import ask_both, ask_whole
+from muekwa_bridge import live_voice
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import ONE_HEARING, LiveEvent
+from muekwa_bridge.live_voice import AS_ONE_EN
+from muekwa_bridge.voice_refusal import NO_CREDIT
+from muekwa_bridge.voice_numbers import ask_both, ask_whole
 
 from .test_live_voice import SLOW, App, Steerable, _Clock, call
 from .test_voice_intent_tool import intent

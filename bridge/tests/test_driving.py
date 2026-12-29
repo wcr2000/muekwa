@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.protocol import Event, StepAnswer, encode_reply, parse_command
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.protocol import Event, StepAnswer, encode_reply, parse_command
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 
 READ = ("Looking at Mail", "computer.app('Mail').read()")
 CLICK = ("Click Export", "computer.app('Numbers').element(7).click()")
@@ -331,7 +331,7 @@ async def test_in_private_mode_a_guide_step_outside_the_shared_app_is_still_show
 
 async def test_a_delete_step_of_a_driven_task_asks_or_does_not_run():
     """The names earlier steps left reach the check, as they do for the app's own agent."""
-    from openskydive_bridge.driver import Driver
+    from muekwa_bridge.driver import Driver
 
     from .test_always_ask import authorizer_for
 

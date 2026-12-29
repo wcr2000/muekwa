@@ -11,11 +11,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import doctor, driver_options, driver_patches
-from openskydive_bridge.failure import reason_for
-from openskydive_bridge.messages import Message
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.pointer import RULERS
+from muekwa_bridge import doctor, driver_options, driver_patches
+from muekwa_bridge.failure import reason_for
+from muekwa_bridge.messages import Message
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.pointer import RULERS
 
 pytestmark = pytest.mark.driver_patches
 REAL_SUPPORTED = driver_options.supported
@@ -78,15 +78,15 @@ def test_each_way_to_the_driver_checks_it(monkeypatch):
     """The default agent, the jiuwen agent and a driven task's desktop each refuse before they use the driver."""
     pytest.importorskip("computer_use_agent")
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.real_agent import RealAgent
-    from openskydive_bridge.real_desktop import ComputerUseDesktop
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_desktop import ComputerUseDesktop
 
     monkeypatch.setattr(driver_patches, "_find", lambda name: None)
-    monkeypatch.setattr("openskydive_bridge.real_agent.from_env", lambda env: None)  # no model is reached
-    monkeypatch.setattr("openskydive_bridge.jiuwen_agent.from_env", lambda env: None)
+    monkeypatch.setattr("muekwa_bridge.real_agent.from_env", lambda env: None)  # no model is reached
+    monkeypatch.setattr("muekwa_bridge.jiuwen_agent.from_env", lambda env: None)
     for build in (RealAgent({})._build, JiuwenAgent({})._build, ComputerUseDesktop()._connected):
-        with pytest.raises(AgentFailed, match="lacks openSkydive's patch"):
+        with pytest.raises(AgentFailed, match="lacks MueKwa's patch"):
             build()
 
 
@@ -147,7 +147,7 @@ def test_a_driver_put_right_in_the_other_python_is_used_without_a_restart(monkey
     for _ in range(2):
         with pytest.raises(AgentFailed, match="0003-end-what-a-call-leaves-running.patch") as failed:
             driver_patches.require()
-        assert "OPENSKYDIVE_DRIVER_PYTHON" in str(failed.value) and "setup-agent" not in str(failed.value)
+        assert "MUEKWA_DRIVER_PYTHON" in str(failed.value) and "setup-agent" not in str(failed.value)
     (tmp_path / "elsewhere" / marker).write_text("REVISION = 7\n")
     driver_patches.require()
     driver_patches.require()
@@ -193,7 +193,7 @@ def test_the_log_says_why_the_other_python_failed(monkeypatch, tmp_path, caplog)
 def test_a_driver_python_that_cannot_be_asked_runs_nothing(monkeypatch, tmp_path):
     for python in (str(tmp_path / "missing"), _other_python(tmp_path, PATCHED, says="exit 3")):
         monkeypatch.setenv(driver_patches.DRIVER_PYTHON, python)
-        with pytest.raises(AgentFailed, match="OPENSKYDIVE_DRIVER_PYTHON"):
+        with pytest.raises(AgentFailed, match="MUEKWA_DRIVER_PYTHON"):
             driver_patches.require()
 
 
@@ -254,17 +254,17 @@ def test_the_setup_check_asks_the_other_python(monkeypatch, tmp_path):
                "'OPENROUTER_API_KEY' not in os.environ else 'backend_missing'")
     works = {**PATCHED, "computer_use/__init__.py": "", "computer_use/paths.py": reason + "None"}
     for change, said in (({}, None), ({"computer_use/paths.py": desktop}, None),
-                         ({"computer_use_mcp/leftover.py": ""}, "lacks openSkydive's patch"),
+                         ({"computer_use_mcp/leftover.py": ""}, "lacks MueKwa's patch"),
                          ({"computer_use/paths.py": reason + "'backend_missing'"}, "not usable: backend_missing"),
-                         ({"computer_use/paths.py": ""}, "OPENSKYDIVE_DRIVER_PYTHON")):
+                         ({"computer_use/paths.py": ""}, "MUEKWA_DRIVER_PYTHON")):
         monkeypatch.setenv(driver_patches.DRIVER_PYTHON, _other_python(tmp_path, {**works, **change}))
         assert (doctor.runtime_problem(load) or "None").find(str(said)) >= 0
 
 
 def test_the_driver_python_changes_the_program_only(monkeypatch, tmp_path):
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     monkeypatch.delenv(driver_patches.DRIVER_PYTHON, raising=False)
     for agent in (RealAgent, JiuwenAgent):
@@ -279,7 +279,7 @@ def test_the_driver_python_changes_the_program_only(monkeypatch, tmp_path):
 @pytest.mark.parametrize("use", ["turn", "call"])
 async def test_a_slow_driver_python_holds_up_nothing_else(monkeypatch, tmp_path, use):
     connection = pytest.importorskip("computer_use_agent.connection")
-    from openskydive_bridge.real_desktop import ComputerUseDesktop
+    from muekwa_bridge.real_desktop import ComputerUseDesktop
 
     class Connection:
         def __init__(self, config):
@@ -318,8 +318,8 @@ async def test_a_slow_driver_python_holds_up_nothing_else(monkeypatch, tmp_path,
 @pytest.mark.skipif(sys.platform == "win32", reason="a shell script stands in for the other Python")
 async def test_a_stop_while_the_other_python_is_asked_starts_no_driver_and_needs_no_reset(monkeypatch, tmp_path):
     connection = pytest.importorskip("computer_use_agent.connection")
-    from openskydive_bridge.code_loop import Worker
-    from openskydive_bridge.real_desktop import ComputerUseDesktop
+    from muekwa_bridge.code_loop import Worker
+    from muekwa_bridge.real_desktop import ComputerUseDesktop
 
     started, desktop = [], ComputerUseDesktop()
     monkeypatch.setattr(connection, "McpConnection", started.append)
@@ -338,7 +338,7 @@ async def test_a_stop_while_the_other_python_is_asked_starts_no_driver_and_needs
 
 
 async def test_a_missing_library_is_said_before_another_python_is_asked(monkeypatch):
-    from openskydive_bridge.real_desktop import NOT_INSTALLED, ComputerUseDesktop
+    from muekwa_bridge.real_desktop import NOT_INSTALLED, ComputerUseDesktop
 
     monkeypatch.setitem(sys.modules, "computer_use_agent", None)
     monkeypatch.setitem(sys.modules, "mcp", None)

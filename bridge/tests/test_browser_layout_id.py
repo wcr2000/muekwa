@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import instant
+from muekwa_bridge import instant
 
 
 @pytest.mark.parametrize("system,main,source,layout", [

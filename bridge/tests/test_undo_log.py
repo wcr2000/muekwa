@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.app_bindings import Bindings
-from openskydive_bridge.element_labels import tree_labels
-from openskydive_bridge.live_brain import translate
-from openskydive_bridge.plan_steps import Expect, Step, step_code
-from openskydive_bridge.undo_log import (MAX_FIELDS, Field, NotKept, UndoLog, Why, may_be_secret, read_code, texts,
+from muekwa_bridge.app_bindings import Bindings
+from muekwa_bridge.element_labels import tree_labels
+from muekwa_bridge.live_brain import translate
+from muekwa_bridge.plan_steps import Expect, Step, step_code
+from muekwa_bridge.undo_log import (MAX_FIELDS, Field, NotKept, UndoLog, Why, may_be_secret, read_code, texts,
                                          typed_fields, whole_or_why, why_not_read, window_title)
 
 

@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "qa"), str(ROOT / "qa" / "live"), str(ROOT / "bridge")]
 from PIL import ImageGrab  # noqa: E402
 
-from openskydive_bridge.app_link import AppLink, read_endpoint  # noqa: E402
+from muekwa_bridge.app_link import AppLink, read_endpoint  # noqa: E402
 from instant_live import Clock  # noqa: E402
 from instant_pages import Browser  # noqa: E402
 from isolated_x11 import require_test_display  # noqa: E402
 from tests.jiuwen_stand_ins import ScriptedModel  # noqa: E402
 
-BAR = "openSkydive"  # the title of its window
+BAR = "MueKwa"  # the title of its window
 ACTS_WITHIN_S = 20.0  # the first command also starts the driver
 STAYS_FOR_S = 3.0  # a page that must not change is watched this long
 
@@ -197,14 +197,14 @@ def judge(case: Case, desk: Desk, picture: Path) -> tuple[bool, Seen, Seen]:
     return timely and case.right(before, now), before, now
 
 def start_app(app: str, model: ScriptedModel, out: Path, home: Path, safe: bool) -> subprocess.Popen[bytes]:
-    address = model.env["OPENSKYDIVE_API_BASE"]
+    address = model.env["MUEKWA_API_BASE"]
     (home / "settings.json").write_text(json.dumps({
         "model": {"provider": "custom", "model": "m"}, "customAddress": address, "micOn": False, "mcpEnabled": True, "setupSeen": True, "checkUpdates": False,
         "lastVersion": "999.0.0", "confirmRisky": safe}))  # later than any version, so no notice of an update opens
     env = {name: value for name, value in os.environ.items() if not name.endswith("_API_KEY")}
-    env |= model.env | {"OPENSKYDIVE_HOME": str(home), "OPENSKYDIVE_MCP_FILE": str(home / "mcp.json"),
-                        "OPENSKYDIVE_BRIDGE_DIR": str(ROOT / "bridge"), "OPENSKYDIVE_RUN_LOGS": str(out / "runs"),
-                        "OPENSKYDIVE_API_KEY": "a-stand-in"}
+    env |= model.env | {"MUEKWA_HOME": str(home), "MUEKWA_MCP_FILE": str(home / "mcp.json"),
+                        "MUEKWA_BRIDGE_DIR": str(ROOT / "bridge"), "MUEKWA_RUN_LOGS": str(out / "runs"),
+                        "MUEKWA_API_KEY": "a-stand-in"}
     return subprocess.Popen([app], stdout=(out / ("app-safe.log" if safe else "app.log")).open("wb"), stderr=subprocess.STDOUT, env=env)
 
 def main() -> int:
@@ -233,7 +233,7 @@ def main() -> int:
 
 def run(cases: tuple[Case, ...], first: int, path: str, browser: Browser, model: ScriptedModel, windows: dict[str, str], out: Path, safe: bool) -> int:
     """How many of these failed, in an app of their own that has Safe mode on or off."""
-    home, failed = Path(tempfile.mkdtemp(prefix="openskydive-home-")), 0
+    home, failed = Path(tempfile.mkdtemp(prefix="muekwa-home-")), 0
     app = start_app(path, model, out, home, safe)
     try:
         time.sleep(15)  # the app, its bridge and its shortcut

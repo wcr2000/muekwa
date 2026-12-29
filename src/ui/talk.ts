@@ -76,7 +76,7 @@ export class TalkReader {
     readTalk(this.setup, this.now, this.startsHere).then(
       (talk) => turn === this.reads && this.tell(talk),
       (error: unknown) => {
-        console.error("openSkydive: could not read the picked voice", error);
+        console.error("MueKwa: could not read the picked voice", error);
         if (turn === this.reads) this.tell(DICTATION);
       },
     );

@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import timer_file
-from openskydive_bridge.commands.timers import Request, parse
+from muekwa_bridge import timer_file
+from muekwa_bridge.commands.timers import Request, parse
 
 NOW = datetime(2026, 12, 27, 21, 0)
 NOTE = "Call Mia"

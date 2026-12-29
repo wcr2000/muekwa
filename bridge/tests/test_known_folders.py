@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import computer_folders
-from openskydive_bridge.open_first import known_folder
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_folders
+from muekwa_bridge.open_first import known_folder
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import OneApp
 from tests.test_instant import _wait_for
 from tests.test_local_answers import Told
 

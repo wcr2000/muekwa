@@ -117,8 +117,8 @@ class Shopper(ThreadingHTTPServer):
 
     @property
     def env(self) -> dict[str, str]:
-        return {"OPENSKYDIVE_BRAIN": "qwen4-local", "OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_MODEL": "stand-in",
-                "OPENSKYDIVE_API_BASE": f"http://127.0.0.1:{self.server_port}/v1", "OPENSKYDIVE_LOCATE": "off"}
+        return {"MUEKWA_BRAIN": "qwen4-local", "MUEKWA_PROVIDER": "custom", "MUEKWA_MODEL": "stand-in",
+                "MUEKWA_API_BASE": f"http://127.0.0.1:{self.server_port}/v1", "MUEKWA_LOCATE": "off"}
 
     def close(self) -> None:
         self.shutdown()
@@ -245,7 +245,7 @@ def run(out: Path, repeats: int) -> list[dict]:
     rows: list[dict] = []
     shopper, shop = Shopper(), Shop()
     shop.start()
-    os.environ.update(shopper.env, OPENSKYDIVE_BRAIN_TRACE=str(out / "trace.jsonl"))
+    os.environ.update(shopper.env, MUEKWA_BRAIN_TRACE=str(out / "trace.jsonl"))
     with tempfile.TemporaryDirectory(prefix="qa-slow-", ignore_cleanup_errors=True) as profile, \
             (out / "events.jsonl").open("w", encoding="utf-8") as log:
         browser, bridge = open_page(shop.url, profile), Bridge(out, "slow-click")

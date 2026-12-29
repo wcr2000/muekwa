@@ -7,8 +7,8 @@ from datetime import datetime
 
 import pytest
 
-from openskydive_bridge.commands.sound import NEAR, Level, NoSound, Sound
-from openskydive_bridge.computer_sound import output_for
+from muekwa_bridge.commands.sound import NEAR, Level, NoSound, Sound
+from muekwa_bridge.computer_sound import output_for
 from tests.test_local_answers import Told
 
 COMMANDS = (("volume to thirty", 30, False), ("louder", 40, False), ("小声一点", 30, False),

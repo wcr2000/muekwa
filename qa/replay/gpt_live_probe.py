@@ -197,7 +197,7 @@ def main(args):
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")
     try:
-        from openskydive_bridge.live_openai import GPTLive, SessionRefused, installed
+        from muekwa_bridge.live_openai import GPTLive, SessionRefused, installed
 
         if not installed() or not callable(getattr(GPTLive, "outbound_packets", None)):
             raise ImportError

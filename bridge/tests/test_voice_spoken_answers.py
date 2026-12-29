@@ -4,9 +4,9 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_qwen import QwenLive
-from openskydive_bridge.live_voice import ANSWER_ALOUD
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_qwen import QwenLive
+from muekwa_bridge.live_voice import ANSWER_ALOUD
 
 from .fake_gemini_live import Call, Say, gemini, speech
 from .test_live_voice import App, call, ear
@@ -204,6 +204,6 @@ async def test_with_one_session_for_voice_and_actions_the_question_is_answered_t
 
 
 def test_a_finished_sentence_is_asked_about_as_a_request_or_a_question():
-    from openskydive_bridge import one_session
+    from muekwa_bridge import one_session
 
     assert "a request or a question to you" in one_session.ASK_AGAIN

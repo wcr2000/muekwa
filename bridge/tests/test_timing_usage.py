@@ -9,8 +9,8 @@ pytest.importorskip("openjiuwen")
 
 from openjiuwen.core.foundation.llm.schema.message import AssistantMessage, UsageMetadata  # noqa: E402
 
-from openskydive_bridge.jiuwen_rails import TimingRail  # noqa: E402
-from openskydive_bridge.run_log import RunLog  # noqa: E402
+from muekwa_bridge.jiuwen_rails import TimingRail  # noqa: E402
+from muekwa_bridge.run_log import RunLog  # noqa: E402
 
 
 async def test_a_model_call_logs_its_model_tokens_and_generation_but_no_words(tmp_path):

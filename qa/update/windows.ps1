@@ -3,8 +3,8 @@
 # Usage: qa\update\windows.ps1 <last release setup.exe> <new build setup.exe>. It installs and removes the app: CI only.
 param([Parameter(Mandatory)][string]$Old, [Parameter(Mandatory)][string]$New)
 $ErrorActionPreference = "Stop"
-$app = "$env:LOCALAPPDATA\openSkydive"
-$credential = "openskydive-update-check"
+$app = "$env:LOCALAPPDATA\MueKwa"
+$credential = "muekwa-update-check"
 
 function Install([string]$setup, [string]$arguments) {
   $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -25,7 +25,7 @@ Install $New "/S"
 $expected = Get-Files
 # _?= keeps the uninstaller in its folder, so that it can be waited for; it then cannot remove its own file.
 Install "$app\uninstall.exe" "/S _?=$app"
-if (Test-Path "$app\openskydive.exe") { throw "FAILED: the uninstaller left the app" }
+if (Test-Path "$app\muekwa.exe") { throw "FAILED: the uninstaller left the app" }
 Remove-Item "$app\uninstall.exe"
 
 Install $Old "/S"
@@ -33,7 +33,7 @@ cmdkey /generic:$credential /user:KEY /pass:not-a-key | Out-Null
 Install $New "/P /R /UPDATE"
 
 $deadline = (Get-Date).AddSeconds(30)
-do { Start-Sleep 1; $running = Get-Process openskydive -ErrorAction SilentlyContinue } until ($running -or (Get-Date) -gt $deadline)
+do { Start-Sleep 1; $running = Get-Process muekwa -ErrorAction SilentlyContinue } until ($running -or (Get-Date) -gt $deadline)
 if (-not $running) { throw "FAILED: the app did not start again after the update" }
 $running | Stop-Process -Force
 

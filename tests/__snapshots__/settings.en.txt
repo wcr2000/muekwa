@@ -1,6 +1,6 @@
 ## models, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -29,7 +29,7 @@ ChatGPT plan
 Claude plan (not available yet)
 Gemini plan (not available yet)
 Claude and Gemini plans can't be used yet. Ideas and news:
-openSkydive on GitHub
+MueKwa on GitHub
 aria-label: Model
 Model
 qwen/qwen4-35b-a3b
@@ -43,7 +43,7 @@ placeholder: Paste your OpenRouter key
 OPENROUTER_API_KEY is set. To replace it, paste a new key. A variable set in your shell wins.
 Save
 Use Demo
-Demo plays a scripted task so you can see openSkydive work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
+Demo plays a scripted task so you can see MueKwa work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
 Live models (experimental)
 How tasks run
 Your tasks are set to run on openrouter/qwen/qwen4-35b-a3b. Your voice is set to dictation.
@@ -78,7 +78,7 @@ Checks saved settings locally by default. Connection tests may send a fixed prom
 
 ## voice, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -110,7 +110,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 
 ## appearance, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -123,11 +123,11 @@ Interface language
 English
 Appearance
 Show mascot
-Glide shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
+Kwa shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
 Microphone on when the bar opens
 Turning it off also ends Cloud voice. You can always type instead.
 Start at login
-Opens openSkydive when you sign in. The microphone stays off and no task starts.
+Opens MueKwa when you sign in. The microphone stays off and no task starts.
 Language
 My language
 Automatic
@@ -148,7 +148,7 @@ The language you speak and type in. Speech recognition listens for it, and the a
 
 ## shortcuts, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -245,7 +245,7 @@ The name of a button in the overlay comes with its key.
 
 ## privacy, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -273,7 +273,7 @@ Private mode
 The agent sees and acts in only the app you pick. Nothing is written to History. Turning this on, or picking another app, ends a task that runs.
 Keep history
 What you asked and how it ended. No screenshots.
-Let other agents use openSkydive (MCP)
+Let other agents use MueKwa (MCP)
 Lets tools like Claude Code start tasks here.
 
 ## privacy, windows
@@ -288,7 +288,7 @@ Lets tools like Claude Code start tasks here.
 
 ## notes, mac
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -344,7 +344,7 @@ Your notes stay here, and none goes with any request.
 - No tasks yet.
 - Clear history
 + Updates
-+ openSkydive 0.1.0
++ MueKwa 0.1.0
 + Up to date
 + Check now
 + Check for updates
@@ -360,7 +360,7 @@ Your notes stay here, and none goes with any request.
 ## models, not set up
 (as before, but)
 - Updates
-- openSkydive 0.1.0
+- MueKwa 0.1.0
 - Up to date
 - Check now
 - Check for updates
@@ -384,7 +384,7 @@ Your notes stay here, and none goes with any request.
 + Claude plan (not available yet)
 + Gemini plan (not available yet)
 + Claude and Gemini plans can't be used yet. Ideas and news:
-+ openSkydive on GitHub
++ MueKwa on GitHub
 + aria-label: Model
 + Model
 + qwen/qwen4-35b-a3b
@@ -399,7 +399,7 @@ Your notes stay here, and none goes with any request.
 + Stored in the system keychain as OPENROUTER_API_KEY. A variable set in your shell wins.
 + Save
 + Use Demo
-+ Demo plays a scripted task so you can see openSkydive work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
++ Demo plays a scripted task so you can see MueKwa work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
 + Live models (experimental)
 + How tasks run
 + Your tasks are set to run on openrouter/qwen/qwen4-35b-a3b. Your voice is set to dictation.
@@ -593,22 +593,22 @@ Your notes stay here, and none goes with any request.
 - No key needed. Start the LM Studio server and load the model first. Use https:// for a server on another computer.
 - Your tasks are set to run on lmstudio/m1. Your voice is set to dictation.
 + Custom server · m1
-+ OPENSKYDIVE_API_BASE
-+ placeholder: OPENSKYDIVE_API_BASE is set
++ MUEKWA_API_BASE
++ placeholder: MUEKWA_API_BASE is set
 + API key
 + placeholder: Only if your server needs one
-+ Stored in the system keychain for this server. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.
++ Stored in the system keychain for this server. A key in your shell counts only for the server in MUEKWA_API_BASE.
 + Any OpenAI-compatible server. A key you set is sent to this address. Use https:// for a server on another computer.
 + Your tasks are set to run on custom/m1. Your voice is set to dictation.
 
 ## models, example offered
 (as before, but)
 - Custom server · m1
-- OPENSKYDIVE_API_BASE
+- MUEKWA_API_BASE
 - Address
-- placeholder: OPENSKYDIVE_API_BASE is set
+- placeholder: MUEKWA_API_BASE is set
 - placeholder: Only if your server needs one
-- Stored in the system keychain for this server. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.
+- Stored in the system keychain for this server. A key in your shell counts only for the server in MUEKWA_API_BASE.
 - Any OpenAI-compatible server. A key you set is sent to this address. Use https:// for a server on another computer.
 - Your tasks are set to run on custom/m1. Your voice is set to dictation.
 - Your model
@@ -725,13 +725,13 @@ Your notes stay here, and none goes with any request.
 (as before, but)
 - Continue with ChatGPT
 + Try again
-+ macOS did not let openSkydive use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
++ macOS did not let MueKwa use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
 
 ## models, ChatGPT plan, in the browser
 (as before, but)
 - Runs tasks on your plan, with no API key. All apps that use the plan share its limit. Cloud voice needs its own key.
 - Try again
-- macOS did not let openSkydive use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
+- macOS did not let MueKwa use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
 + Finish signing in in your browser.
 + Cancel
 
@@ -813,13 +813,13 @@ Your notes stay here, and none goes with any request.
 - Save
 - Your tasks are set to run on Streaming: Google gets your request, window text and screenshots. Your voice is set to dictation.
 - Typed tasks work now. To talk to it, pick Gemini under Voice.
-+ You are signed in, but openSkydive may not use your plan.
++ You are signed in, but MueKwa may not use your plan.
 + Continue with ChatGPT
 + Your tasks are set to run on chatgpt/gpt-6.1-terra. Your voice is set to dictation.
 
 ## models, ChatGPT plan, signing out
 (as before, but)
-- You are signed in, but openSkydive may not use your plan.
+- You are signed in, but MueKwa may not use your plan.
 - Continue with ChatGPT
 - Sign out
 + Signing out…
@@ -827,7 +827,7 @@ Your notes stay here, and none goes with any request.
 ## models, ChatGPT plan, sign-out not confirmed
 (as before, but)
 - Signing out…
-+ You are signed out here. OpenAI did not confirm it. You can also disconnect openSkydive in ChatGPT's settings.
++ You are signed out here. OpenAI did not confirm it. You can also disconnect MueKwa in ChatGPT's settings.
 + Runs tasks on your plan, with no API key. All apps that use the plan share its limit. Cloud voice needs its own key.
 + Continue with ChatGPT
 + Use another account
@@ -835,7 +835,7 @@ Your notes stay here, and none goes with any request.
 ## models, several kept
 (as before, but)
 - ChatGPT plan · gpt-6.1-terra
-- You are signed out here. OpenAI did not confirm it. You can also disconnect openSkydive in ChatGPT's settings.
+- You are signed out here. OpenAI did not confirm it. You can also disconnect MueKwa in ChatGPT's settings.
 - Runs tasks on your plan, with no API key. All apps that use the plan share its limit. Cloud voice needs its own key.
 - Continue with ChatGPT
 - Use another account
@@ -854,10 +854,10 @@ Your notes stay here, and none goes with any request.
 + aria-label: Remove Custom server · m3 (https://a.test/v1)
 + Remove
 + Custom server · m4
-+ OPENSKYDIVE_API_BASE
-+ aria-label: Use Custom server · m4 (OPENSKYDIVE_API_BASE)
++ MUEKWA_API_BASE
++ aria-label: Use Custom server · m4 (MUEKWA_API_BASE)
 + Use
-+ aria-label: Remove Custom server · m4 (OPENSKYDIVE_API_BASE)
++ aria-label: Remove Custom server · m4 (MUEKWA_API_BASE)
 + Remove
 + aria-label: Model
 + Model
@@ -888,10 +888,10 @@ Your notes stay here, and none goes with any request.
 - aria-label: Remove Custom server · m3 (https://a.test/v1)
 - Remove
 - Custom server · m4
-- OPENSKYDIVE_API_BASE
-- aria-label: Use Custom server · m4 (OPENSKYDIVE_API_BASE)
+- MUEKWA_API_BASE
+- aria-label: Use Custom server · m4 (MUEKWA_API_BASE)
 - Use
-- aria-label: Remove Custom server · m4 (OPENSKYDIVE_API_BASE)
+- aria-label: Remove Custom server · m4 (MUEKWA_API_BASE)
 - Remove
 - Fast local model: on (locate and watch_and_click).
 + Checking…
@@ -960,11 +960,11 @@ Your notes stay here, and none goes with any request.
 - Cloud model
 - Typed tasks work now. To talk to it, pick Gemini under Voice.
 + Custom server · m1
-+ OPENSKYDIVE_API_BASE
++ MUEKWA_API_BASE
 + Address
 + placeholder: https://your-server/v1
 + placeholder: Only if your server needs one
-+ A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.
++ A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in MUEKWA_API_BASE.
 + Any OpenAI-compatible server. A key you set is sent to this address. Use https:// for a server on another computer.
 + Enter the server address.
 + Your tasks are set to run on custom/m1. Your voice is set to dictation.
@@ -972,7 +972,7 @@ Your notes stay here, and none goes with any request.
 
 ## models, bad address
 (as before, but)
-- OPENSKYDIVE_API_BASE
+- MUEKWA_API_BASE
 - Enter the server address.
 + nowhere
 + Enter an address that starts with http:// or https://, with no key in it.
@@ -995,7 +995,7 @@ Your notes stay here, and none goes with any request.
 - Address
 - placeholder: https://your-server/v1
 - placeholder: Only if your server needs one
-- A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.
+- A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in MUEKWA_API_BASE.
 - Any OpenAI-compatible server. A key you set is sent to this address. Use https:// for a server on another computer.
 - Enter a model ID.
 - Your tasks are set to run on custom/. Your voice is set to dictation.
@@ -1115,7 +1115,7 @@ Your notes stay here, and none goes with any request.
 
 ## voice, on this Mac only
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -1176,7 +1176,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Claude plan (not available yet)
 + Gemini plan (not available yet)
 + Claude and Gemini plans can't be used yet. Ideas and news:
-+ openSkydive on GitHub
++ MueKwa on GitHub
 + aria-label: Model
 + Model
 + qwen/qwen4-35b-a3b
@@ -1190,7 +1190,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + OPENROUTER_API_KEY is set. To replace it, paste a new key. A variable set in your shell wins.
 + Save
 + Use Demo
-+ Demo plays a scripted task so you can see openSkydive work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
++ Demo plays a scripted task so you can see MueKwa work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
 + Live models (experimental)
 + How tasks run
 + Your tasks are set to run on openrouter/qwen/qwen4-35b-a3b. Your voice is set to dictation.
@@ -1259,7 +1259,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · not found or not working at x/python3
 + Check · Run scripts/setup-agent.ps1 in PowerShell to set up the agent.
 + Check · Run scripts/start.sh once to set up the agent.
-+ Check · Reinstall openSkydive from the latest release.
++ Check · Reinstall MueKwa from the latest release.
 + Check · Model reply: not tried; Demo runs no model
 + Check · Model reply: not tried, the agent runtime did not start
 + Check · Model reply: not tried until the model and its key are set
@@ -1290,7 +1290,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Microphone permission granted.
 + Check · Microphone permission not checked yet. Click the microphone to request access.
 + Check · Check microphone access in system settings.
-+ Check · The microphone is off for openSkydive. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
++ Check · The microphone is off for MueKwa. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
 + Check · The microphone is off for desktop apps. Turn on "Let desktop apps access your microphone" in Settings → Privacy & security → Microphone, or type instead.
 
 ## models, every other sentence of the core
@@ -1325,7 +1325,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 - Check · not found or not working at x/python3
 - Check · Run scripts/setup-agent.ps1 in PowerShell to set up the agent.
 - Check · Run scripts/start.sh once to set up the agent.
-- Check · Reinstall openSkydive from the latest release.
+- Check · Reinstall MueKwa from the latest release.
 - Check · Model reply: not tried; Demo runs no model
 - Check · Model reply: not tried, the agent runtime did not start
 - Check · Model reply: not tried until the model and its key are set
@@ -1356,7 +1356,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 - Check · Microphone permission granted.
 - Check · Microphone permission not checked yet. Click the microphone to request access.
 - Check · Check microphone access in system settings.
-- Check · The microphone is off for openSkydive. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
+- Check · The microphone is off for MueKwa. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.
 - Check · The microphone is off for desktop apps. Turn on "Let desktop apps access your microphone" in Settings → Privacy & security → Microphone, or type instead.
 + Check · Reopen Settings to check the current setup.
 + Check · Reopen setup to check the saved model.
@@ -1373,7 +1373,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Could not open https://a.test/v1: HTTP 401
 + Check · Could not open GitHub: HTTP 401
 + Check · Enter the server's address before its key.
-+ Check · OPENAI_API_KEY is not a key openSkydive uses
++ Check · OPENAI_API_KEY is not a key MueKwa uses
 + Check · The key is empty
 + Check · Name the app the note is for.
 + Check · Write the note first.
@@ -1390,23 +1390,23 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · maker/m1 is not available on Linux yet.
 + Check · Qwen Omni needs OPENAI_API_KEY set in your shell.
 + Check · Streaming needs a Gemini API key.
-+ Check · Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen openSkydive. You can type instead.
-+ Check · Speech Recognition is off for openSkydive. Turn it on in System Settings → Privacy & Security → Speech Recognition, or type instead.
++ Check · Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen MueKwa. You can type instead.
++ Check · Speech Recognition is off for MueKwa. Turn it on in System Settings → Privacy & Security → Speech Recognition, or type instead.
 + Check · macOS has no speech recognition for de-DE. Type instead.
-+ Check · Speech recognition for de-DE does not run on this Mac, and openSkydive does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
-+ Check · This system has no built-in listener in openSkydive yet.
++ Check · Speech recognition for de-DE does not run on this Mac, and MueKwa does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.
++ Check · This system has no built-in listener in MueKwa yet.
 + Check · Speech recognition stopped: HTTP 401.
 + Check · Speech recognition is not available right now.
 + Check · Could not set up audio for speech recognition.
 + Check · No microphone was found.
 + Check · The microphone did not start: HTTP 401.
-+ Check · The agent's runtime did not answer. Reinstall openSkydive, or run scripts/start.sh in a checkout.
++ Check · The agent's runtime did not answer. Reinstall MueKwa, or run scripts/start.sh in a checkout.
 + Check · Set this voice up first.
 + Check · The speech models are already downloading.
 + Check · Couldn't start the download: HTTP 401
 + Check · The download stopped before it finished. Try again.
 + Check · Couldn't download the models: HTTP 401
-+ Check · The agent's runtime did not answer. Reinstall openSkydive, or run scripts/setup-agent.ps1 in PowerShell.
++ Check · The agent's runtime did not answer. Reinstall MueKwa, or run scripts/setup-agent.ps1 in PowerShell.
 + Check · no release is published yet
 + Check · GitHub answered 404
 + Check · could not reach GitHub: HTTP 401
@@ -1417,14 +1417,14 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Cannot locate the Windows system folder.
 + Check · the update check is not running
 + Check · Finish or stop the running task, then install.
-+ Check · Something still uses openSkydive's files. Close the other openSkydive or the agent that uses it, or let a speech model finish downloading, then install.
++ Check · Something still uses MueKwa's files. Close the other MueKwa or the agent that uses it, or let a speech model finish downloading, then install.
 + Check · 9.9.9 is out now. Click Check now, then install it.
 + Check · No update can be installed here.
 + Check · the release's update file is for another version
 + Check · the file is too large
 + Check · could not list the running programs
 + Check · x/y is not an address: HTTP 401
-+ Check · The update is installed, but openSkydive could not start it: HTTP 401. Quit and open it again.
++ Check · The update is installed, but MueKwa could not start it: HTTP 401. Quit and open it again.
 + Check · No update is available.
 + Check · The microphone sent audio faster than it could be passed on.
 + Check · The audio device stopped (it may have been unplugged or taken by another app).
@@ -1449,15 +1449,15 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Echo cancellation could not start
 + Check · The voice capture settings could not be read
 + Check · You are not signed in to ChatGPT.
-+ Check · You are signed in to ChatGPT, but plan use is off for openSkydive.
-+ Check · The sign-in helper of openSkydive gave no answer. Try again.
-+ Check · openSkydive could not open your browser.
-+ Check · macOS did not let openSkydive use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
-+ Check · openSkydive could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start openSkydive from the desktop, not from a remote session, and try again.
++ Check · You are signed in to ChatGPT, but plan use is off for MueKwa.
++ Check · The sign-in helper of MueKwa gave no answer. Try again.
++ Check · MueKwa could not open your browser.
++ Check · macOS did not let MueKwa use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.
++ Check · MueKwa could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start MueKwa from the desktop, not from a remote session, and try again.
 + Check · The ChatGPT sign-in in your keychain is damaged. Sign in again.
 + Check · Part of your ChatGPT sign-in is still in the keychain. Choose Sign out again.
-+ Check · openSkydive could not write to its settings folder. Check the folder's permissions and the free disk space, then try again.
-+ Check · openSkydive renewed your ChatGPT sign-in and could not save it in the system keychain. Sign in again.
++ Check · MueKwa could not write to its settings folder. Check the folder's permissions and the free disk space, then try again.
++ Check · MueKwa renewed your ChatGPT sign-in and could not save it in the system keychain. Sign in again.
 + Check · Couldn't reach E1: E1
 + Check · E1 did not send a chat answer: E1
 + Check · The agent's native helper is not usable: E1
@@ -1501,7 +1501,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · could not copy the screen stream helper to E1: E1
 + Check · ChatGPT sign-in was cancelled in the browser.
 + Check · Nobody finished the ChatGPT sign-in in time. Try again.
-+ Check · openSkydive could not reach OpenAI. Check your connection, then try again.
++ Check · MueKwa could not reach OpenAI. Check your connection, then try again.
 + Check · That is another ChatGPT account. Sign out first to change accounts.
 + Check · Waiting for your ChatGPT sign-in
 + Check · Waiting for your ChatGPT sign-in. If macOS asks about the keychain, choose Always Allow.
@@ -1509,10 +1509,10 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Your ChatGPT sign-in has ended. Sign in again in Settings → Models.
 + Check · OpenAI did not accept your ChatGPT sign-in. Try again, or sign in again in Settings → Models.
 + Check · OpenAI refused the request (E1).
-+ Check · Usage limit reached. Your ChatGPT plan has nothing left for openSkydive right now. See your usage in ChatGPT's settings.
++ Check · Usage limit reached. Your ChatGPT plan has nothing left for MueKwa right now. See your usage in ChatGPT's settings.
 + Check · This ChatGPT account cannot use its plan in other apps.
 + Check · OpenAI does not allow plan use here. It can depend on your country or your workspace.
-+ Check · Plan use is off for openSkydive in your ChatGPT account.
++ Check · Plan use is off for MueKwa in your ChatGPT account.
 + Check · ChatGPT plan use is not available right now. Try again in a few minutes.
 + Check · E1 cannot do this on a ChatGPT plan (E1). Pick another model in Settings → Models.
 + Check · The connection to OpenAI broke off while the model answered. Try again.
@@ -1520,7 +1520,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 
 ## models, a check with its fix
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -1549,7 +1549,7 @@ ChatGPT plan
 Claude plan (not available yet)
 Gemini plan (not available yet)
 Claude and Gemini plans can't be used yet. Ideas and news:
-openSkydive on GitHub
+MueKwa on GitHub
 aria-label: Model
 Model
 qwen/qwen4-35b-a3b
@@ -1563,7 +1563,7 @@ placeholder: Paste your OpenRouter key
 OPENROUTER_API_KEY is set. To replace it, paste a new key. A variable set in your shell wins.
 Save
 Use Demo
-Demo plays a scripted task so you can see openSkydive work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
+Demo plays a scripted task so you can see MueKwa work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.
 Live models (experimental)
 How tasks run
 Your tasks are set to run on openrouter/qwen/qwen4-35b-a3b. Your voice is set to dictation.
@@ -1592,7 +1592,7 @@ Action needed · Model: maker/m1: HTTP 404 — Pick a model in Settings → Mode
 
 ## voice, cannot dictate
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -1894,7 +1894,7 @@ Voice is not available here.
 - Speech models are on this computer
 - Starts the voice each time you open the bar. Turning the voice on or off in the panel changes this too.
 + Cloud voice is off. 2 things left to set up
-+ Set your chat server up with the OPENSKYDIVE_LIVE variables in docs/live-voice.md, then start openSkydive again.
++ Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.
 + Needs local speech models, 135 MB from GitHub. They hear “stop” without the cloud.
 + Download
 + Finish the setup above first.
@@ -1902,7 +1902,7 @@ Voice is not available here.
 ## voice, picked but not set up
 (as before, but)
 - The text of your speech goes to your chat server. This computer transcribes your speech. You can start, change and stop tasks by voice. Replies appear in the panel. Click to approve steps.
-- Set your chat server up with the OPENSKYDIVE_LIVE variables in docs/live-voice.md, then start openSkydive again.
+- Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.
 - With each sentence you say while a task runs, one small picture of the task's window goes to your chat server.
 - With each sentence you say while no task runs, one picture of your whole screen goes to your chat server.
 + Speech goes to OpenAI. Not in use yet: finish the setup below.
@@ -2067,7 +2067,7 @@ Voice is not available here.
 
 ## appearance, no voice
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2080,11 +2080,11 @@ Interface language
 English
 Appearance
 Show mascot
-Glide shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
+Kwa shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
 Microphone on when the bar opens
 Voice is not available here.
 Start at login
-Opens openSkydive when you sign in. The microphone stays off and no task starts.
+Opens MueKwa when you sign in. The microphone stays off and no task starts.
 Language
 My language
 Automatic
@@ -2100,13 +2100,13 @@ The language you speak and type in. Speech recognition listens for it, and the a
 ## appearance, login item unread
 (as before, but)
 - Voice is not available here.
-- Opens openSkydive when you sign in. The microphone stays off and no task starts.
+- Opens MueKwa when you sign in. The microphone stays off and no task starts.
 + Turning it off also ends Cloud voice. You can always type instead.
 + Not available: E1
 
 ## privacy, private mode
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2140,7 +2140,7 @@ Notes
 Running apps are listed. Steps that reach another app or the whole screen are refused.
 Keep history
 What you asked and how it ended. No screenshots.
-Let other agents use openSkydive (MCP)
+Let other agents use MueKwa (MCP)
 Lets tools like Claude Code start tasks here.
 
 ## privacy, no apps
@@ -2152,7 +2152,7 @@ Lets tools like Claude Code start tasks here.
 
 ## shortcuts, one changed
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2256,7 +2256,7 @@ The name of a button in the overlay comes with its key.
 
 ## appearance, login item stays on
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2269,11 +2269,11 @@ Interface language
 English
 Appearance
 Show mascot
-Glide shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
+Kwa shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
 Microphone on when the bar opens
 Turning it off also ends Cloud voice. You can always type instead.
 Start at login
-Opens openSkydive when you sign in. The microphone stays off and no task starts.
+Opens MueKwa when you sign in. The microphone stays off and no task starts.
 The system did not change Start at login. It is still on.
 Language
 My language
@@ -2294,7 +2294,7 @@ The language you speak and type in. Speech recognition listens for it, and the a
 
 ## a change refused on a page that is gone
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2372,7 +2372,7 @@ Clear history
 
 ## updates, just updated
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2387,9 +2387,9 @@ Updates
 Updated to 0.1.0
 aria-label: Dismiss
 ×
-openSkydive is ready. Press ⌥Space to open it.
+MueKwa is ready. Press ⌥Space to open it.
 See what's new
-openSkydive 0.1.0
+MueKwa 0.1.0
 Up to date
 Check now
 Check for updates
@@ -2398,15 +2398,15 @@ Star on GitHub
 
 ## updates, just updated, no key
 (as before, but)
-- openSkydive is ready. Press ⌥Space to open it.
-+ openSkydive is ready.
+- MueKwa is ready. Press ⌥Space to open it.
++ MueKwa is ready.
 
 ## updates, found
 (as before, but)
 - Updated to 0.1.0
 - aria-label: Dismiss
 - ×
-- openSkydive is ready.
+- MueKwa is ready.
 - See what's new
 - Up to date
 + Update available: 9.9.9
@@ -2437,14 +2437,14 @@ Star on GitHub
 (as before, but)
 - Could not check: could not reach GitHub: timed out
 + Update available: 9.9.9
-+ Downloaded. Something still uses openSkydive's files. Close the other openSkydive or the agent that uses it, or let a speech model finish downloading, then install.
++ Downloaded. Something still uses MueKwa's files. Close the other MueKwa or the agent that uses it, or let a speech model finish downloading, then install.
 + Install and restart
 + Download
 
 ## updates, check failed
 (as before, but)
 - Update available: 9.9.9
-- Downloaded. Something still uses openSkydive's files. Close the other openSkydive or the agent that uses it, or let a speech model finish downloading, then install.
+- Downloaded. Something still uses MueKwa's files. Close the other MueKwa or the agent that uses it, or let a speech model finish downloading, then install.
 - Install and restart
 - Download
 + Could not check: E1
@@ -2477,11 +2477,11 @@ Star on GitHub
 - Install and restart
 - Download
 - Check now
-+ Installing. openSkydive closes and opens again.
++ Installing. MueKwa closes and opens again.
 
 ## updates, failed
 (as before, but)
-- Installing. openSkydive closes and opens again.
+- Installing. MueKwa closes and opens again.
 + Could not install: W2
 + Install and restart
 + Download
@@ -2490,7 +2490,7 @@ Star on GitHub
 ## a change refused by the core
 (as before, but)
 - Updates
-- openSkydive 0.1.0
+- MueKwa 0.1.0
 - Update available: 9.9.9
 - Could not install: W2
 - Install and restart
@@ -2517,12 +2517,12 @@ Star on GitHub
 + The agent sees and acts in only the app you pick. Nothing is written to History. Turning this on, or picking another app, ends a task that runs.
 + Keep history
 + What you asked and how it ended. No screenshots.
-+ Let other agents use openSkydive (MCP)
++ Let other agents use MueKwa (MCP)
 + Lets tools like Claude Code start tasks here.
 
 ## a change refused
 aria-label: Settings
-openSkydive
+MueKwa
 Models
 Voice
 Appearance
@@ -2535,12 +2535,12 @@ Interface language
 English
 Appearance
 Show mascot
-Glide shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
+Kwa shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner.
 E1
 Microphone on when the bar opens
 Turning it off also ends Cloud voice. You can always type instead.
 Start at login
-Opens openSkydive when you sign in. The microphone stays off and no task starts.
+Opens MueKwa when you sign in. The microphone stays off and no task starts.
 Language
 My language
 Automatic

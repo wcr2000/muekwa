@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge
-from openskydive_bridge.fake_agent import DemoDesktop
-from openskydive_bridge.plan_access import PlanAccess
-from openskydive_bridge.redact import Redactor
+from muekwa_bridge import __main__ as bridge
+from muekwa_bridge.fake_agent import DemoDesktop
+from muekwa_bridge.plan_access import PlanAccess
+from muekwa_bridge.redact import Redactor
 
 from .test_build_off_loop import AGENTS, BUILD, TICK, _run
 from .test_server import EOF_LINE, START, Pipe
@@ -88,7 +88,7 @@ async def test_the_app_closing_during_the_early_build_closes_what_it_builds(cls,
 
 @pytest.mark.parametrize("cls", AGENTS)
 async def test_the_local_model_asked_to_load_with_the_agent_waits_for_the_first_command(cls, monkeypatch):
-    monkeypatch.setenv("OPENSKYDIVE_LOCATE_PRELOAD", "1")
+    monkeypatch.setenv("MUEKWA_LOCATE_PRELOAD", "1")
     app = Bridge(cls(), monkeypatch)
     await asyncio.sleep(BUILD / 4)
     assert app.agent.builds == 0

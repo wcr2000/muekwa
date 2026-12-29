@@ -3,8 +3,8 @@ request below" wrote the titles and answer of English requests in Chinese (Windo
 
 import pytest
 
-from openskydive_bridge.preamble import mode_preamble, with_preamble
-from openskydive_bridge.request_language import LATIN, language_of
+from muekwa_bridge.preamble import mode_preamble, with_preamble
+from muekwa_bridge.request_language import LATIN, language_of
 
 
 @pytest.mark.parametrize("text, language", [
@@ -96,6 +96,6 @@ def test_a_request_in_a_script_it_does_not_know_keeps_the_same_language_rule(mod
 @pytest.mark.parametrize("mode", ["act", "dry", "guide"])
 @pytest.mark.parametrize("request_text", ["Compute 12 times 7 in Calculator.", "打开记事本，写上明天开会", "Открой блокнот"])
 def test_the_live_brain_still_takes_the_preamble_off_whatever_it_says(mode, request_text):
-    from openskydive_bridge.live_brain import request_of
+    from muekwa_bridge.live_brain import request_of
     assert request_of(with_preamble(mode, request_text)).endswith(request_text)
     assert "write every title and reply" not in request_of(with_preamble(mode, request_text))

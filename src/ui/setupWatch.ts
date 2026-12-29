@@ -26,7 +26,7 @@ export class SetupWatch {
     const turn = ++this.reads;
     this.setup.gaps().then(
       (gaps) => void (turn === this.reads && gaps !== null && this.tell(gaps)),
-      (error: unknown) => console.error("openSkydive: could not read what setup lacks", error),
+      (error: unknown) => console.error("MueKwa: could not read what setup lacks", error),
     );
   }
 

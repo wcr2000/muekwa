@@ -1,10 +1,10 @@
 """Linux check: a task begun through the MCP link on a freshly started app, whose bar has never been shown, starts.
 
   xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- sh -c 'openbox & sleep 1; \
-      bridge/.venv/bin/python qa/linux-remote-start/check.py --app src-tauri/target/debug/openskydive'
+      bridge/.venv/bin/python qa/linux-remote-start/check.py --app src-tauri/target/debug/muekwa'
 
 WebKitGTK runs the bar's page only once its window is first shown, so a request the core sent the page before then
-was lost and the client waited in vain (NoAnswer). The app starts in demo mode (OPENSKYDIVE_FAKE=1) with its settings
+was lost and the client waited in vain (NoAnswer). The app starts in demo mode (MUEKWA_FAKE=1) with its settings
 and data in a temporary folder and the MCP link on; no model or key. With --check-escape the test sends a single Escape and then a pair on Xvfb.
 The default invocation exits 0 when the task begins
 within 5 s, as long as the MCP server's client waits (remote_control.ACCEPT_TIMEOUT), and the app is still running,
@@ -21,8 +21,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from openskydive_bridge.app_link import AppLink, read_endpoint
-from openskydive_bridge.remote_control import ACCEPT_TIMEOUT, NoAnswer, RemoteControl
+from muekwa_bridge.app_link import AppLink, read_endpoint
+from muekwa_bridge.remote_control import ACCEPT_TIMEOUT, NoAnswer, RemoteControl
 
 ANSWER_S = ACCEPT_TIMEOUT
 
@@ -86,12 +86,12 @@ def main() -> int:
         require_test_display()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    home = Path(tempfile.mkdtemp(prefix="openskydive-home-"))
+    home = Path(tempfile.mkdtemp(prefix="muekwa-home-"))
     # Later than any version, so no notice of an update opens.
     (home / "settings.json").write_text(json.dumps({"mcpEnabled": True, "lastVersion": "999.0.0"}))
     mcp_file = home / "mcp.json"
     env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
-    env.update(OPENSKYDIVE_FAKE="1", OPENSKYDIVE_HOME=str(home), OPENSKYDIVE_MCP_FILE=str(mcp_file),
+    env.update(MUEKWA_FAKE="1", MUEKWA_HOME=str(home), MUEKWA_MCP_FILE=str(mcp_file),
                RUST_BACKTRACE="1")
     results: list[tuple[bool, str]] = []
     with open(out / "app.log", "wb") as output:

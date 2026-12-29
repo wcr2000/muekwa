@@ -1,7 +1,7 @@
 """The one table (RFC v2 step 3, 2026-12-21): state x the ear's kind, with the user's words as evidence."""
 import pytest
 
-from openskydive_bridge.voice_decide import (ANSWER, ASK_WHICH, CANCEL_QUEUED, DEFAULT, EXIT, NOTHING, PAUSE, QUEUE,
+from muekwa_bridge.voice_decide import (ANSWER, ASK_WHICH, CANCEL_QUEUED, DEFAULT, EXIT, NOTHING, PAUSE, QUEUE,
                                              RELEASE, REQUEST, RESUME, STEER, Heard, State, decide, grounded, whole)
 
 IDLE = State()

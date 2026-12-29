@@ -21,7 +21,7 @@ export class WholeBar {
 
   constructor(preferences: Preferences = {}, more: Partial<ControllerDeps> = {}, voice: VoiceInfo = { available: true, name: "Dictation" }, first = false) {
     document.body.replaceChildren(this.root);
-    if (!first) localStorage.setItem("openskydive.taskDone", "true");
+    if (!first) localStorage.setItem("muekwa.taskDone", "true");
     const labels = keyLabels(defaultBindings("mac"), "mac");
     const show = createView(this.root, (intent) => this.controller.handle(intent), () => labels, voice, async () => []);
     this.controller = new Controller({

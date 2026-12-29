@@ -136,8 +136,8 @@ index df8f3e1..da383b5 100644
          run["cancellation"].track_executor(self.executor)
          scope = application_activity_scope.set(message.get("activityScope"))
          token = _runs.set(run)
--        from computer_use.session import element_baseline  # what this call's reads may set (openSkydive patch 0009)
-+        from computer_use.session import agreed_paste, element_baseline  # what this call's reads may set (openSkydive patch 0009)
+-        from computer_use.session import element_baseline  # what this call's reads may set (MueKwa patch 0009)
++        from computer_use.session import agreed_paste, element_baseline  # what this call's reads may set (MueKwa patch 0009)
  
          element_baseline.run_started(message.get("baseline"))
 +        agreed_paste.run_started(message.get("agreedPaste"))
@@ -276,7 +276,7 @@ index 0000000..ffac1fa
 +# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
 +
 +"""Pasting into a terminal: its own shortcut, no control characters, and several lines only when the person agreed to
-+exactly that text (openSkydive patch 0047). Nothing is pressed and the clipboard is not touched when it is refused."""
++exactly that text (MueKwa patch 0047). Nothing is pressed and the clipboard is not touched when it is refused."""
 +
 +import asyncio
 +import importlib

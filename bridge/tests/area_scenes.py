@@ -16,7 +16,7 @@ from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageFont
 
-from openskydive_bridge.window_frames import RULERS, Frame
+from muekwa_bridge.window_frames import RULERS, Frame
 
 SIZE = (480, 360)
 SCALE = 2  # capture px per picture px

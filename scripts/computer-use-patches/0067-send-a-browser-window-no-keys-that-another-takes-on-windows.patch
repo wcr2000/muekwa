@@ -13,7 +13,7 @@ Driver commit: a42ba925ad758566959737faf4af3d5f4f3e957c (after patches 0002-0066
 Not for: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a (it has no window-directed keyboard on Windows)
 Upstream: TODO
 Remove when: the driver itself keeps such keys out of the other window, or the browsers do.
-Test: tests/native/windows/IntentTests.cs, and openSkydive's qa/live/browser_keys.py on a Windows desktop.
+Test: tests/native/windows/IntentTests.cs, and MueKwa's qa/live/browser_keys.py on a Windows desktop.
 
 diff --git a/os_adapter/windows/Sources/Control/NativeWindowKeyboardWin32.cs b/os_adapter/windows/Sources/Control/NativeWindowKeyboardWin32.cs
 index 205cb97..9d7be4e 100644

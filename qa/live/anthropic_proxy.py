@@ -1,6 +1,6 @@
 """Start the bridge with a provider's address pointed at a recording proxy (QA only).
 
-  python anthropic_proxy.py --no-confirm        (instead of: python -m openskydive_bridge --no-confirm)
+  python anthropic_proxy.py --no-confirm        (instead of: python -m muekwa_bridge --no-confirm)
 
 The bridge reaches provider anthropic at a fixed address. For the `default:anthropic` config, run.py sets
 QA_ANTHROPIC_BASE to the recording proxy, and this wrapper replaces that one address before the bridge
@@ -21,7 +21,7 @@ def wants_proxy(env) -> bool:
 
 def point_anthropic_at_proxy() -> None:
     """Every provider named by a set variable of PROXY_VARIABLES: its address becomes that variable's value."""
-    from openskydive_bridge import model_config as config
+    from muekwa_bridge import model_config as config
     for variable, provider in PROXY_VARIABLES.items():
         base = os.environ.get(variable)
         if base:
@@ -30,5 +30,5 @@ def point_anthropic_at_proxy() -> None:
 
 if __name__ == "__main__":
     point_anthropic_at_proxy()
-    sys.argv = ["openskydive_bridge", *sys.argv[1:]]
-    runpy.run_module("openskydive_bridge", run_name="__main__", alter_sys=True)
+    sys.argv = ["muekwa_bridge", *sys.argv[1:]]
+    runpy.run_module("muekwa_bridge", run_name="__main__", alter_sys=True)

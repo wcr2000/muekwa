@@ -14,18 +14,18 @@ from tests.test_instant_linux import tree_of
 from tests.test_commands import UNSENT, Refusing, listed
 from tests.test_instant import RecordingPlanner, _auto_ack_keys, _wait_for
 
-import openskydive_bridge.session as session_mod
-from openskydive_bridge import aimed_agent, authorizer, code_check, commands, driver_options
-from openskydive_bridge.controls import Control, controls
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.gate import keys_to_front, takes_over_input
-from openskydive_bridge.instant import MARKER_SENT, VERIFIED_PLATFORMS, Intent, Target, build_step, match, plan
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.real_agent import NOT_INSTALLED
-from openskydive_bridge.runs_commands import UNREAD, Apps, CommandInput, Kind, Reader
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+import muekwa_bridge.session as session_mod
+from muekwa_bridge import aimed_agent, authorizer, code_check, commands, driver_options
+from muekwa_bridge.controls import Control, controls
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.gate import keys_to_front, takes_over_input
+from muekwa_bridge.instant import MARKER_SENT, VERIFIED_PLATFORMS, Intent, Target, build_step, match, plan
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.real_agent import NOT_INSTALLED
+from muekwa_bridge.runs_commands import UNREAD, Apps, CommandInput, Kind, Reader
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 
 TREES = {path.stem: path.read_text(encoding="utf-8") for path in (Path(__file__).parent / "fixtures" / "controls").glob("*.txt")}
 MESSAGES = json.loads(Path(commands.__file__).parents[1].joinpath("messages.json").read_text(encoding="utf-8"))
@@ -89,10 +89,10 @@ def test_it_begins_with_a_look_at_that_window(platform):
 @pytest.mark.parametrize("target, scope, starts", (
     (Target("Notes", 7, "Shopping"), EveryApp(), True),
     (Target("Notes", 7, "Shopping"), OneApp("Notes"), False),
-    (Target("openSkydive", 7, "Settings"), EveryApp(), False),
+    (Target("MueKwa", 7, "Settings"), EveryApp(), False),
     (None, EveryApp(), False),
 ))
-def test_it_is_for_any_app_but_openskydive_and_not_in_private_mode(target, scope, starts):
+def test_it_is_for_any_app_but_muekwa_and_not_in_private_mode(target, scope, starts):
     assert (plan("click save", target=target, scope=scope, platform="darwin") is not None) is starts
 
 
@@ -402,7 +402,7 @@ async def test_a_link_that_has_an_action_of_its_own_is_opened_by_it(line, press)
     assert (await said("click news", desktop))[0] == "Pressed “News”." and f".element(4).{press}" in desktop.codes[-1]
 
 
-UNSURE = "openSkydive cannot tell whether it pressed “Save”. Look at the app before you try again."
+UNSURE = "MueKwa cannot tell whether it pressed “Save”. Look at the app before you try again."
 
 
 @pytest.mark.asyncio
@@ -513,7 +513,7 @@ async def test_named_click_cannot_supply_a_cached_window():
 
 @pytest.mark.parametrize("platform, attempts", [("darwin", 2), ("win32", 1)])
 def test_fresh_window_keeps_the_platforms_retry_limit(platform, attempts, monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.driver_patches.offers_real_keys", lambda: True)
+    monkeypatch.setattr("muekwa_bridge.driver_patches.offers_real_keys", lambda: True)
     monkeypatch.setattr("time.sleep", lambda seconds: None)
     window = Refusing(UNSENT)
     target = Target("Google Chrome", 7, "Shop", visible_count=1)

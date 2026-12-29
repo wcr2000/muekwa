@@ -12,8 +12,8 @@ from typing import Any, Mapping
 
 import pytest
 
-from openskydive_bridge import session as session_mod
-from openskydive_bridge.instant import MARKER_SENT, MARKER_VERIFIED, TIMING_PREFIX, Target
+from muekwa_bridge import session as session_mod
+from muekwa_bridge.instant import MARKER_SENT, MARKER_VERIFIED, TIMING_PREFIX, Target
 
 _BENCH_PATH = Path(__file__).resolve().parents[2] / "qa" / "live" / "instant_bench.py"
 

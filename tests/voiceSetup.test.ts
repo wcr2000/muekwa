@@ -201,10 +201,10 @@ describe("the checklist", () => {
   });
 
   it("says how a chat server is set up, and asks before it uses one found here", async () => {
-    api.keys["asr-chat"] = { state: "missing", variables: ["OPENSKYDIVE_LIVE_BACKEND"], demo: false };
+    api.keys["asr-chat"] = { state: "missing", variables: ["MUEKWA_LIVE_BACKEND"], demo: false };
     list.show(CLOUD_SOURCES["asr-chat"]);
     await settle();
-    expect(text("[data-part=voice-key]")).toContain("OPENSKYDIVE_LIVE variables in docs/live-voice.md");
+    expect(text("[data-part=voice-key]")).toContain("MUEKWA_LIVE variables in docs/live-voice.md");
     api.keys["asr-chat"] = { state: "found", variables: [], demo: false };
     list.show(CLOUD_SOURCES["asr-chat"]);
     await settle();

@@ -28,8 +28,8 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from openskydive_bridge import chatgpt_account
-from openskydive_bridge.chatgpt_account import SCOPES, client, run
+from muekwa_bridge import chatgpt_account
+from muekwa_bridge.chatgpt_account import SCOPES, client, run
 
 HOST = "urn:uuid:7c1d3a54-1c8e-4a55-9a83-0c4a4d3a2f10"
 ISSUED = "oaiapp_test"
@@ -142,11 +142,11 @@ def code_of(answer: Json) -> str:
     return answer["say"]["problem"]["code"]
 
 
-def test_the_first_sign_in_registers_openskydive():
+def test_the_first_sign_in_registers_muekwa():
     before = int(time.time())
     answer, browser = sign_in(FIRST_SIGN_IN, FakeOpenAI(), allowed(iss="https://auth.openai.com"))
     asked = browser.asked
-    assert (asked["client_id"], asked["agent_name_hint"], asked["ext_agent_host_id"]) == ("dynamic_agent_client", "openSkydive", HOST)
+    assert (asked["client_id"], asked["agent_name_hint"], asked["ext_agent_host_id"]) == ("dynamic_agent_client", "MueKwa", HOST)
     assert set(asked["scope"].split()) == {"openid", "profile", "email", "offline_access", "resource.invoke", "chatgpt.tokens.use.direct"}
     assert (asked["response_type"], asked["code_challenge_method"], asked["resource"]) == ("code", "S256", "https://api.openai.com/v1")
     assert asked["redirect_uri"].startswith("http://127.0.0.1:") and asked["redirect_uri"].endswith("/auth/callback")
@@ -398,7 +398,7 @@ def test_the_program_answers_one_line_whatever_the_computers_proxy_is(proxy, req
     proxy = request.getfixturevalue(proxy) if proxy == "not_a_proxy" else proxy
     env = {name: value for name, value in os.environ.items() if name.lower() not in ("no_proxy", "all_proxy", "http_proxy")}
     env = {**env, "https_proxy": proxy, "HTTPS_PROXY": proxy}
-    ended = subprocess.run([sys.executable, "-m", "openskydive_bridge.chatgpt_account"], input=json.dumps(RENEW) + "\n", env=env,
+    ended = subprocess.run([sys.executable, "-m", "muekwa_bridge.chatgpt_account"], input=json.dumps(RENEW) + "\n", env=env,
                            capture_output=True, text=True, timeout=30)
     [line] = ended.stdout.splitlines()
     assert (ended.returncode, code_of(json.loads(line)), ended.stderr) == (0, "chatgpt.unreached", "")
@@ -463,7 +463,7 @@ def test_a_token_is_not_sent_on_and_a_proxy_is_used_only_where_the_computer_says
 def test_the_address_to_open_is_told_while_the_program_waits():
     request = json.dumps({**LATER_SIGN_IN, "email": "jürgen@example.com"}, ensure_ascii=False)
     windows = {**os.environ, "PYTHONIOENCODING": "cp1252"}  # a code page that the app does not write
-    with subprocess.Popen([sys.executable, "-m", "openskydive_bridge.chatgpt_account"], stdin=subprocess.PIPE,
+    with subprocess.Popen([sys.executable, "-m", "muekwa_bridge.chatgpt_account"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, encoding="utf-8", env=windows) as waiting:
         try:
             waiting.stdin.write(request + "\n")

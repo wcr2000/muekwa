@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.runs_commands import App, Kind, _kind, chord, command_apps_reader
-from openskydive_bridge.runs_commands_linux import LinuxApps, _stat, data_dirs, entry
+from muekwa_bridge.runs_commands import App, Kind, _kind, chord, command_apps_reader
+from muekwa_bridge.runs_commands_linux import LinuxApps, _stat, data_dirs, entry
 
 PTS = 136 << 8
 TERMINAL = "Categories=GNOME;System;TerminalEmulator;\n"
@@ -219,8 +219,8 @@ def test_a_launcher_counts_for_what_is_typed(linux):
 
 
 def test_the_front_app_is_unknown_on_wayland_in_a_sandbox_and_behind_the_bar(linux):
-    linux.run(6000, "/usr/bin/openskydive", 1000)
-    linux.entry("openSkydive", "openSkydive", "openskydive")
+    linux.run(6000, "/usr/bin/muekwa", 1000)
+    linux.entry("MueKwa", "MueKwa", "muekwa")
     linux.run(47, "/usr/sbin/cupsd", 1)  # a sandboxed window gives the id it has inside, 47
     for front in (None, 6000, 47, 99999):
         linux.front = front

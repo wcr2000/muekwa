@@ -1,4 +1,4 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Models
 
@@ -28,7 +28,7 @@ Choose **Use workspace from environment** to keep both values and add only a key
 | ![The Connect page of setup: a provider, the suggested model and a key](../assets/appearance/setup-model.png) | ![Settings lists the model in use and two others, each with Use and Remove, above the same fields](../assets/appearance/settings-models.png) |
 
 **Save** stores a pasted key in the system keychain. A matching environment variable takes priority; for a
-custom server, only when it is the one in `OPENSKYDIVE_API_BASE`.
+custom server, only when it is the one in `MUEKWA_API_BASE`.
 
 **ChatGPT plan** has no key: [sign in with your ChatGPT account](chatgpt-plan.md).
 
@@ -36,18 +36,18 @@ custom server, only when it is the one in `OPENSKYDIVE_API_BASE`.
 **Address**. An empty box means the address on this computer again.
 
 For **Custom server** (**Other provider** or **Other server** in setup), enter the address up to the version, such as `http://localhost:8000/v1`. With no address
-entered, the app uses `OPENSKYDIVE_API_BASE` from your shell. The address is kept in the settings file as plain text.
+entered, the app uses `MUEKWA_API_BASE` from your shell. The address is kept in the settings file as plain text.
 An address with a user name, a password, `?` or `#` is refused. Do not put a key in its path. Use `https://` for a
 server on another computer: over `http://`, others on the network can read the key and the screenshots.
 Each model keeps its server's address, shown under its name in the list, and each address has its own saved key. **Use**
-switches to both. `OPENSKYDIVE_API_KEY` in your environment is used only for the server in `OPENSKYDIVE_API_BASE`, written
+switches to both. `MUEKWA_API_KEY` in your environment is used only for the server in `MUEKWA_API_BASE`, written
 exactly the same: `/v1` and `/v1/` count as different. For any other server, save its key in the app.
 
 ![Setup with Other server chosen: address, model and an optional key](../assets/appearance/setup-custom.png)
 
-For a standalone Python bridge, set `OPENSKYDIVE_PROVIDER` and `OPENSKYDIVE_MODEL`.
+For a standalone Python bridge, set `MUEKWA_PROVIDER` and `MUEKWA_MODEL`.
 
-To reach the chosen provider through a gateway of yours, set `OPENSKYDIVE_GATEWAY_URL` where the bridge starts. The
+To reach the chosen provider through a gateway of yours, set `MUEKWA_GATEWAY_URL` where the bridge starts. The
 provider's requests, its key included, then go to that address instead of the provider's own. It must be `https://`, or
 `http://` on this computer. End it as the provider's own address does: `/api/v1` for OpenRouter, `/v1` for OpenAI,
 `/v1beta/openai` for Google, and nothing after the server's name for Anthropic and DeepSeek.
@@ -59,7 +59,7 @@ menu, it does nothing: the key and the requests go straight to the provider.
 The address serves whichever provider with a key is chosen: when you choose another, change it
 or unset it, or that provider's key goes there too. Ollama, LM Studio and Custom server keep their own address, and a ChatGPT plan always goes to OpenAI.
 Cloud voice, Streaming, Qwen Omni and the local Qwen brain do not use the gateway: they go to their own addresses, with the same key
-where the provider is the same. For Gemini Live, `OPENSKYDIVE_GEMINI_URL` names another one ([live voice](live-voice.md)).
+where the provider is the same. For Gemini Live, `MUEKWA_GEMINI_URL` names another one ([live voice](live-voice.md)).
 
 | Provider | Suggested model | Key |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ where the provider is the same. For Gemini Live, `OPENSKYDIVE_GEMINI_URL` names 
 | DeepSeek | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | Ollama, on this computer | `qwen3.5:9b` | none |
 | LM Studio, on this computer | none | none |
-| Custom server, any OpenAI-compatible address | none | `OPENSKYDIVE_API_KEY`, if it needs one |
+| Custom server, any OpenAI-compatible address | none | `MUEKWA_API_KEY`, if it needs one |
 | Demo (`demo/scripted`), a scripted task | none | none; no model runs, nothing is sent over the network, and nothing is clicked |
 
 Error text in the overlay, in History and in the bridge's log shows `[redacted]` in place of a key. The bridge
@@ -82,8 +82,8 @@ or more characters, with a digit, after `Bearer`, after `sk-`, or after a name s
 
 ## OpenAI models
 
-With an OpenAI key, openSkydive uses the Chat Completions API. From GPT-5.4 on, that API calls tools only with reasoning off, so
-openSkydive turns reasoning off for these models. On 2026-12-24, `gpt-6.1-terra` and `gpt-6-luna` read pictures and
+With an OpenAI key, MueKwa uses the Chat Completions API. From GPT-5.4 on, that API calls tools only with reasoning off, so
+MueKwa turns reasoning off for these models. On 2026-12-24, `gpt-6.1-terra` and `gpt-6-luna` read pictures and
 called tools this way, and so did the older `gpt-4.1-mini`, which has no reasoning. A model that cannot turn reasoning
 off, such as GPT-6.1 Sol or GPT-6 Astra, does not work with an OpenAI key yet. On a [ChatGPT plan](chatgpt-plan.md), `gpt-6.3-astra` answered with
 function calls in our test.
@@ -93,7 +93,7 @@ own API, choose **OpenAI**.
 
 ## Run the agent on a local model
 
-openSkydive can send its requests to a model served by Ollama or LM Studio on your computer. You install and
+MueKwa can send its requests to a model served by Ollama or LM Studio on your computer. You install and
 start that server yourself, and it must be running while a task runs. The model must accept images and call
 tools. On 2026-12-22 we tested Qwen3.5 9B (`qwen3.5:9b`, about 7 GB to download) with Ollama 0.40.25 on a
 Mac Studio (M5 Max, 36 GB). The Calculator and form runs used Private mode, which limits the agent to one app:
@@ -139,7 +139,7 @@ Limits of local models:
 Tasks run with the jiuwen agent (v2), assembled on openJiuwen's `DeepAgent`. It takes a new instruction in the
 middle of a task without starting it over, and besides `computer_use` (a few lines of code against the driver)
 it has `run_plan`, which carries out several steps in one app in one model call, each with its own check. The
-agent openSkydive used before (v1, the classic agent) is one setting away:
+agent MueKwa used before (v1, the classic agent) is one setting away:
 [what it is, how to switch back, and when](jiuwen-agent.md#the-classic-agent-v1). On the same tasks v2
 succeeded about as often as v1 with fewer model calls, and on a 40-ticket inbox took about half the time on
 Linux and Windows (a few runs each: a direction, not a measurement). With the local model it clicked about 140 to
@@ -153,8 +153,8 @@ yet; that is planned for a later version. On macOS, clicking a target that moves
 uses the screen stream, a small native program that keeps the newest frame of the window in shared memory for the
 local model. It writes no file and records no video; it asks for Screen Recording because macOS puts reading the
 screen's pixels under that permission. The macOS app for Apple silicon includes the screen stream (the first time
-it is used, the app copies it to `~/Library/Application Support/openSkydive/` and runs it from there, so macOS
-lists it as `OpenSkydiveScreenStream` for Screen Recording) and what runs the model; you download the model's files yourself (about 4.5 GB, into the Hugging Face cache), with the one
+it is used, the app copies it to `~/Library/Application Support/MueKwa/` and runs it from there, so macOS
+lists it as `MueKwaScreenStream` for Screen Recording) and what runs the model; you download the model's files yourself (about 4.5 GB, into the Hugging Face cache), with the one
 command in [docs/local-model.md](local-model.md#2-download-the-files-about-45-gb-at-the-pinned-revision).
 In the installed Mac app, what runs the model is built for macOS 26.2 or later.
 The Windows and Linux installers include neither the model's files nor PyTorch, which only the local model uses.

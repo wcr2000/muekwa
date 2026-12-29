@@ -5,9 +5,9 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import INSTRUCTIONS_WITH_ANSWERS
-from openskydive_bridge.live_qwen import TaskRules
-from openskydive_bridge.voice_decide import grounded, whole
+from muekwa_bridge.live_port import INSTRUCTIONS_WITH_ANSWERS
+from muekwa_bridge.live_qwen import TaskRules
+from muekwa_bridge.voice_decide import grounded, whole
 
 from .test_live_voice import SLOW, App, FakeBackend, LiveEvent, Steerable
 from .test_local_words import FakeSpotter, spoken, to_model

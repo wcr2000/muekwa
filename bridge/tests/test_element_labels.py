@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import element_labels
-from openskydive_bridge.element_labels import (
+from muekwa_bridge import element_labels
+from muekwa_bridge.element_labels import (
     MAX_ELEMENTS, MAX_RISKY, MAX_WORK, PER_ELEMENT, RISKY_PER_ELEMENT, ElementLabels, tree_labels,
 )
-from openskydive_bridge.element_sets import Work
-from openskydive_bridge.gate import needs_confirmation, risky_element
+from muekwa_bridge.element_sets import Work
+from muekwa_bridge.gate import needs_confirmation, risky_element
 
 # Three like buttons in a dialog: a heading on a line of its own, its members one tab deeper, without a role.
 GROUPED = ("Tree: full\n0 standard window Dialog\n\t\tElements [button]:\n\t\t\t5 Delete\n\t\t\t6 Cancel\n"
@@ -352,7 +352,7 @@ def test_after_the_driver_began_anew_a_number_has_no_newest_name_until_it_is_rea
 
 
 def test_the_newest_names_of_only_so_many_numbers_are_kept(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.element_labels.MAX_ELEMENTS", 2)
+    monkeypatch.setattr("muekwa_bridge.element_labels.MAX_ELEMENTS", 2)
     labels = ElementLabels()
     labels.saw("Tree: full\n4 button Send\n5 button Save\n6 button Copy")
     assert [labels.newest(f"app.element({n}).click()") for n in (4, 5, 6)] == ["", "button Save", "button Copy"]

@@ -4,7 +4,7 @@ What: the agent starts the computer-use MCP server with the host's XDG applicati
   fallbacks (~/.local/share, /usr/local/share, /usr/share). The snap entries in /var/lib/snapd/desktop and the
   Flatpak exports are found only through XDG_DATA_DIRS. Without it, Ubuntu's default browser (the Firefox snap) was
   neither in computer.list_apps() nor launchable with computer.app(); an entry in a custom XDG_DATA_HOME was missed
-  too. Measured on an Ubuntu X11 desktop (openSkydive's browser check): `Computer().list_apps()` run directly listed
+  too. Measured on an Ubuntu X11 desktop (MueKwa's browser check): `Computer().list_apps()` run directly listed
   65 apps with Firefox, and the same driver started by the agent listed 62 without it. The agent then said it could
   not open a browser. Apps the server launches now inherit these variables too, as they would from the desktop.
 Default behaviour changed: only where the host sets these variables. The server's app list and its launches then

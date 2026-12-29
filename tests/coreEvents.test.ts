@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { initialState, reduce, type OverlayState } from "../src/core/overlayState";
 import { parseEvent } from "../src/core/protocol";
 import { messageWords, saidWords } from "../src/ui/ownWords";
-import messages from "../bridge/openskydive_bridge/messages.json";
+import messages from "../bridge/muekwa_bridge/messages.json";
 import english from "../src/i18n/en.json";
 import { textIn } from "../src/i18n";
 
@@ -36,7 +36,7 @@ it("says that the bar cannot be clicked in the interface's language, with the re
   const message = { text: "Esc may still be held (x)", say: { code: "core.task.stuckEsc", values: { error: "x" } } };
   const line = { type: "hands", task: "t1", agreement: "a1", state: "free", notice: "Stuck." };
   const state = heard(task(), { ...line, say: { notice: { code: "core.task.stuck", values: { message } } } });
-  expect(saidWords(state, "handsNotice")).toBe("无法恢复 openSkydive 的点击：Esc 键可能仍被占用（x）。如果一直如此，请重新启动。");
+  expect(saidWords(state, "handsNotice")).toBe("无法恢复 MueKwa 的点击：Esc 键可能仍被占用（x）。如果一直如此，请重新启动。");
   expect(saidWords(heard(task(), line), "handsNotice")).toBe("Stuck.");
 });
 

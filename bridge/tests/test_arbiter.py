@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import (
+from muekwa_bridge.arbiter import (
     Action,
     Arbiter,
     Signal,
@@ -122,7 +122,7 @@ async def test_nothing_is_admitted_after_a_stop():
 
 
 def test_a_new_instruction_goes_to_the_agent_and_holds_nothing():
-    from openskydive_bridge.arbiter import new_instruction
+    from muekwa_bridge.arbiter import new_instruction
 
     taken = []
     arbiter = Arbiter()
@@ -135,7 +135,7 @@ def test_a_new_instruction_goes_to_the_agent_and_holds_nothing():
 
 
 def test_an_agent_that_cannot_take_one_says_no():
-    from openskydive_bridge.arbiter import new_instruction
+    from muekwa_bridge.arbiter import new_instruction
 
     arbiter = Arbiter()
     arbiter.begin(lambda kind, **fields: None)
@@ -161,7 +161,7 @@ async def test_a_waiter_is_not_let_through_by_a_resume_undone_in_the_same_tick()
 
 # --- the hold kept while the user speaks is soft (user's decision, 2026-12-21) --------------------------------------
 async def test_a_soft_hold_admits_nothing_but_wakes_no_held_and_counts_no_epoch():
-    from openskydive_bridge.arbiter import Arbiter, voice_pause, voice_soft_hold
+    from muekwa_bridge.arbiter import Arbiter, voice_pause, voice_soft_hold
     arbiter = Arbiter()
     arbiter.begin(lambda *a, **k: None)
     held = asyncio.ensure_future(arbiter.held())
@@ -177,7 +177,7 @@ async def test_a_soft_hold_admits_nothing_but_wakes_no_held_and_counts_no_epoch(
 
 
 async def test_resume_from_a_soft_hold_lets_the_run_go_and_leaves_held_clear():
-    from openskydive_bridge.arbiter import Arbiter, resume_button, voice_soft_hold
+    from muekwa_bridge.arbiter import Arbiter, resume_button, voice_soft_hold
     arbiter = Arbiter()
     arbiter.begin(lambda *a, **k: None)
     assert arbiter.signal(voice_soft_hold()) and arbiter.signal(resume_button())

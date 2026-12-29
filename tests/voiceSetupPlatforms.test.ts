@@ -140,7 +140,7 @@ it("the bar listens to nothing until the picked voice was read", async () => {
 
 it("a voice picked or ticked in Settings ends an earlier stop of the bar", async () => {
   vi.stubGlobal("ResizeObserver", class { observe(): void {} });
-  sessionStorage.setItem("openskydive.micOff", "yes");
+  sessionStorage.setItem("muekwa.micOff", "yes");
   const asked: string[] = [];
   app("windows", asked, (command) => {
     if (command === "voice_key") return { state: "ready", variables: [], demo: false };

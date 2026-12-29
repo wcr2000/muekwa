@@ -6,12 +6,12 @@ import json
 
 import pytest
 
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_openai_realtime import OpenAIRealtime
-from openskydive_bridge.live_openrouter import OpenRouterRealtime, Words
-from openskydive_bridge.live_qwen import QwenLive
-from openskydive_bridge.live_voice import CLARIFY_ZH
-from openskydive_bridge.one_session import OneSession
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_openai_realtime import OpenAIRealtime
+from muekwa_bridge.live_openrouter import OpenRouterRealtime, Words
+from muekwa_bridge.live_qwen import QwenLive
+from muekwa_bridge.live_voice import CLARIFY_ZH
+from muekwa_bridge.one_session import OneSession
 
 from .fake_gemini_live import Call, Say, gemini, speech
 from .test_live_gemini import AUDIO, DONE, SPEECH, WORDS, Sink

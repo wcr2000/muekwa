@@ -6,7 +6,7 @@ changed, its receipt says so (scripts/computer-use-patches/0032). A step with no
 
 import pytest
 
-from openskydive_bridge.plan_runner import Reply
+from muekwa_bridge.plan_runner import Reply
 
 from .test_plan_runner import Calculator, plan, press, runner
 

@@ -13,14 +13,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from openskydive_bridge import point_labels, real_agent
-from openskydive_bridge.app_bindings import Aim, Place, resolve
-from openskydive_bridge.arbiter import pause_button
-from openskydive_bridge.live_brain import translate
-from openskydive_bridge.openjiuwen_shapes import Call
-from openskydive_bridge.point_labels import GivenPictures, PointLabels, Seen, picture_of_point
-from openskydive_bridge.real_agent import RealAgent, _slow, screen
-from openskydive_bridge.window_frames import RULERS
+from muekwa_bridge import point_labels, real_agent
+from muekwa_bridge.app_bindings import Aim, Place, resolve
+from muekwa_bridge.arbiter import pause_button
+from muekwa_bridge.live_brain import translate
+from muekwa_bridge.openjiuwen_shapes import Call
+from muekwa_bridge.point_labels import GivenPictures, PointLabels, Seen, picture_of_point
+from muekwa_bridge.real_agent import RealAgent, _slow, screen
+from muekwa_bridge.window_frames import RULERS
 
 from .test_live_brain import SYSTEM, TOOLS, act, brain, result
 from .test_session import Overlay

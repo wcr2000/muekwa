@@ -7,7 +7,7 @@ import pytest
 import re
 import time
 
-from openskydive_bridge.plan_runner import HELD, RENUMBERED, Outcome, PlanRun, PlanState, Reply
+from muekwa_bridge.plan_runner import HELD, RENUMBERED, Outcome, PlanRun, PlanState, Reply
 
 from .driver_delivery import Delivery, element_read, element_reply
 from .driver_fixtures import CALC_KEYS, CALCULATOR_TYPING, CHROME_FORM, LRM, calculator, new_session, shown, split
@@ -396,7 +396,7 @@ async def test_another_window_blocked_is_no_reason_to_stop():
 async def test_a_tree_not_recognised_is_unknown_logged_and_the_plan_runs(caplog):
     desktop = Calculator()
     desktop.head = "Something else entirely\n"
-    with caplog.at_level("INFO", logger="openskydive_bridge.plan_runner"):
+    with caplog.at_level("INFO", logger="muekwa_bridge.plan_runner"):
         outcome = await runner(desktop)(plan(press(9, "7", "7")))
     assert outcome.complete and outcome.before["window"] == "unknown"
     assert "not in a form recognised (tree of" in caplog.text and "Something else" not in caplog.text
@@ -933,7 +933,7 @@ async def test_a_read_that_raises_ends_the_plan_as_a_failed_read():
 
 async def test_a_step_or_read_that_raises_with_a_local_path_does_not_give_the_path_to_the_model():
     """An error's words can name this computer's folders; the model, which may be a remote one, gets them without."""
-    missing = FileNotFoundError(2, "No such file", "/Users/alice/.openskydive/computer-use/x")
+    missing = FileNotFoundError(2, "No such file", "/Users/alice/.muekwa/computer-use/x")
     desktop = Calculator()
     act = desktop.act
 
@@ -1171,7 +1171,7 @@ def renumbered(tree: str, old: int, new: int) -> str:
 
 
 def test_a_short_text_is_not_found_in_an_element_number_or_a_reference_to_one():
-    from openskydive_bridge.plan_runner import _shows_new
+    from muekwa_bridge.plan_runner import _shows_new
     before = calculator("0")
     after = renumbered(before, 8, 59).replace("at capture: element 31.", "at capture: element 5.")
     assert "59 " in after and after != before
@@ -1180,7 +1180,7 @@ def test_a_short_text_is_not_found_in_an_element_number_or_a_reference_to_one():
 
 
 def test_a_short_text_the_display_now_shows_is_found():
-    from openskydive_bridge.plan_runner import _shows_new
+    from muekwa_bridge.plan_runner import _shows_new
     before = calculator("0")
     assert _shows_new("5", before, renumbered(calculator("5"), 8, 59))
     assert _shows_new("text 5", before, calculator("5"))
@@ -1189,7 +1189,7 @@ def test_a_short_text_the_display_now_shows_is_found():
 # ---- review 2, item 8: the rest of a tree cut short ------------------------------------------------------
 
 async def test_a_tree_cut_short_says_to_read_it_whole_since_a_plain_read_now_gives_only_unchanged():
-    from openskydive_bridge.plan_runner import SHOWN_TREE
+    from muekwa_bridge.plan_runner import SHOWN_TREE
     desktop = Calculator()
     desktop.extra = "".join(f"\t{n} text row {n}\n" for n in range(500, 500 + SHOWN_TREE // 10))
     outcome = await runner(desktop)(plan(press(9, "7")))
@@ -1211,7 +1211,7 @@ async def test_a_key_step_aimed_at_the_password_field_is_asked_about():
 
 def test_a_short_text_is_not_found_in_a_renumbered_element_at_the_start_of_a_line():
     """(review 3, item 2) Calculator's display line `4 text ‎0`: its number starts the line."""
-    from openskydive_bridge.plan_runner import _shows_new
+    from muekwa_bridge.plan_runner import _shows_new
     before = calculator("0")
     after = renumbered(before, 4, 5)  # the display's own number, at the start of its line
     assert not _shows_new("5", before, after)
@@ -1299,9 +1299,9 @@ async def test_a_step_that_fails_on_an_app_that_restarted_is_not_run_again():
 
 def test_the_prompt_says_what_to_do_when_an_app_restarted():
     """Both agents are told the same words (preamble.py); run_plan's section adds only its own steps."""
-    from openskydive_bridge.plan_steps import PROMPT_SECTION
-    from openskydive_bridge.preamble import mode_preamble
-    from openskydive_bridge.restart import PROMPT
+    from muekwa_bridge.plan_steps import PROMPT_SECTION
+    from muekwa_bridge.preamble import mode_preamble
+    from muekwa_bridge.restart import PROMPT
 
     assert "A read by name opens an app that is not running: if the task quit it, do not read it again" in PROMPT
     assert all(PROMPT in mode_preamble(mode) for mode in ("act", "dry", "guide"))
@@ -1339,7 +1339,7 @@ async def test_a_failed_text_check_says_what_the_app_shows_there_instead_as_data
 
 
 def test_what_the_app_shows_instead_never_quotes_a_secret_field_and_scrubs_keys():
-    from openskydive_bridge.plan_steps import SEEN_CHARS, seen_instead
+    from muekwa_bridge.plan_steps import SEEN_CHARS, seen_instead
 
     tree = ("\t\t14 text field Name, Value: Ada\n"
             "\t\t17 text field Password, Value: hunter2hunter2, Protected: true\n"
@@ -1355,7 +1355,7 @@ def test_what_the_app_shows_instead_never_quotes_a_secret_field_and_scrubs_keys(
 
 async def test_a_refused_plan_says_why_as_a_kind_for_the_run_log():
     """(desktop 12-16) A plan was refused before any read, and the run log could not say why."""
-    from openskydive_bridge.plan_runner import refusal_kind
+    from muekwa_bridge.plan_runner import refusal_kind
 
     desktop = Calculator()
     outcome = await runner(desktop)(plan({**press(9, "8")}))
@@ -1374,7 +1374,7 @@ def test_what_the_app_shows_instead_is_scrubbed_before_it_is_cut_and_stops_early
     """(review 4, items 3 and 4) Cut first, a key's first characters showed; a huge tree took a minute."""
     import time
 
-    from openskydive_bridge.plan_steps import SEEN_LINES, seen_instead
+    from muekwa_bridge.plan_steps import SEEN_LINES, seen_instead
 
     monkeypatch.setenv("ANTHROPIC_API_KEY", "kq1Zr8Lw3Xn5Vt7Bp9Hd2Fj4")
     line = "\t1 text " + "y" * 70 + "kq1Zr8Lw3Xn5Vt7Bp9Hd2Fj4\n"
@@ -1409,7 +1409,7 @@ async def test_a_plan_whose_check_meets_the_app_gone_reads_nothing_after_listing
 async def test_in_dry_run_and_guide_each_step_is_shown_in_turn_and_none_is_checked(mode):
     """(PR #6 coverage) The first step's "not run" ended the plan: the plan and the guide showed one step.
     The bridge shows each step as it does a computer_use call's, and nothing runs, so nothing is checked."""
-    from openskydive_bridge.authorizer import NOT_RUN
+    from muekwa_bridge.authorizer import NOT_RUN
 
     steps = [press(9, "7", "7"), press(10, "8", "78"), {"kind": "wait", "title": "Wait", "seconds": 1, "expect": {"kind": "none"}}, press(11, "9", "789")]
     desktop = Calculator(refuse={s["title"]: NOT_RUN[mode] for s in steps if s["kind"] != "wait"})
@@ -1422,7 +1422,7 @@ async def test_in_dry_run_and_guide_each_step_is_shown_in_turn_and_none_is_check
 
 
 async def test_a_skip_in_act_mode_still_ends_the_plan():
-    from openskydive_bridge.authorizer import NOT_RUN
+    from muekwa_bridge.authorizer import NOT_RUN
 
     desktop = Calculator(refuse={"Press 7": NOT_RUN["act"]})
     outcome = await runner(desktop)(plan(press(9, "7", "7"), press(10, "8", "78")))
@@ -1974,8 +1974,8 @@ async def test_a_numbered_check_that_is_not_the_steps_element_as_the_click_made_
     ("7 file | 8 text none", "7 file | 8 text 2 file", "7 file", False),  # a cell without a role
 ])
 def test_a_number_that_is_content_stays_in_the_check(before, after, text, holds):
-    from openskydive_bridge.plan_runner import _held_text
-    from openskydive_bridge.plan_steps import Expect, Step
+    from muekwa_bridge.plan_runner import _held_text
+    from muekwa_bridge.plan_steps import Expect, Step
 
     step = Step("click", "Press", Expect("tree_text", text), element=7, label="button")
     assert (_held_text(step, f"Tree: full\n\t{before}\n", f"Tree: full\n\t{after}\n") is not None) is holds

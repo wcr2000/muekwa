@@ -1,4 +1,4 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Cloud voice on macOS and Windows
 
@@ -36,10 +36,10 @@ on Windows.
    paste the key, pick the region, enter the workspace ID and click **Save**. You can also start the app with the key in
    its environment, and then click **Use this key**:
    - On macOS, an app opened from the Dock doesn't see your shell variables, so start it with
-     `open -n /Applications/openSkydive.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`.
+     `open -n /Applications/MueKwa.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`.
    - For another ear, pass its variables the same way (`--env` once per variable).
    - From source, export the key before `scripts/start.sh`.
-   - On Windows, set `GEMINI_API_KEY` as a user environment variable, then start openSkydive.
+   - On Windows, set `GEMINI_API_KEY` as a user environment variable, then start MueKwa.
 3. Set the desktop task model in **Settings → Models**:
    - pick **OpenRouter** and enter `qwen/qwen4-35b-a3b` (Qwen qwen4-35b-a3b, what we tested) or `anthropic/claude-haiku-5.5`;
    - paste the OpenRouter key in **API key** and choose **Save**;
@@ -83,8 +83,8 @@ on Windows.
   models for cloud voice and desktop permissions. Stop voice and tasks before opting into connection
   tests. These can incur charges.
 - The switch says what is missing.
-- Run logs are in `~/Library/Application Support/dev.thinkflowlab.openskydive/runs` on macOS, or
-  `%APPDATA%\dev.thinkflowlab.openskydive\runs` on Windows: one file per task, never your words.
+- Run logs are in `~/Library/Application Support/com.muekwa.desktop/runs` on macOS, or
+  `%APPDATA%\com.muekwa.desktop\runs` on Windows: one file per task, never your words.
 - The driver's log is in `~/.computer-use/logs` (`%USERPROFILE%\.computer-use\logs` on Windows).
 - See also [Check your setup](setup-check.md).
 
@@ -93,7 +93,7 @@ on Windows.
 Cloud voice needs two small speech models on your computer, and without them it does not turn on. Click
 **Download** in **Settings → Voice**: the app fetches what is missing
 (about 135 MB) from the sherpa-onnx releases on GitHub, checks each file's SHA-256 and keeps it in
-`~/.cache/openskydive/voice`. Nothing is downloaded before you click. Both are open weights:
+`~/.cache/muekwa/voice`. Nothing is downloaded before you click. Both are open weights:
 
 | Model | What it does | Size | Licence |
 |---|---|---|---|
@@ -103,13 +103,13 @@ Cloud voice needs two small speech models on your computer, and without them it 
 To fetch them by hand:
 
 ```bash
-mkdir -p ~/.cache/openskydive/voice && cd ~/.cache/openskydive/voice
+mkdir -p ~/.cache/muekwa/voice && cd ~/.cache/muekwa/voice
 curl -LO https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05.tar.bz2
 tar xjf sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05.tar.bz2 && rm sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05.tar.bz2
 curl -L -o silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 ```
 
-To keep them elsewhere, point `OPENSKYDIVE_VOICE_MODEL` at the extracted X-ASR folder and `OPENSKYDIVE_VAD_MODEL`
+To keep them elsewhere, point `MUEKWA_VOICE_MODEL` at the extracted X-ASR folder and `MUEKWA_VAD_MODEL`
 at `silero_vad.onnx`; the app then downloads nothing there. Cloud voice also needs the key of the voice provider you
 choose, for example `GEMINI_API_KEY` for Gemini; see [Setup](#setup).
 
@@ -117,7 +117,7 @@ choose, for example `GEMINI_API_KEY` for Gemini; see [Setup](#setup).
 
 Every change to cloud voice is checked against this rule.
 
-- **One table decides what a sentence does** (`voice_decide.decide` in `bridge/openskydive_bridge/voice_decide.py`,
+- **One table decides what a sentence does** (`voice_decide.decide` in `bridge/muekwa_bridge/voice_decide.py`,
   RFC v2, the user's decision of 2026-12-21). The ear (the cloud voice model) has one tool, `intent`: what kind of
   thing you said (request, change, answer, stop, pause, resume, cancel_queued, question, chat, ack, unclear) and
   your own words it rests on (`evidence`), which must be found in the transcript. It also says whether the request may pay, send
@@ -244,7 +244,7 @@ Every change to cloud voice is checked against this rule.
   whose name your words have only in another case ("open calculator") is read when the ear names it, and only then. Linux and Windows
   need the driver patch 0011; without it the ear is not asked for an app. The run log's `first_look` line says what was
   chosen or why nothing was, in counts and fixed words, without names. Set
-  `OPENSKYDIVE_OPEN_FIRST=0` where the bridge starts to turn it off.
+  `MUEKWA_OPEN_FIRST=0` where the bridge starts to turn it off.
 
 ## GPT-Live-1.2 preview
 
@@ -253,9 +253,9 @@ model and permissions. You can interrupt a spoken answer. Speaking while a task 
 Use **Resume** to continue the task.
 
 1. Use a development checkout on macOS. Provide `OPENAI_API_KEY` in the launch environment or the
-   openSkydive Keychain entry for OpenAI. Keep it out of the webview and command arguments.
-2. The preview uses the Silero speech detector at `~/.cache/openskydive/voice/silero_vad.onnx` or
-   `OPENSKYDIVE_VAD_MODEL`. If neither is configured, the launcher downloads the `silero-vad` wheel to
+   MueKwa Keychain entry for OpenAI. Keep it out of the webview and command arguments.
+2. The preview uses the Silero speech detector at `~/.cache/muekwa/voice/silero_vad.onnx` or
+   `MUEKWA_VAD_MODEL`. If neither is configured, the launcher downloads the `silero-vad` wheel to
    `build/silero/` for its ONNX weights. This mode does not need the local command recognizer.
 3. Run `scripts/start.sh --gpt-live`. It installs the optional `bridge[gpt-live]` dependencies and enables
    the OpenAI key lookup even if the desktop agent uses a different provider. The mic stays off.
@@ -303,7 +303,7 @@ cuts playback immediately on speech detection.
 The app only lowers audio that plays within a quarter of a second of its arrival. When a
 reply arrives faster than it plays, the part that already waits plays at full volume. Slow or
 incorrect recognition can cut a reply by mistake. To enable the local check for GPT-Live, set
-`OPENSKYDIVE_VOICE_MODEL` to the extracted X-ASR directory before running `scripts/start.sh --gpt-live`.
+`MUEKWA_VOICE_MODEL` to the extracted X-ASR directory before running `scripts/start.sh --gpt-live`.
 
 When interrupted, the app clears queued audio. It normally waits for 300 ms of silence before
 playing GPT-Live audio again. Gemini and Qwen normally wait for 500 ms before ending a turn.
@@ -343,7 +343,7 @@ answers without a gap can still confuse playback.
    no credit, or the provider does not answer. No sound is sent.
 
    On macOS, an app opened from the Dock or Finder does not see variables you set in a terminal. Start it with them,
-   for example `open -n /Applications/openSkydive.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`. From source,
+   for example `open -n /Applications/MueKwa.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`. From source,
    export the variable before `scripts/start.sh`. On Windows, set it as a user environment variable and start the
    app again.
 3. **Choose the desktop task model** in **Settings → Models**, as in the [quick start](../README.md#run-your-first-desktop-task).
@@ -439,10 +439,10 @@ desktop agent still uses its own model and sharing settings.
   everything the bridge sends or logs.
 - The `live` extra: `pip install -e "bridge[live]"` (`websockets`, `httpx`, and `python-socks` for a SOCKS proxy). Gemini, Qwen and
   OpenAI Realtime connect through the proxy set on the computer, SOCKS first, then HTTPS.
-- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in): requires `OPENSKYDIVE_LIVE_BACKEND=asr-chat`,
-  `OPENSKYDIVE_LIVE_CHAT_API_BASE` (`https://` for remote servers, or `http://` for loopback hosts like Ollama/vLLM),
-  `OPENSKYDIVE_LIVE_CHAT_API_KEY` (required for remote servers; scrubbed from logs), and optionally
-  `OPENSKYDIVE_LIVE_CHAT_MODEL` (default `deepseek-flash`) and `OPENSKYDIVE_LIVE_CHAT_VISION=0` to disable frames
+- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in): requires `MUEKWA_LIVE_BACKEND=asr-chat`,
+  `MUEKWA_LIVE_CHAT_API_BASE` (`https://` for remote servers, or `http://` for loopback hosts like Ollama/vLLM),
+  `MUEKWA_LIVE_CHAT_API_KEY` (required for remote servers; scrubbed from logs), and optionally
+  `MUEKWA_LIVE_CHAT_MODEL` (default `deepseek-flash`) and `MUEKWA_LIVE_CHAT_VISION=0` to disable frames
   (for a model that takes no pictures).
   Audio stays on this machine via the X-ASR model already required below; the transcript goes to
   `/chat/completions`, with what [privacy.md](privacy.md) lists. It is picked in **Settings → Voice** and turned on
@@ -496,20 +496,20 @@ desktop agent still uses its own model and sharing settings.
   What it does not fix: four of the five synthetic Chinese voices are heard as "嗯哼" or "嗯嗯" on GPT Realtime with
   中文 picked (as kana on Automatic), and one voice still gets "繼續" on OpenRouter. The script is right more often,
   but a word can still be wrong. Gemini and Qwen made none of these mistakes, with or without a language.
-- `OPENSKYDIVE_LIVE_MODEL` picks the model; the default is `gemini-4-live`, and the only one with known prices: another
+- `MUEKWA_LIVE_MODEL` picks the model; the default is `gemini-4-live`, and the only one with known prices: another
   model is refused, since its spend could not be held to the cap.
-- `OPENSKYDIVE_GEMINI_URL` names another server that speaks the Gemini Live protocol, such as a gateway of yours:
+- `MUEKWA_GEMINI_URL` names another server that speaks the Gemini Live protocol, such as a gateway of yours:
   `wss://`, or `ws://` on this computer. It is given the key. Unset, Google's own server is used.
   The app does not look this variable up in your login shell, as it does the key: it counts only when the app itself (or a
   bridge you run on its own) is started with it. **Test connection** and the connection tests in **Check setup** use it too, but do not say which server answered.
-- `OPENSKYDIVE_LIVE_REOPEN_AT` (20000 to 100000, default 100000; a value that is no number is the default) counts only when
+- `MUEKWA_LIVE_REOPEN_AT` (20000 to 100000, default 100000; a value that is no number is the default) counts only when
   the app is started with it, too. It is the context in tokens past which a streaming task goes
   on in a new conversation, from a record of its steps, with earlier results only in short. Each reply is billed for the whole
   conversation, but each new one adds a note and the record: a value too low for the windows of a task costs more, not less.
 - Required in the app, for short commands on this machine: the `local-words` extra (`sherpa-onnx`, `numpy`) and the X-ASR
   160 ms Chinese and English streaming model (open weights, Apache-2.0) in
-  `~/.cache/openskydive/voice/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05/`, or a
-  folder named by `OPENSKYDIVE_VOICE_MODEL`. **Download** in **Settings → Voice** fetches it and Silero VAD, and
+  `~/.cache/muekwa/voice/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05/`, or a
+  folder named by `MUEKWA_VOICE_MODEL`. **Download** in **Settings → Voice** fetches it and Silero VAD, and
   [Cloud voice: the two local speech models](#cloud-voice-the-two-local-speech-models) has the commands to fetch them by
   hand. Without it the app does not turn cloud voice on; until it has loaded (about a second after the switch), a sentence stays on this machine and keeps the task
   paused.
@@ -557,7 +557,7 @@ desktop agent still uses its own model and sharing settings.
   task paused.
 - **A "continue" in another language goes by the cloud.** This computer's recognizer knows Chinese and English and writes
   noise for the rest. A "continue" counts as another language when it begins in, and is mostly in, another script
-  ("Продолжай", "続けて"; "Continue with Отчёт" is English) or is all in `bridge/openskydive_bridge/spoken_go_on.json`
+  ("Продолжай", "続けて"; "Continue with Отчёт" is English) or is all in `bridge/muekwa_bridge/spoken_go_on.json`
   ("Weiter"). A no, a stop word, a word of the cloud's transcript or clearly more words heard here still keep the task
   paused. If the cloud loses a "не" and this computer writes no readable no, the task goes on. Anything else needs both
   hearings to agree: other phrases in Latin letters, Chinese characters alone, and in every language an answer to a step,
@@ -578,7 +578,7 @@ desktop agent still uses its own model and sharing settings.
 - **The run log says why an intent was not done** (`live_intent` field `why`: no_words, not_grounded, not_taken,
   no_task, no_question, question_changed, stopped_after, ...). Never the words. For `numbers_conflict` and `read_back`, `numbers` says
   which check failed (`hearings` or `quote`), `why` (count, digits, sign, operation, kind), `at` which number and how
-  many numbers each had (`counts`), never the numbers: they may be an amount or an account. The Silero VAD model (`~/.cache/openskydive/voice/silero_vad.onnx` or `OPENSKYDIVE_VAD_MODEL`, read
+  many numbers each had (`counts`), never the numbers: they may be an amount or an account. The Silero VAD model (`~/.cache/muekwa/voice/silero_vad.onnx` or `MUEKWA_VAD_MODEL`, read
   only) starts it, some 100-250 ms after you start (about 70 ms slower than loudness), so a click, a key, a knock or a
   fan never holds the hands: a hold stops the next click (a full pause cuts the one under way), and noise would do
   that dozens of times a minute. Very loud steady noise (0-5 dB) can make it miss a short sentence. Only in tests,
@@ -637,7 +637,7 @@ desktop agent still uses its own model and sharing settings.
   Other words near it are not acted on, but the bar asks for them again and the next yes does not count: they may be a change.
 - **A yes to a number read back** counts under the same conditions as a yes to a step: loud enough, the whole sentence,
   and nothing else heard on this computer. In doubt nothing is sent and the bar asks for it again. The words that are a
-  yes are in `bridge/openskydive_bridge/spoken_yes.json`, for 13 languages; "ok" alone is none. "确认执行", "我确认"
+  yes are in `bridge/muekwa_bridge/spoken_yes.json`, for 13 languages; "ok" alone is none. "确认执行", "我确认"
   and "好" (or "好的"), as the whole sentence, count too when the voice model also takes it for a yes. Ukrainian "так" alone is
   none either, because in Russian it only means "so": say "так, вірно" or "підтверджую". In another language no word is
   a yes: press the button, or say "yes". The question is "is that right?", so "对", "是的", "没错", "correct" and "that's
@@ -726,7 +726,7 @@ the next one starts from a summary kept on this machine. Measured on 2026-12-18:
 - **Windows echo cancellation is checked on real laptops only by people.** The microphone goes through the system's
   Voice Capture DSP (system mode, single-channel echo cancellation, automatic gain control), with the
   default communications speaker as its reference; replies play there through WASAPI. CI and the test VM have no
-  audio hardware: they compile it and run it with `OPENSKYDIVE_VOICE_WAV` (a recording in place
+  audio hardware: they compile it and run it with `MUEKWA_VOICE_WAV` (a recording in place
   of the microphone, development only).
 
 - **Changing headphones while voice is on.** When the microphone or speaker stops, the app opens the new default one, up
@@ -737,7 +737,7 @@ the next one starts from a summary kept on this machine. Measured on 2026-12-18:
 - **The cloud model may name an app you did not ask to open.** With synthesized voices, 4 of 68 sentences that
   asked for no app opened one (such as "别打开计算器", heard as "计算器"), and 2 of those 4 ended as "Opened …"
   without the agent seeing the request. It only opens a closed app; it types and clicks nothing. Not measured with
-  people's voices. `OPENSKYDIVE_OPEN_FIRST=0` turns it off.
+  people's voices. `MUEKWA_OPEN_FIRST=0` turns it off.
 - **Short commands by the cloud model are misheard.** On 2026-12-18 a synthetic "停一下" was heard as "轻一点" 3 times
   in 4. On 2026-12-26 three synthetic voices' "停一下" was written as "听一下" each time by
   Gemini and by the local recognizer: said alone over a running task, "听一下" now pauses it, also for a person who
@@ -782,18 +782,18 @@ process, on Windows only. The first needs Qwen settings in the environment and s
 second opens the real default audio endpoints; it needs the same settings to turn Cloud voice on but
 makes no model call.
 
-- `windows_device_with_a_recording_reaches_qwen_and_cuts`: `OPENSKYDIVE_VOICE_WAV` is a 16 kHz mono recording
+- `windows_device_with_a_recording_reaches_qwen_and_cuts`: `MUEKWA_VOICE_WAV` is a 16 kHz mono recording
   that asks for a task, waits, then asks a question. When the spoken answer arrives, the device's next frames
-  carry `OPENSKYDIVE_QA_BARGE_WAV` (for example "等一下"). It checks the request, the reply audio taken by the
+  carry `MUEKWA_QA_BARGE_WAV` (for example "等一下"). It checks the request, the reply audio taken by the
   device, and the cut.
 - `windows_device_failure_reaches_the_bridge_with_its_reason`: no recording. On a machine without a speaker
   or microphone, the device's reason (for example "No speaker: no device was found.") reaches the panel.
 
 ```powershell
-$env:OPENSKYDIVE_VOICE_WAV = "C:\path\to\request-then-question.wav"
-$env:OPENSKYDIVE_QA_BARGE_WAV = "C:\path\to\wait.wav"
+$env:MUEKWA_VOICE_WAV = "C:\path\to\request-then-question.wav"
+$env:MUEKWA_QA_BARGE_WAV = "C:\path\to\wait.wav"
 cd src-tauri; cargo test --release --lib windows_device_with_a_recording -- --ignored --nocapture
-Remove-Item Env:OPENSKYDIVE_VOICE_WAV
+Remove-Item Env:MUEKWA_VOICE_WAV
 cargo test --release --lib windows_device_failure -- --ignored --nocapture
 ```
 

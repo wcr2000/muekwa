@@ -20,11 +20,11 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[1]
 RESOURCES = "Contents/Resources/bridge/runtime/lib/python3.12/site-packages/computer_use/_resources"
 HELPER = "os_adapter/macos/.build/Jiuwen CUA.app"
-STREAM = "Contents/Helpers/OpenSkydiveScreenStream.app"
+STREAM = "Contents/Helpers/MueKwaScreenStream.app"
 IDENTIFIERS = {
-    "": "dev.thinkflowlab.openskydive",
+    "": "com.muekwa.desktop",
     f"{RESOURCES}/{HELPER}": "com.openjiuwen.cua",
-    STREAM: "dev.thinkflowlab.openskydive.capture",
+    STREAM: "com.muekwa.desktop.capture",
 }
 
 
@@ -57,8 +57,8 @@ class OneCertificate(unittest.TestCase):
         self.folder = Path(folder.name)
 
     def app(self, name: str, executable: str) -> Path:
-        """A stand-in for openSkydive.app; ``executable`` stands for what changes from one release to the next."""
-        app = self.folder / name / "openSkydive.app"
+        """A stand-in for MueKwa.app; ``executable`` stands for what changes from one release to the next."""
+        app = self.folder / name / "MueKwa.app"
         bundle(app, IDENTIFIERS[""], executable)
         resources = app / RESOURCES
         program = bundle(resources / HELPER, "com.openjiuwen.cua", executable)

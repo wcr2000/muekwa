@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.commands.sound import Level, NoSound
-from openskydive_bridge.computer_sound import output_for
-from openskydive_bridge.native_output import MacSound, WindowsSound
+from muekwa_bridge.commands.sound import Level, NoSound
+from muekwa_bridge.computer_sound import output_for
+from muekwa_bridge.native_output import MacSound, WindowsSound
 
 
 class CoreAudio:

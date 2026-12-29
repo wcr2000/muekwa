@@ -2,9 +2,9 @@
 external services."""
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import CLARIFY_HELD, _Turn
-from openskydive_bridge.speech_detect import SpeechDetector
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import CLARIFY_HELD, _Turn
+from muekwa_bridge.speech_detect import SpeechDetector
 
 from .test_gpt_live_preview import LOUD, OLD, QUIET
 from .test_live_voice import SLOW, App, Steerable, ear

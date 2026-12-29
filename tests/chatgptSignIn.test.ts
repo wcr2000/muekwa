@@ -262,6 +262,6 @@ describe("ChatGPT plan in setup", () => {
     const list = new ProviderList({ openRepository: async () => {}, keyStatus: async () => ({ variable: null, found: true, source: null, addressFound: false }), recheckKeys: async () => {} }, "cloud", "en", false);
     list.set("chatgpt");
     expect(list.node.querySelector("[data-part=goes-to]")?.textContent).toBe("Tasks and screen content go to OpenAI.");
-    expect([...list.node.querySelectorAll("button")].filter(visible).map((each) => each.textContent)).toEqual(["openSkydive on GitHub"]);
+    expect([...list.node.querySelectorAll("button")].filter(visible).map((each) => each.textContent)).toEqual(["MueKwa on GitHub"]);
   });
 });

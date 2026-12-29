@@ -27,7 +27,7 @@ export const isVoiceEar = (provider: unknown): provider is VoiceEar => VOICE_EAR
 /** How the person talks. Mirrors `VoiceSource` in src-tauri/src/settings.rs. */
 export type VoiceSource = "dictation" | VoiceProvider;
 
-/** Which sentence of the bridge (bridge/openskydive_bridge/messages.json) or of the core (src/i18n/en.json) a text is, and what stands in it. */
+/** Which sentence of the bridge (bridge/muekwa_bridge/messages.json) or of the core (src/i18n/en.json) a text is, and what stands in it. */
 export interface Say {
   code: string;
   /** A value that is itself a sentence has its own code: the bridge's alone, the core's beside the English. */

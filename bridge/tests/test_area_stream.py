@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from openskydive_bridge import area_stream, screen_stream
-from openskydive_bridge.frame_source import Refused
-from openskydive_bridge.area_stream import DELIVERY, WindowStream, app_of, match_window, open_window_stream
+from muekwa_bridge import area_stream, screen_stream
+from muekwa_bridge.frame_source import Refused
+from muekwa_bridge.area_stream import DELIVERY, WindowStream, app_of, match_window, open_window_stream
 
 
 def window(id=1, app="Board", title="Board", width=600, height=500, x=10, y=20, layer=0, on_screen=True):
@@ -194,7 +194,7 @@ class Module:
 
 
 def test_the_stream_is_started_on_the_window_at_the_drivers_scale_with_its_area_watched_or_not_at_all(monkeypatch):
-    own = "dev.thinkflowlab.openskydive"
+    own = "com.muekwa.desktop"
     monkeypatch.setattr(area_stream.sys, "platform", "darwin")  # Linux takes the window by itself (``MODES``)
     module = Module([window()])
     caption = 'Window 0: "Board", App: Board'
@@ -203,12 +203,12 @@ def test_the_stream_is_started_on_the_window_at_the_drivers_scale_with_its_area_
     # its own pixels; the area in screen points, for the windows over it
     assert module.started == [{"region": None, "window_id": 1, "scale": 1.0, "front_own": own,
                                "cover_area": (110, 70, 200, 200), "cover_own": own,
-                               "cover_pass": ("openSkydive ring", "openSkydive ink", "openSkydive names")}]
+                               "cover_pass": ("MueKwa ring", "MueKwa ink", "MueKwa names")}]
     module = Module([window()])
     open_window_stream(caption, "Board", (600, 500), module=module, mode="region")
     assert module.started == [{"region": (10, 20, 600, 500), "window_id": 1, "scale": 1.0, "front_own": own,
                                "cover_area": (10.0, 20.0, 600.0, 500.0), "cover_own": own,
-                               "cover_pass": ("openSkydive ring", "openSkydive ink", "openSkydive names")}]  # no area: the window
+                               "cover_pass": ("MueKwa ring", "MueKwa ink", "MueKwa names")}]  # no area: the window
     assert open_window_stream(caption, "Board", (600, 500), module=Module([], offered="not macOS")) == "not macOS"
     assert "no on-screen window" in open_window_stream(caption, "Board", (600, 500), module=Module([]))
     assert "does not name its app" in open_window_stream("Window 0", "Board", (600, 500), module=Module([window()]))
@@ -244,7 +244,7 @@ def test_macos_and_linux_get_a_stream_that_says_what_is_over_the_area_and_window
 
 
 def test_the_area_is_watched_in_screen_points_at_the_drivers_scale():
-    from openskydive_bridge.area_stream import cover_area
+    from muekwa_bridge.area_stream import cover_area
 
     assert cover_area(window(), 1.0, (100, 50, 300, 250)) == (110, 70, 200, 200)
     big = window(width=3000, height=2000)  # the driver's picture at half its points
@@ -253,7 +253,7 @@ def test_the_area_is_watched_in_screen_points_at_the_drivers_scale():
 
 
 def test_with_a_stale_cover_read_the_system_is_asked_with_cover_wait(monkeypatch):
-    from openskydive_bridge.area_stream import COVER_WAIT
+    from muekwa_bridge.area_stream import COVER_WAIT
 
     # The cover read is macOS's only. Not the whole process's ``sys``: the frames' clock is this system's own.
     monkeypatch.setattr(area_stream, "sys", SimpleNamespace(platform="darwin"))
@@ -269,8 +269,8 @@ def test_with_a_stale_cover_read_the_system_is_asked_with_cover_wait(monkeypatch
     opened = open_window_stream('Window 0: "Board", App: Board', "Board", (600, 500), (100, 50, 300, 250),
                                 module=module, system="darwin")
     assert opened.cover()[:2] == (True, None)  # the stand-in stream publishes nothing: the system is asked
-    assert asked == [(1, (110, 70, 200, 200), "dev.thinkflowlab.openskydive", COVER_WAIT,
-                      ("openSkydive ring", "openSkydive ink", "openSkydive names"))]
+    assert asked == [(1, (110, 70, 200, 200), "com.muekwa.desktop", COVER_WAIT,
+                      ("MueKwa ring", "MueKwa ink", "MueKwa names"))]
 
 
 def test_what_is_over_the_area_comes_from_the_helper_only_while_its_read_is_current():
@@ -279,7 +279,7 @@ def test_what_is_over_the_area_comes_from_the_helper_only_while_its_read_is_curr
     not on screen is not known; nothing is ever taken for clear that was not read as clear."""
     import subprocess
 
-    from openskydive_bridge.area_stream import COVER_GAP
+    from muekwa_bridge.area_stream import COVER_GAP
 
     now = [2_000_000_000]
     fresh, stale = now[0] - 20_000_000, now[0] - int((COVER_GAP + 0.01) * 1e9)
@@ -332,7 +332,7 @@ def test_what_is_over_the_area_comes_from_the_helper_only_while_its_read_is_curr
     assert not hasattr(WindowStream(Frames([]), (600, 500)), "cover")  # Linux, Windows: the loop asks nothing
 
 
-def test_only_openSkydives_click_through_overlays_are_left_out_and_they_are_the_apps_own():
+def test_only_MueKwas_click_through_overlays_are_left_out_and_they_are_the_apps_own():
     """The titles left out are titles app.rs gives its windows (the ring's strips, the ink, the names of the bar's buttons), so a renamed window
     fails here; the bar and the questions take clicks, the mascot does while the agent rests, and Settings and setup
     have a title in each interface language (src/i18n): none of those is among them.
@@ -343,13 +343,13 @@ def test_only_openSkydives_click_through_overlays_are_left_out_and_they_are_the_
     import re
     from pathlib import Path
 
-    from openskydive_bridge.area_stream import OVERLAY_TITLES
+    from muekwa_bridge.area_stream import OVERLAY_TITLES
 
     root = Path(__file__).resolve().parents[2]
     app = (root / "src-tauri" / "src" / "app.rs").read_text(encoding="utf-8")
     titles = set(re.findall(r'\.title\("([^"]+)"\)', app))
     assert set(OVERLAY_TITLES) <= set(titles), titles
-    for title in ("openSkydive", "openSkydive mascot"):
+    for title in ("MueKwa", "MueKwa mascot"):
         assert title in titles and title not in OVERLAY_TITLES
     texts = root / "src" / "i18n"
     named = {tag: json.loads((texts / f"{tag}.json").read_text(encoding="utf-8")).get("native", {}).get("windows", {})
@@ -361,7 +361,7 @@ def test_only_openSkydives_click_through_overlays_are_left_out_and_they_are_the_
 def test_a_still_frame_is_handed_out_again_only_on_the_streams_own_recent_confirmation_of_it():
     """``again``: only the helper's record of a complete or idle ScreenCaptureKit callback for this very frame, at most
     CONFIRM_GAP old, the window where it was; timed at that callback, less DELIVERY."""
-    from openskydive_bridge.area_stream import CONFIRM_GAP
+    from muekwa_bridge.area_stream import CONFIRM_GAP
 
     now = [1_250_000_000]
     frames = Frames([frame((600, 500), seq=4)])
@@ -395,9 +395,9 @@ def test_a_still_frame_is_handed_out_again_only_on_the_streams_own_recent_confir
 
 
 def test_the_app_in_front_comes_from_the_helper_only_while_its_answer_is_current():
-    """``front``: as foreground.MacForeground.front (the pid; None for openSkydive's own bar or none), from the
+    """``front``: as foreground.MacForeground.front (the pid; None for MueKwa's own bar or none), from the
     helper's read if at most FRONT_GAP old; otherwise not known, and the loop asks the system."""
-    from openskydive_bridge.area_stream import FRONT_GAP
+    from muekwa_bridge.area_stream import FRONT_GAP
 
     now = 2_000_000_000
     frames = Frames([])
@@ -409,7 +409,7 @@ def test_the_app_in_front_comes_from_the_helper_only_while_its_answer_is_current
     frames.latest = screen_stream.FrontApp(77, now - 20_000_000, False)
     assert source.front() == (True, 77)
     frames.latest = screen_stream.FrontApp(77, now - 20_000_000, True)
-    assert source.front() == (True, None)  # openSkydive's own bar: None, as MacForeground gives
+    assert source.front() == (True, None)  # MueKwa's own bar: None, as MacForeground gives
     frames.latest = screen_stream.FrontApp(0, now - 20_000_000, False)
     assert source.front() == (True, None)  # no app in front
     frames.latest = screen_stream.FrontApp(77, now - int((FRONT_GAP + 0.01) * 1e9), False)
@@ -436,7 +436,7 @@ class Titles:
 
 
 def test_the_streamed_windows_title_is_read_as_the_helper_lists_it_and_its_connection_closes_with_the_stream():
-    from openskydive_bridge.area_stream import WindowStream, x11_title
+    from muekwa_bridge.area_stream import WindowStream, x11_title
 
     display = Titles({(7, "_NET_WM_NAME"): "OSD click rerun", (8, "WM_NAME"): "Old style"})
     assert x11_title(7, display)() == "OSD click rerun"
@@ -502,9 +502,9 @@ def test_a_frames_time_is_its_capture_when_the_helper_gives_it_and_that_is_earli
 
 
 def test_our_own_process_is_the_bridges_parent_or_the_one_named_and_only_if_it_is_the_app():
-    from openskydive_bridge.area_stream import own_app_pid
+    from muekwa_bridge.area_stream import own_app_pid
 
-    programs = {40: "/usr/bin/openskydive", 41: "/usr/bin/python3", 42: "/opt/x/openskydive (deleted)"}
+    programs = {40: "/usr/bin/muekwa", 41: "/usr/bin/python3", 42: "/opt/x/muekwa (deleted)"}
 
     def program(pid):
         if pid not in programs:
@@ -513,11 +513,11 @@ def test_our_own_process_is_the_bridges_parent_or_the_one_named_and_only_if_it_i
 
     assert own_app_pid({}, parent=lambda: 40, program=program) == 40  # the app started the bridge
     assert own_app_pid({}, parent=lambda: 41, program=program) is None  # a shell or an MCP client did
-    assert own_app_pid({"OPENSKYDIVE_APP_PID": "40"}, parent=lambda: 41, program=program) == 40  # beside the app
-    assert own_app_pid({"OPENSKYDIVE_APP_PID": "41"}, parent=lambda: 40, program=program) is None  # not the app
-    assert own_app_pid({"OPENSKYDIVE_APP_PID": "42"}, parent=lambda: 40, program=program) is None  # replaced since
-    assert own_app_pid({"OPENSKYDIVE_APP_PID": "43"}, parent=lambda: 40, program=program) is None  # gone
-    assert own_app_pid({"OPENSKYDIVE_APP_PID": "x"}, parent=lambda: 40, program=program) is None
+    assert own_app_pid({"MUEKWA_APP_PID": "40"}, parent=lambda: 41, program=program) == 40  # beside the app
+    assert own_app_pid({"MUEKWA_APP_PID": "41"}, parent=lambda: 40, program=program) is None  # not the app
+    assert own_app_pid({"MUEKWA_APP_PID": "42"}, parent=lambda: 40, program=program) is None  # replaced since
+    assert own_app_pid({"MUEKWA_APP_PID": "43"}, parent=lambda: 40, program=program) is None  # gone
+    assert own_app_pid({"MUEKWA_APP_PID": "x"}, parent=lambda: 40, program=program) is None
     assert own_app_pid({}, parent=lambda: 1, program=program) is None  # orphaned
 
 
@@ -610,7 +610,7 @@ def _x11(reads):
 
 
 def test_on_linux_the_cover_is_the_helpers_newest_read_of_the_window_and_only_when_it_is_fresh():
-    from openskydive_bridge.area_stream import COVER_GAP, COVER_WAIT
+    from muekwa_bridge.area_stream import COVER_GAP, COVER_WAIT
 
     on, over = screen_stream.WINDOW_ON_SCREEN, screen_stream.WINDOW_COVERED
     source, _ = _x11([(on, 0.004)])

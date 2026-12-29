@@ -1,6 +1,6 @@
 What: building the accessibility read engine no longer downloads the Unicode tables and three license texts. A build from
   nothing took 4.3 MB from raw.githubusercontent.com to make one file of 88 KB, always the same, and two crates from
-  static.crates.io for one license text each. When a server answered 503 the build failed: 15 of openSkydive's 40 latest failed CI
+  static.crates.io for one license text each. When a server answered 503 the build failed: 15 of MueKwa's 40 latest failed CI
   runs of 2026-12-26 have that error in their log. The table (src/unicode_tables.rs) and the texts (licenses/) are now in the
   crate. scripts/read_engine_build.py checks the SHA-256 of each before it compiles. build.rs is gone; build_unicode.py stays,
   to make the table again. licenses/README.md says where each file comes from, its version, hash and license, and how.

@@ -8,13 +8,13 @@ import time
 
 import pytest
 
-from openskydive_bridge.app_bindings import Bindings
-from openskydive_bridge.authorizer import WRITE_THE_NUMBER
-from openskydive_bridge.element_check import ElementCheck
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.plan_runner import Reply
-from openskydive_bridge.real_agent import Call, screen
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.app_bindings import Bindings
+from muekwa_bridge.authorizer import WRITE_THE_NUMBER
+from muekwa_bridge.element_check import ElementCheck
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.plan_runner import Reply
+from muekwa_bridge.real_agent import Call, screen
+from muekwa_bridge.scope import EveryApp
 
 from .test_always_ask import authorizer_for
 

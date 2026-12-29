@@ -3,8 +3,8 @@ question, never passed on (the ear's ``needs_which``, RFC v2). No model, network
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import CLARIFY_EN, CLARIFY_HELD, CLARIFY_ZH
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import CLARIFY_EN, CLARIFY_HELD, CLARIFY_ZH
 
 from .test_live_voice import SLOW, App, FakeBackend, Steerable, call, ear
 
@@ -160,7 +160,7 @@ async def test_a_still_vague_answer_is_asked_again_and_a_clear_one_after_it_join
 
 
 def test_joined_keeps_both_sentences_in_the_users_words():
-    from openskydive_bridge.live_voice import joined
+    from muekwa_bridge.live_voice import joined
     assert joined("点那个按钮。", "红色那个") == "点那个按钮，红色那个"
     assert joined("click it.", "the blue one") == "click it, the blue one"
 

@@ -50,12 +50,12 @@ _BRIDGE_DIR = _REPO_ROOT / "bridge"
 if str(_BRIDGE_DIR) not in sys.path:
     sys.path.insert(0, str(_BRIDGE_DIR))
 
-from openskydive_bridge.driver import Desktop, Driving
-from openskydive_bridge.instant import InstantTiming, Target, TargetReader, desktop_target_reader
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.real_desktop import ComputerUseDesktop
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge.driver import Desktop, Driving
+from muekwa_bridge.instant import InstantTiming, Target, TargetReader, desktop_target_reader
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.real_desktop import ComputerUseDesktop
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 W2_TABS: tuple[str, ...] = ("T1", "T2", "T3")
 
@@ -609,7 +609,7 @@ def _find_chrome() -> str:
 
 def _launch_isolated_chrome(server: FixtureServer) -> tuple[subprocess.Popen[bytes], Path]:
     chrome = _find_chrome()
-    profile = Path(tempfile.mkdtemp(prefix="openskydive-instant-bench-"))
+    profile = Path(tempfile.mkdtemp(prefix="muekwa-instant-bench-"))
     common_flags = [
         f"--user-data-dir={profile}",
         "--no-first-run",

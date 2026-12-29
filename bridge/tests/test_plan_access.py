@@ -6,13 +6,13 @@ import logging
 
 import pytest
 
-from openskydive_bridge.fake_agent import DEMO_SCRIPT, FakeAgent
-from openskydive_bridge.messages import Message
-from openskydive_bridge.plan_access import PlanAccess, PlanProblem
-from openskydive_bridge.protocol import Command, Event, parse_command
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.server import serve
-from openskydive_bridge.session import Session
+from muekwa_bridge.fake_agent import DEMO_SCRIPT, FakeAgent
+from muekwa_bridge.messages import Message
+from muekwa_bridge.plan_access import PlanAccess, PlanProblem
+from muekwa_bridge.protocol import Command, Event, parse_command
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.server import serve
+from muekwa_bridge.session import Session
 
 NOW = 1_790_000_000.0
 TOKEN = "fake-access-token"
@@ -114,7 +114,7 @@ async def test_an_answer_to_an_earlier_question_is_not_taken():
 async def test_no_answer_ends_the_wait_with_a_reason(monkeypatch):
     app = App()
     with monkeypatch.context() as soon:  # only the first wait: the next one is answered, however slow the clock's steps
-        soon.setattr("openskydive_bridge.plan_access.WAIT_S", 0.01)
+        soon.setattr("muekwa_bridge.plan_access.WAIT_S", 0.01)
         with pytest.raises(PlanProblem) as told:
             await app.access.token()
     assert told.value.args[0].code == "chatgpt.noAnswer"
@@ -124,7 +124,7 @@ async def test_no_answer_ends_the_wait_with_a_reason(monkeypatch):
 
 
 async def test_a_wait_that_lasts_is_told_once_and_so_is_its_end(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.plan_access.SLOW_S", 0.01)
+    monkeypatch.setattr("muekwa_bridge.plan_access.SLOW_S", 0.01)
     app, told = App(), []
     app.access.on_wait = told.append
     waiting = await asking(app, 2)
@@ -143,7 +143,7 @@ async def test_a_wait_that_lasts_is_told_once_and_so_is_its_end(monkeypatch):
 
 
 async def test_a_person_sees_why_the_task_waits_for_its_sign_in(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.plan_access.SLOW_S", 0.01)
+    monkeypatch.setattr("muekwa_bridge.plan_access.SLOW_S", 0.01)
     app = App()
 
     class Asks(FakeAgent):

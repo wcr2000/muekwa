@@ -1,4 +1,4 @@
-# openSkydive: design and build plan
+# MueKwa: design and build plan
 
 Status: draft for approval, 2026-12-15. Nothing is built yet.
 Mock: https://claude.ai/artifact/CJGJ1NCxj77oiKeGEMRjGE
@@ -42,7 +42,7 @@ circle, label), `confirm` (see below), `paused`, `done` (summary),
 `confirm` is `{type, task, id, question, allow, preview?, screen_text?, target?}`:
 
 - `question`: the bridge's own words, shown whole in the panel under the label
-  "openSkydive".
+  "MueKwa".
 - `preview`: a picture of what is asked about, a `data:image/jpeg;base64,` or
   `data:image/png;base64,` URL of at most 98304 characters, up to 480 px on its
   long side (it may be an overview with a zoomed view of the target below). A
@@ -97,7 +97,7 @@ acting, amber is your move, green is finished, red is stop or failure.
 - A follow-up after Done continues the same conversation.
 
 **Appearance.** The bar opens at the top centre of the screen and can be dragged. A task runs in the small pill, and
-the arrow or the shortcut opens the step list. Glide the owl sits in a corner and shows the status by its pose; a
+the arrow or the shortcut opens the step list. Kwa the helping hand sits in a corner and shows the status by its pose; a
 switch in Settings, on by default, hides it.
 
 **Shortcuts.** Global and rebindable; a clash is flagged before saving.

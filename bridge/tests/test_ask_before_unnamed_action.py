@@ -215,7 +215,7 @@ async def test_a_save_shortcut_is_asked_about():
     ("修改并保存", "Notes", "/a.txt", "覆盖已有内容 /a.txt"),
 ])
 def test_the_overwrite_card_names_the_file_or_the_shared_app(request_text, app, path, question):
-    from openskydive_bridge.task_outcome import TaskOutcome
+    from muekwa_bridge.task_outcome import TaskOutcome
 
     check = TaskOutcome(request_text, app)
     assert not check.refusal("app.element('Overwrite').click()", "") and check.question("Press it", path) == question

@@ -1,5 +1,5 @@
 // The interface's text. en.json names every text of the pages, and the bridge's messages.json its own; locales.json lists the languages, and the core reads that list too.
-import messages from "../../bridge/openskydive_bridge/messages.json";
+import messages from "../../bridge/muekwa_bridge/messages.json";
 import pages from "./en.json";
 import languages from "./locales.json";
 import zhCN from "./zh-CN.json";
@@ -38,7 +38,7 @@ export const textIn = (locale: UiLocale): UiText => TEXT[locale];
 export const fill = (text: string, values: Readonly<Record<string, string | number>>): string =>
   text.replace(/\{(\w+)\}/g, (_, name: string) => {
     if (Object.hasOwn(values, name)) return String(values[name]);
-    console.error(`openSkydive: no value for {${name}} in “${text}”`);
+    console.error(`MueKwa: no value for {${name}} in “${text}”`);
     return `{${name}}`;
   });
 

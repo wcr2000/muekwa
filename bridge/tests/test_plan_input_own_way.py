@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.jiuwen_agent import ToolkitDesktop
-from openskydive_bridge.plan_runner import PlanRun, Reply
+from muekwa_bridge.jiuwen_agent import ToolkitDesktop
+from muekwa_bridge.plan_runner import PlanRun, Reply
 
 from .driver_delivery import element_read, element_reply
 from .test_terminal_input_asks import WINDOWS, Steps

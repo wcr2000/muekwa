@@ -220,7 +220,7 @@ export class Controller {
       const said = await ask();
       if (said !== null) this.unread = said;
     } catch (error) {
-      console.error("openSkydive: could not ask about the settings file", error);
+      console.error("MueKwa: could not ask about the settings file", error);
     }
     if (this.unread !== null && takesCard(this.state)) this.apply({ type: "ui/settingsUnread", detail: wordsOf(this.unread, this.state.uiLocale) });
   }
@@ -569,7 +569,7 @@ export class Controller {
       this.barVoice = "connecting";
       this.limitConnecting();
     } catch (error) {
-      console.error("openSkydive: could not tell whether cloud voice starts with the bar", error);
+      console.error("MueKwa: could not tell whether cloud voice starts with the bar", error);
     }
   }
 
@@ -613,7 +613,7 @@ export class Controller {
   }
 
   /**
-   * A driven task's steps come from another agent through MCP; openSkydive's own agent runs none of them. `remote`:
+   * A driven task's steps come from another agent through MCP; MueKwa's own agent runs none of them. `remote`:
    * the waiting request of another agent this starts; the start names it, or the core hears it was not taken up.
    * Only the person's own words change a running task's course; another agent's request never does. `agentsMode`: the
    * mode that agent asked for; without one the task runs in the person's.
@@ -839,7 +839,7 @@ export class Controller {
     const { task } = this.state;
     void settingsNow()
       .then((chosen) => this.setPreferences(chosen))
-      .catch((error: unknown) => console.error("openSkydive: could not read the settings before a retry", error))
+      .catch((error: unknown) => console.error("MueKwa: could not read the settings before a retry", error))
       .then(() => {
         if (this.state.task === task && ENDED.includes(this.state.phase)) this.tryAgain(as);
       });

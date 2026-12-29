@@ -1,7 +1,7 @@
 """The apps listed at a task's start name each app's other names (restart.py): the element-number ledger takes any
 of them as the same app (``IdLedger.know_apps``)."""
 
-from openskydive_bridge.id_ledger import IdLedger
+from muekwa_bridge.id_ledger import IdLedger
 
 READ = 'app = computer.app("计算器")\napp.read(view="tree", full=True)'
 TREE = 'Window 0, App: "计算器"\nTree: full\n10 button 7'

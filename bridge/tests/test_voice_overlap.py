@@ -3,8 +3,8 @@ import base64
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.speech_detect import SpeechDetector
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.speech_detect import SpeechDetector
 from .test_gpt_live_preview import LOUD, OLD, QUIET, setup, until
 from .test_live_qwen import Offline
 from .test_live_voice import App, call, ear
@@ -219,7 +219,7 @@ async def test_a_late_local_ack_never_sends_a_turn_or_its_screen(delay, blocks):
 
 
 def test_preview_preserves_a_quick_reply_for_a_longer_pause_unless_the_speaker_continues():
-    from openskydive_bridge.live_openai import GPTLive
+    from muekwa_bridge.live_openai import GPTLive
     from .test_gpt_live_preview import NEW
 
     gpt = GPTLive({})
@@ -268,7 +268,7 @@ async def test_preview_ducks_at_onset_without_queueing_a_second_copy(final):
 
 @pytest.mark.parametrize("stop", ["停一下", "stop"])
 async def test_standalone_stop_keeps_late_audio_silent_until_a_new_request(stop):
-    from openskydive_bridge.live_openai import ReplyAudio
+    from muekwa_bridge.live_openai import ReplyAudio
     from .test_gpt_live_preview import NEW, SILENT
 
     voice, peer, events, pauses = setup()
@@ -304,7 +304,7 @@ async def test_standalone_stop_keeps_late_audio_silent_until_a_new_request(stop)
 
 @pytest.mark.parametrize("words,tail", [("只说城市名", 9), ("", 1), ("", 9), ("改成", 1)])
 async def test_reply_arriving_before_local_vad_release_keeps_its_beginning_only_with_stable_words(words, tail):
-    from openskydive_bridge.live_openai import GPTLive
+    from muekwa_bridge.live_openai import GPTLive
     from .test_gpt_live_preview import NEW
 
     voice, peer, events, _ = setup()
@@ -336,7 +336,7 @@ async def test_reply_arriving_before_local_vad_release_keeps_its_beginning_only_
 @pytest.mark.parametrize("level,final,keep", [(520, "", False), (520, "旁边的人在说话", False),
                                               (520, "停一下", False), (16384, "", False)])
 async def test_faint_second_onset_while_waiting_for_a_reply(level, final, keep):
-    from openskydive_bridge.live_openai import GPTLive
+    from muekwa_bridge.live_openai import GPTLive
     from .test_gpt_live_preview import NEW
 
     voice, peer, events, _ = setup()
@@ -405,5 +405,5 @@ async def test_a_backchannel_over_an_answer_leaves_a_running_task_running(reply,
     ("", 0.3, False, True), ("", 0.3, True, False),  # no words yet: wait; none at the end: it may have been "停"
 ])
 def test_an_ack_is_short_speech_that_is_no_hold(text, speech_s, final, ack):
-    from openskydive_bridge.voice_overlap import possible_ack
+    from muekwa_bridge.voice_overlap import possible_ack
     assert possible_ack(text, speech_s, final=final) is ack

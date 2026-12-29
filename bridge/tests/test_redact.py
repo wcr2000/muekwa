@@ -6,10 +6,10 @@ import time
 
 import pytest
 
-from openskydive_bridge.failure import reason_for
-from openskydive_bridge.mapping import EventMapper
-from openskydive_bridge.protocol import Event, StepAnswer, encode_event, encode_reply
-from openskydive_bridge.redact import REDACTED, Redactor, scrub_stderr
+from muekwa_bridge.failure import reason_for
+from muekwa_bridge.mapping import EventMapper
+from muekwa_bridge.protocol import Event, StepAnswer, encode_event, encode_reply
+from muekwa_bridge.redact import REDACTED, Redactor, scrub_stderr
 
 # Matches no generic pattern: only knowing it as the value of a key variable can catch it.
 KEY = "or-v1-3f9c2a7be41d90"
@@ -18,7 +18,7 @@ ENV = {"OPENROUTER_API_KEY": KEY}
 
 @pytest.mark.parametrize("variable", [
     "OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY",
-    "OPENSKYDIVE_API_KEY", "DASHSCOPE_API_KEY", "OPENSKYDIVE_LIVE_CHAT_API_KEY",
+    "MUEKWA_API_KEY", "DASHSCOPE_API_KEY", "MUEKWA_LIVE_CHAT_API_KEY",
 ])
 def test_each_providers_key_is_scrubbed_even_without_a_bearer_prefix(variable):
     redactor = Redactor.from_env({variable: KEY})
@@ -104,7 +104,7 @@ def test_text_printed_past_the_logger_is_written_without_the_key(scrubbed_stderr
 
 
 @pytest.mark.parametrize(
-    "variable", ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENSKYDIVE_API_KEY"]
+    "variable", ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "MUEKWA_API_KEY"]
 )
 def test_the_key_of_every_provider_is_scrubbed(variable):
     assert Redactor.from_env({variable: KEY}).scrub(f"refused {KEY}.") == f"refused {REDACTED}."
@@ -115,7 +115,7 @@ def test_the_key_is_scrubbed_even_when_its_variable_has_spaces_around_it():
 
 
 def test_a_longer_key_that_starts_with_a_shorter_one_is_scrubbed_whole():
-    redactor = Redactor.from_env({"OPENAI_API_KEY": KEY, "OPENSKYDIVE_API_KEY": f"{KEY}tail99"})
+    redactor = Redactor.from_env({"OPENAI_API_KEY": KEY, "MUEKWA_API_KEY": f"{KEY}tail99"})
     assert redactor.scrub(f"bad key {KEY}tail99") == f"bad key {REDACTED}"
 
 
@@ -214,7 +214,7 @@ SHORT_KEY = "ab12cd34"  # 8 characters: "[redacted]" is 10, so the scrub makes a
 
 
 def test_screen_text_is_scrubbed_then_cut_so_it_keeps_to_8_lines_of_80_once_sent():
-    from openskydive_bridge.authorizer import CUT, MORE_TEXT, SCREEN_LINE, SCREEN_LINES, fit_screen_text, valid_screen_text
+    from muekwa_bridge.authorizer import CUT, MORE_TEXT, SCREEN_LINE, SCREEN_LINES, fit_screen_text, valid_screen_text
 
     redactor = Redactor.from_env({"OPENROUTER_API_KEY": SHORT_KEY})
     exact = "x" * (SCREEN_LINE - len(SHORT_KEY)) + SHORT_KEY  # 80 characters, 82 once scrubbed
@@ -235,7 +235,7 @@ def test_screen_text_is_scrubbed_then_cut_so_it_keeps_to_8_lines_of_80_once_sent
 
 
 def test_a_key_past_the_80th_character_is_scrubbed_before_the_line_is_cut():
-    from openskydive_bridge.authorizer import fit_screen_text
+    from muekwa_bridge.authorizer import fit_screen_text
 
     key = "sk-proj-" + "A1b2C3d4" * 4  # a key shape the scrub knows, but only whole
     line = "y" * 69 + " " + key
@@ -245,7 +245,7 @@ def test_a_key_past_the_80th_character_is_scrubbed_before_the_line_is_cut():
 
 
 def test_the_target_is_scrubbed_then_cut_to_200():
-    from openskydive_bridge.authorizer import CUT, TARGET_LIMIT, fit_target, valid_target
+    from muekwa_bridge.authorizer import CUT, TARGET_LIMIT, fit_target, valid_target
 
     redactor = Redactor.from_env({"OPENROUTER_API_KEY": SHORT_KEY})
     target = "z" * (TARGET_LIMIT - len(SHORT_KEY)) + SHORT_KEY

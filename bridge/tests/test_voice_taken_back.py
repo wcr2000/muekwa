@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import user_input
-from openskydive_bridge.live_asr_chat import API_BASE_VARIABLE, AsrChatLive
-from openskydive_bridge.live_voice import NOTHING_RUNS_ZH, START_WAIT_S
-from openskydive_bridge.voice_decide import CANCEL_QUEUED, DEFAULT, NOTHING, PAUSE, State, decide
+from muekwa_bridge.arbiter import user_input
+from muekwa_bridge.live_asr_chat import API_BASE_VARIABLE, AsrChatLive
+from muekwa_bridge.live_voice import NOTHING_RUNS_ZH, START_WAIT_S
+from muekwa_bridge.voice_decide import CANCEL_QUEUED, DEFAULT, NOTHING, PAUSE, State, decide
 
 from .test_live_asr_chat import ScriptedAsr, _chat_response, _intent, _mock_transport
 from .test_live_voice import SLOW, App, EveryApp, FakeAgent, LiveEvent, Steerable, _Clock, ear

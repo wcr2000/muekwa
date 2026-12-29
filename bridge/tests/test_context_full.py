@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge.failure import reason_for
+from muekwa_bridge.failure import reason_for
 
 from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
 from .test_jiuwen_agent import CalculatorDriver, _agent, _allow, _press

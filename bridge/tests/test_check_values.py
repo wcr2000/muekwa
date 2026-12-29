@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.plan_runner import _shows_new
-from openskydive_bridge.plan_steps import check_is_input
+from muekwa_bridge.plan_runner import _shows_new
+from muekwa_bridge.plan_steps import check_is_input
 
 from .test_plan_runner import Calculator, plan, press, runner
 

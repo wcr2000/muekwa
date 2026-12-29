@@ -3,8 +3,8 @@
 
 import pytest
 
-from openskydive_bridge.ask_first import Screens, Step
-from openskydive_bridge.plan_runner import Reply
+from muekwa_bridge.ask_first import Screens, Step
+from muekwa_bridge.plan_runner import Reply
 
 from .test_ask_first import CHAT, NOTHING, PAY, SAID, Judge, bank, before_paying, judged, names, pays, ran, shows
 
@@ -82,7 +82,7 @@ async def test_an_element_is_shown_with_what_is_around_it_though_its_window_was_
 
 
 async def test_a_window_with_more_lines_than_are_kept_is_not_all_of_it(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.ask_first.MAX_LINES", 10)
+    monkeypatch.setattr("muekwa_bridge.ask_first.MAX_LINES", 10)
     questions, told, _ = await pressed(KEY, dialog(), big(size=20))
     assert questions == 1 and told == []
 

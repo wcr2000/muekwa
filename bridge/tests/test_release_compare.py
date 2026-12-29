@@ -11,7 +11,7 @@ import pytest
 from tests import release_path  # noqa: F401 - makes qa/release importable
 
 import release_compare
-from openskydive_bridge.model_config import DEFAULT_MODEL
+from muekwa_bridge.model_config import DEFAULT_MODEL
 from release_compare import ITEMS, Version, command, compare, default_model, read_pass, summary
 
 LAST = Version(commit="aaa", python=Path("/last/python"), model="m")

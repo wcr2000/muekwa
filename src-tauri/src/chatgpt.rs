@@ -1,5 +1,5 @@
 //! The ChatGPT sign-in: kept in the system keychain, renewed shortly before its token ends, and handed to the bridge as a
-//! token that lasts an hour at most. The bridge's Python asks OpenAI (`openskydive_bridge.chatgpt_account`), one run a request.
+//! token that lasts an hour at most. The bridge's Python asks OpenAI (`muekwa_bridge.chatgpt_account`), one run a request.
 
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader, Write};
@@ -19,9 +19,9 @@ use crate::said::Said;
 /// Its id among the providers (`model_config.CHATGPT`).
 pub const PROVIDER: &str = "chatgpt";
 /// The variable that has a token for the setup check's one request (`doctor.py`). A task's bridge never gets it.
-pub const TOKEN_VARIABLE: &str = "OPENSKYDIVE_CHATGPT_TOKEN";
+pub const TOKEN_VARIABLE: &str = "MUEKWA_CHATGPT_TOKEN";
 /// The entry with the sign-in. `keys::store_key` does not know it, so no page can write it.
-pub const ENTRY: &str = "OPENSKYDIVE_CHATGPT";
+pub const ENTRY: &str = "MUEKWA_CHATGPT";
 /// Windows takes 1280 characters in an entry. There the access token has entries of its own, each with this much of it.
 const PART: usize = 1000;
 /// OpenAI allows a renewal only near a token's end (`earliest_refresh_at`): about its last 6 minutes on 2026-12-26.
@@ -92,7 +92,7 @@ const REFUSED_BY_PERSON: [&str; 3] = ["-128", "-25293", "-25299"];
 /// The system words its errors in a language of its own, so a person gets our sentence and the log the number.
 fn unusable(error: keyring::Error) -> Said {
     let number = number_of(&error);
-    eprintln!("openSkydive: the system keychain refused an entry (error {number})");
+    eprintln!("MueKwa: the system keychain refused an entry (error {number})");
     if REFUSED_BY_PERSON.contains(&number.as_str()) { said!("core.chatgpt.keychainRefused") } else { said!("core.chatgpt.keychain") }
 }
 
@@ -110,7 +110,7 @@ fn number_of(error: &keyring::Error) -> String {
 struct Record {
     /// This computer to OpenAI: random, and the same for every sign-in here.
     host_id: String,
-    /// openSkydive to OpenAI, for this person: used again after a sign-out, as OpenAI asks.
+    /// MueKwa to OpenAI, for this person: used again after a sign-out, as OpenAI asks.
     client_id: Option<String>,
     email: Option<String>,
     subject: Option<String>,
@@ -167,7 +167,7 @@ pub struct Access {
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     pub signed_in: bool,
-    /// Whether openSkydive may use the plan, or none when OpenAI has not said.
+    /// Whether MueKwa may use the plan, or none when OpenAI has not said.
     pub plan: Option<bool>,
     pub email: Option<String>,
     /// Whether somebody has signed in here before.
@@ -283,7 +283,7 @@ impl Plan {
         *seen = new_host_id();
         let next = self.mark.with_extension("mark.new"); // a rename: nobody reads half of it
         if let Err(error) = fs::write(&next, &*seen).and_then(|()| fs::rename(&next, &self.mark)) {
-            eprintln!("openSkydive: other copies of the app do not hear of this ChatGPT sign-in or sign-out (error {:?})", error.raw_os_error());
+            eprintln!("MueKwa: other copies of the app do not hear of this ChatGPT sign-in or sign-out (error {:?})", error.raw_os_error());
         }
     }
 
@@ -561,7 +561,7 @@ impl Plan {
     fn save(&self, unkept: Unkept) -> Result<(), Said> {
         let kept = self.keep(&unkept.next).or_else(|why| if is_refusal(&why) { Err(why) } else { self.keep(&unkept.next) });
         *self.unkept.lock().unwrap() = kept.is_err().then_some(unkept);
-        kept.inspect_err(|why| eprintln!("openSkydive: a renewed ChatGPT sign-in is not in the keychain yet: {why}"))
+        kept.inspect_err(|why| eprintln!("MueKwa: a renewed ChatGPT sign-in is not in the keychain yet: {why}"))
     }
 
     fn asked(&self, request: &Value, heard: &mut dyn FnMut(&Value)) -> Result<Value, Failed> {
@@ -662,7 +662,7 @@ impl Plan {
             Ok(file)
         };
         locked().map_err(|error: io::Error| {
-            eprintln!("openSkydive: chatgpt.lock could not be used (error {:?})", error.raw_os_error());
+            eprintln!("MueKwa: chatgpt.lock could not be used (error {:?})", error.raw_os_error());
             said!("core.chatgpt.noLock")
         })
     }

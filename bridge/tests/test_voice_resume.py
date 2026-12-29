@@ -7,10 +7,10 @@ import pytest
 
 
 
-from openskydive_bridge.live_port import ONE_HEARING
-from openskydive_bridge.live_voice import (QUIET_PAUSED_EN, LiveVoice, RESUME, SAY_AGAIN, STOPPED_AFTER, TOO_QUIET_EN,
+from muekwa_bridge.live_port import ONE_HEARING
+from muekwa_bridge.live_voice import (QUIET_PAUSED_EN, LiveVoice, RESUME, SAY_AGAIN, STOPPED_AFTER, TOO_QUIET_EN,
                                            UNDELIVERED_EN)
-from openskydive_bridge.arbiter import user_input
+from muekwa_bridge.arbiter import user_input
 
 from .test_live_voice import App, FakeBackend, LiveEvent, call
 from .test_local_words import FakeSpotter, spoken

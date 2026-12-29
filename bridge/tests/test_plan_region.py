@@ -5,8 +5,8 @@ from io import BytesIO
 
 from PIL import Image
 
-from openskydive_bridge.plan_runner import HELD, PlanRun
-from openskydive_bridge.window_frames import Frame
+from muekwa_bridge.plan_runner import HELD, PlanRun
+from muekwa_bridge.window_frames import Frame
 
 from .test_plan_runner import Calculator, instant, plan, press
 

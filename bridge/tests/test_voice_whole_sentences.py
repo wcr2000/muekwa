@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
+from muekwa_bridge.live_port import LiveEvent
 
 from .test_live_voice import call, ear
 from .voice_stand_ins import VoiceApp, voice_app

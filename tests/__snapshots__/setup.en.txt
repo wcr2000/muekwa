@@ -1,9 +1,9 @@
 ## permissions
-openSkydive
+MueKwa
 aria-label: Step 1 of 2
 Step 1 of 2 · Permissions
-Let openSkydive see and click
-In System Settings, turn on Jiuwen CUA in both lists. It is the helper openSkydive works through.
+Let MueKwa see and click
+In System Settings, turn on Jiuwen CUA in both lists. It is the helper MueKwa works through.
 Accessibility
 Click and type for you
 Open System Settings
@@ -53,11 +53,11 @@ Close
 (as before, but)
 
 ## what runs the tasks
-openSkydive
+MueKwa
 aria-label: Step 1 of 3
 Step 1 of 3 · Choose
 What should run your tasks?
-openSkydive uses an AI model to read your screen and decide each step. You can change it at any time in Settings → Models.
+MueKwa uses an AI model to read your screen and decide each step. You can change it at any time in Settings → Models.
 Cloud model
 A provider runs the model. You connect with an API key or your ChatGPT plan.
 Your own model
@@ -71,7 +71,7 @@ Not now
 + The disk is full
 
 ## a cloud model, mac
-openSkydive
+MueKwa
 aria-label: Step 2 of 3
 Step 2 of 3 · Connect
 Connect a cloud model
@@ -89,7 +89,7 @@ Not available yet
 Gemini plan
 Not available yet
 Claude and Gemini plans can't be used yet. Ideas and news:
-openSkydive on GitHub
+MueKwa on GitHub
 Keys in your environment variables are found too.
 Check again
 Tasks and screen content go to OpenRouter.
@@ -165,12 +165,12 @@ Connect saves this and sends the model one short request. A provider may charge 
 
 ## a ChatGPT plan, keychain refused
 (as before, but)
-+ openSkydive could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start openSkydive from the desktop, not from a remote session, and try again.
++ MueKwa could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start MueKwa from the desktop, not from a remote session, and try again.
 
 ## a ChatGPT plan, signed in
 (as before, but)
 - Continue with ChatGPT
-- openSkydive could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start openSkydive from the desktop, not from a remote session, and try again.
+- MueKwa could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start MueKwa from the desktop, not from a remote session, and try again.
 + Signed in. Choose Connect to run tasks on your plan.
 + Signed in as ada@example.com
 + Manage usage
@@ -216,7 +216,7 @@ Connect saves this and sends the model one short request. A provider may charge 
 + Connect saves this and sends the model one short request. A provider may charge for it. No audio or screenshot is sent.
 
 ## your own model
-openSkydive
+MueKwa
 aria-label: Step 2 of 3
 Step 2 of 3 · Connect
 Connect your own model
@@ -344,7 +344,7 @@ Connect saves this and sends the model one short request. A provider may charge 
 + Continue
 
 ## ready, mac
-openSkydive
+MueKwa
 aria-label: Step 1 of 1
 Step 1 of 1 · Ready
 You're set
@@ -455,7 +455,7 @@ Open the panel
 + Back
 
 ## ready, not connected
-openSkydive
+MueKwa
 aria-label: Step 3 of 3
 Step 3 of 3 · Almost set
 Almost set
@@ -465,7 +465,7 @@ Not now
 Back
 
 ## ready, nothing set up
-openSkydive
+MueKwa
 aria-label: Step 4 of 4
 Step 4 of 4 · Ready
 Almost set
@@ -501,7 +501,7 @@ Back
 + To change a key, open Setup and keys… from the tray icon.
 
 ## ready, Demo
-openSkydive
+MueKwa
 aria-label: Step 2 of 2
 Step 2 of 2 · Ready
 You're set

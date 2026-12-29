@@ -151,13 +151,13 @@ async def area_run(call, app, region, backend, seconds: float, desk, stream: str
     """watch_and_click(region=...) as qa/local-model/click_bench.py's area_scenario runs it, on this page. ``stream``:
     with the frame source as the product wires it (``jiuwen_local_tools.area_frames``)."""
     from click_bench import Clicks, area_speed, outside_points, question_problem, unpictured
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
-    from openskydive_bridge.watch_click import TextFrames, WatchAndClick, input_watch
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
+    from muekwa_bridge.watch_click import TextFrames, WatchAndClick, input_watch
 
     confirmations, asked, hands = Confirmations(), [], []
 
@@ -223,7 +223,7 @@ async def area_run(call, app, region, backend, seconds: float, desk, stream: str
 
 def _recognizer():
     """Linux: the bridge's own text recognition (RapidOCR), as jiuwen_local_tools wires it; None elsewhere."""
-    from openskydive_bridge import screen_text
+    from muekwa_bridge import screen_text
 
     if not sys.platform.startswith("linux"):
         return None
@@ -237,7 +237,7 @@ def _area_frames(kind):
     """The product's frame source ("on"), or the screen stream in the mode named ("window", "region") to compare."""
     import functools
 
-    from openskydive_bridge.jiuwen_local_tools import area_frames
+    from muekwa_bridge.jiuwen_local_tools import area_frames
 
     opener = area_frames()
     if opener is None:
@@ -256,10 +256,10 @@ def _count(items) -> dict:
 async def lower_run(call, app, region, backend, seconds: float, read: str = "plain", pad: int = 0) -> dict:
     """Read, locate in the canvas crop, click; for ``seconds``. Nothing else. ``read``: the driver's plain picture
     read, or ``text``: the product's read with text recognition (point_check.check_code), lines not used."""
-    from openskydive_bridge.pixels import decode
-    from openskydive_bridge.point_check import check_code, new_mark
-    from openskydive_bridge.watch_click import click_code
-    from openskydive_bridge.window_frames import frame_from_result, image_code, window_of
+    from muekwa_bridge.pixels import decode
+    from muekwa_bridge.point_check import check_code, new_mark
+    from muekwa_bridge.watch_click import click_code
+    from muekwa_bridge.window_frames import frame_from_result, image_code, window_of
 
     region = [region[0] - pad, region[1] - pad, region[2] + pad, region[3] + pad]
     cycles = []
@@ -313,8 +313,8 @@ async def stream_run(call, read_resource, app, region, content, backend, seconds
     from io import BytesIO
 
     from PIL import Image
-    from openskydive_bridge.watch_click import click_code
-    from openskydive_bridge.window_frames import frame_from_result, image_code, window_of
+    from muekwa_bridge.watch_click import click_code
+    from muekwa_bridge.window_frames import frame_from_result, image_code, window_of
 
     selected = await call("computer_use", {"title": "Look", "code": image_code(app)})  # selects the stream's window
     which = window_of(frame_from_result(selected, time.monotonic()).caption)
@@ -382,7 +382,7 @@ async def stream_run(call, read_resource, app, region, content, backend, seconds
             "cycles": cycles}
 
 
-PR6_SCREEN = Path("/Users/hongxing/Projects/openSkydive-upstream/.claude/worktrees/pr6-verify-f24c2c/agent/openskydive/"
+PR6_SCREEN = Path("/Users/hongxing/Projects/MueKwa-upstream/.claude/worktrees/pr6-verify-f24c2c/agent/muekwa/"
                   "streams/screen.py")  # PR #6's capture helper wrapper (812ba40), loaded by path: frames only
 
 
@@ -400,8 +400,8 @@ async def sck_run(call, app, rect: dict, backend, seconds: float, pad: int, pipe
     """PR #6's frame source (its ScreenCaptureKit helper, raw frames in shared memory, 60 fps cap) with main's model
     and main's driver click. Everything else as ``stream_run``. No guards: a floor, not the product."""
     from PIL import Image
-    from openskydive_bridge.watch_click import click_code
-    from openskydive_bridge.window_frames import frame_from_result, image_code, window_of
+    from muekwa_bridge.watch_click import click_code
+    from muekwa_bridge.window_frames import frame_from_result, image_code, window_of
 
     screen = pr6_stream_module()
     selected = await call("computer_use", {"title": "Look", "code": image_code(app)})
@@ -481,9 +481,9 @@ class Desk:
     """This desktop's readers, as the bridge makes them: macOS, or Linux under X11 (nothing brought back there)."""
 
     def __init__(self):
-        from openskydive_bridge.desk_input import desk_input
-        from openskydive_bridge.foreground import desktop_foreground, front_reader
-        from openskydive_bridge.hands_off import desktop_idle
+        from muekwa_bridge.desk_input import desk_input
+        from muekwa_bridge.foreground import desktop_foreground, front_reader
+        from muekwa_bridge.hands_off import desktop_idle
 
         self.foreground = desktop_foreground()  # brings your app back (macOS); None elsewhere
         self.front = front_reader()
@@ -496,9 +496,9 @@ class Desk:
 
 
 async def real(args) -> dict:
-    from openskydive_bridge.locate_model import Unavailable, choose
-    from openskydive_bridge.pixels import decode
-    from openskydive_bridge.watch_click import TextFrames
+    from muekwa_bridge.locate_model import Unavailable, choose
+    from muekwa_bridge.pixels import decode
+    from muekwa_bridge.watch_click import TextFrames
 
     backend = choose(os.environ)
     if isinstance(backend, Unavailable):

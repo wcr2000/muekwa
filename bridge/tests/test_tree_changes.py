@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from openskydive_bridge.tree_changes import changed_lines
+from muekwa_bridge.tree_changes import changed_lines
 
 from .driver_fixtures import CALCULATOR, CHROME_FORM, LRM, calculator, new_session
 

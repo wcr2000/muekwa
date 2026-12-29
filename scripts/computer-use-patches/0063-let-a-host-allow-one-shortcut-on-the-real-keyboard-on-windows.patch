@@ -171,8 +171,8 @@ index c7c1ffc..a15b99e 100644
          run["cancellation"].track_executor(self.executor)
          scope = application_activity_scope.set(message.get("activityScope"))
          token = _runs.set(run)
--        from computer_use.session import agreed_paste, element_baseline  # what this call's reads may set (openSkydive patch 0009)
-+        from computer_use.session import agreed_paste, element_baseline, real_keys  # what this call's reads may set (openSkydive patch 0009)
+-        from computer_use.session import agreed_paste, element_baseline  # what this call's reads may set (MueKwa patch 0009)
++        from computer_use.session import agreed_paste, element_baseline, real_keys  # what this call's reads may set (MueKwa patch 0009)
  
          element_baseline.run_started(message.get("baseline"))
          agreed_paste.run_started(message.get("agreedPaste"))
@@ -794,7 +794,7 @@ index 0000000..317d015
 +
 +
 +def test_the_option_is_not_an_argument():
-+    """The two steps of the review of openSkydive's #753, and the plain ways."""
++    """The two steps of the review of MueKwa's #753, and the plain ways."""
 +    pressed, said = runs(
 +        ('def go(f, w, o): f("ctrl+w", window=w, **o)', None),
 +        ('go(computer.app("B").press_key, 3, {"real_" + "keys": True})', None),

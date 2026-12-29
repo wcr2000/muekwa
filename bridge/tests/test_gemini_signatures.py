@@ -23,13 +23,13 @@ from openjiuwen.core.common.exception.errors import FrameworkError  # noqa: E402
 from openjiuwen.core.foundation.llm import (AssistantMessage, AssistantMessageChunk, BaseMessage, Model, ToolCall,  # noqa: E402
                                            ToolMessage, UserMessage)
 
-from openskydive_bridge import gemini_client  # noqa: E402
-from openskydive_bridge.failure import reason_for  # noqa: E402
-from openskydive_bridge.model_config import CLIENT_PROVIDER, ModelSettings, from_env  # noqa: E402
-from openskydive_bridge.real_agent import RealAgent  # noqa: E402
+from muekwa_bridge import gemini_client  # noqa: E402
+from muekwa_bridge.failure import reason_for  # noqa: E402
+from muekwa_bridge.model_config import CLIENT_PROVIDER, ModelSettings, from_env  # noqa: E402
+from muekwa_bridge.real_agent import RealAgent  # noqa: E402
 
-LIVE = os.environ.get("OPENSKYDIVE_LIVE") == "1"
-LIVE_MODEL = os.environ.get("OPENSKYDIVE_GEMINI_MODEL") or "gemini-3.1-flash-lite"
+LIVE = os.environ.get("MUEKWA_LIVE") == "1"
+LIVE_MODEL = os.environ.get("MUEKWA_GEMINI_MODEL") or "gemini-3.1-flash-lite"
 TOOLS = [{"type": "function", "function": {"name": "list_apps", "description": "Lists the apps on this computer.",
                                            "parameters": {"type": "object", "properties": {}}}}]
 ASK = "Open Notepad. First call list_apps."
@@ -100,7 +100,7 @@ class RetiredGemini(FakeGemini):
 
 
 def _google(env_model: str, key: str) -> dict[str, str]:
-    return {"OPENSKYDIVE_PROVIDER": "google", "GEMINI_API_KEY": key, "OPENSKYDIVE_MODEL": env_model}
+    return {"MUEKWA_PROVIDER": "google", "GEMINI_API_KEY": key, "MUEKWA_MODEL": env_model}
 
 
 def _model(settings: ModelSettings, fake: FakeGemini | None) -> Model:
@@ -178,7 +178,7 @@ async def test_openjiuwens_own_client_sends_the_signature_back() -> None:
 
 @pytest.mark.live
 @pytest.mark.skipif(not (LIVE and os.environ.get("GEMINI_API_KEY")),
-                    reason="live run: set OPENSKYDIVE_LIVE=1 and GEMINI_API_KEY")
+                    reason="live run: set MUEKWA_LIVE=1 and GEMINI_API_KEY")
 async def test_google_answers_after_a_tool_call() -> None:
     # One test for both ways: openJiuwen keeps one HTTP client per process, bound to the first test's event loop.
     env = _google(LIVE_MODEL, os.environ["GEMINI_API_KEY"])

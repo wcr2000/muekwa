@@ -1,6 +1,6 @@
 """When your own mouse or keyboard should pause the agent, and when it should not."""
 
-from openskydive_bridge.hands_off import ACTIVE_WITHIN, CHAIN, GRACE, OWN_SLACK, HandsOff
+from muekwa_bridge.hands_off import ACTIVE_WITHIN, CHAIN, GRACE, OWN_SLACK, HandsOff
 
 
 class Desk:

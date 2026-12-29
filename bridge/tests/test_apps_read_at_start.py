@@ -14,11 +14,11 @@ from dataclasses import replace
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge
-from openskydive_bridge import authorizer, runs_commands
-from openskydive_bridge.fake_agent import DemoDesktop
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.runs_commands import Apps, names
+from muekwa_bridge import __main__ as bridge
+from muekwa_bridge import authorizer, runs_commands
+from muekwa_bridge.fake_agent import DemoDesktop
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.runs_commands import Apps, names
 
 from .test_server import EOF_LINE, START, Pipe
 from .test_terminal_input_asks import MAC, Steps
@@ -201,5 +201,5 @@ async def test_only_a_reader_that_cannot_tell_of_one_app_makes_a_step_wait_for_a
 
 
 def test_a_read_that_hangs_does_not_keep_the_bridge_from_ending():
-    code = "import threading; from openskydive_bridge.runs_commands import ReadAhead; ReadAhead(threading.Event().wait)"
+    code = "import threading; from muekwa_bridge.runs_commands import ReadAhead; ReadAhead(threading.Event().wait)"
     assert subprocess.run([sys.executable, "-c", code], timeout=20).returncode == 0

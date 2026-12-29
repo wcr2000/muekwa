@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::said::Said;
 
-pub const LATEST_RELEASE: &str = "https://api.github.com/repos/ThinkFlowLab/openSkydive/releases/latest";
+pub const LATEST_RELEASE: &str = "https://api.github.com/repos/wcr2000/muekwa/releases/latest";
 /// How often a check is due, and how often the watcher wakes to see whether one is.
 #[derive(Debug, Clone, Copy)]
 pub struct Timing {
@@ -21,7 +21,7 @@ pub const DAILY: Timing = Timing {
     every: Duration::from_secs(86_400),
     tick: Duration::from_secs(3_600),
 };
-pub(crate) const LINK_PREFIX: &str = "https://github.com/ThinkFlowLab/openSkydive/";
+pub(crate) const LINK_PREFIX: &str = "https://github.com/wcr2000/muekwa/";
 const MANIFEST: &str = "latest.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -64,9 +64,9 @@ impl Os {
     /// The installer's name on a release, as `.github/workflows/build.yml` uploads it.
     pub fn asset_name(self) -> &'static str {
         match self {
-            Os::MacOs => "openSkydive-macOS.dmg",
-            Os::Windows => "openSkydive-Windows-setup.exe",
-            Os::Linux => "openSkydive-Linux.deb",
+            Os::MacOs => "MueKwa-macOS.dmg",
+            Os::Windows => "MueKwa-Windows-setup.exe",
+            Os::Linux => "MueKwa-Linux.deb",
         }
     }
 }
@@ -358,7 +358,7 @@ impl Fetch for Curl {
         let mut command = Command::new("curl");
         command
             .args(["--silent", "--show-error", "--location", "--max-time", "20"])
-            .args(["--user-agent", "openSkydive-update-check"])
+            .args(["--user-agent", "MueKwa-update-check"])
             .args(["--header", "Accept: application/vnd.github+json"])
             .args(["--write-out", "\n%{http_code}", url])
             .stdin(Stdio::null());
@@ -409,8 +409,8 @@ pub fn open_link(url: &str) -> std::io::Result<()> {
     let url = url.split('?').next().unwrap_or_default().to_string(); // what follows can name the person
     std::thread::spawn(move || match child.wait() {
         Ok(status) if status.success() => {}
-        Ok(status) => eprintln!("openSkydive: opening {url} failed: {status}"),
-        Err(error) => eprintln!("openSkydive: opening {url} failed: {error}"),
+        Ok(status) => eprintln!("MueKwa: opening {url} failed: {status}"),
+        Err(error) => eprintln!("MueKwa: opening {url} failed: {error}"),
     });
     Ok(())
 }

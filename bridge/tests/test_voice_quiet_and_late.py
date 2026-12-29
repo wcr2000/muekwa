@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.arbiter import pause_button, user_input
-from openskydive_bridge.live_voice import QUIET_PAUSED_EN, QUIET_PAUSED_ZH, TOO_QUIET_EN, TOO_QUIET_ZH
+from muekwa_bridge.arbiter import pause_button, user_input
+from muekwa_bridge.live_voice import QUIET_PAUSED_EN, QUIET_PAUSED_ZH, TOO_QUIET_EN, TOO_QUIET_ZH
 
 from .test_live_voice import SLOW, App, LiveEvent, Steerable, silence, tone
 from .test_live_voice_answer import asking

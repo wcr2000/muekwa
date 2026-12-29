@@ -156,7 +156,7 @@ def test_each_zoom_returns_to_the_page_before_the_next_command(words: str) -> No
     assert browser.returned == 1
 
 
-def test_a_small_window_stays_where_openskydive_goes_past_it():
+def test_a_small_window_stays_where_muekwa_goes_past_it():
     time, browser = Time(), FakeBrowser(ONE)
     session(time, FakeBridge(time, [DONE]), browser, closes=False).say(Step("b", nothing, opens_a_bubble=True))
     assert not hasattr(browser, "returned")

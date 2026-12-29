@@ -1,4 +1,4 @@
-import messages from "../bridge/openskydive_bridge/messages.json";
+import messages from "../bridge/muekwa_bridge/messages.json";
 import { fill, LOCALES, textIn } from "../src/i18n";
 import { initialState, isRunning, reduce, type OverlayInput, type OverlayState, type Phase, type Preferences } from "../src/core/overlayState";
 import type { Say, VoiceProvider, VoiceSource } from "../src/core/protocol";
@@ -200,7 +200,7 @@ const BAR: [string, Screen][] = [
   ["empty box, not listening, keyboard on it", bar({ inputs: [open], more: { invited: false, micAtOpen: false, focused: true } })],
   ...(["act", "background", "dry", "guide"] as const).map((mode): [string, Screen] => [`words to run, ${mode}`, bar({ inputs: [open, { type: "ui/setMode", mode }, { type: "ui/typed", text: "sort it" }] })]),
   ...([["", {}], [", not listening", { more: { invited: false } }], [", cloud voice", { inputs: [open, ...cloud, activity("listening")] }]] as [string, Bar][]).map(([name, more]): [string, Screen] => [`empty box after a first task${name}`, (root, tag) => {
-    localStorage.setItem("openskydive.taskDone", "true");
+    localStorage.setItem("muekwa.taskDone", "true");
     return bar({ inputs: [open], ...more })(root, tag);
   }]),
   ["typed words", bar({ inputs: [open, { type: "ui/typed", text: "sort it" }] })],
@@ -355,7 +355,7 @@ const BAR: [string, Screen][] = [
     bar({ inputs: [open], voice: { available: true, held: fill(textIn(tag).dictation[why], { words: "sort it" }) } })(root, tag)]),
   ["voice picked, task runs", bar({ inputs: working, more: { ...talk("qwen"), view: "panel" } })],
   ["star prompt", async (root, tag) => {
-    localStorage.setItem("openskydive.starPrompt", "2");
+    localStorage.setItem("muekwa.starPrompt", "2");
     const show = createView(root, () => {}, () => KEYS, true, async () => HISTORY, undefined, async () => {});
     let state = initialState({ uiLocale: tag });
     for (const input of [...working, { type: "task_model", task: "t1", model: "maker/m1", brain: false }, done] as OverlayInput[]) show((state = { ...reduce(state, input), view: "panel" }));

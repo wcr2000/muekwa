@@ -15,10 +15,10 @@ from bridge_task import Bridge  # noqa: E402
 from instant_commands import brave_steps, edge_steps, lost_bookmarks, named_steps, steps_for  # noqa: E402
 from instant_live import FILM_EVERY_S, TASK, Clock, Film, Session, say_all, warm_up  # noqa: E402
 from instant_pages import Browser  # noqa: E402
-from openskydive_bridge.instant import _linux_target_reader  # noqa: E402
-from openskydive_bridge.runs_commands import plain  # noqa: E402
-from openskydive_bridge.runs_commands_linux import LinuxApps  # noqa: E402
-from openskydive_bridge.run_log import VARIABLE  # noqa: E402
+from muekwa_bridge.instant import _linux_target_reader  # noqa: E402
+from muekwa_bridge.runs_commands import plain  # noqa: E402
+from muekwa_bridge.runs_commands_linux import LinuxApps  # noqa: E402
+from muekwa_bridge.run_log import VARIABLE  # noqa: E402
 from tests.jiuwen_stand_ins import ScriptedModel  # noqa: E402
 
 
@@ -35,7 +35,7 @@ def report_selectors() -> None:
 
 def run(out: Path, chrome_flags: tuple[str, ...]) -> int:
     model = ScriptedModel([])
-    settings = model.env | {"OPENSKYDIVE_WEATHER": "met.no", VARIABLE: str(out / "logs")}
+    settings = model.env | {"MUEKWA_WEATHER": "met.no", VARIABLE: str(out / "logs")}
     clock = Clock(time.monotonic, time.sleep)
     film, opened = Film(ImageGrab.grab, FILM_EVERY_S), [model]
     film.start()
@@ -46,11 +46,11 @@ def run(out: Path, chrome_flags: tuple[str, ...]) -> int:
         with (out / "events.jsonl").open("w", encoding="utf-8") as log:
             session = Session(bridge, browser, model, clock, log.write, closes_small_windows=sys.platform != "win32")
             warm_up(session)
-            steps = named_steps(sys.platform, chrome_flags) if os.environ.get("OPENSKYDIVE_TEST_NAMED") == "true" else steps_for(sys.platform)
-            if os.environ.get("OPENSKYDIVE_TEST_BROWSER") == "brave":
+            steps = named_steps(sys.platform, chrome_flags) if os.environ.get("MUEKWA_TEST_NAMED") == "true" else steps_for(sys.platform)
+            if os.environ.get("MUEKWA_TEST_BROWSER") == "brave":
                 report_selectors()
                 steps = brave_steps(steps)
-            elif os.environ.get("OPENSKYDIVE_TEST_BROWSER") == "edge":
+            elif os.environ.get("MUEKWA_TEST_BROWSER") == "edge":
                 steps = edge_steps(steps, browser.panel_visible)
             failed = say_all(session, steps, film, ImageGrab.grab, out)
         kept = browser.quit()

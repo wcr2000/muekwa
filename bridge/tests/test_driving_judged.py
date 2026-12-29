@@ -8,8 +8,8 @@ import json
 
 import pytest
 
-from openskydive_bridge import ask_first, driver
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import ask_first, driver
+from muekwa_bridge.scope import OneApp
 
 from .test_driving import Desk, Driven, NoModel, command
 from .test_normal_mode import CHAT

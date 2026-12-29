@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_port import INSTRUCTIONS, INTENT_TOOL, TOOLS, LiveEvent
-from openskydive_bridge.model_config import ConfigError
+from muekwa_bridge import live_gemini
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_port import INSTRUCTIONS, INTENT_TOOL, TOOLS, LiveEvent
+from muekwa_bridge.model_config import ConfigError
 
 
 class Sink:
@@ -450,7 +450,7 @@ async def test_a_connection_closed_on_the_setup_says_whether_the_settings_were_r
     import websockets
     from websockets.frames import Close
 
-    from openskydive_bridge.live_port import SetupRefused
+    from muekwa_bridge.live_port import SetupRefused
 
     class Closing(Sink):
         transport = None
@@ -469,11 +469,11 @@ async def test_a_connection_closed_on_the_setup_says_whether_the_settings_were_r
 
 @pytest.mark.parametrize("url", ["wss://relay.example/ws/live", "ws://127.0.0.1:18521/u1/ws/live", "ws://localhost:18521/ws"])
 def test_the_live_server_can_be_another(url):
-    assert live_gemini.address({"OPENSKYDIVE_GEMINI_URL": url}) == url
+    assert live_gemini.address({"MUEKWA_GEMINI_URL": url}) == url
 
 
 def test_without_an_address_google_is_asked():
-    assert live_gemini.address({}) == live_gemini.address({"OPENSKYDIVE_GEMINI_URL": " "}) == live_gemini.URL
+    assert live_gemini.address({}) == live_gemini.address({"MUEKWA_GEMINI_URL": " "}) == live_gemini.URL
 
 
 @pytest.mark.parametrize("url", ["ws://relay.example/ws", "https://127.0.0.1/ws", "wss://me:secret@relay.example/ws", "wss://relay.example/ws?key=1"])
@@ -482,8 +482,8 @@ async def test_an_address_the_key_may_not_go_to_opens_no_connection(url, monkeyp
         raise AssertionError("dialled")
 
     monkeypatch.setattr(live_gemini, "connect", connect)
-    backend = live_gemini.GeminiLive({"GEMINI_API_KEY": "k", "OPENSKYDIVE_GEMINI_URL": url})
-    with pytest.raises(ConfigError, match="OPENSKYDIVE_GEMINI_URL"):
+    backend = live_gemini.GeminiLive({"GEMINI_API_KEY": "k", "MUEKWA_GEMINI_URL": url})
+    with pytest.raises(ConfigError, match="MUEKWA_GEMINI_URL"):
         await backend.open("", (), None)
 
 

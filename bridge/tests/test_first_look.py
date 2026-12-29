@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.first_look import choose_app, exchange, look_code, running_apps
-from openskydive_bridge.preamble import with_preamble
-from openskydive_bridge.restart import with_apps
+from muekwa_bridge.first_look import choose_app, exchange, look_code, running_apps
+from muekwa_bridge.preamble import with_preamble
+from muekwa_bridge.restart import with_apps
 
 
 def act(text):
@@ -47,7 +47,7 @@ def test_only_the_one_app_the_request_names_is_looked_at():
 
 
 def test_each_look_is_its_own_call():
-    from openskydive_bridge.first_look import exchange
+    from muekwa_bridge.first_look import exchange
 
     (one, reply), (two, _) = exchange("c", "t", "x"), exchange("c", "t", "x")
     assert one["id"] != two["id"] and reply["tool_call_id"] == one["id"]
@@ -129,8 +129,8 @@ def test_the_end_of_an_app_s_name_alone_names_no_app(request_, app):
     assert choose_app([app], request_) is None
 
 
-def test_openskydive_itself_is_never_looked_at():
-    assert choose_app([("openSkydive", 1), ("openSkydive Duplex", 1)], "show openSkydive and openSkydive Duplex") is None
+def test_muekwa_itself_is_never_looked_at():
+    assert choose_app([("MueKwa", 1), ("MueKwa Duplex", 1)], "show MueKwa and MueKwa Duplex") is None
 
 
 def test_the_look_is_a_whole_tree_read_the_driver_shows_itself():
@@ -183,7 +183,7 @@ class Toolkit:
 
 
 def agent_with(toolkit, sent, looks=True):
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     class Agent:
         async def invoke(self, inputs):
@@ -271,8 +271,8 @@ async def test_the_first_look_rail_puts_the_look_after_the_request_once():
     pytest.importorskip("openjiuwen")
     from openjiuwen.core.foundation.llm.schema.message import UserMessage
 
-    from openskydive_bridge.first_look import exchange
-    from openskydive_bridge.jiuwen_rails import FirstLookRail
+    from muekwa_bridge.first_look import exchange
+    from muekwa_bridge.jiuwen_rails import FirstLookRail
 
     class Context:
         def __init__(self):
@@ -331,7 +331,7 @@ OLD_NUMBERS = "numbers from before this message are no longer current"
 async def test_a_next_task_is_told_that_the_last_one_s_element_numbers_are_old_and_no_window_is_read_for_it(monkeypatch):
     """(Windows 12-25) "Now add 5" after a sum: the model wrote a plan with the last task's numbers, though the driver had
     begun a new session. The plan was refused, rightly. It is told now, with no window's text."""
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent, toolkit = [], [], Toolkit()
     agent = agent_with(toolkit, sent)
     await run_asked(agent, "Fill the form in Google Chrome", asked)
@@ -351,7 +351,7 @@ PICTURE = "Window 0: \"Sum\", App: \"Calculator\"; computer.app('application:3b5
 async def test_a_task_after_one_that_saw_only_pictures_or_the_app_list_is_told_too(monkeypatch, seen):
     """(Windows 12-26, 3 of 8 tasks) The last task had no tree, only pictures and lists: nothing was said, and the next one
     began with computer.app(11), app(12) or window=2. The note had also named element numbers only."""
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent = [], []
     agent = agent_with(Toolkit(), sent)
     await run_asked(agent, "Add 5 and 6", asked)
@@ -364,7 +364,7 @@ async def test_a_task_after_one_that_saw_only_pictures_or_the_app_list_is_told_t
 
 
 async def test_a_message_within_the_same_driver_session_is_not_told_that_its_numbers_are_old(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent = [], []
     agent = agent_with(Toolkit(), sent)
     agent.ledger.given("x", PICTURE)
@@ -375,7 +375,7 @@ async def test_a_message_within_the_same_driver_session_is_not_told_that_its_num
 
 
 async def test_a_first_look_that_failed_leaves_the_old_numbers_told(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent, toolkit = [], [], Toolkit()
     agent = agent_with(toolkit, sent)
     await run_asked(agent, "Fill the form in Google Chrome", asked)
@@ -392,7 +392,7 @@ async def test_a_first_look_that_failed_leaves_the_old_numbers_told(monkeypatch)
 
 
 async def test_macos_keeps_its_request_as_it_was(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "darwin")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "darwin")
     asked, sent = [], []
     agent = agent_with(Toolkit(), sent)
     await run_asked(agent, "Fill the form in Google Chrome", asked)
@@ -402,7 +402,7 @@ async def test_macos_keeps_its_request_as_it_was(monkeypatch):
 
 
 async def test_a_task_whose_window_was_just_read_is_not_told_that_numbers_are_old(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent = [], []
     agent = agent_with(Toolkit(), sent)
     for _ in range(2):
@@ -412,7 +412,7 @@ async def test_a_task_whose_window_was_just_read_is_not_told_that_numbers_are_ol
 
 
 async def test_another_conversation_is_not_told_of_numbers_it_never_had(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", "win32")
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", "win32")
     asked, sent = [], []
     agent = agent_with(Toolkit(), sent)
     await run_asked(agent, "Fill the form in Google Chrome", asked)

@@ -1,5 +1,5 @@
 """Opening the app a spoken request asks for before the brain's first call (open_first.py), on unless
-OPENSKYDIVE_OPEN_FIRST=0: the ear names the app, the bridge finds it among the closed apps the driver lists, opens and
+MUEKWA_OPEN_FIRST=0: the ear names the app, the bridge finds it among the closed apps the driver lists, opens and
 reads it through the model's own checks, and tells the model truthfully that it did."""
 
 import asyncio
@@ -11,14 +11,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import code_loop, live_port, real_agent
-from openskydive_bridge.first_look import look_code
-from openskydive_bridge.open_first import (BEHIND_NOTE, CLOSED_MARK, NO_WINDOW_NOTE, ONLY_OPEN, OPEN_APP, OPENED_NOTE, SWITCH,
+from muekwa_bridge import code_loop, live_port, real_agent
+from muekwa_bridge.first_look import look_code
+from muekwa_bridge.open_first import (BEHIND_NOTE, CLOSED_MARK, NO_WINDOW_NOTE, ONLY_OPEN, OPEN_APP, OPENED_NOTE, SWITCH,
                                            UNFINISHED_NOTE, Hints, choose_open, enabled, noted, only_answer,
                                            is_place, open_or_why, running_named, split_listing, typed,
                                            with_open_fields)
-from openskydive_bridge.preamble import with_preamble
-from openskydive_bridge.restart import with_apps
+from muekwa_bridge.preamble import with_preamble
+from muekwa_bridge.restart import with_apps
 
 from .test_id_ledger import tool_output  # noqa: F401 - the toolkit's failure shape, where openJiuwen is missing
 
@@ -26,7 +26,7 @@ ON = {}  # on by default
 OFF = {SWITCH: "0"}
 RUNNING = "'Notes' 1 window(s)\n'Terminal' 1 window(s)"
 CLOSED = ("'计算器' 0 window(s), also 'Calculator'\n'科学计算器' 0 window(s)\n'日历' 0 window(s), also 'Calendar'\n"
-          "'Google Chrome' 0 window(s)\n'Google Chrome for Testing' 0 window(s)\n'openSkydive Helper' 0 window(s)")
+          "'Google Chrome' 0 window(s)\n'Google Chrome for Testing' 0 window(s)\n'MueKwa Helper' 0 window(s)")
 
 
 def act(text):
@@ -43,7 +43,7 @@ def test_the_switch_is_on_unless_set_to_0():
 @pytest.fixture
 def places(monkeypatch):
     """A driver that opens the folders and Settings pages (patch 0072), or not."""
-    from openskydive_bridge import driver_patches
+    from muekwa_bridge import driver_patches
 
     def given(offered=True):
         monkeypatch.setattr(driver_patches, "offers_places", lambda: offered)
@@ -76,8 +76,8 @@ def test_the_ear_s_one_tool_gets_the_two_fields_for_a_request_only_and_unrequire
 
 
 async def test_only_a_request_s_app_to_open_is_remembered(monkeypatch):
-    from openskydive_bridge import open_first
-    from openskydive_bridge.live_port import LiveEvent
+    from muekwa_bridge import open_first
+    from muekwa_bridge.live_port import LiveEvent
 
     from .test_live_voice import App, call
 
@@ -127,7 +127,7 @@ def test_the_app_the_ear_names_is_opened_only_when_closed_named_in_the_words_and
     assert choose_open("Chrome", "打开Chrome", running, closed) is None  # two apps it could be
     assert choose_open("日历", "打开计算器", running, closed) is None  # an app the words do not name
     assert choose_open("", "打开计算器", running, closed) is None
-    assert choose_open("openSkydive Helper", "open openSkydive Helper", running, closed) is None  # never itself
+    assert choose_open("MueKwa Helper", "open MueKwa Helper", running, closed) is None  # never itself
 
 
 class Toolkit:
@@ -149,7 +149,7 @@ class Toolkit:
 
 
 def agent_with(toolkit, sent, env=ON, hints=None, kind=None):
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     class Agent:
         async def invoke(self, inputs):
@@ -313,15 +313,15 @@ class ToolsBackend:
 
 
 async def test_the_ear_offers_the_fields_and_its_answer_is_kept_for_the_words_only_with_the_switch_on(monkeypatch):
-    from openskydive_bridge import open_first
-    from openskydive_bridge.live_port import LiveEvent
+    from muekwa_bridge import open_first
+    from muekwa_bridge.live_port import LiveEvent
 
     from .test_live_voice import App, call
 
     offered = open_first.offered
     monkeypatch.setattr(open_first, "offered", lambda env: offered(env, "darwin"))  # as on a Mac
-    monkeypatch.delenv("OPENSKYDIVE_AGENT", raising=False)
-    monkeypatch.delenv("OPENSKYDIVE_BRAIN", raising=False)
+    monkeypatch.delenv("MUEKWA_AGENT", raising=False)
+    monkeypatch.delenv("MUEKWA_BRAIN", raising=False)
     for on in (False, True):
         hints = Hints()
         monkeypatch.setattr(open_first, "HINTS", hints)
@@ -341,8 +341,8 @@ async def test_the_ear_offers_the_fields_and_its_answer_is_kept_for_the_words_on
 
 
 def test_the_listing_code_prints_today_s_lines_then_the_closed_apps_not_running_under_another_entry(capsys):
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST
 
     def app(name, running, windows=0, identifier=None, aliases=()):
         return SimpleNamespace(display_name=name, is_running=running, visible_window_count=windows,
@@ -373,9 +373,9 @@ async def test_dry_run_and_guide_never_open_and_always_ask_the_brain():
 
 
 async def test_the_session_says_only_an_act_run_acts_on_apps():
-    from openskydive_bridge.protocol import parse_command
-    from openskydive_bridge.scope import EveryApp
-    from openskydive_bridge.session import Session
+    from muekwa_bridge.protocol import parse_command
+    from muekwa_bridge.scope import EveryApp
+    from muekwa_bridge.session import Session
 
     seen = []
 
@@ -413,7 +413,7 @@ async def test_a_follow_up_after_open_only_gives_the_brain_the_open():
     await agent.run(act("再算 3+5"), "c", lambda kind, data: None, authorizing([], words="再算 3+5"))
     assert len(sent) == 1 and agent.given is not None  # the same conversation: the brain sees what was done
     assert json.loads(agent.given[0]["arguments"])["title"] == "Open 计算器"
-    from openskydive_bridge.open_first import CARRIED_NOTE
+    from muekwa_bridge.open_first import CARRIED_NOTE
 
     assert agent.given[1]["content"] == CARRIED_NOTE.format(app="计算器")  # what was done, not the old window
 
@@ -428,8 +428,8 @@ def test_an_app_running_under_the_same_name_is_never_opened_again():
 
 
 def test_no_closed_app_is_listed_while_a_window_app_runs_without_identity(capsys):
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST
 
     def app(name, running, identifier=None, windows=None):
         return SimpleNamespace(display_name=name, is_running=running,
@@ -465,7 +465,7 @@ def test_the_ear_s_name_must_be_the_app_s_whole_name_and_the_words_must_mean_tha
 
 
 def test_the_answer_to_an_open_only_request_is_in_the_request_s_language():
-    from openskydive_bridge.open_first import only_answer
+    from muekwa_bridge.open_first import only_answer
 
     assert only_answer("计算器", "打开计算器") == "已打开计算器。"
     assert only_answer("Calculator", "Open Calculator") == "Opened Calculator."
@@ -503,7 +503,7 @@ async def test_a_follow_up_gets_no_element_numbers_from_the_open_and_none_after_
 def gated(scope, asked=None):
     """The run's authorize, judged by the real gate in Act mode as Authorizer does: ``may_look`` for the bridge's own
     listing, the call itself for the open (Private mode's scope refuses what reaches past the shared app)."""
-    from openskydive_bridge.gate import Decision, Gate, OutOfScope
+    from muekwa_bridge.gate import Decision, Gate, OutOfScope
 
     gate = Gate("act", scope)
 
@@ -526,10 +526,10 @@ def gated(scope, asked=None):
 
 
 def test_private_mode_s_gate_refuses_the_closed_app_listing_and_an_open_outside_the_shared_app():
-    from openskydive_bridge.gate import Gate, OutOfScope
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.gate import Gate, OutOfScope
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST
+    from muekwa_bridge.scope import OneApp
 
     gate = Gate("act", OneApp("Notes"))
     for platform in ("darwin", "linux", "win32"):
@@ -538,7 +538,7 @@ def test_private_mode_s_gate_refuses_the_closed_app_listing_and_an_open_outside_
 
 
 async def test_private_mode_opens_no_app_outside_the_shared_one_with_the_default_on():
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     toolkit, sent, asked, hints = Toolkit(), [], [], Hints()
     hints.remember("打开计算器，算 12*7", "计算器", False)
@@ -554,7 +554,7 @@ async def test_with_the_default_on_an_open_goes_through_the_gate_and_any_refusal
     """The open is judged by the real gate as the model's own call; a refusal the run's authorizer gives (a no, a
     pause or a stop as Authorizer reports them) opens nothing. That the arbiter refuses while paused or stopped is
     Authorizer's own (test_authorizer.py), unchanged here."""
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.scope import EveryApp
 
     toolkit, sent, asked, hints = Toolkit(), [], [], Hints()
     hints.remember("打开计算器，算 12*7", "计算器", False)
@@ -578,12 +578,12 @@ async def test_a_stop_or_a_pause_that_comes_while_the_apps_are_listed_opens_noth
     once the pause is over."""
     import asyncio
 
-    from openskydive_bridge.arbiter import Arbiter, pause_button, resume_button, stop
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.arbiter import Arbiter, pause_button, resume_button, stop
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
 
     for hold in (stop(), pause_button("Paused")):
         toolkit, sent, hints, listing, go_on = Toolkit(), [], Hints(), asyncio.Event(), asyncio.Event()
@@ -633,22 +633,22 @@ async def test_with_the_default_on_today_s_path_runs_when_the_ear_names_no_app_t
 
 
 def test_the_ear_is_offered_the_fields_only_where_an_open_can_happen(monkeypatch):
-    from openskydive_bridge.open_first import offered
+    from muekwa_bridge.open_first import offered
 
     assert offered({}, "darwin") and not offered({SWITCH: "0"}, "darwin")
     for platform in ("linux", "win32"):  # their drivers tell a closed app from a running one only with patch 0011
         assert not offered({}, platform)
         with monkeypatch.context() as patched:
-            patched.setattr("openskydive_bridge.driver_patches.offers_closed_apps", lambda: True)
+            patched.setattr("muekwa_bridge.driver_patches.offers_closed_apps", lambda: True)
             assert offered({}, platform) and not offered({SWITCH: "0"}, platform)
-            assert not offered({"OPENSKYDIVE_AGENT": "classic"}, platform)
-            assert not offered({"OPENSKYDIVE_BRAIN": "qwen-omni"}, platform)
-    assert not offered({"OPENSKYDIVE_AGENT": "classic"}, "darwin")  # the classic agent never opens
-    assert not offered({"OPENSKYDIVE_BRAIN": "qwen-omni"}, "darwin")  # nor the Qwen brain
+            assert not offered({"MUEKWA_AGENT": "classic"}, platform)
+            assert not offered({"MUEKWA_BRAIN": "qwen-omni"}, platform)
+    assert not offered({"MUEKWA_AGENT": "classic"}, "darwin")  # the classic agent never opens
+    assert not offered({"MUEKWA_BRAIN": "qwen-omni"}, "darwin")  # nor the Qwen brain
     # Nor the experimental brains: Gemini Live, whose one session is ear and brain, and the local brain.
-    assert not offered({"OPENSKYDIVE_BRAIN": "gemini-live"}, "darwin")
-    assert not offered({"OPENSKYDIVE_BRAIN": "qwen4-local"}, "darwin")
-    assert not offered({"OPENSKYDIVE_AGENT": "nonsense"}, "darwin")  # a choice the bridge refuses
+    assert not offered({"MUEKWA_BRAIN": "gemini-live"}, "darwin")
+    assert not offered({"MUEKWA_BRAIN": "qwen4-local"}, "darwin")
+    assert not offered({"MUEKWA_AGENT": "nonsense"}, "darwin")  # a choice the bridge refuses
 
 
 # Linux and Windows (driver patch 0011): the driver is asked for the one app the ear named.
@@ -674,8 +674,8 @@ class NamedDriver:
 
 
 def _named_listing(capsys, platform, ear, installed):
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST
 
     driver = NamedDriver(installed)
     exec(with_closed(OPENING_LIST, ear, platform), {"computer": driver})
@@ -711,8 +711,8 @@ def test_a_misheard_or_unknown_name_lists_and_opens_nothing(capsys, platform, ea
 
 @pytest.mark.parametrize("platform", ["darwin", "linux", "win32"])
 async def test_the_ear_s_name_reaches_the_listing(monkeypatch, platform):
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST, Refresher
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST, Refresher
 
     codes = []
 
@@ -749,8 +749,8 @@ class FailingLookup:
 
 @pytest.mark.parametrize("platform", ["darwin", "linux", "win32"])
 async def test_a_failed_lookup_of_the_closed_app_does_not_cost_the_task_its_app_list(monkeypatch, platform):
-    from openskydive_bridge.open_first import with_closed
-    from openskydive_bridge.restart import OPENING_LIST, Refresher
+    from muekwa_bridge.open_first import with_closed
+    from muekwa_bridge.restart import OPENING_LIST, Refresher
 
     judged = []
 
@@ -768,7 +768,7 @@ async def test_a_failed_lookup_of_the_closed_app_does_not_cost_the_task_its_app_
 
 
 async def test_the_plain_listing_after_a_failed_lookup_is_made_once_and_only_if_the_run_still_lets_it():
-    from openskydive_bridge.restart import Refresher
+    from muekwa_bridge.restart import Refresher
 
     driver, refused = FailingLookup(plain_fails=True), []
     let = SimpleNamespace(may_look=lambda code: _answer(None))
@@ -786,7 +786,7 @@ async def test_the_plain_listing_after_a_failed_lookup_is_made_once_and_only_if_
 
 
 async def test_both_listings_count_toward_the_limit_without_what_is_between_them():
-    from openskydive_bridge.restart import Refresher
+    from muekwa_bridge.restart import Refresher
 
     now = [0.0]
     driver = FailingLookup()
@@ -919,10 +919,10 @@ async def test_the_log_of_a_look_that_was_made_has_the_same_counts():
 
 
 def test_an_open_that_is_not_made_has_its_reason():
-    running, closed = [("Notes", 1, ())], [("计算器", 0, ()), ("科学计算器", 0, ()), ("openSkydive", 0, ())]
+    running, closed = [("Notes", 1, ())], [("计算器", 0, ()), ("科学计算器", 0, ()), ("MueKwa", 0, ())]
     for said, request, why in (("Notes", "open Notes", "running"), ("微信", "打开微信", "unknown"),
                                ("计算器", "算一下", "not_in_words"), ("计算器", "打开科学计算器", "longer_name"),
-                               ("openSkydive", "open openSkydive", "own_app"), ("计算器", "打开计算器", "chosen")):
+                               ("MueKwa", "open MueKwa", "own_app"), ("计算器", "打开计算器", "chosen")):
         assert open_or_why(said, request, running, closed)[1] == why
 
 
@@ -949,11 +949,11 @@ def test_the_words_may_have_the_name_in_another_case_only_for_the_one_app_the_ea
 
 
 def test_a_running_app_the_ear_names_is_read_when_it_has_a_window():
-    running = [("gnome-calculator", 1, ("Calculator",)), ("Mail", 0, ()), ("openSkydive", 1, ())]
+    running = [("gnome-calculator", 1, ("Calculator",)), ("Mail", 0, ()), ("MueKwa", 1, ())]
     assert running_named("Calculator", "用 calculator 算 12*7", running, []) == "gnome-calculator"
     assert running_named("Calculator", "算 12*7", running, []) is None  # the words do not name it
     assert running_named("Mail", "open mail", running, []) is None  # no window to read
-    assert running_named("openSkydive", "open openskydive", running, []) is None  # never itself
+    assert running_named("MueKwa", "open muekwa", running, []) is None  # never itself
 
 
 async def test_a_running_app_named_in_another_case_is_read_only_when_the_ear_names_it():
@@ -1000,12 +1000,12 @@ class HangingToolkit(Toolkit):
 
 def _real_run(words):
     """The real Authorizer and Arbiter of a run in Act mode."""
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
 
     run, confirmations = Run("t1", lambda event: None), Confirmations()
     arbiter = Arbiter(lambda: confirmations.waiting)
@@ -1125,7 +1125,7 @@ async def test_the_first_look_carries_the_time_to_read_and_the_shortcuts_that_as
 
 
 async def test_the_listing_counts_toward_the_limit_and_a_pause_does_not(monkeypatch):
-    from openskydive_bridge.arbiter import pause_button, resume_button
+    from muekwa_bridge.arbiter import pause_button, resume_button
 
     monkeypatch.setattr(code_loop, "PREPARE_LIMIT", 0.6)
     words = "打开计算器，算 12*7"
@@ -1156,7 +1156,7 @@ async def test_the_listing_counts_toward_the_limit_and_a_pause_does_not(monkeypa
 
 async def test_a_stop_after_the_limit_ends_the_run_with_no_second_open_and_no_brain(monkeypatch):
     """The limit is reached and the driver's worker is being reset when the user stops."""
-    from openskydive_bridge.arbiter import stop
+    from muekwa_bridge.arbiter import stop
 
     monkeypatch.setattr(code_loop, "PREPARE_LIMIT", 0.1)
     words = "打开计算器，算 12*7"
@@ -1175,7 +1175,7 @@ async def test_a_stop_after_the_limit_ends_the_run_with_no_second_open_and_no_br
 
 
 async def test_a_stop_while_the_app_is_being_opened_cuts_the_open_and_asks_no_brain():
-    from openskydive_bridge.arbiter import stop
+    from muekwa_bridge.arbiter import stop
 
     words = "打开计算器，算 12*7"
     toolkit, sent = HangingToolkit(), []
@@ -1192,7 +1192,7 @@ async def test_a_stop_while_the_app_is_being_opened_cuts_the_open_and_asks_no_br
 async def test_element_numbers_from_before_the_limit_are_refused_after_it(monkeypatch):
     """The cut resets the driver's worker, which numbers the elements anew: a number the model has from an earlier
     turn must not reach the driver, which would press another button."""
-    from openskydive_bridge.id_ledger import STALE_IDS
+    from muekwa_bridge.id_ledger import STALE_IDS
 
     monkeypatch.setattr(code_loop, "PREPARE_LIMIT", 0.1)
     words, sent = "打开计算器，算 12*7", []
@@ -1218,7 +1218,7 @@ def test_the_driver_opens_every_place_the_ear_is_offered():
     """The two lists are written in two repositories: the driver's is in the patch."""
     from pathlib import Path
 
-    from openskydive_bridge.open_first import PLACES
+    from muekwa_bridge.open_first import PLACES
 
     (patch,) = (Path(__file__).parents[2] / "scripts" / "computer-use-patches").glob("0072-*.patch")
     known = re.findall(r'^\+.*new NativePlace\("place:([a-z-]+)"', patch.read_text(encoding="utf-8"), re.MULTILINE)
@@ -1226,7 +1226,7 @@ def test_the_driver_opens_every_place_the_ear_is_offered():
 
 
 def test_the_ear_is_offered_the_places_only_where_the_driver_opens_them(places):
-    from openskydive_bridge.open_first import FIELDS, PLACES
+    from muekwa_bridge.open_first import FIELDS, PLACES
 
     for offered in (True, False):
         places(offered)
@@ -1256,8 +1256,8 @@ def test_only_a_place_of_the_list_is_kept_and_only_where_the_driver_opens_it(pla
 
 
 async def test_the_place_the_ear_picks_reaches_the_task(monkeypatch, places):
-    from openskydive_bridge import open_first
-    from openskydive_bridge.live_port import LiveEvent
+    from muekwa_bridge import open_first
+    from muekwa_bridge.live_port import LiveEvent
 
     from .test_live_voice import App, call
 
@@ -1307,7 +1307,7 @@ async def test_opening_a_place_alone_ends_without_the_brain_and_a_failed_one_goe
 
 
 async def test_private_mode_opens_no_place(places):
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     toolkit, sent, asked, hints = Toolkit(read=FOLDER), [], [], Hints()
     hints.remember("打开下载", "", True, "downloads")
@@ -1321,8 +1321,8 @@ async def test_private_mode_opens_no_place(places):
 async def split_by_the_ear(monkeypatch, words, first, rest, app, place):
     """The hints left by a sentence the ear cut in two: its first call quotes only the opening and says only_open; its
     second is dropped (one call per sentence)."""
-    from openskydive_bridge import open_first
-    from openskydive_bridge.live_port import LiveEvent
+    from muekwa_bridge import open_first
+    from muekwa_bridge.live_port import LiveEvent
 
     from .test_live_voice import App, call
 
@@ -1359,7 +1359,7 @@ async def test_a_request_the_ear_splits_in_two_calls_is_not_over_once_it_is_open
 async def test_the_deletion_after_a_split_opening_is_the_agent_s_and_is_asked_about(monkeypatch, places, words, first, rest):
     """The folder opens first; the second half then goes to the agent with all the words, and its deletion is asked
     about by the real gate as in any task."""
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.scope import EveryApp
 
     hints = await split_by_the_ear(monkeypatch, words, first, rest, "", "downloads")
     toolkit, sent, asked, deletion = Toolkit(read=FOLDER), [], [], []
@@ -1484,7 +1484,7 @@ def test_other_typed_words_name_no_place(places, words):
 
 
 def test_no_two_places_have_one_typed_name_and_each_opens_by_both_its_names(places):
-    from openskydive_bridge.open_first import PLACES, _name_and_kind, _typed_places
+    from muekwa_bridge.open_first import PLACES, _name_and_kind, _typed_places
 
     seen = {}
     for key, place in PLACES.items():
@@ -1526,7 +1526,7 @@ async def test_a_typed_place_that_failed_is_the_brain_s_and_a_dry_run_or_the_swi
 
 
 async def test_private_mode_opens_no_typed_place(places):
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     toolkit, sent, asked = Toolkit(read=FOLDER), [], []
     agent = agent_with(toolkit, sent, env={}, hints=Hints())

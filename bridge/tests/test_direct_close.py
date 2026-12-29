@@ -1,9 +1,9 @@
 import pytest
 
-from openskydive_bridge.authorizer import Authorizer
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.plan_runner import Reply
+from muekwa_bridge.authorizer import Authorizer
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.plan_runner import Reply
 
 from .test_harmless_asks import LIST, LISTED, Run
 from .test_session import TAKE_OVER, FakeForeground, Overlay, Scripted, noting_fronts

@@ -9,17 +9,17 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import live_gemini, live_voice
-from openskydive_bridge.arbiter import user_input
-from openskydive_bridge.fake_agent import FakeAgent
-from openskydive_bridge.live_port import INTENTS, TOOLS, LiveEvent, SetupRefused
-from openskydive_bridge.live_voice import DROPPED_NOT_SPOKEN, PRIVATE_REFUSAL, LiveVoice, capped
-from openskydive_bridge.messages import Message
-from openskydive_bridge.protocol import Event, parse_command
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.run_log import RunLog
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import NO_LIVE_VOICE, Session
+from muekwa_bridge import live_gemini, live_voice
+from muekwa_bridge.arbiter import user_input
+from muekwa_bridge.fake_agent import FakeAgent
+from muekwa_bridge.live_port import INTENTS, TOOLS, LiveEvent, SetupRefused
+from muekwa_bridge.live_voice import DROPPED_NOT_SPOKEN, PRIVATE_REFUSAL, LiveVoice, capped
+from muekwa_bridge.messages import Message
+from muekwa_bridge.protocol import Event, parse_command
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.run_log import RunLog
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import NO_LIVE_VOICE, Session
 
 SLOW = 30
 KEY = "AIzaTESTkey0123456789abcdefghijklmnop"
@@ -342,7 +342,7 @@ async def test_off_by_default_and_nothing_connects_until_the_user_turns_it_on():
 
 
 def test_no_other_part_of_the_bridge_makes_the_switch_line():
-    package = Path(__file__).resolve().parents[1] / "openskydive_bridge"
+    package = Path(__file__).resolve().parents[1] / "muekwa_bridge"
     makers = sorted(p.name for p in package.glob("*.py") if "set_live_voice" in p.read_text(encoding="utf-8"))
     assert makers == ["protocol.py", "session.py"]  # the parser and the handler: no tool, remote action or intent
 
@@ -409,7 +409,7 @@ async def test_the_key_is_in_no_run_log_and_no_event(tmp_path, monkeypatch):
     assert "live_intent" in text and KEY not in text
     assert "Open the calculator" not in text  # the run log holds no user content, lengths only
     assert KEY not in json.dumps([e.fields for e in app.events])
-    assert "GEMINI_API_KEY" in __import__("openskydive_bridge.model_config", fromlist=["x"]).KEY_VARIABLES
+    assert "GEMINI_API_KEY" in __import__("muekwa_bridge.model_config", fromlist=["x"]).KEY_VARIABLES
     assert Redactor.from_env({"GEMINI_API_KEY": KEY}).scrub(f"x {KEY} y") == "x [redacted] y"
 
 
@@ -443,7 +443,7 @@ def test_cost_prices_each_modality_and_the_undetailed_rest_as_text():
 import math as _math  # noqa: E402
 import struct as _struct  # noqa: E402
 
-from openskydive_bridge.speech_detect import BLOCK_BYTES, SpeechDetector  # noqa: E402
+from muekwa_bridge.speech_detect import BLOCK_BYTES, SpeechDetector  # noqa: E402
 
 
 def tone(ms, amplitude=8000):
@@ -500,9 +500,9 @@ async def test_a_held_turn_with_no_connection_lets_the_hands_go_when_speech_ends
 
 
 # --- review fixes -----------------------------------------------------------------------------------------
-from openskydive_bridge import __main__ as bridge_main  # noqa: E402
-from openskydive_bridge.arbiter import pause_button  # noqa: E402
-from openskydive_bridge.live_voice import PRIVATE_REFUSAL, NOT_CAUGHT, Ledger  # noqa: E402
+from muekwa_bridge import __main__ as bridge_main  # noqa: E402
+from muekwa_bridge.arbiter import pause_button  # noqa: E402
+from muekwa_bridge.live_voice import PRIVATE_REFUSAL, NOT_CAUGHT, Ledger  # noqa: E402
 
 
 class Desk:
@@ -935,8 +935,8 @@ def test_two_bridges_add_up_in_one_ledger(tmp_path):
 
 def test_with_a_key_but_voice_off_the_bridge_writes_no_run_log(tmp_path, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
-    monkeypatch.setenv("OPENSKYDIVE_RUN_LOGS", str(tmp_path / "runs"))
-    monkeypatch.setenv("OPENSKYDIVE_MCP_FILE", str(tmp_path / "mcp.json"))
+    monkeypatch.setenv("MUEKWA_RUN_LOGS", str(tmp_path / "runs"))
+    monkeypatch.setenv("MUEKWA_MCP_FILE", str(tmp_path / "mcp.json"))
     build = bridge_main._live_voice(type("Args", (), {"fake": False})(), None)
     events = []
     Session(FakeAgent([]), events.append, scope=EveryApp(), live_voice=build)
@@ -946,13 +946,13 @@ def test_with_a_key_but_voice_off_the_bridge_writes_no_run_log(tmp_path, monkeyp
 async def test_with_a_key_but_voice_off_no_local_voice_model_is_loaded(tmp_path, monkeypatch):
     # Voice off is what a bridge without voice does: no speech model (sherpa-onnx, onnxruntime) loads beside the
     # agent's own until the switch is turned on.
-    from openskydive_bridge import speech_detect
+    from muekwa_bridge import speech_detect
 
     loaded = []
     monkeypatch.setattr(speech_detect, "default_detector", lambda: loaded.append(1) or speech_detect.FloorDetector())
     monkeypatch.setenv("GEMINI_API_KEY", KEY)
-    monkeypatch.setenv("OPENSKYDIVE_RUN_LOGS", str(tmp_path / "runs"))
-    monkeypatch.setenv("OPENSKYDIVE_MCP_FILE", str(tmp_path / "mcp.json"))
+    monkeypatch.setenv("MUEKWA_RUN_LOGS", str(tmp_path / "runs"))
+    monkeypatch.setenv("MUEKWA_MCP_FILE", str(tmp_path / "mcp.json"))
     session = Session(FakeAgent([]), lambda event: None, scope=EveryApp(),
                       live_voice=bridge_main._live_voice(type("Args", (), {"fake": False})(), None))
     await session.handle(parse_command(json.dumps({"dir": "command", "type": "start", "task": "t1", "text": "x",
@@ -1213,7 +1213,7 @@ async def test_voice_cannot_be_turned_on_while_a_task_runs():
 
 
 async def test_a_sentence_cannot_last_for_ever():
-    from openskydive_bridge import live_voice as lv
+    from muekwa_bridge import live_voice as lv
     clock = [0.0]
     app = App()
     app.live._clock = lambda: clock[0]
@@ -1361,16 +1361,16 @@ async def test_a_late_transcript_stays_with_its_own_sentence():
 
 # --- the app's bridge needs both local models ----------------------------------------------------------------
 def _silero_stand_in():
-    from openskydive_bridge.speech_detect import SileroDetector
+    from muekwa_bridge.speech_detect import SileroDetector
 
     detector = SileroDetector.__new__(SileroDetector)  # the type is what is checked; nothing is fed to it here
     return detector
 
 
 async def test_cloud_voice_will_not_turn_on_without_both_local_models(monkeypatch):
-    from openskydive_bridge import local_words
-    from openskydive_bridge.live_voice import NO_COMMAND_MODEL, NO_VAD_MODEL
-    from openskydive_bridge.speech_detect import FloorDetector
+    from muekwa_bridge import local_words
+    from muekwa_bridge.live_voice import NO_COMMAND_MODEL, NO_VAD_MODEL
+    from muekwa_bridge.speech_detect import FloorDetector
     from .test_local_words import FakeSpotter
 
     monkeypatch.setattr(local_words, "available", lambda: True)
@@ -1391,7 +1391,7 @@ async def test_cloud_voice_will_not_turn_on_without_both_local_models(monkeypatc
 async def test_while_the_command_model_loads_nothing_leaves_and_the_task_stays_paused(monkeypatch):
     import threading
 
-    from openskydive_bridge import local_words
+    from muekwa_bridge import local_words
     from .test_local_words import FakeSpotter
 
     monkeypatch.setattr(local_words, "available", lambda: True)
@@ -1416,8 +1416,8 @@ async def test_while_the_command_model_loads_nothing_leaves_and_the_task_stays_p
 
 
 async def test_a_command_model_that_fails_to_load_turns_cloud_voice_off(monkeypatch):
-    from openskydive_bridge import local_words
-    from openskydive_bridge.live_voice import NO_COMMAND_MODEL
+    from muekwa_bridge import local_words
+    from muekwa_bridge.live_voice import NO_COMMAND_MODEL
 
     monkeypatch.setattr(local_words, "available", lambda: True)
     app = App(require_local=True, detector=_silero_stand_in(), spotter_factory=lambda: None)
@@ -1445,13 +1445,13 @@ async def test_what_the_user_said_is_forgotten_when_the_task_ends_or_voice_goes_
 
 # --- the cap holds when the price or the usage is unknown ---------------------------------------------------
 async def test_a_model_without_prices_is_refused_before_anything_is_sent():
-    backend = live_gemini.GeminiLive({"GEMINI_API_KEY": KEY, "OPENSKYDIVE_LIVE_MODEL": "gemini-9-live"})
+    backend = live_gemini.GeminiLive({"GEMINI_API_KEY": KEY, "MUEKWA_LIVE_MODEL": "gemini-9-live"})
     with pytest.raises(RuntimeError, match="no prices"):
         await backend.open("x", TOOLS, None)
 
 
 async def test_a_reply_with_no_usage_report_is_billed_as_the_most_it_may_cost():
-    from openskydive_bridge.live_voice import UNREPORTED_REPLY_USD
+    from muekwa_bridge.live_voice import UNREPORTED_REPLY_USD
 
     app = App()
     await app.voice_on()
@@ -1556,14 +1556,14 @@ async def test_native_bad_input_and_device_failure_never_start_a_task():
 
 async def test_a_device_failure_says_the_cores_reason_and_blames_permission_only_for_a_denial(monkeypatch):
     # Real Mac, 2026-12-21: echo cancellation failed to start (-10875) and the panel said to allow the microphone.
-    monkeypatch.setattr("openskydive_bridge.session.PLATFORM", "darwin")
+    monkeypatch.setattr("muekwa_bridge.session.PLATFORM", "darwin")
     app = App()
     await app.voice_on()
     await app.send("voice_device_failed", reason="Echo cancellation could not start: error -10875.")
     said = app.of("live_voice")[-1].fields["reason"]
     assert not app.live.on and "-10875" in said and "System Settings" not in said
     await app.voice_on()
-    await app.send("voice_device_failed", reason="The microphone is off for openSkydive.", denied=True)
+    await app.send("voice_device_failed", reason="The microphone is off for MueKwa.", denied=True)
     assert "Allow Microphone in System Settings" in app.of("live_voice")[-1].fields["reason"]
     await app.voice_on()
     await app.send("voice_device_failed")  # a core that does not say why
@@ -1572,7 +1572,7 @@ async def test_a_device_failure_says_the_cores_reason_and_blames_permission_only
 
 
 async def test_a_denied_microphone_on_windows_points_to_windows_settings(monkeypatch):
-    monkeypatch.setattr("openskydive_bridge.session.PLATFORM", "win32")
+    monkeypatch.setattr("muekwa_bridge.session.PLATFORM", "win32")
     app = App()
     await app.voice_on()
     await app.send("voice_device_failed", reason="The microphone is off for desktop apps.", denied=True)
@@ -1601,7 +1601,7 @@ async def test_native_queue_overflow_holds_the_task_and_drops_buffered_audio_but
 
 async def test_device_waits_for_local_models_and_close_cancels_the_permission_request(monkeypatch):
     import threading
-    from openskydive_bridge import local_words
+    from muekwa_bridge import local_words
     from .test_local_words import FakeSpotter
     monkeypatch.setattr(local_words, "available", lambda: True)
     ready = threading.Event()
@@ -1709,7 +1709,7 @@ async def test_a_change_said_before_the_user_stopped_the_task_starts_nothing():
 
 async def test_nothing_said_during_a_driven_task_follows_the_typed_task_before_it():
     # Review, 2026-12-21: a driven task has no words of its own; the typed task before it must not be carried.
-    from openskydive_bridge.driver import Driver, Driving
+    from muekwa_bridge.driver import Driver, Driving
     app = await _ended_while_speaking("先不说")
     assert app.session._last_request == "打开计算器。"
     app.session._conversations["t2"] = "c2"
@@ -1740,7 +1740,7 @@ async def test_a_task_that_failed_is_not_followed():
 
 
 def test_a_followed_task_names_only_the_last_one():
-    from openskydive_bridge.live_voice import follows
+    from muekwa_bridge.live_voice import follows
     first = follows("打开计算器。", "算一下三加五")
     assert follows(first, "再加一") == "接着上一个任务（算一下三加五）：再加一"
     assert follows('After the last task ("open it"): add 3', "then 4") == 'After the last task ("add 3"): then 4'
@@ -2784,7 +2784,7 @@ class RefusingHint(HintedBackend):
 
 
 async def test_a_refused_language_hint_connects_once_more_without_it_and_says_so():
-    from openskydive_bridge.live_voice import LANGUAGE_REFUSED
+    from muekwa_bridge.live_voice import LANGUAGE_REFUSED
 
     app = App(backend=RefusingHint)
     await app.voice_on(language="ja")

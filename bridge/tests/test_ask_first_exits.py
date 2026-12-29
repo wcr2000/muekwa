@@ -8,11 +8,11 @@ import logging
 
 import pytest
 
-from openskydive_bridge.ask_first import AskFirst
-from openskydive_bridge.authorizer import NAME_THE_FIELD
-from openskydive_bridge.element_check import ElementCheck
-from openskydive_bridge.gate import INPUT_METHODS
-from openskydive_bridge.plan_runner import Reply
+from muekwa_bridge.ask_first import AskFirst
+from muekwa_bridge.authorizer import NAME_THE_FIELD
+from muekwa_bridge.element_check import ElementCheck
+from muekwa_bridge.gate import INPUT_METHODS
+from muekwa_bridge.plan_runner import Reply
 
 from .test_ask_first import NOTHING, Judge, names
 from .test_normal_mode import CHAT, steps

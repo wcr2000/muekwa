@@ -15,7 +15,7 @@ import second_start  # noqa: E402
 APP = '''#!{python}
 import fcntl, json, os, sys, time, uuid
 from pathlib import Path
-home, bars, how = Path(os.environ["OPENSKYDIVE_HOME"]), Path({bars!r}), {how!r}
+home, bars, how = Path(os.environ["MUEKWA_HOME"]), Path({bars!r}), {how!r}
 print("panicked at" if how == "panics" else "fine", os.environ.get("TEST_API_KEY"), flush=True)
 lock = open(home / "lock", "a")
 try:

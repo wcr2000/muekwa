@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-from openskydive_bridge.server import CLOSE_SECONDS
+from muekwa_bridge.server import CLOSE_SECONDS
 
 HERE = Path(__file__).parent
 FIXTURES = (HERE.parents[1] / "protocol" / "fixtures.jsonl").read_text(encoding="utf-8").splitlines()

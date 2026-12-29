@@ -19,7 +19,7 @@ like any other.
 
 A patch's edits are not the user's own: when the pinned commit changes, setup undoes them (and removes the files a
 patch added) before it moves the checkout, then applies the patches again. It knows them by the tree it recorded
-in the checkout (`refs/openskydive/patched`), so this holds after the patches here have changed too.
+in the checkout (`refs/muekwa/patched`), so this holds after the patches here have changed too.
 
 ## The patches
 
@@ -80,8 +80,8 @@ Each patch's note says what it does in full. In short:
 - `0026-handle-repeated-records-once-on-windows.patch`: on Windows a read handles the records that almost every element
   repeats (absent fields, empty relations) once, not at every element. The reply is the same.
 - `0027-click-an-element-without-the-picture-after-it-on-windows.patch`: `Element.click(observe="none")` leaves out the
-  read after that click. openSkydive uses it for a plan's clicks on Windows, whose picture nobody looks at. It is written
-  on top of patch 0013, whose own option openSkydive does not use.
+  read after that click. MueKwa uses it for a plan's clicks on Windows, whose picture nobody looks at. It is written
+  on top of patch 0013, whose own option MueKwa does not use.
 - `0030-ask-for-a-linux-window-in-one-go.patch`: on Linux a read asks for the facts of many controls at once instead
   of waiting for each reply. The content is the same; the patch says what was measured.
 - `0032-wait-for-the-answer-to-an-action-by-number.patch`: on Linux, an action on an element by number ends when the
@@ -143,7 +143,7 @@ Each patch's note says what it does in full. In short:
 - `0056-read-the-names-of-installed-apps-in-one-pass-on-windows.patch`: on Windows, `list_apps(closed=...)` reads the names of
   the installed applications in one pass over Windows' list. Nothing is kept between lookups.
 - `0057-forget-between-calls-without-ending-the-worker.patch`: a host can have the worker drop the names its code left, and the
-  record of what the model was shown, and keep the process and its numbers. openSkydive does so at the end of a task that
+  record of what the model was shown, and keep the process and its numbers. MueKwa does so at the end of a task that
   ended as usual, and resets after a stop, a pause or a failure. Not for the Linux driver commit.
 - `0058-build-without-downloading-the-unicode-tables.patch`: the build takes the Unicode tables and three license texts from
   the driver's own files, checked by their SHA-256, and not from two servers that sometimes answered 503.
@@ -162,7 +162,7 @@ Each patch's note says what it does in full. In short:
 - `0063-let-a-host-allow-one-shortcut-on-the-real-keyboard-on-windows.patch`: on Windows a browser in front takes the driver's
   messages for ctrl+tab as a plain Tab. A host can name one chord with a call, as request metadata: the first press of it in
   that call goes through the real keyboard, only while that window is in front; otherwise nothing is sent. Code cannot ask for
-  it. openSkydive names it for its instant commands only.
+  it. MueKwa names it for its instant commands only.
 - `0065-press-a-shortcut-in-the-app-in-front-on-windows.patch`: a shortcut such as Ctrl+S reaches a Windows app that is in
   front, such as Notepad. The key is posted to that window only, and the driver marks its modifier as held in that window's
   own input queue, as it already did for an app behind another.
@@ -269,7 +269,7 @@ its own.
    this change. Delete the patch"; one that no longer applies names the commit it was made for. Upstream may fix
    the same thing another way (develop made the Swift property `private(set)`), and then the patch only stops
    applying: read the change upstream before you make it again.
-3. Check what openSkydive reads from the driver's output against the new commit: the bridge parses read results
+3. Check what MueKwa reads from the driver's output against the new commit: the bridge parses read results
    and captions as text (`point_check.parse`, `window_frames`, `app_selector`). Run the live tests
    (`scripts/test-live.sh`) on each system.
 4. Run the tests above; CI's `driver-patches` job checks the result against the new commit.

@@ -6,7 +6,7 @@ import io
 import pytest
 from PIL import Image
 
-from openskydive_bridge.late_answer import changed_part, controls, lists_news, worth_showing
+from muekwa_bridge.late_answer import changed_part, controls, lists_news, worth_showing
 
 from .driver_fixtures import CHROME_FORM
 

@@ -90,7 +90,7 @@ impl Playback {
 
     fn take(&self, packet: Packet) {
         if self.push(packet) {
-            eprintln!("openSkydive: too much of a voice reply waits for the speaker: the rest of it is not played");
+            eprintln!("MueKwa: too much of a voice reply waits for the speaker: the rest of it is not played");
         }
     }
 
@@ -279,7 +279,7 @@ fn keep_open(
         if worked {
             lost();
         }
-        eprintln!("openSkydive: the voice device stopped, opening it again: {reason}");
+        eprintln!("MueKwa: the voice device stopped, opening it again: {reason}");
         std::thread::sleep(REOPEN_WAIT);
     }
     Ok(())

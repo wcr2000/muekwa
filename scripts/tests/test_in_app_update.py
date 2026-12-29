@@ -19,7 +19,7 @@ SPEC = importlib.util.spec_from_file_location("in_app", SCRIPT)
 in_app = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(in_app)
 
-# `right` replaces itself as openSkydive does; each other word is one mistake. A running release leaves a file.
+# `right` replaces itself as MueKwa does; each other word is one mistake. A running release leaves a file.
 APP = '''#!{python}
 import json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
@@ -33,15 +33,15 @@ if "--mcp" in sys.argv:
     sys.exit()
 if agent.exists() and how != "ignores the agent":
     if how != "silent":
-        print("Something still uses openSkydive's files. Close it.", flush=True)
+        print("Something still uses MueKwa's files. Close it.", flush=True)
     time.sleep(10)
-listed = json.load(urllib.request.urlopen(os.environ["OPENSKYDIVE_TEST_UPDATE"]))
+listed = json.load(urllib.request.urlopen(os.environ["MUEKWA_TEST_UPDATE"]))
 files = urllib.request.urlopen(listed["platforms"]["any"]["url"]).read().decode().split("|")
 if files[1].endswith("!") and how != "accepts tampering":
     print("The signature verification failed", flush=True)
     time.sleep(10)
 if how == "loses settings":
-    (Path(os.environ["OPENSKYDIVE_HOME"]) / "settings.json").write_text("{{}}")
+    (Path(os.environ["MUEKWA_HOME"]) / "settings.json").write_text("{{}}")
 if how == "does nothing":
     time.sleep(10)
 if how != "forgets a file":
@@ -49,7 +49,7 @@ if how != "forgets a file":
 if how != "does not open":
     runs.write_text("")
 if agent.exists():
-    print("Something still uses openSkydive's files", flush=True)
+    print("Something still uses MueKwa's files", flush=True)
 (here / "app").write_text(files[0])
 if how == "closes again":
     subprocess.Popen(["/bin/sh", "-c", 'sleep 0.7; rm "$0"', str(runs)])

@@ -8,9 +8,9 @@ import importlib.util
 
 import pytest
 
-from openskydive_bridge.model_config import MissingKey
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge.model_config import MissingKey
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge.real_agent import RealAgent
 
 LIBRARY_ABSENT = importlib.util.find_spec("computer_use_agent") is None
 
@@ -21,14 +21,14 @@ async def refuse(title, code):
 
 async def test_a_missing_key_is_reported_before_anything_is_built():
     with pytest.raises(MissingKey) as error:
-        await RealAgent({"OPENSKYDIVE_PROVIDER": "openai"}).run("x", "c", lambda kind, data: None, refuse)
+        await RealAgent({"MUEKWA_PROVIDER": "openai"}).run("x", "c", lambda kind, data: None, refuse)
     assert "OPENAI_API_KEY" in str(error.value)
 
 
 @pytest.mark.skipif(not LIBRARY_ABSENT, reason="computer-use is installed")
 async def test_a_missing_library_is_reported_in_plain_words():
     with pytest.raises(AgentFailed) as error:
-        await RealAgent({"OPENSKYDIVE_PROVIDER": "ollama"}).run("x", "c", lambda kind, data: None, refuse)
+        await RealAgent({"MUEKWA_PROVIDER": "ollama"}).run("x", "c", lambda kind, data: None, refuse)
     assert str(error.value) == "The computer-use agent is not installed"
 
 

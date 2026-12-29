@@ -5,7 +5,7 @@
 
 The other machine reaches this relay only through an SSH reverse tunnel to the Mac's loopback
 (ssh -R 127.0.0.1:R:127.0.0.1:PORT ...), and its bridge runs with
-OPENSKYDIVE_QWEN_URL=ws://127.0.0.1:R/api-ws/v1/realtime?model=qwen3.8-omni-flash-realtime and
+MUEKWA_QWEN_URL=ws://127.0.0.1:R/api-ws/v1/realtime?model=qwen3.8-omni-flash-realtime and
 DASHSCOPE_API_KEY=<token> (live_qwen.address, live_brain.QwenWire, live_qwen.QwenLive). The relay, as key_relay.py does for
 OpenRouter:
   - listens on 127.0.0.1 only;
@@ -33,7 +33,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
-from openskydive_bridge import live_qwen  # noqa: E402
+from muekwa_bridge import live_qwen  # noqa: E402
 
 PATH = "/api-ws/v1/realtime?model=" + live_qwen.MODEL
 

@@ -144,12 +144,12 @@ fn clock_ms() -> u64 {
 /// The overlay stays out of screenshots, so the agent never sees itself; a recording
 /// made for development (scripts/record-overlay.sh) turns that off.
 fn hidden_from_capture() -> bool {
-    std::env::var_os("OPENSKYDIVE_RECORDING").is_none()
+    std::env::var_os("MUEKWA_RECORDING").is_none()
 }
 
 /// True when the scripted demo agent runs instead of a model (scripts/start.sh --demo).
 fn demo_from_env() -> bool {
-    std::env::var("OPENSKYDIVE_FAKE").is_ok_and(|v| v == "1")
+    std::env::var("MUEKWA_FAKE").is_ok_and(|v| v == "1")
 }
 
 fn background_input(settings: &Settings, env_fake: bool) -> bool {
@@ -159,7 +159,7 @@ fn background_input(settings: &Settings, env_fake: bool) -> bool {
 /// Give the task and the tool availability probe the same policy, including an explicit off value.
 pub(crate) fn background_input_env(windows: bool, enabled: bool) -> Option<(String, String)> {
     let value = if enabled { "1" } else { "0" };
-    windows.then(|| ("OPENSKYDIVE_BACKGROUND_INPUT".into(), value.into()))
+    windows.then(|| ("MUEKWA_BACKGROUND_INPUT".into(), value.into()))
 }
 
 /// How to start the bridge for `settings`, before any key is added. Choosing the Demo model
@@ -179,7 +179,7 @@ fn invocation_for(settings: &Settings, dir: &std::path::Path, env_fake: bool, wi
         invocation.args.extend([PRIVATE_APP.into(), app.into()]);
     }
     let pause = if settings.pause_on_input { "1" } else { "0" };
-    invocation.env.push(("OPENSKYDIVE_PAUSE_ON_INPUT".into(), pause.into()));
+    invocation.env.push(("MUEKWA_PAUSE_ON_INPUT".into(), pause.into()));
     invocation
         .env
         .extend(background_input_env(windows, background_input(settings, env_fake)));
@@ -204,7 +204,7 @@ fn bridge_invocation(app: &AppHandle) -> Invocation {
     let mut invocation = invocation_for(&settings, &dir, demo_from_env(), cfg!(windows));
     let task_key = configured_task_key(&settings);
     // A separate voice provider only needs a Keychain lookup on an explicit preview launch.
-    let preview = std::env::var("OPENSKYDIVE_GPT_LIVE").as_deref() == Ok("1")
+    let preview = std::env::var("MUEKWA_GPT_LIVE").as_deref() == Ok("1")
         && !invocation.args.iter().any(|arg| arg == "--fake")
         && task_key != Some("OPENAI_API_KEY");
     // A task needs them now.
@@ -212,7 +212,7 @@ fn bridge_invocation(app: &AppHandle) -> Invocation {
     for name in task_key.into_iter().chain(preview.then_some("OPENAI_API_KEY")) {
         invocation.env.extend(server_vault(&settings, None).given(name));
     }
-    invocation.env.push(("OPENSKYDIVE_BAR".into(), "1".into()));
+    invocation.env.push(("MUEKWA_BAR".into(), "1".into()));
     invocation.env.extend(settings.address_env(&login_env::lookup));
     invocation.env.extend(crate::brain::credentials(&settings, &key_lookup(&login_env::lookup, &SystemVault)));
     invocation.env.extend(voice_setup::credentials(&settings, &login_env::lookup, &SystemVault));
@@ -328,14 +328,14 @@ fn send_command(app: AppHandle, core: tauri::State<'_, Core>, line: String, from
         remote::Asker::Person => None,
         remote::Asker::Agent(reply) => Some(reply),
         remote::Asker::Lapsed(to_overlay) => {
-            eprintln!("openSkydive: did not start another agent's task: its request was no longer waited for");
+            eprintln!("MueKwa: did not start another agent's task: its request was no longer waited for");
             let _ = app.emit_to(BAR, "agent-event", to_overlay);
             return;
         }
     };
     let taken = callers::from_webview(line, move || reply, &core.callers, &core.live, clock_ms(), &hands_on_main(&app));
     let Some(command) = taken else {
-        eprintln!("openSkydive: dropped a line that the overlay's page may not send, or a stop already sent, from the overlay's page");
+        eprintln!("MueKwa: dropped a line that the overlay's page may not send, or a stop already sent, from the overlay's page");
         return;
     };
     // A task another agent started is followed in full by remote clients; one the person started or continued
@@ -406,7 +406,7 @@ fn remote_mode_answered(core: tauri::State<'_, Core>, request: String, refusal: 
 /// mode is on as it does.
 fn line_from_page(line: String, private_mode: bool, history: &History) -> Option<String> {
     if !voice_line_allowed(&line, private_mode) {
-        eprintln!("openSkydive: dropped a cloud voice line from the overlay's page");
+        eprintln!("MueKwa: dropped a cloud voice line from the overlay's page");
         return None;
     }
     let (line, retried) = remote::take_field(line, "retry_of");
@@ -438,7 +438,7 @@ fn with_app_notes(core: &Core, line: String) -> String {
     match notes::line_for_bridge(&line, &core.notes, front_app) {
         Ok(with_notes) => with_notes,
         Err(error) => {
-            eprintln!("openSkydive: {error}");
+            eprintln!("MueKwa: {error}");
             line
         }
     }
@@ -506,8 +506,8 @@ fn move_bar(bar: &WebviewWindow, core: &Core, next: Placement, area: Area) {
     *last = Some(moved);
     hide_chip(bar.app_handle().clone()); // it names a button that is elsewhere now
     let (x, y, w, h) = next;
-    if std::env::var_os("OPENSKYDIVE_TRACE_LAYOUT").is_some() {
-        eprintln!("openSkydive layout: place_bar {w}x{h} at {x},{y}");
+    if std::env::var_os("MUEKWA_TRACE_LAYOUT").is_some() {
+        eprintln!("MueKwa layout: place_bar {w}x{h} at {x},{y}");
     }
     let window_scale = bar.scale_factor().map_or(area.scale, desktop_scale);
     if let Some((x, y)) = first_stop(area, window_scale) {
@@ -588,13 +588,13 @@ fn place_again(app: &AppHandle) {
 fn save_spot(file: &SpotFile, spot: &Mutex<Option<Spot>>) {
     let spot = *spot.lock().unwrap();
     if let Err(error) = file.save(spot) {
-        eprintln!("openSkydive: could not save where a window was dragged: {error}");
+        eprintln!("MueKwa: could not save where a window was dragged: {error}");
     }
 }
 
 fn saved_spot(file: &SpotFile) -> Option<Spot> {
     file.load().unwrap_or_else(|error| {
-        eprintln!("openSkydive: ignoring a saved window spot: {error}");
+        eprintln!("MueKwa: ignoring a saved window spot: {error}");
         None
     })
 }
@@ -689,10 +689,10 @@ fn show_bar_for_held_request(app: &AppHandle) {
     match window(app, BAR) {
         Some(bar) => {
             if let Err(error) = overlay_window::show(&bar.as_ref().window()) {
-                eprintln!("openSkydive: could not show the bar for a request: {error}");
+                eprintln!("MueKwa: could not show the bar for a request: {error}");
             }
         }
-        None => eprintln!("openSkydive: no bar window for a request"),
+        None => eprintln!("MueKwa: no bar window for a request"),
     }
 }
 
@@ -733,7 +733,7 @@ fn return_focus(app: AppHandle, core: tauri::State<'_, Core>) {
 
 fn restore_focus(core: &Core) {
     if !core.focus.lock().unwrap().restore() {
-        eprintln!("openSkydive: the system did not give the keyboard back to the app you were in");
+        eprintln!("MueKwa: the system did not give the keyboard back to the app you were in");
     }
 }
 
@@ -827,7 +827,7 @@ impl hands::Host for HandsHost<'_> {
     }
 
     fn log(&mut self, message: &str) {
-        eprintln!("openSkydive: {message}");
+        eprintln!("MueKwa: {message}");
     }
 
     fn clock_ms(&mut self) -> u64 {
@@ -861,7 +861,7 @@ fn hands_on_main(app: &AppHandle) -> hands::OnMain {
 fn on_main_with_hands(app: &AppHandle, act: impl FnOnce(&mut Hands, &mut HandsHost<'_>) + Send + 'static) {
     let handle = app.clone();
     if let Err(error) = app.run_on_main_thread(move || with_hands(&handle, act)) {
-        eprintln!("openSkydive: could not reach the main thread for the area agreement: {error}");
+        eprintln!("MueKwa: could not reach the main thread for the area agreement: {error}");
     }
 }
 
@@ -894,7 +894,7 @@ fn handle_key_line(app: &AppHandle, line: &str) -> bool {
     }
 }
 
-/// `folder`: the system's own settings folder, also where `OPENSKYDIVE_HOME` names another. Every copy of the app shares the
+/// `folder`: the system's own settings folder, also where `MUEKWA_HOME` names another. Every copy of the app shares the
 /// keychain, so all of them need the same lock.
 fn chatgpt_plan(bridge: PathBuf, folder: &std::path::Path) -> Plan {
     let helper = chatgpt::Helper::new(move || Invocation::chatgpt_account(&bridge, cfg!(windows)));
@@ -914,7 +914,7 @@ fn register_escape(app: &AppHandle) {
     };
     let registry = app.global_shortcut();
     let refused = !registry.is_registered(shortcut)
-        && registry.register(shortcut).inspect_err(|error| eprintln!("openSkydive: could not bind {ESCAPE}: {error}")).is_err();
+        && registry.register(shortcut).inspect_err(|error| eprintln!("MueKwa: could not bind {ESCAPE}: {error}")).is_err();
     app.state::<Core>()
         .bound
         .lock()
@@ -1039,7 +1039,7 @@ fn judge_on_main(app: &AppHandle) -> Option<String> {
         let _ = answer.send(remote::judged(core.agent.refuses_tasks(), shared));
     });
     if let Err(error) = queued {
-        eprintln!("openSkydive: could not judge another agent's task: {error}");
+        eprintln!("MueKwa: could not judge another agent's task: {error}");
     }
     // Without an answer the app is ending.
     judged.recv().unwrap_or_else(|_| Some(remote::rejected("busy")))
@@ -1049,7 +1049,7 @@ fn judge_on_main(app: &AppHandle) -> Option<String> {
 #[tauri::command]
 fn unread_settings(app: AppHandle, core: tauri::State<'_, Core>) -> Option<Said> {
     catch_up(&app, &core);
-    core.store.untold_problem().inspect(|problem| eprintln!("openSkydive: {problem}"))
+    core.store.untold_problem().inspect(|problem| eprintln!("MueKwa: {problem}"))
 }
 
 #[tauri::command]
@@ -1135,12 +1135,12 @@ fn cancel_install(core: tauri::State<'_, Core>) {
 /// For qa/update/in_app.py: installs without a click what the test serves.
 #[cfg(feature = "update-test")]
 fn install_test_update(app: &AppHandle) {
-    let Ok(manifest) = std::env::var("OPENSKYDIVE_TEST_UPDATE") else { return };
+    let Ok(manifest) = std::env::var("MUEKWA_TEST_UPDATE") else { return };
     // The test app starts at 0.0.0. The signed target is the unmodified build of this checkout.
     let target = env!("CARGO_PKG_VERSION");
     assert_ne!(app.package_info().version.to_string(), target);
     if let Err(error) = install_from(app, manifest, target.to_string()) {
-        eprintln!("openSkydive: update: {error}");
+        eprintln!("MueKwa: update: {error}");
     }
 }
 
@@ -1180,7 +1180,7 @@ impl install::Host for InstallHost {
 
     fn show(&self, state: Install) {
         if let Install::Ready { why } | Install::Failed { why } = &state {
-            eprintln!("openSkydive: update: {why}");
+            eprintln!("MueKwa: update: {why}");
         }
         self.app.state::<Core>().installer.set(state.clone());
         let _ = self.app.emit("update-install", state);
@@ -1866,7 +1866,7 @@ async fn local_model_status(app: AppHandle) -> crate::doctor::Line {
     }
 }
 
-/// Whether the system has openSkydive's login item switched on. The system is the only place that holds it.
+/// Whether the system has MueKwa's login item switched on. The system is the only place that holds it.
 #[tauri::command]
 fn start_at_login(app: AppHandle) -> Result<bool, String> {
     login_item::for_app(&app)?
@@ -1874,7 +1874,7 @@ fn start_at_login(app: AppHandle) -> Result<bool, String> {
         .map_err(|error| error.to_string())
 }
 
-/// Adds or removes openSkydive's login item. The item passes no argument: a start at login is an ordinary start.
+/// Adds or removes MueKwa's login item. The item passes no argument: a start at login is an ordinary start.
 #[tauri::command]
 fn set_start_at_login(app: AppHandle, on: bool) -> Result<(), String> {
     let item = login_item::for_app(&app)?;
@@ -1998,7 +1998,7 @@ fn show_welcome(app: &AppHandle) {
     let core = app.state::<Core>();
     if !cfg!(target_os = "macos") && shown.is_ok() && !core.store.load().setup_seen {
         if let Err(error) = core.store.mark_setup_seen() {
-            eprintln!("openSkydive: could not note that setup was shown: {error}");
+            eprintln!("MueKwa: could not note that setup was shown: {error}");
         }
     }
 }
@@ -2124,7 +2124,7 @@ fn build_mascot_menu(app: &AppHandle) -> tauri::Result<()> {
 
 fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
     let bar = WebviewWindowBuilder::new(app, BAR, WebviewUrl::App("index.html?view=bar".into()))
-        .title("openSkydive")
+        .title("MueKwa")
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -2169,12 +2169,12 @@ fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
         .visible(false)
         // Kept out of screen captures, so the agent never sees the overlay in its screenshots.
         .content_protected(hidden_from_capture());
-    let ink = passive(INK, "index.html?view=ink").title("openSkydive ink").build()?;
+    let ink = passive(INK, "index.html?view=ink").title("MueKwa ink").build()?;
     // On Linux the bar's buttons have the system's tooltips.
     #[cfg(not(target_os = "linux"))]
-    above_the_dock(&passive(CHIP, "index.html?view=chip").title("openSkydive names").build()?.as_ref().window());
+    above_the_dock(&passive(CHIP, "index.html?view=chip").title("MueKwa names").build()?.as_ref().window());
     WebviewWindowBuilder::new(app, MASCOT, WebviewUrl::App("index.html?view=mascot".into()))
-        .title("openSkydive mascot")
+        .title("MueKwa mascot")
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
@@ -2207,7 +2207,7 @@ fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
 /// pushed inside the screen's edge on Linux, at the default 800 by 600.
 pub(crate) fn build_strip(app: &AppHandle, side: &str) -> tauri::Result<Window> {
     tauri::window::WindowBuilder::new(app, side)
-        .title("openSkydive ring")
+        .title("MueKwa ring")
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)
@@ -2240,7 +2240,7 @@ fn follow_pointer(bar: &WebviewWindow) {
         unsafe { crate::pointer::follow(view, Box::new(tell)) };
     });
     if let Err(error) = asked {
-        eprintln!("openSkydive: the bar cannot follow the pointer: {error}");
+        eprintln!("MueKwa: the bar cannot follow the pointer: {error}");
     }
 }
 
@@ -2442,7 +2442,7 @@ fn let_agent_click_past_mascot(app: &AppHandle, ring: Ring) {
 
 fn let_clicks_past(mascot: &WebviewWindow, on: bool) {
     if let Err(error) = overlay_window::pass_clicks(&mascot.as_ref().window(), on) {
-        eprintln!("openSkydive: could not change whether the mascot takes clicks: {error}");
+        eprintln!("MueKwa: could not change whether the mascot takes clicks: {error}");
     }
 }
 
@@ -2466,13 +2466,13 @@ fn refresh_native_text(app: &AppHandle, language: UiLanguage) {
     let titles = [(SETTINGS, words.windows.settings), (WELCOME, words.windows.welcome)];
     let titled = titles.iter().filter_map(|(label, title)| window(app, label).map(|open| open.set_title(title)));
     for failed in std::iter::once(renamed).chain(titled).filter_map(Result::err) {
-        eprintln!("openSkydive: could not change a menu or title to the new language: {failed}");
+        eprintln!("MueKwa: could not change a menu or title to the new language: {failed}");
     }
 }
 
 fn tray_menu(app: &AppHandle, update: Option<&Update>) -> tauri::Result<Menu<tauri::Wry>> {
     let words = native_text_now(app).menu;
-    let menu = MenuBuilder::new(app).icon("about", "openSkydive", MENU_ICON);
+    let menu = MenuBuilder::new(app).icon("about", "MueKwa", MENU_ICON);
     let menu = match update {
         Some(update) => menu.text("update", words.update(&update.version)),
         None => menu,
@@ -2490,7 +2490,7 @@ fn tray_menu(app: &AppHandle, update: Option<&Update>) -> tauri::Result<Menu<tau
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let tray = TrayIconBuilder::with_id(TRAY)
         .menu(&tray_menu(app, None)?)
-        .tooltip("openSkydive")
+        .tooltip("MueKwa")
         .show_menu_on_left_click(false);
     // macOS menu bars take a template glyph; Windows trays show the full-colour app icon.
     let tray = if cfg!(target_os = "macos") {
@@ -2518,7 +2518,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         "welcome" => show_welcome(app),
         "update" => {
             if let Err(error) = open_update(app.state::<Core>()) {
-                eprintln!("openSkydive: {error}");
+                eprintln!("MueKwa: {error}");
             }
         }
         "quit" => app.exit(0),
@@ -2542,15 +2542,15 @@ fn refresh_tray(app: &AppHandle) {
         match (handle.tray_by_id(TRAY), menu) {
             (Some(tray), Ok(menu)) => {
                 if let Err(error) = tray.set_menu(Some(menu)) {
-                    eprintln!("openSkydive: could not update the tray menu: {error}");
+                    eprintln!("MueKwa: could not update the tray menu: {error}");
                 }
             }
-            (None, _) => eprintln!("openSkydive: the tray icon is missing"),
-            (_, Err(error)) => eprintln!("openSkydive: could not build the tray menu: {error}"),
+            (None, _) => eprintln!("MueKwa: the tray icon is missing"),
+            (_, Err(error)) => eprintln!("MueKwa: could not build the tray menu: {error}"),
         }
     });
     if let Err(error) = shown {
-        eprintln!("openSkydive: could not update the tray menu: {error}");
+        eprintln!("MueKwa: could not update the tray menu: {error}");
     }
 }
 
@@ -2570,7 +2570,7 @@ impl update::Host for UpdateHost {
         *self.0.state::<Core>().last_check.lock().unwrap() = outcome;
     }
     fn log(&self, error: &CheckError) {
-        eprintln!("openSkydive: update check: {}", error.said());
+        eprintln!("MueKwa: update check: {}", error.said());
     }
 }
 
@@ -2579,13 +2579,13 @@ fn watch_updates(app: AppHandle, nudges: mpsc::Receiver<Wake>) {
     let running = app.package_info().version.to_string();
     match Version::parse(&running) {
         Some(current) => update::watch(&UpdateHost(app), &Curl, current, Os::current(), &nudges, update::DAILY),
-        None => eprintln!("openSkydive: not checking for updates, {running} is not a release version"),
+        None => eprintln!("MueKwa: not checking for updates, {running} is not a release version"),
     }
 }
 
 fn nudge_update_check(core: &Core, before: &Settings, after: &Settings) {
     if let Err(error) = update::nudge_on_change(&core.update_nudge, before.check_updates, after.check_updates) {
-        eprintln!("openSkydive: the update check is not running: {error}");
+        eprintln!("MueKwa: the update check is not running: {error}");
     }
 }
 
@@ -2664,7 +2664,7 @@ fn set_remote(app: &AppHandle, on: bool) {
                 *remote = Some(hub);
             }
         }
-        Err(error) => eprintln!("openSkydive: could not open the MCP socket: {error}"),
+        Err(error) => eprintln!("MueKwa: could not open the MCP socket: {error}"),
     }
 }
 
@@ -2684,7 +2684,7 @@ fn bind_shortcuts(app: &AppHandle, settings: &Settings) {
                 bound.insert(shortcut.id(), action);
             }
             _ => {
-                eprintln!("openSkydive: could not bind {keys} for {action}");
+                eprintln!("MueKwa: could not bind {keys} for {action}");
                 refused.push(keys);
             }
         }
@@ -2730,7 +2730,7 @@ fn serve_mcp_if_asked(package: &tauri::PackageInfo) {
             std::process::exit(crate::mcp_mode::serve(&bridge_dir(resources.ok()), &arguments));
         }
         Some(Err(argument)) => {
-            eprintln!("openSkydive --mcp: this argument is not valid Unicode: {argument:?}");
+            eprintln!("MueKwa --mcp: this argument is not valid Unicode: {argument:?}");
             std::process::exit(2);
         }
         None => {}
@@ -2744,14 +2744,14 @@ fn check_setup_if_asked(context: &tauri::Context) {
         None => return,
         Some(Ok(asked)) => asked,
         Some(Err(message)) => {
-            eprintln!("openSkydive --doctor: {message}");
+            eprintln!("MueKwa --doctor: {message}");
             std::process::exit(2);
         }
     };
     let store = FileStore::new(config_folder(context).join("settings.json"));
     let settings = store.load();
     if let Some(place) = store.problem() {
-        eprintln!("openSkydive --doctor: settings.json could not be read in full ({place}). These checks may not use your model.");
+        eprintln!("MueKwa --doctor: settings.json could not be read in full ({place}). These checks may not use your model.");
     }
     let resources = tauri::utils::platform::resource_dir(context.package_info(), &tauri::Env::default());
     let background = background_input(&settings, demo_from_env());
@@ -2775,7 +2775,7 @@ fn config_folder(context: &tauri::Context) -> PathBuf {
     config
 }
 
-/// The same, whatever `OPENSKYDIVE_HOME` says.
+/// The same, whatever `MUEKWA_HOME` says.
 fn system_folder(context: &tauri::Context) -> PathBuf {
     dirs::config_dir().unwrap_or_default().join(&context.config().identifier)
 }
@@ -2794,7 +2794,7 @@ fn only_copy(context: &tauri::Context) -> Option<(Running, Asks)> {
         Ok(Start::First(running, asks)) => Some((running, asks)),
         Ok(Start::Second) => std::process::exit(one_copy::say_it_runs(&folder)),
         Err(error) => {
-            eprintln!("openSkydive: could not tell whether it already runs, so it starts: {error}");
+            eprintln!("MueKwa: could not tell whether it already runs, so it starts: {error}");
             None
         }
     }
@@ -2822,7 +2822,7 @@ fn end_app(app: &AppHandle, running: Option<&Running>) {
     let close = || {
         close_windows(app);
         if let Some(Err(error)) = running.map(Running::end) {
-            eprintln!("openSkydive: could not give up its settings folder: {error}");
+            eprintln!("MueKwa: could not give up its settings folder: {error}");
         }
     };
     match app.try_state::<Core>() {
@@ -2839,7 +2839,7 @@ fn wind_down(plan: &Plan, agent: &Arc<Agent>, close: impl FnOnce()) {
     agent.end(BRIDGE_ENDS_WITHIN);
     close();
     if let Err(why) = plan.settle(chatgpt::OTHERS_END_WITHIN) {
-        eprintln!("openSkydive: {why}");
+        eprintln!("MueKwa: {why}");
     }
 }
 
@@ -2985,7 +2985,7 @@ pub fn run() {
                 installer: Installer::default(),
                 ready_update: Mutex::new(None),
                 update_nudge: nudge,
-                mcp_file: std::env::var_os("OPENSKYDIVE_MCP_FILE")
+                mcp_file: std::env::var_os("MUEKWA_MCP_FILE")
                     .map(PathBuf::from)
                     .unwrap_or(data.join("mcp.json")),
                 marks: Mutex::new(Marks::default()),
@@ -3094,7 +3094,7 @@ pub fn run() {
             crate::voice::voice_stop,
         ])
         .build(context)
-        .expect("openSkydive failed to start")
+        .expect("MueKwa failed to start")
         .run(move |app, event| {
             heed_other_copies(app, &event);
             if let RunEvent::Exit = event {
@@ -3216,7 +3216,7 @@ mod tests {
         assert!(invocation.args.iter().any(|arg| arg == "--fake"), "{:?}", invocation.args);
         assert!(invocation
             .env
-            .contains(&("OPENSKYDIVE_PROVIDER".to_string(), "demo".to_string())));
+            .contains(&("MUEKWA_PROVIDER".to_string(), "demo".to_string())));
         assert_eq!(key_variable(&settings.model.provider), None);
     }
 
@@ -3232,7 +3232,7 @@ mod tests {
     fn the_bridge_is_not_told_at_launch_whether_to_work_in_the_background() {
         // Each task says so with its mode (the overlay's Background mode), not the bridge's environment.
         let invocation = invocation_for(&Settings::default(), std::path::Path::new("/bridge"), false, false);
-        assert!(!invocation.env.iter().any(|(name, _)| name == "OPENSKYDIVE_WORK_IN_BACKGROUND"));
+        assert!(!invocation.env.iter().any(|(name, _)| name == "MUEKWA_WORK_IN_BACKGROUND"));
     }
 
     #[test]
@@ -3252,7 +3252,7 @@ mod tests {
             invocation_for(settings, std::path::Path::new("/bridge"), fake, windows)
                 .env
                 .into_iter()
-                .find(|(name, _)| name == "OPENSKYDIVE_BACKGROUND_INPUT")
+                .find(|(name, _)| name == "MUEKWA_BACKGROUND_INPUT")
                 .map(|(_, value)| value)
         };
         let picked: Settings = serde_json::from_str(r#"{"backgroundInput":true}"#).unwrap();
@@ -3306,8 +3306,8 @@ mod tests {
         assert!(ready(&local, None));
         // A server of the person's own needs its address; its key is optional.
         let custom: Settings = serde_json::from_str(r#"{"model":{"provider":"custom","model":"m"}}"#).unwrap();
-        assert!(ready(&custom, Some("OPENSKYDIVE_API_BASE")));
-        assert!(!ready(&custom, Some("OPENSKYDIVE_API_KEY")));
+        assert!(ready(&custom, Some("MUEKWA_API_BASE")));
+        assert!(!ready(&custom, Some("MUEKWA_API_KEY")));
         // A brain replaces the configured provider: its own key counts, and the configured model's does not.
         let streaming = Settings { task_model: TaskModel::GeminiLive, ..Settings::default() };
         assert!(ready(&streaming, Some("GEMINI_API_KEY")));
@@ -3352,11 +3352,11 @@ mod tests {
             let mut invocation = invocation_for(&settings, std::path::Path::new("/bridge"), false, false);
             let value = |invocation: &Invocation| {
                 let command = invocation.command();
-                let found = command.get_envs().find(|(name, _)| *name == "OPENSKYDIVE_API_KEY");
+                let found = command.get_envs().find(|(name, _)| *name == "MUEKWA_API_KEY");
                 found.and_then(|(_, value)| value).map(|value| value.to_string_lossy().into_owned())
             };
             assert_eq!(value(&invocation).as_deref(), Some(""), "{json}");
-            invocation.env.push(("OPENSKYDIVE_API_KEY".into(), "for-this-server".into()));
+            invocation.env.push(("MUEKWA_API_KEY".into(), "for-this-server".into()));
             assert_eq!(value(&invocation).as_deref(), Some("for-this-server"));
         }
     }
@@ -3375,8 +3375,8 @@ mod tests {
         assert_eq!(status("openai", &address_in_shell), expected(Some("OPENAI_API_KEY"), true, false));
         assert_eq!(status("anthropic", &|_| None), expected(Some("ANTHROPIC_API_KEY"), false, false));
         assert_eq!(status("ollama", &|_| None), expected(None, true, false));
-        assert_eq!(status("custom", &address_in_shell), expected(Some("OPENSKYDIVE_API_KEY"), false, true));
-        assert_eq!(status("custom", &|_| None), expected(Some("OPENSKYDIVE_API_KEY"), false, false));
+        assert_eq!(status("custom", &address_in_shell), expected(Some("MUEKWA_API_KEY"), false, true));
+        assert_eq!(status("custom", &|_| None), expected(Some("MUEKWA_API_KEY"), false, false));
     }
 
     /// The keychain of somebody who signed in to ChatGPT and, or not, allowed the use of the plan.
@@ -3519,7 +3519,7 @@ mod tests {
         assert!(ready("{}", &|_| None, "OPENROUTER_API_KEY"));
         assert!(!ready("{}", &address_in_shell, "OPENAI_API_KEY"));
         assert!(ready(r#"{"model":{"provider":"ollama","model":"m"}}"#, &|_| None, ""));
-        assert!(!ready(custom, &|_| None, "OPENSKYDIVE_API_KEY"));
+        assert!(!ready(custom, &|_| None, "MUEKWA_API_KEY"));
         assert!(ready(custom, &address_in_shell, ""));
         assert!(ready(entered, &|_| None, ""));
     }
@@ -3568,7 +3568,7 @@ mod tests {
             invocation_for(settings, std::path::Path::new("/bridge"), false, false)
                 .env
                 .into_iter()
-                .filter(|(name, _)| name == "OPENSKYDIVE_BRAIN")
+                .filter(|(name, _)| name == "MUEKWA_BRAIN")
                 .map(|(_, value)| value)
                 .collect::<Vec<_>>()
         };

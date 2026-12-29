@@ -9,13 +9,13 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from openskydive_bridge import driver_patches, session as session_mod
-from openskydive_bridge.gate import keys_to_front, takes_over_input
-from openskydive_bridge.instant import Target, _only_to_the_app, build_step, match
-from openskydive_bridge.page_focus import PageFocus
-from openskydive_bridge.page_wheel import page_moved, picture_in
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import driver_patches, session as session_mod
+from muekwa_bridge.gate import keys_to_front, takes_over_input
+from muekwa_bridge.instant import Target, _only_to_the_app, build_step, match
+from muekwa_bridge.page_focus import PageFocus
+from muekwa_bridge.page_wheel import page_moved, picture_in
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .test_instant import FakeDesktop, RecordingPlanner, _chrome_session, _wait_for
 
@@ -168,7 +168,7 @@ async def test_only_a_turn_that_was_surely_not_sent_is_made_again_and_only_once(
     end = await said.say("scroll down")
     assert (len(browser.scrolled), browser.lists, end.type, len(said.planner.queries)) == (turns, turns, ended, asked)
     if ended == "failed":
-        assert end.fields["reason"] == "openSkydive could not finish this command: Scroll down."
+        assert end.fields["reason"] == "MueKwa could not finish this command: Scroll down."
     await said.session.close()
 
 
@@ -362,8 +362,8 @@ def broken() -> int:
     *((focus_of(kind), False) for kind in (SLIDER, EDIT, SPINNER, LIST_ITEM, COMBO_BOX, PANE, None)), (broken, False),
 ), ids=("page", "page, late", "button", "check box", "link", "radio", "slider", "text", "number", "list", "closed list", "window", "unknown", "broken"))
 async def test_windows_presses_home_and_end_only_when_they_scroll_the_page(monkeypatch, words, key, focus, pressed):
-    monkeypatch.setattr("openskydive_bridge.page_focus.LOOKS_FOR_S", 0.2)
-    monkeypatch.setattr("openskydive_bridge.page_focus.LOOKS_EVERY_S", 0.001)
+    monkeypatch.setattr("muekwa_bridge.page_focus.LOOKS_FOR_S", 0.2)
+    monkeypatch.setattr("muekwa_bridge.page_focus.LOOKS_EVERY_S", 0.001)
     said = Conversation(monkeypatch, "win32", FakeDesktop(), instant_focus=PageFocus(focus))
     done = await said.say(words)
     assert done.type == "done"

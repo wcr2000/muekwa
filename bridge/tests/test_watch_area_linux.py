@@ -15,10 +15,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import watch_area
-from openskydive_bridge.frame_source import WindowChanged
-from openskydive_bridge.watch_area import BYPASS_LIMIT, CHECK_DEADLINE, MAX_AGE
-from openskydive_bridge.watch_click import TextFrames
+from muekwa_bridge import watch_area
+from muekwa_bridge.frame_source import WindowChanged
+from muekwa_bridge.watch_area import BYPASS_LIMIT, CHECK_DEADLINE, MAX_AGE
+from muekwa_bridge.watch_click import TextFrames
 
 from .test_watch_area import SIZE, Hands, Model, Stream, StreamDesk, at, board, clicked, go, loop, moving
 
@@ -511,7 +511,7 @@ def test_on_linux_stream_text_that_comes_back_empty_while_the_driver_reads_the_w
 
 
 def test_on_linux_a_title_read_that_raises_stops_it():
-    from openskydive_bridge.x11 import X11Error
+    from muekwa_bridge.x11 import X11Error
 
     desk = LinuxDesk([{"lit": (2, 3)}], click_takes=0.3)
     stream = TitledStream(desk, [{"lit": (2, 3)}] + moving(300, start=3))
@@ -655,7 +655,7 @@ def test_on_linux_a_title_that_changed_by_the_time_the_drivers_read_ended_stops_
 
 
 def test_on_linux_a_title_that_cannot_be_read_as_the_drivers_read_ends_stops_it():
-    from openskydive_bridge.x11 import X11Error
+    from muekwa_bridge.x11 import X11Error
 
     def broken():
         raise X11Error("the connection to the X server was lost")
@@ -705,7 +705,7 @@ def test_on_linux_a_window_that_came_over_the_area_after_the_helpers_read_and_be
     """The helper's newest read said nothing was over the area, but began longer than COVER_SEND_MAX before the
     click: a window that came over since then would not show in it. The loop asks again; the newer read sees the
     window, and that click is not sent."""
-    from openskydive_bridge.watch_area import COVER_SEND_MAX
+    from muekwa_bridge.watch_area import COVER_SEND_MAX
 
     over = "another window is over the area (a menu, a tooltip or any window above it)"
     desk = ClockedDesk([{"lit": (2, 3)}], click_takes=0.3)
@@ -719,7 +719,7 @@ def test_on_linux_a_window_that_came_over_the_area_after_the_helpers_read_and_be
 def test_on_linux_a_stream_refused_for_its_helpers_cover_rules_ends_the_area_mode_without_the_driver():
     # The driver's picture is the window's own pixels: read every cycle instead, a window over the area would not
     # show and the clicks would go on. A helper that follows other cover rules (area_stream) ends it.
-    from openskydive_bridge.frame_source import Refused
+    from muekwa_bridge.frame_source import Refused
 
     desk = LinuxDesk(moving(10))
     opened = []
@@ -740,7 +740,7 @@ def test_on_linux_a_stream_refused_for_its_helpers_cover_rules_ends_the_area_mod
 # --- On Linux the area mode clicks only with the screen stream: every way of not having it ends it -----------------
 
 def test_on_linux_without_a_frame_source_the_area_mode_does_not_run_and_says_how_to_get_one(monkeypatch, tmp_path):
-    from openskydive_bridge import screen_stream
+    from muekwa_bridge import screen_stream
 
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
@@ -751,19 +751,19 @@ def test_on_linux_without_a_frame_source_the_area_mode_does_not_run_and_says_how
     done = go(loop(desk, system="linux"), most=3)  # in a checkout: how to build it, and to restart
     assert done.ended == "unsafe" and done.clicks == 0 and clicked(desk) == []
     assert "clicks only with the screen stream" in done.text and "scripts/build-screen-stream.sh" in done.text
-    assert "restart openSkydive" in done.text and str(tmp_path) not in done.text  # no path of this machine
+    assert "restart MueKwa" in done.text and str(tmp_path) not in done.text  # no path of this machine
     assert all(keywords.get("probe") for *_, keywords in desk.asked)  # ends before the question to you
-    installed = tmp_path / "usr" / "lib" / "openSkydive" / "bridge" / "openskydive_bridge" / "screen_stream.py"
+    installed = tmp_path / "usr" / "lib" / "MueKwa" / "bridge" / "muekwa_bridge" / "screen_stream.py"
     monkeypatch.setattr(screen_stream, "__file__", str(installed))  # the .deb's bridge: no native sources beside it
     done = go(loop(LinuxDesk(moving(6)), system="linux"), most=3)
-    assert done.ended == "unsafe" and "reinstall openSkydive" in done.text and "scripts/" not in done.text
+    assert done.ended == "unsafe" and "reinstall MueKwa" in done.text and "scripts/" not in done.text
     monkeypatch.setattr(screen_stream, "helper_path", lambda system=None: Path(sys.executable))  # there since
     done = go(loop(LinuxDesk(moving(6)), system="linux"), most=3)
-    assert done.ended == "unsafe" and "restart openSkydive to use it" in done.text
+    assert done.ended == "unsafe" and "restart MueKwa to use it" in done.text
 
 
 def test_on_linux_a_stream_that_cannot_be_opened_or_used_ends_it_before_any_click():
-    from openskydive_bridge.watch_area import OPEN_AGAIN
+    from muekwa_bridge.watch_area import OPEN_AGAIN
 
     def raising(*args):
         raise RuntimeError("no helper process")

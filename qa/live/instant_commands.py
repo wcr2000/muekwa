@@ -135,7 +135,7 @@ def text(value: str) -> Change:
 class Step:
     words: str
     change: Change
-    asks: bool = False  # openSkydive asks first; the run says yes
+    asks: bool = False  # MueKwa asks first; the run says yes
     asks_model: bool = False
     mode: Literal["act", "dry"] = "act"
     contains: str = ""

@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge import jiuwen_agent, real_agent, real_desktop
+from muekwa_bridge import jiuwen_agent, real_agent, real_desktop
 
 SWITCH = "COMPUTER_USE_UNREAD_PARENT"
 

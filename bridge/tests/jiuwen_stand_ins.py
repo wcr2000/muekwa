@@ -7,7 +7,7 @@ import time
 from contextlib import asynccontextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from openskydive_bridge.ask_first import DELETES, PAYS, task_question
+from muekwa_bridge.ask_first import DELETES, PAYS, task_question
 
 
 CONTEXT_FULL = "This model's maximum context length is 128000 tokens. However, your messages resulted in 131072 tokens."
@@ -107,8 +107,8 @@ class ScriptedModel:
         base = f"http://127.0.0.1:{self._server.server_port}/v1"
         # No run logs in the user's folder from tests; a test that wants them names a folder.
         # No local model either, whatever this machine has: a test that wants one puts in a stand-in.
-        return {"OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_API_BASE": base, "OPENSKYDIVE_MODEL": "m",
-                "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off"}
+        return {"MUEKWA_PROVIDER": "custom", "MUEKWA_API_BASE": base, "MUEKWA_MODEL": "m",
+                "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off"}
 
     def close(self) -> None:
         self._server.shutdown()

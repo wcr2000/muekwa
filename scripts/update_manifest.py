@@ -11,9 +11,9 @@ import base64
 import json
 from pathlib import Path
 
-RELEASES = "https://github.com/ThinkFlowLab/openSkydive/releases/download"
+RELEASES = "https://github.com/wcr2000/muekwa/releases/download"
 # The names tauri-plugin-updater looks up, and the files .github/workflows/build.yml attaches to a release.
-FILES = {"darwin-aarch64": "openSkydive-macOS.app.tar.gz", "windows-x86_64": "openSkydive-Windows-setup.exe"}
+FILES = {"darwin-aarch64": "MueKwa-macOS.app.tar.gz", "windows-x86_64": "MueKwa-Windows-setup.exe"}
 APP = Path(__file__).resolve().parents[1] / "src-tauri"
 
 

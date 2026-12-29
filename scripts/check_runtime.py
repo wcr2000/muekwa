@@ -1,5 +1,5 @@
 """Exits non-zero unless this Python can run the agent, its native helper and the bridge's MCP server, and
-every module of the packages the app runs its own code from imports (openskydive_bridge.doctor.runtime_problem).
+every module of the packages the app runs its own code from imports (muekwa_bridge.doctor.runtime_problem).
 
 Run it with PYTHONPATH set to the bridge folder being checked.
 """
@@ -12,7 +12,7 @@ import sys
 
 import socksio  # noqa: F401 - httpx loads it only where the computer has a SOCKS proxy
 
-from openskydive_bridge.doctor import runtime_problem
+from muekwa_bridge.doctor import runtime_problem
 
 problem = runtime_problem(importlib.import_module)
 if problem:
@@ -33,16 +33,16 @@ if sys.platform == "darwin" and platform.machine() == "arm64":
     try:
         # What gui_actor_mlx loads: mlx_vlm.load builds Qwen2-VL and its processor; the prompt cache after it.
         for name in ("mlx_vlm", "mlx_vlm.utils", "mlx_vlm.models.qwen2_vl", "mlx_vlm.models.cache",
-                     "openskydive_bridge.gui_actor_mlx"):
+                     "muekwa_bridge.gui_actor_mlx"):
             importlib.import_module(name)
         from transformers import AutoProcessor  # noqa: F401  (mlx_vlm.load's processor)
     except ImportError as error:
         sys.exit(f"the local model's MLX backend does not load: {error}")
     print("The local model's MLX backend loads (its weights are downloaded by the user).")
 
-if os.environ.get("OPENSKYDIVE_CHECK_SCREEN_STREAM") and sys.platform == "win32":
+if os.environ.get("MUEKWA_CHECK_SCREEN_STREAM") and sys.platform == "win32":
     # In the built Windows app: the bridge runs the helper the app ships beside it, and it runs.
-    from openskydive_bridge import screen_stream
+    from muekwa_bridge import screen_stream
 
     helper = screen_stream.windows_app_helper()
     if not helper.is_file():
@@ -53,10 +53,10 @@ if os.environ.get("OPENSKYDIVE_CHECK_SCREEN_STREAM") and sys.platform == "win32"
         sys.exit(f"the bridge does not offer the screen stream: {screen_stream.offered()}")
     subprocess.run([str(helper), "--list-displays"], check=True, capture_output=True, timeout=20)
     print(f"The screen stream helper runs: {helper}")
-elif os.environ.get("OPENSKYDIVE_CHECK_SCREEN_STREAM") and sys.platform.startswith("linux"):
+elif os.environ.get("MUEKWA_CHECK_SCREEN_STREAM") and sys.platform.startswith("linux"):
     # In the built Linux package: the bridge runs the helper the package ships beside it, and it runs (on the X
     # server the build runs under: xvfb-run in CI).
-    from openskydive_bridge import screen_stream
+    from muekwa_bridge import screen_stream
 
     helper = screen_stream.linux_app_helper()
     if not helper.is_file() or not os.access(helper, os.X_OK):
@@ -67,10 +67,10 @@ elif os.environ.get("OPENSKYDIVE_CHECK_SCREEN_STREAM") and sys.platform.startswi
         sys.exit(f"the bridge does not offer the screen stream: {screen_stream.offered()}")
     subprocess.run([str(helper), "--list-displays"], check=True, capture_output=True, timeout=20)
     print(f"The screen stream helper runs: {helper}")
-elif os.environ.get("OPENSKYDIVE_CHECK_SCREEN_STREAM"):
+elif os.environ.get("MUEKWA_CHECK_SCREEN_STREAM"):
     # In the built app: the bridge sees the app's own helper, and it runs. (Not copied to Application Support here:
     # that happens on the user's machine, on first use.)
-    from openskydive_bridge import screen_stream
+    from muekwa_bridge import screen_stream
 
     helper = screen_stream.bundled_helper()
     if helper is None or not os.access(helper, os.X_OK):

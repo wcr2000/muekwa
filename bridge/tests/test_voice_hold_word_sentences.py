@@ -5,11 +5,11 @@ from dataclasses import replace
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_openai_realtime import OpenAIRealtime
-from openskydive_bridge.live_port import ONE_HEARING
-from openskydive_bridge.live_qwen import QwenLive
+from muekwa_bridge import live_gemini
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_openai_realtime import OpenAIRealtime
+from muekwa_bridge.live_port import ONE_HEARING
+from muekwa_bridge.live_qwen import QwenLive
 
 from . import test_live_gemini as live_gemini_socket
 from . import test_live_openai_realtime as realtime_socket

@@ -11,17 +11,17 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image, ImageDraw
 
-from openskydive_bridge import watch_area
-from openskydive_bridge.authorizer import valid_preview
-from openskydive_bridge.frame_source import Shot
-from openskydive_bridge.pixels import decode
-from openskydive_bridge.watch_area import (ABSENT_FRAMES, CHECK_DEADLINE, CHECK_EVERY, FIRST_STALE_LIMIT, HALF_SECOND,
+from muekwa_bridge import watch_area
+from muekwa_bridge.authorizer import valid_preview
+from muekwa_bridge.frame_source import Shot
+from muekwa_bridge.pixels import decode
+from muekwa_bridge.watch_area import (ABSENT_FRAMES, CHECK_DEADLINE, CHECK_EVERY, FIRST_STALE_LIMIT, HALF_SECOND,
                                           MAX_AGE, WHY,
                                           MODEL_PAD, MODEL_SIDE, NO_REACTION, REACT_WAIT, area_box, model_scale,
                                           model_view, placed)
-from openskydive_bridge.watch_click import WatchAndClick, click_code
-from openskydive_bridge.window_frames import RULERS, Frame
-from openskydive_bridge.locate_model import Located
+from muekwa_bridge.watch_click import WatchAndClick, click_code
+from muekwa_bridge.window_frames import RULERS, Frame
+from muekwa_bridge.locate_model import Located
 
 from .desk_fakes import StillDesk, overlay_freed, overlay_ready
 
@@ -377,7 +377,7 @@ def test_with_the_real_authorizer_it_asks_once_shows_the_thumbnail_and_holds_cli
 
 
 def test_an_area_over_the_windows_own_buttons_is_refused_on_macos_windows_and_linux():
-    from openskydive_bridge.same_control import buttons_corner, touches
+    from muekwa_bridge.same_control import buttons_corner, touches
 
     assert buttons_corner((600, 500), 2.0, "darwin") == (0, 0, 84, 44)
     assert buttons_corner((600, 500), 1.0, "win32") == (320, 0, 600, 64)
@@ -402,8 +402,8 @@ def _decoded(url):
 
 
 def test_the_picture_is_480_px_long_and_a_small_or_flat_targets_zoom_is_added_under_it():
-    from openskydive_bridge.color_block import Block
-    from openskydive_bridge.watch_area import area_preview
+    from muekwa_bridge.color_block import Block
+    from muekwa_bridge.watch_area import area_preview
 
     image = Image.new("RGB", (1400, 900), (240, 240, 240))
     ImageDraw.Draw(image).rectangle((600, 400, 631, 431), fill=BLUE)
@@ -427,9 +427,9 @@ def test_without_a_picture_nothing_is_asked_and_the_window_text_goes_apart_as_re
 
 
 def test_the_window_text_and_the_target_are_asked_with_scrubbed_then_cut_to_their_limits(monkeypatch):
-    from openskydive_bridge import watch_area
-    from openskydive_bridge.authorizer import MORE_TEXT, sendable
-    from openskydive_bridge.redact import Redactor
+    from muekwa_bridge import watch_area
+    from muekwa_bridge.authorizer import MORE_TEXT, sendable
+    from muekwa_bridge.redact import Redactor
 
     key = "ab12cd34"
     read = ["x" * 75 + key] + [f"Row {n}" for n in range(9)]
@@ -450,7 +450,7 @@ def test_once_asked_the_loop_keeps_no_whole_picture_of_the_window():
     import gc
     import weakref
 
-    from openskydive_bridge import watch_area
+    from muekwa_bridge import watch_area
 
     pictures = []
     decode = watch_area.decode
@@ -491,7 +491,7 @@ def asked_about(desk):
 def test_a_click_that_does_not_finish_within_2_s_ends_it():
     import time
 
-    from openskydive_bridge.watch_area import CLICK_TIMEOUT
+    from muekwa_bridge.watch_area import CLICK_TIMEOUT
 
     desk = Desk(moving(4))
 
@@ -579,11 +579,11 @@ def test_a_lit_cell_at_the_areas_edge_is_clicked_and_a_point_in_the_band_is_not(
 
 
 def test_a_model_that_cannot_run_ends_it_with_no_local_folder_in_what_the_model_is_told():
-    from openskydive_bridge.locate_model import BackendError
+    from muekwa_bridge.locate_model import BackendError
 
     class Broken(Model):
         def locate(self, image, description):
-            raise BackendError("model.safetensors in /Users/someone/.cache/openskydive is not the pinned revision")
+            raise BackendError("model.safetensors in /Users/someone/.cache/muekwa is not the pinned revision")
 
     desk = Desk([{"lit": (2, 3)}])
     done = go(loop(desk, model=Broken))
@@ -657,7 +657,7 @@ def test_without_the_drivers_app_name_the_question_says_this_window_and_never_it
 
 
 def test_a_key_on_screen_never_reaches_the_question():
-    from openskydive_bridge.redact import Redactor
+    from muekwa_bridge.redact import Redactor
 
     key = "ab12cd34"
     desk = Desk([{"lit": (2, 3), "lines": [(f"token {key}", 200, 410)]}], answer="Not run: the user chose Skip.")
@@ -713,7 +713,7 @@ def test_every_click_names_the_window_read_and_the_agreement_holds_it():
 
 
 def test_on_windows_every_click_of_the_loop_leaves_out_the_drivers_read_after_it(monkeypatch):
-    from openskydive_bridge import driver_options, watch_click
+    from muekwa_bridge import driver_options, watch_click
 
     monkeypatch.setattr(watch_click, "QUICK_CLICK", True)
     monkeypatch.setattr(driver_options, "supported", lambda: True)
@@ -761,7 +761,7 @@ def _strings(value):
 def test_text_on_screen_never_reaches_the_run_log_only_the_reason_code_does(tmp_path):
     import json
 
-    from openskydive_bridge.run_log import RunLog
+    from muekwa_bridge.run_log import RunLog
 
     # The words are in the area from the question on (so they are not new), and come to lie on the lit block: each
     # such look is a miss whose reason quotes them. Words outside the area are read too.
@@ -782,7 +782,7 @@ def test_your_move_while_the_bridge_answers_about_a_click_stops_it_before_that_c
     """WORST_EXTRA_CLICKS rests on the check just before sending: a move made while the Authorizer is still answering
     is after every earlier check, and once a click returns the pointer's place is taken for the loop's own, so a click
     sent after that move would hide it and the loop would go on clicking."""
-    from openskydive_bridge.watch_area import WORST_EXTRA_CLICKS
+    from muekwa_bridge.watch_area import WORST_EXTRA_CLICKS
 
     from .desk_fakes import StillDesk
 
@@ -927,7 +927,7 @@ def test_with_a_stream_of_the_windows_own_pixels_a_cover_that_cannot_be_told_sto
 def test_a_cover_read_too_old_for_the_click_is_asked_again_and_never_clicked_on():
     """From the start of the read that says nothing is over the area to the send: at most COVER_SEND_MAX. An older
     answer is asked once more; if that is too old as well, nothing is clicked."""
-    from openskydive_bridge.watch_area import COVER_SEND_MAX
+    from muekwa_bridge.watch_area import COVER_SEND_MAX
 
     old, fresh = COVER_SEND_MAX + 0.02, 0.01
     desk = StreamDesk([{"lit": (2, 3)}])
@@ -945,7 +945,7 @@ def test_a_cover_read_too_old_for_the_click_is_asked_again_and_never_clicked_on(
 def test_the_time_a_cover_read_takes_to_come_back_counts_toward_its_age():
     """The source says how old its read was when it answered; the time from then until the loop has the answer (a
     busy thread or event loop) is added, never left out: the read's start is taken from the call's start."""
-    from openskydive_bridge.watch_area import COVER_SEND_MAX
+    from muekwa_bridge.watch_area import COVER_SEND_MAX
 
     desk = StreamDesk([{"lit": (2, 3)}])
     stream = CoveringStream(desk, [{"lit": (2, 3)}] + moving(4, start=3), [(True, None, COVER_SEND_MAX - 0.015)])
@@ -1063,7 +1063,7 @@ def test_the_area_loop_depends_on_the_frame_source_interface_only():
     import ast
     import inspect
 
-    from openskydive_bridge import watch_area
+    from muekwa_bridge import watch_area
 
     imported = {node.module for node in ast.walk(ast.parse(inspect.getsource(watch_area)))
                 if isinstance(node, ast.ImportFrom) and node.module}
@@ -1195,7 +1195,7 @@ def test_an_opener_that_raises_leaves_the_driver_every_cycle():
 def test_frames_are_pasted_on_the_rulers_when_the_drivers_content_holds_them():
     """On the desktop the driver's ``content`` was the whole picture, rulers too (964x918 for a 900x880 window):
     the source is opened for the window's own part, and its frames are pasted on the rulers alone."""
-    from openskydive_bridge.watch_area import Look, _pasted, _window_part
+    from muekwa_bridge.watch_area import Look, _pasted, _window_part
 
     frame, _ = board(lit=(2, 3))
     picture = decode(frame.data)
@@ -1256,19 +1256,19 @@ def test_another_app_in_front_by_the_sources_word_ends_it_before_the_click():
     assert done.ended == "front_changed" and done.clicks == 2
     stream = FrontStream(desk := StreamDesk([{"lit": (2, 3)}]), [{"lit": (2, 3)}] + moving(6, start=3), [(True, None)])
     done = go(loop(desk, frames=stream.open, front=lambda: 5), most=5)
-    assert done.ended == "front_changed" and done.clicks == 1  # openSkydive's own bar, or none: not the app
+    assert done.ended == "front_changed" and done.clicks == 1  # MueKwa's own bar, or none: not the app
 
 
 def test_the_area_question_reaches_the_bridges_authorizer_through_the_agent_with_its_picture_text_and_target():
     # The product path: the jiuwen agent's own gate (_gated) is watch_and_click's authorize, and the run's
     # Authorizer behind it. What the area mode shows with its question must reach the overlay's confirm as made.
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.gate import Gate
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.run import Run
-    from openskydive_bridge.scope import EveryApp
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.gate import Gate
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.run import Run
+    from muekwa_bridge.scope import EveryApp
 
     confirmations, confirms = Confirmations(), []
 
@@ -1306,7 +1306,7 @@ def test_each_cycle_goes_to_the_run_log_as_it_ends_with_numbers_and_codes_alone(
     """The run log has every cycle even when the call never returns (the app closed), and no window text."""
     import json
 
-    from openskydive_bridge.watch_area import cycle_line
+    from muekwa_bridge.watch_area import cycle_line
 
     told = []
     desk = Desk([{"lit": (2, 3), "lines": [("Score 0", 200, 410)]}, {"lit": (4, 4), "lines": [("Score 1", 200, 410)]},
@@ -1360,7 +1360,7 @@ def test_a_cancelled_call_keeps_what_it_did_where_it_can_be_logged(model_decides
 
 
 def test_the_tool_logs_a_cancelled_calls_record_and_the_area_modes_cycles_as_a_count(model_decides):
-    jiuwen_local_tools = pytest.importorskip("openskydive_bridge.jiuwen_local_tools",
+    jiuwen_local_tools = pytest.importorskip("muekwa_bridge.jiuwen_local_tools",
                                              reason="the agent's tools need openjiuwen, which CI does not install")
     told, logged = [], []
     clicker = loop(Desk(moving(12)), model=type("Stop", (Stopping,), {"calls": 0}), on_cycle=told.append)
@@ -1393,7 +1393,7 @@ class SettleDesk(StreamDesk):
 
 @pytest.mark.parametrize("system", ["darwin", "win32"])
 def test_only_the_background_check_reads_without_the_settle_wait_and_only_on_windows(monkeypatch, system):
-    from openskydive_bridge import driver_options
+    from muekwa_bridge import driver_options
 
     monkeypatch.setattr(driver_options, "supported", lambda: True)
     quick = system == "win32"
@@ -1413,14 +1413,14 @@ def test_a_driver_read_every_cycle_still_waits_for_the_last_input_to_paint():
 
 
 def test_the_background_check_waits_only_off_windows():
-    from openskydive_bridge.watch_area import QUICK_CHECK_SYSTEMS
+    from muekwa_bridge.watch_area import QUICK_CHECK_SYSTEMS
 
     assert QUICK_CHECK_SYSTEMS == ("win32",)
 
 
 def test_on_windows_with_an_unpatched_driver_the_loop_clicks_and_checks_the_slow_way(monkeypatch):
     """A driver without patch 0002 would refuse both options (TypeError): nothing would be clicked."""
-    from openskydive_bridge import driver_options, watch_click
+    from muekwa_bridge import driver_options, watch_click
 
     monkeypatch.setattr(watch_click, "QUICK_CLICK", True)
     monkeypatch.setattr(driver_options, "supported", lambda: False)

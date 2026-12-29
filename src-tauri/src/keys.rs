@@ -6,7 +6,7 @@ use crate::remembered::KEYCHAIN;
 use crate::said::Said;
 use crate::settings::Settings;
 
-pub const SERVICE: &str = "dev.thinkflowlab.openskydive";
+pub const SERVICE: &str = "com.muekwa.desktop";
 
 /// Qwen's key, which no provider of task models uses.
 const QWEN_KEY: &str = "DASHSCOPE_API_KEY";
@@ -17,7 +17,7 @@ pub trait KeyVault: Send + Sync {
 }
 
 /// The key of a custom server, which goes to an address the person enters: the keychain has one for each address.
-pub const SERVER_KEY: &str = "OPENSKYDIVE_API_KEY";
+pub const SERVER_KEY: &str = "MUEKWA_API_KEY";
 
 /// The keychain as one custom server sees it, so that no server gets the key of another. Other keys pass through.
 pub struct ServerVault<'a> {
@@ -192,7 +192,7 @@ mod tests {
             ("deepseek", Some("DEEPSEEK_API_KEY")),
             ("ollama", None),
             ("lmstudio", None),
-            ("custom", Some("OPENSKYDIVE_API_KEY")),
+            ("custom", Some("MUEKWA_API_KEY")),
         ];
         for (provider, variable) in expected {
             assert_eq!(key_variable(provider), variable, "{provider}");
@@ -256,7 +256,7 @@ mod tests {
     fn only_known_variables_can_be_stored() {
         assert!(store_key(&MemoryVault::default(), "PATH", "x").is_err());
         let refused = store_key(&MemoryVault::default(), "PATH", "sk-secret").unwrap_err();
-        assert_eq!((refused.code(), refused.english()), (Some("core.keys.unknown"), "PATH is not a key openSkydive uses"));
+        assert_eq!((refused.code(), refused.english()), (Some("core.keys.unknown"), "PATH is not a key MueKwa uses"));
         assert!(!serde_json::to_string(&refused).unwrap().contains("sk-secret"));
         assert!(store_key(&MemoryVault::default(), "OPENROUTER_API_KEY", "sk").is_ok());
     }

@@ -3,12 +3,12 @@
 ## Intent
 
 The README's only picture is a placeholder SVG. This change adds a "What it can do"
-section with a 2×2 grid of looping GIFs. Each GIF shows the openSkydive pill over mock app windows from an
+section with a 2×2 grid of looping GIFs. Each GIF shows the MueKwa pill over mock app windows from an
 OSWorld 2.0 workflow. The grid is a placeholder until real recordings exist.
 
 ## Goals
 
-1. Four tiles, each adapted from a task on the public OSWorld 2.0 page, each showing one openSkydive feature.
+1. Four tiles, each adapted from a task on the public OSWorld 2.0 page, each showing one MueKwa feature.
 2. The pill in each GIF matches the real overlay UI (`src/ui/view.ts`, `src/styles/glass.css`).
 3. One command regenerates all four GIFs, with no model key, no Tauri build and no Screen Recording permission.
 
@@ -19,7 +19,7 @@ OSWorld 2.0 workflow. The grid is a placeholder until real recordings exist.
 
 ## Anti-goals
 
-1. A GIF that implies openSkydive finishes an OSWorld 2.0 task. Each tile has a "Scripted demo" badge in the
+1. A GIF that implies MueKwa finishes an OSWorld 2.0 task. Each tile has a "Scripted demo" badge in the
    frame and a caption that names its OSWorld 2.0 source.
 2. Content copied from the gated task dataset. Tiles 1 to 3 use examples published on https://osworld-v2.xlang.ai/.
    Tile 4 uses a category from that page, and its caption says "Inspired by".

@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from openskydive_bridge import authorizer, foreground
-from openskydive_bridge.arbiter import pause_button, resume_button
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.scope import OneApp
-from openskydive_bridge.driver import _key_options
+from muekwa_bridge import authorizer, foreground
+from muekwa_bridge.arbiter import pause_button, resume_button
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.scope import OneApp
+from muekwa_bridge.driver import _key_options
 
 from .test_always_ask import authorizer_for
 from .test_terminal_input_asks import asked
@@ -135,7 +135,7 @@ async def test_restricted_input_never_reads_the_foreground(windows, monkeypatch,
     if private:
         allow._gate = Gate("act", OneApp("Chrome"), confirm=False)
     else:
-        monkeypatch.setenv("OPENSKYDIVE_BACKGROUND_INPUT", "1")
+        monkeypatch.setenv("MUEKWA_BACKGROUND_INPUT", "1")
     windows.return_value = ("Other", "14:77")
     await allow("Continue", CODE)
     windows.assert_not_called()

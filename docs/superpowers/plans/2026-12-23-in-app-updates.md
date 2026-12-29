@@ -131,7 +131,7 @@ checkForUpdate(): Promise<UpdateStatus>; // resolves when the check is over
 - Test: `scripts/tests/test_sign_mac.py`, `scripts/tests/test_helper_hashes.py`
 
 **Interfaces:**
-- `sign-mac.sh <openSkydive.app>` reads `MAC_SIGN_IDENTITY` and `MAC_SIGN_KEYCHAIN`. It signs the helper, writes its new
+- `sign-mac.sh <MueKwa.app>` reads `MAC_SIGN_IDENTITY` and `MAC_SIGN_KEYCHAIN`. It signs the helper, writes its new
   hashes into the driver's two file lists, then signs the screen stream helper and the app.
 - `helper_hashes.py <_resources>` prints the files whose hash changed.
 - The job `sign-macos` signs the app in the built disk image. It is the only job that reads the certificate.
@@ -175,9 +175,9 @@ that case and offers **Reset and ask again**.
 - Test: `scripts/tests/test_update_manifest.py`
 
 **Interfaces:**
-- With `SIGN_RELEASES` on, a release also has `openSkydive-macOS.app.tar.gz` and `latest.json`. Platform names are
+- With `SIGN_RELEASES` on, a release also has `MueKwa-macOS.app.tar.gz` and `latest.json`. Platform names are
   `darwin-aarch64` and `windows-x86_64`. Every address starts with
-  `https://github.com/ThinkFlowLab/openSkydive/releases/download/v<version>/`.
+  `https://github.com/wcr2000/muekwa/releases/download/v<version>/`.
 - `sign-updates.sh <tag> <folder>` reads `TAURI_SIGNING_PRIVATE_KEY` and its password, and writes `latest.json`.
 
 **Tests:** a tag that is not the app's version, a missing signature, and a signature for another file or version, or for
@@ -207,9 +207,9 @@ pub fn reopen(&self);
 - [ ] **Step 1: Write the failing Rust tests:**
   - `a_running_task_keeps_the_agent_open`: `close_for_update()` is `false` and the task goes on.
   - `a_closed_agent_refuses_a_start_from_the_bar_and_from_mcp`: the reason is
-    `openSkydive is installing an update`.
+    `MueKwa is installing an update`.
   - `a_failed_install_accepts_tasks_again`.
-  - `the_disk_image_and_a_translocated_app_cannot_install`: `/Volumes/openSkydive/…` and
+  - `the_disk_image_and_a_translocated_app_cannot_install`: `/Volumes/MueKwa/…` and
     `/private/var/folders/…/AppTranslocation/…` give `ReadOnlyPlace`.
   - `an_mcp_session_from_the_install_folder_blocks_windows`: gives `OtherAgentOpen`.
   - `linux_cannot_install`: gives `Unsupported`.
@@ -221,11 +221,11 @@ pub fn reopen(&self);
   `install`, then `app.restart()`. On Windows end the agent before `install`, because the plugin exits the app there.
 - [ ] **Step 4: Write the page tests, then the page.** Buttons: **Install and restart**, **Cancel**, **Download**.
   Texts: `Downloading… 42%`, `Ready. Finish or stop the running task, then install.`,
-  `Close the other agent that uses openSkydive, then try again.` **Download** stays visible after any failure.
+  `Close the other agent that uses MueKwa, then try again.` **Download** stays visible after any failure.
 - [ ] **Step 5: Extend `qa/update/`** with a full update: a build with the Cargo feature `update-test` installs
   the next build from a local server. A test asserts that release builds do not enable that feature.
 - [ ] **Step 6: Update `docs/privacy.md` and `docs/install.md`.** Name `github.com` and
-  `release-assets.githubusercontent.com`. Remove "openSkydive installs nothing itself". Open
+  `release-assets.githubusercontent.com`. Remove "MueKwa installs nothing itself". Open
   `[Feat] Install updates from Settings`.
 
 ## Not in this plan

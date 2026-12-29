@@ -1,6 +1,6 @@
-# Working on openSkydive
+# Working on MueKwa
 
-openSkydive is a desktop overlay for a computer-use agent: it sees the screen and sends real clicks and keys.
+MueKwa is a desktop overlay for a computer-use agent: it sees the screen and sends real clicks and keys.
 Keep the user in control. Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing code; its rules apply to
 agents too.
 

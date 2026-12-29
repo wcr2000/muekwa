@@ -1,5 +1,5 @@
 """Long spoken starts through the real QwenLive, sent in 20/100/200 ms pieces, interleaved: commit lag and speech end
-to call. QA only: the key or relay token comes from the environment (DASHSCOPE_API_KEY, OPENSKYDIVE_QWEN_URL, ...).
+to call. QA only: the key or relay token comes from the environment (DASHSCOPE_API_KEY, MUEKWA_QWEN_URL, ...).
 
     python qa/replay/qwen_chunk_ab.py --rounds 4 --chunks 20,100,200 --out ab.jsonl zh/request.wav en/request.wav
 """
@@ -13,8 +13,8 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
-from openskydive_bridge import live_qwen  # noqa: E402
-from openskydive_bridge.live_port import INSTRUCTIONS, TOOLS  # noqa: E402
+from muekwa_bridge import live_qwen  # noqa: E402
+from muekwa_bridge.live_port import INSTRUCTIONS, TOOLS  # noqa: E402
 
 
 class Timed(live_qwen.QwenLive):

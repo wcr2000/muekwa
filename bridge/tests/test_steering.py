@@ -2,7 +2,7 @@
 
 import asyncio
 
-from openskydive_bridge.steering import Steering
+from muekwa_bridge.steering import Steering
 
 
 def test_nothing_is_taken_with_no_run_going():

@@ -5,10 +5,10 @@ import unicodedata
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import TOO_QUIET_EN, UNFINISHED_EN
-from openskydive_bridge.voice_decide import recognizer_knows
-from openskydive_bridge.voice_numbers import is_yes
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import TOO_QUIET_EN, UNFINISHED_EN
+from muekwa_bridge.voice_decide import recognizer_knows
+from muekwa_bridge.voice_numbers import is_yes
 
 from .test_live_voice import ear
 from .test_live_voice_numbers import PAY, asked

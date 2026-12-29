@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from openskydive_bridge.screen_keys import ScreenKeys
+from muekwa_bridge.screen_keys import ScreenKeys
 
 HEAD = "Window 0, App: \"win32calc\"; computer.app('application:1a').read(window=0).\nTree: full\n0 window Calculator\n"
 KEYS = ("\t\t9 button Memory clear | 15 button Memory recall\n"

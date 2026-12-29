@@ -4,7 +4,7 @@ around every Linux cover read; over fakes (libX11's XGrabPointer, gdbus). Checke
 import subprocess
 from types import SimpleNamespace
 
-from openskydive_bridge import area_stream, screen_stream, shell_ui, x11
+from muekwa_bridge import area_stream, screen_stream, shell_ui, x11
 
 from .test_area_stream import _x11
 from .test_x11 import FakeLib

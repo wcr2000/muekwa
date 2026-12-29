@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import driver_options, driver_patches
-from openskydive_bridge.openjiuwen_shapes import AgentFailed
+from muekwa_bridge import driver_options, driver_patches
+from muekwa_bridge.openjiuwen_shapes import AgentFailed
 
 REAL_SUPPORTED = driver_options.supported  # before conftest's stand-in
 REAL_ELEMENT_CLICK = driver_options.element_click_supported
@@ -69,7 +69,7 @@ def test_an_unpatched_driver_in_another_python_is_not_sent_to_the_setup(monkeypa
     finally:
         REAL_SUPPORTED.cache_clear()
     assert [r.getMessage() for r in caplog.records] == [driver_options.UNPATCHED_ELSEWHERE]
-    assert "OPENSKYDIVE_DRIVER_PYTHON" in caplog.text and "Run the setup" not in caplog.text
+    assert "MUEKWA_DRIVER_PYTHON" in caplog.text and "Run the setup" not in caplog.text
 
 
 def test_the_driver_python_that_is_asked_is_the_one_that_is_started(monkeypatch, tmp_path):

@@ -7,12 +7,12 @@ import json
 
 from PIL import Image
 
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_qwen import PROGRESS_NOTE, QwenLive
-from openskydive_bridge.protocol import parse_command
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.voice_screen import IDLE_CODE, IDLE_SIZE, SIZE, LatestPicture, picture_of_result, small_jpeg
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_qwen import PROGRESS_NOTE, QwenLive
+from muekwa_bridge.protocol import parse_command
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.voice_screen import IDLE_CODE, IDLE_SIZE, SIZE, LatestPicture, picture_of_result, small_jpeg
 
 from .test_live_voice import SLOW, App, Steerable
 

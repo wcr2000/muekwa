@@ -1,0 +1,62 @@
+"""Verify the selected screenshot in Explorer in a separate COM apartment."""
+
+from __future__ import annotations
+
+import os
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+if sys.platform == "win32":
+    from win32com.client import CDispatch, Dispatch
+
+
+def _find(app: CDispatch, folder: str) -> list[CDispatch]:
+    return [window.Document for window in app.Windows()
+             if Path(window.FullName).name.casefold() == "explorer.exe" and window.Document.Folder.Self.Path == folder]
+
+
+def show(app: CDispatch, image: Path, permit: Callable[[str], bool]) -> bool:
+    folder = str(image.parent)
+    if not permit("open"):
+        return False
+    app.Open(folder)
+    deadline = time.monotonic() + 2
+    while not (views := _find(app, folder)):
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.04)
+    if len(views) != 1:
+        return False
+    return _select(views[0], image, permit, deadline)
+
+
+def _select(view: CDispatch, image: Path, permit: Callable[[str], bool], deadline: float) -> bool:
+    item = view.Folder.ParseName(image.name)
+    if item is None or item.Path != str(image) or not permit("select"):
+        return False
+    if view.Folder.Self.Path != str(image.parent):
+        return False
+    view.SelectItem(item, 29)
+    return _confirmed(view, image, deadline)
+
+
+def _confirmed(view: CDispatch, image: Path, deadline: float) -> bool:
+    while view.Folder.Self.Path == str(image.parent):
+        selected = view.SelectedItems()
+        if selected.Count == 1 and selected.Item(0).Path == str(image):
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.04)
+    return False
+
+
+def _permit(stage: str) -> bool:
+    print(stage, flush=True)
+    return sys.stdin.readline().strip() == "go"
+
+
+if __name__ == "__main__":
+    sys.exit(0 if show(Dispatch("Shell.Application"), Path(os.environ["MUEKWA_IMAGE"]), _permit) else 1)

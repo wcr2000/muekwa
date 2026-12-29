@@ -12,9 +12,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from openskydive_bridge import real_agent
-from openskydive_bridge.model_config import DROP_OUTDATED_THINKING, THINKING_BINDING_BETA, resolve
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge import real_agent
+from muekwa_bridge.model_config import DROP_OUTDATED_THINKING, THINKING_BINDING_BETA, resolve
+from muekwa_bridge.real_agent import RealAgent
 
 MESSAGE = {
     "id": "msg_stand_in", "type": "message", "role": "assistant", "model": "stand-in",
@@ -73,7 +73,7 @@ def _marked(blocks) -> bool:
 
 
 async def _one_turn(address: str, model: str, monkeypatch) -> None:
-    env = {"ANTHROPIC_API_KEY": "k-test", "OPENSKYDIVE_PROVIDER": "anthropic", "OPENSKYDIVE_MODEL": model}
+    env = {"ANTHROPIC_API_KEY": "k-test", "MUEKWA_PROVIDER": "anthropic", "MUEKWA_MODEL": model}
     settings = replace(resolve("anthropic", model, env), api_base=address)
     monkeypatch.setattr(real_agent, "from_env", lambda _env: settings)
     agent = RealAgent(env)

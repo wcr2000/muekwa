@@ -11,7 +11,7 @@ const flush = async (): Promise<void> => {
   for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 const link = (root: HTMLElement): HTMLButtonElement => root.querySelector("[data-part=plans-not-yet] button")!;
-const NOTE = "Claude and Gemini plans can't be used yet. Ideas and news: openSkydive on GitHub";
+const NOTE = "Claude and Gemini plans can't be used yet. Ideas and news: MueKwa on GitHub";
 
 beforeEach(() => document.body.replaceChildren());
 

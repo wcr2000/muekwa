@@ -55,7 +55,7 @@ async def clean_up(steps) -> None:
             print("cleanup:", type(error).__name__, error, file=sys.stderr)
 
 async def read_picture(call, app: str):
-    from openskydive_bridge.window_frames import frame_from_result, image_code
+    from muekwa_bridge.window_frames import frame_from_result, image_code
 
     code = image_code(app)
     started = time.monotonic()
@@ -74,8 +74,8 @@ async def read_parts(call, app) -> dict:
     """
     import base64
 
-    from openskydive_bridge.pixels import decode
-    from openskydive_bridge.window_frames import app_handle, image_code
+    from muekwa_bridge.pixels import decode
+    from muekwa_bridge.window_frames import app_handle, image_code
 
     times: dict[str, list] = {"call_only": [], "app_lookup": [], "read_image": [], "b64_decode": [], "png_decode": []}
     base64_chars, png_bytes = [], []
@@ -114,7 +114,7 @@ async def read_parts(call, app) -> dict:
 
 
 def blue_share(frame) -> float:
-    from openskydive_bridge.pixels import decode
+    from muekwa_bridge.pixels import decode
 
     image = decode(frame.data).convert("RGB")
     small = image.resize((max(1, image.width // 4), max(1, image.height // 4)))
@@ -197,7 +197,7 @@ async def run(args) -> dict:
         }
         same = None
         if len(captions) >= 2:
-            from openskydive_bridge.pixels import compare, decode
+            from muekwa_bridge.pixels import compare, decode
 
             same = not compare(decode(captions[-2].data), decode(captions[-1].data)).changed
         measured["redelivery"] = {"pictures": len(captions), "of": READS, "last_two_same_pixels": same}
@@ -247,7 +247,7 @@ WORDS = {"first": "Juniper", "corner": "Quokka"}
 
 def orange_patches(frame) -> dict:
     """The middle of each orange patch in the delivered picture, by colour: left one is first, right one corner."""
-    from openskydive_bridge.pixels import decode
+    from muekwa_bridge.pixels import decode
 
     image = decode(frame.data).convert("RGB")
     width, height = frame.content
@@ -266,7 +266,7 @@ def orange_patches(frame) -> dict:
 
 
 async def text_check(call, app: str) -> dict:
-    from openskydive_bridge.point_check import check_code, content_of, new_mark, parse, text_at
+    from muekwa_bridge.point_check import check_code, content_of, new_mark, parse, text_at
 
     frame, _ = await read_picture(call, app)
     if isinstance(frame, str):
@@ -332,7 +332,7 @@ class StandIn:
 
         if self.state["animate"]:
             self.t += 1
-        from openskydive_bridge.window_frames import RULERS
+        from muekwa_bridge.window_frames import RULERS
 
         (width, height), (right, below) = self.CONTENT, RULERS
         image = Image.new("RGB", (width + right, height + below), (232, 232, 232))  # the rulers

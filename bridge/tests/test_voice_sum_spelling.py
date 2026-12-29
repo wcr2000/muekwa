@@ -2,7 +2,7 @@
 was refused (live tests, 2026-12-23). The transcripts are from those runs; the quotes are made up, as no log keeps them."""
 import pytest
 
-from openskydive_bridge.voice_decide import grounded
+from muekwa_bridge.voice_decide import grounded
 
 from .test_live_voice import App, LiveEvent
 from .test_voice_intent_tool import intent

@@ -1,4 +1,4 @@
-"""Measures the bridge's macOS screen stream (openskydive_bridge.screen_stream) on the real desktop.
+"""Measures the bridge's macOS screen stream (muekwa_bridge.screen_stream) on the real desktop.
 
 Two parts, reported apart (both need the helper built by scripts/build-screen-stream.sh and Screen Recording
 granted to its app):
@@ -35,7 +35,7 @@ sys.path.insert(0, str(HERE))
 import rerun  # noqa: E402  (puts this checkout's bridge and qa/local-model first on the path)
 import common  # noqa: E402
 
-from openskydive_bridge import screen_stream as ss  # noqa: E402
+from muekwa_bridge import screen_stream as ss  # noqa: E402
 
 ANIM = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>T</title><style>
 html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}
@@ -153,7 +153,7 @@ def read_frames(stream: ss.ScreenStream, seconds: float) -> dict:
 
 def cost(args) -> dict:
     from PIL import Image
-    from openskydive_bridge.locate_model import Unavailable, choose
+    from muekwa_bridge.locate_model import Unavailable, choose
 
     backend = choose(os.environ)
     if isinstance(backend, Unavailable):
@@ -258,8 +258,8 @@ def idle(args) -> dict:
 async def stream_click_run(call, app, rect: dict, backend, seconds: float, pad: int, pipeline: bool) -> dict:
     """rerun.sck_run with the bridge's screen stream: the canvas grown by ``pad`` points, the window tracked, each
     point mapped with Frame.to_window_picture (window picture at 1x) and clicked with main's click_code."""
-    from openskydive_bridge.watch_click import click_code
-    from openskydive_bridge.window_frames import frame_from_result, image_code, window_of
+    from muekwa_bridge.watch_click import click_code
+    from muekwa_bridge.window_frames import frame_from_result, image_code, window_of
 
     selected = await call("computer_use", {"title": "Look", "code": image_code(app)})
     which = window_of(frame_from_result(selected, time.monotonic()).caption)

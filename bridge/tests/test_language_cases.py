@@ -7,9 +7,9 @@ import unicodedata
 
 import pytest
 
-from openskydive_bridge import gate
-from openskydive_bridge.gate import needs_confirmation, risky_element
-from openskydive_bridge.plan_runner import PlanRun
+from muekwa_bridge import gate
+from muekwa_bridge.gate import needs_confirmation, risky_element
+from muekwa_bridge.plan_runner import PlanRun
 
 from .test_plan_quick_clicks import QuickCalculator
 from .test_plan_runner import instant, plan, press, runner

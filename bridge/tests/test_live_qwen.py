@@ -4,17 +4,17 @@ import base64
 import json
 import pytest
 
-from openskydive_bridge.live_port import INSTRUCTIONS
-from openskydive_bridge import live_qwen
-from openskydive_bridge.live_qwen import QwenLive, endpoint, price
-from openskydive_bridge.realtime_backend import create_backend
+from muekwa_bridge.live_port import INSTRUCTIONS
+from muekwa_bridge import live_qwen
+from muekwa_bridge.live_qwen import QwenLive, endpoint, price
+from muekwa_bridge.realtime_backend import create_backend
 
 
 def test_workspace_and_selection():
     assert create_backend({}).name == "gemini"
-    assert create_backend({"OPENSKYDIVE_LIVE_BACKEND": "qwen"}).name == "qwen"
+    assert create_backend({"MUEKWA_LIVE_BACKEND": "qwen"}).name == "qwen"
     with pytest.raises(ValueError):
-        create_backend({"OPENSKYDIVE_LIVE_BACKEND": "unknown"})
+        create_backend({"MUEKWA_LIVE_BACKEND": "unknown"})
     for region in ("cn-beijing", "ap-southeast-1"):
         env = dict(DASHSCOPE_REGION=region, DASHSCOPE_WORKSPACE_ID="ws-example")
         assert endpoint(env).startswith(f"wss://ws-example.{region}.maas.aliyuncs.com/")
@@ -192,7 +192,7 @@ async def test_task_state_is_sampled_for_each_reply_even_after_cancel():
 
 
 async def test_running_at_open_and_tools_before_audio(monkeypatch):
-    from openskydive_bridge.live_port import INSTRUCTIONS, INTENT_TOOL
+    from muekwa_bridge.live_port import INSTRUCTIONS, INTENT_TOOL
 
     class Peer(Sink):
         async def recv(self):
@@ -266,7 +266,7 @@ class Offline(QwenLive):
 async def test_padding_does_not_send_a_local_pause_to_qwen(words):
     from .test_live_voice import App
     from .test_local_words import FakeSpotter
-    from openskydive_bridge.speech_detect import SpeechDetector
+    from muekwa_bridge.speech_detect import SpeechDetector
 
     app = App(detector=SpeechDetector(), spotter=FakeSpotter(words))
     q = Offline({"DASHSCOPE_REGION": "cn-beijing"})
@@ -288,7 +288,7 @@ async def test_padding_does_not_send_a_local_pause_to_qwen(words):
 async def test_a_polite_pause_followed_by_a_correction_is_one_utterance():
     from .test_live_voice import App
     from .test_local_words import FakeSpotter
-    from openskydive_bridge.speech_detect import SpeechDetector
+    from muekwa_bridge.speech_detect import SpeechDetector
 
     spotter = FakeSpotter("请停一下改成第二行", partial="请停一下")
     app = App(detector=SpeechDetector(), spotter=spotter)
@@ -611,7 +611,7 @@ async def test_a_task_voice_paused_is_told_so_and_continue_means_resume():
     # 2026-12-20, GPU run: after "等一下" (held here) the model was told "running", took "好了，继续吧" as "go on talking"
     # and called nothing. Paused, it is told so, and that "继续" is a resume.
     q, sink = backend()
-    from openskydive_bridge.live_port import TOOLS
+    from muekwa_bridge.live_port import TOOLS
     q._instructions, q._tools = "Original rules.", TOOLS
     held = False
     q.bind_task_state(lambda: True, lambda: held)
@@ -634,7 +634,7 @@ async def test_a_task_voice_paused_is_told_so_and_continue_means_resume():
 
 
 def test_after_the_question_the_model_is_told_an_answer_is_the_change():
-    from openskydive_bridge.live_port import TOOLS
+    from muekwa_bridge.live_port import TOOLS
     q, _ = backend()
     q._instructions, q._tools = "Original rules.", TOOLS
     asked = True
@@ -680,7 +680,7 @@ async def test_a_start_or_resume_that_beats_the_transcript_waits_for_the_words(n
         await app.voice_on(voice_provider="qwen")
         if name == "resume":
             await app.start()
-            from openskydive_bridge.arbiter import voice_pause
+            from muekwa_bridge.arbiter import voice_pause
             app.session._arbiter.signal(voice_pause(), running=True)  # paused by voice: a spoken resume may undo it
         await app.speak()
         await q.receive(dict(type="input_audio_buffer.committed", item_id="a"))
@@ -702,7 +702,7 @@ async def test_the_ears_resume_with_the_users_words_goes_on():
     # RFC v2 (the user's decision, 2026-12-21): the transcript alone never goes on; the ear's intent quoting it does.
     from .test_live_voice import App, SLOW, Steerable
     from .test_local_words import FakeSpotter
-    from openskydive_bridge.arbiter import voice_pause
+    from muekwa_bridge.arbiter import voice_pause
 
     words = "好了，继续吧，接着把表格填完"  # longer than a command: it goes to the model, not decided on this machine
     agent = Steerable([("Reading", "app.read()")] * 3, step_delay=SLOW)
@@ -730,7 +730,7 @@ async def test_the_ears_resume_with_the_users_words_goes_on():
 
 
 def test_the_answer_kind_and_its_rule_come_only_while_a_question_is_on_screen():
-    from openskydive_bridge.live_port import INTENT_TOOL
+    from muekwa_bridge.live_port import INTENT_TOOL
     q, _ = backend()
     q._instructions, q._tools = "Original rules.", (INTENT_TOOL,)
     q.bind_task_state(lambda: True, lambda: False)
@@ -754,7 +754,7 @@ def test_the_answer_kind_and_its_rule_come_only_while_a_question_is_on_screen():
 
 
 async def test_the_question_words_are_told_once_as_status_before_a_sentence():
-    from openskydive_bridge.live_qwen import QUESTION_NOTE
+    from muekwa_bridge.live_qwen import QUESTION_NOTE
     q, sink = backend()
     q.bind_task_state(lambda: True)
     q.bind_question(lambda: ("c1", "Send the reply?"))
@@ -767,7 +767,7 @@ async def test_the_question_words_are_told_once_as_status_before_a_sentence():
 
 def test_with_approving_by_voice_off_a_card_on_screen_is_told_so_a_yes_is_no_stop():
     # 2026-12-21, real Qwen: with the switch off, "可以" at an open card made the model call stop, and the task ended.
-    from openskydive_bridge.live_port import TOOLS
+    from muekwa_bridge.live_port import TOOLS
     q, _ = backend()
     q._instructions, q._tools = "Original rules.", TOOLS
     q.bind_task_state(lambda: True, lambda: False)
@@ -851,7 +851,7 @@ async def test_a_burst_of_speech_and_a_picture_never_waits_on_the_network(monkey
 
     monkeypatch.setattr(websockets, "connect", connect)
     q = QwenLive({"DASHSCOPE_API_KEY": "test", "DASHSCOPE_REGION": "cn-beijing",
-                  "OPENSKYDIVE_QWEN_URL": "ws://127.0.0.1:18611/api-ws/v1/realtime?model=m"})
+                  "MUEKWA_QWEN_URL": "ws://127.0.0.1:18611/api-ws/v1/realtime?model=m"})
     await q._connect()
     assert seen["write_limit"] >= 5 * 150_000
 
@@ -888,7 +888,7 @@ async def test_the_ears_intent_that_beats_the_transcript_waits_for_the_words(kin
     # came before its transcript was judged with no words: not grounded, and the user had to say it again.
     from .test_live_voice import App, SLOW, Steerable
     from .test_local_words import FakeSpotter
-    from openskydive_bridge.arbiter import voice_pause
+    from muekwa_bridge.arbiter import voice_pause
 
     words = "打开计算器算一下三加五" if kind == "request" else "好了，继续吧，接着把表格填完"
     agent = Steerable([("Reading", "app.read()")] * 3, step_delay=SLOW)

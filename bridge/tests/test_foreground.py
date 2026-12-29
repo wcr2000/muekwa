@@ -1,7 +1,7 @@
 import pytest
 
-from openskydive_bridge import foreground
-from openskydive_bridge.foreground import MacForeground, desktop_foreground
+from muekwa_bridge import foreground
+from muekwa_bridge.foreground import MacForeground, desktop_foreground
 
 
 def test_off_macos_nothing_is_brought_back(monkeypatch):
@@ -17,7 +17,7 @@ def test_the_front_app_is_read_from_launch_services(monkeypatch):
     assert MacForeground().front() == 4242
 
 
-def test_openskydives_own_bar_in_front_is_not_an_app_to_type_into_or_bring_back(monkeypatch):
+def test_muekwas_own_bar_in_front_is_not_an_app_to_type_into_or_bring_back(monkeypatch):
     answers = {("front",): "ASN:0x0-0x1b01b:\n",
                ("info", "-only", "pid", "-only", "bundleid", "ASN:0x0-0x1b01b:"):
                    f'"pid"=5151\n"CFBundleIdentifier"="{foreground.OWN_BUNDLE_ID}"\n'}
@@ -103,7 +103,7 @@ class User32:
 
 
 def test_on_windows_the_front_app_is_the_process_of_the_foreground_window():
-    from openskydive_bridge.foreground import WindowsFront
+    from muekwa_bridge.foreground import WindowsFront
 
     user32 = User32()
     assert WindowsFront(user32).front() == 4242 and user32.asked == [0x1A2B]
@@ -112,13 +112,13 @@ def test_on_windows_the_front_app_is_the_process_of_the_foreground_window():
 @pytest.mark.parametrize("user32", [User32(window=0), User32(window=None), User32(pids={}), User32(fails=OSError(5)),
                                     User32(fails=ValueError("x"))], ids=["no-window", "null", "no-pid", "os", "value"])
 def test_on_windows_no_foreground_window_or_a_failing_call_is_none(user32):
-    from openskydive_bridge.foreground import WindowsFront
+    from muekwa_bridge.foreground import WindowsFront
 
     assert WindowsFront(user32).front() is None
 
 
 def test_the_reader_watch_and_click_uses_is_offered_on_macos_windows_and_linux_x11(monkeypatch):
-    from openskydive_bridge.foreground import X11Front, front_reader
+    from muekwa_bridge.foreground import X11Front, front_reader
 
     monkeypatch.delenv("DISPLAY", raising=False)
     assert front_reader("win32", user32=User32())() == 4242
@@ -132,7 +132,7 @@ def test_the_reader_watch_and_click_uses_is_offered_on_macos_windows_and_linux_x
 def test_off_windows_the_windows_reader_imports_and_loads_nothing(monkeypatch):
     import ctypes
 
-    from openskydive_bridge.foreground import front_reader
+    from muekwa_bridge.foreground import front_reader
 
     monkeypatch.delattr(ctypes, "WinDLL", raising=False)  # as on macOS and Linux
     assert front_reader("win32") is None
@@ -202,7 +202,7 @@ def _x11(**changes):
 
 
 def test_on_x11_the_front_app_is_the_process_of_the_active_window():
-    from openskydive_bridge.foreground import X11Front
+    from muekwa_bridge.foreground import X11Front
 
     assert X11Front(FakeX(), host="desk").front() == 4242
     assert X11Front(FakeX(), host="desk.example.org").front() == 4242  # the short name is compared
@@ -210,7 +210,7 @@ def test_on_x11_the_front_app_is_the_process_of_the_active_window():
 
 
 def test_on_x11_each_open_window_is_told_with_its_process_title_and_class():
-    from openskydive_bridge.foreground import X11Front
+    from muekwa_bridge.foreground import X11Front
 
     display = _x11(_NET_WM_NAME="Shop - Browser", WM_CLASS="browser\0Browser")
     display.props |= {(FakeX.root, "_NET_CLIENT_LIST"): [ACTIVE, 7, 8], (7, "WM_NAME"): "no process", (8, "_NET_WM_PID"): [9]}
@@ -233,13 +233,13 @@ def test_on_x11_each_open_window_is_told_with_its_process_title_and_class():
 ], ids=["no-active", "active-0", "active-empty", "no-pid", "pid-0", "pid-huge", "other-machine", "refused",
         "closed", "value"])
 def test_on_x11_what_cannot_be_told_is_none_never_a_guess(display):
-    from openskydive_bridge.foreground import X11Front
+    from muekwa_bridge.foreground import X11Front
 
     assert X11Front(display, host="desk").front() is None
 
 
 def test_on_x11_a_window_manager_that_does_not_name_the_active_window_offers_no_reader():
-    from openskydive_bridge.foreground import front_reader
+    from muekwa_bridge.foreground import front_reader
 
     display = FakeX(props={(FakeX.root, "_NET_SUPPORTED"): [331]})
     assert front_reader("linux", display=display) is None and display.closed
@@ -255,19 +255,19 @@ def test_on_x11_a_window_manager_that_does_not_name_the_active_window_offers_no_
     {"DISPLAY": ""},
 ], ids=["wayland-display", "session-type", "session-type-case", "no-display", "empty-display"])
 def test_on_linux_only_an_x11_session_is_read(env):
-    from openskydive_bridge import x11
+    from muekwa_bridge import x11
 
     assert x11.session_problem(env) is not None
 
 
 def test_an_x11_session_is_read():
-    from openskydive_bridge import x11
+    from muekwa_bridge import x11
 
     assert x11.session_problem({"DISPLAY": ":99", "XDG_SESSION_TYPE": "x11"}) is None
 
 
 def test_on_wayland_no_x_display_is_opened(monkeypatch):
-    from openskydive_bridge import x11
+    from muekwa_bridge import x11
 
     monkeypatch.setenv("DISPLAY", ":0")
     monkeypatch.setenv("WAYLAND_DISPLAY", "wayland-0")
@@ -294,7 +294,7 @@ def test_the_front_app_is_read_from_the_macos_27_record(monkeypatch, pid, bundle
     assert MacForeground().front() == pid
 
 
-def test_openskydives_own_bar_in_front_is_skipped_in_the_macos_27_record(monkeypatch):
+def test_muekwas_own_bar_in_front_is_skipped_in_the_macos_27_record(monkeypatch):
     answers = {("front",): "ASN:0x0-0x1b01b:\n",
                ("info", "-only", "pid", "-only", "bundleid", "ASN:0x0-0x1b01b:"):
                    _record_27("", "ASN:0x0-0x1b01b:", foreground.OWN_BUNDLE_ID, "", 5151)}
@@ -350,10 +350,10 @@ class Program:
 
 
 @pytest.mark.parametrize(("path", "options", "expected"), [
-    ("C:\\Program Files\\openSkydive\\openskydive.exe", {}, True),
+    ("C:\\Program Files\\MueKwa\\muekwa.exe", {}, True),
     ("C:\\Word\\winword.exe", {}, False),
-    ("C:\\openskydive.exe", {"window": 0}, False),
-    ("C:\\openskydive.exe", {"fails": OSError(5)}, False),
+    ("C:\\muekwa.exe", {"window": 0}, False),
+    ("C:\\muekwa.exe", {"fails": OSError(5)}, False),
 ])
 def test_on_windows_the_bar_is_known_by_its_program(path, options, expected):
     assert foreground.WindowsBarInFront(User32(**options), Program(path))() is expected
@@ -382,7 +382,7 @@ def test_nothing_tells_on_wayland_without_the_apps_process_or_on_a_mac(monkeypat
 
 
 @pytest.mark.parametrize("name,window,expected", [
-    ("chrome", 0x1A2B, ("chrome", "4242:6699")), ("chrome", 12, None), ("openSkydive", 0x1A2B, None),
+    ("chrome", 0x1A2B, ("chrome", "4242:6699")), ("chrome", 12, None), ("MueKwa", 0x1A2B, None),
     ("", 0x1A2B, None), ("chrome", 0, None)])
 def test_shortcut_reads_the_same_window_before_and_after_the_executable_name(monkeypatch, name, window, expected):
     user = User32(pids={0x1A2B: 4242, 12: 4242})

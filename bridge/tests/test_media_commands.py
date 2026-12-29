@@ -7,11 +7,11 @@ from collections.abc import Callable
 import pytest
 from tests.test_local_answers import Told
 
-from openskydive_bridge import computer_media, voice_decide
-from openskydive_bridge.commands.media import MediaError, Wish
-from openskydive_bridge.computer_media import LinuxMedia, WindowsMedia, computer_media as media_of
-from openskydive_bridge.instant import media_request
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_media, voice_decide
+from muekwa_bridge.commands.media import MediaError, Wish
+from muekwa_bridge.computer_media import LinuxMedia, WindowsMedia, computer_media as media_of
+from muekwa_bridge.instant import media_request
+from muekwa_bridge.scope import OneApp
 
 
 def wish_of(words: str) -> str | None:
@@ -33,7 +33,7 @@ def test_what_each_sentence_asks_the_player_for(words, wish):
     "play", "pause", "stop", "continue", "resume", "go on", "wait", "next", "previous", "skip", "暂停", "停", "停一下", "继续", "播放", "继续执行", "继续播放", "下一个",
     "play Bohemian Rhapsody", "play music by Queen", "play some music on Spotify", "play a song", "don't pause the music", "pause the task", "pause the music and lock the screen",
 ))
-def test_openskydives_own_words_and_a_song_by_name_are_no_media_command(words):
+def test_muekwas_own_words_and_a_song_by_name_are_no_media_command(words):
     assert media_request(words, None) is None
 
 

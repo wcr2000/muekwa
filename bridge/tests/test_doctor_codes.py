@@ -5,10 +5,10 @@ from urllib.request import Request
 
 import pytest
 
-from openskydive_bridge import doctor, voice_check, voice_models
-from openskydive_bridge.doctor import Ping, probe
-from openskydive_bridge.messages import Message
-from openskydive_bridge.redact import Redactor
+from muekwa_bridge import doctor, voice_check, voice_models
+from muekwa_bridge.doctor import Ping, probe
+from muekwa_bridge.messages import Message
+from muekwa_bridge.redact import Redactor
 
 from .test_doctor import OPENROUTER, READY, runtime
 
@@ -42,7 +42,7 @@ def test_a_sentence_with_a_key_in_it_is_printed_without_its_code(capsys: pytest.
 
 
 def test_an_error_of_the_bridges_own_keeps_its_code() -> None:
-    assert probe(False, {**OPENROUTER, "OPENSKYDIVE_PROVIDER": "nope"}, READY, nobody).model.code == "failed.unknownProvider"
+    assert probe(False, {**OPENROUTER, "MUEKWA_PROVIDER": "nope"}, READY, nobody).model.code == "failed.unknownProvider"
     unusable = probe(False, OPENROUTER, runtime("no helper"), nobody).runtime
     assert (unusable, unusable.code) == ("The agent's native helper is not usable: no helper", "setup.helperUnusable")
 
@@ -74,11 +74,11 @@ def test_a_connection_that_failed_and_the_speech_models_say_which_sentence_it_is
     line = json.loads(capsys.readouterr().out)
     assert line == {"problem": "OpenAI refused the key. Paste a new one, or check that it may use this voice.",
                     "say": {"problem": {"code": "voiceLink.badKey", "values": {"provider": "OpenAI"}}}}
-    monkeypatch.setenv("OPENSKYDIVE_VOICE_MODEL", "/nowhere")
+    monkeypatch.setenv("MUEKWA_VOICE_MODEL", "/nowhere")
     voice_models.main([], lambda url: pytest.fail("nothing is fetched"))
     line = json.loads(capsys.readouterr().out)
-    assert line["problem"] == "OPENSKYDIVE_VOICE_MODEL is set, but there is no speech model at its path."
-    assert line["say"] == {"problem": {"code": "setup.noVoiceModel", "values": {"variable": "OPENSKYDIVE_VOICE_MODEL"}}}
+    assert line["problem"] == "MUEKWA_VOICE_MODEL is set, but there is no speech model at its path."
+    assert line["say"] == {"problem": {"code": "setup.noVoiceModel", "values": {"variable": "MUEKWA_VOICE_MODEL"}}}
     assert voice_models.main(["--download"], lambda url: pytest.fail("nothing is fetched")) == 1
     line = json.loads(capsys.readouterr().out)
-    assert (line["error"], line["say"]["error"]["code"]) == ("OPENSKYDIVE_VOICE_MODEL is set, but there is no speech model at its path.", "setup.noVoiceModel")
+    assert (line["error"], line["say"]["error"]["code"]) == ("MUEKWA_VOICE_MODEL is set, but there is no speech model at its path.", "setup.noVoiceModel")

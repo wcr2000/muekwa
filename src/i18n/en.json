@@ -10,13 +10,13 @@
       "saveToUse": "Signed in. Choose {save} to run tasks on your plan.",
       "liveRuns": "Signed in. {live} runs your tasks now. To run them on your plan, choose {save}, then Use in Settings → Models.",
       "as": "Signed in as {email}",
-      "planOff": "You are signed in, but openSkydive may not use your plan.",
+      "planOff": "You are signed in, but MueKwa may not use your plan.",
       "usage": "Manage usage",
       "signOut": "Sign out",
       "signingOut": "Signing out…",
       "first": "You're using your ChatGPT plan",
       "gotIt": "Got it",
-      "unconfirmed": "You are signed out here. OpenAI did not confirm it. You can also disconnect openSkydive in ChatGPT's settings.",
+      "unconfirmed": "You are signed out here. OpenAI did not confirm it. You can also disconnect MueKwa in ChatGPT's settings.",
       "modelsUnread": "Could not read the models of your plan: {why}"
     },
     "stepLabels": {
@@ -39,8 +39,8 @@
     "openSystemSettings": "Open System Settings",
     "resetAndAskAgain": "Reset and ask again",
     "welcomeErrorTitle": "Finish setting up",
-    "permissionsTitle": "Let openSkydive see and click",
-    "permissionsLead": "In System Settings, turn on {helper} in both lists. It is the helper openSkydive works through.",
+    "permissionsTitle": "Let MueKwa see and click",
+    "permissionsLead": "In System Settings, turn on {helper} in both lists. It is the helper MueKwa works through.",
     "permissionRows": {
       "accessibility": {
         "name": "Accessibility",
@@ -59,7 +59,7 @@
     "doneCheck": "✓ Done",
     "dragHint": "Not in the list? Drag the app tile from the guide into it.",
     "startTitle": "What should run your tasks?",
-    "startLead": "openSkydive uses an AI model to read your screen and decide each step. You can change it at any time in Settings → Models.",
+    "startLead": "MueKwa uses an AI model to read your screen and decide each step. You can change it at any time in Settings → Models.",
     "cloudCard": {
       "name": "Cloud model",
       "about": "A provider runs the model. You connect with an API key or your ChatGPT plan."
@@ -85,7 +85,7 @@
     "planNotYet": "Not available yet",
     "planOptionNotYet": "{name} (not available yet)",
     "plansNotYet": "Claude and Gemini plans can't be used yet. Ideas and news: {link}",
-    "repository": "openSkydive on GitHub",
+    "repository": "MueKwa on GitHub",
     "otherServer": "Other server",
     "keyFound": "Key found",
     "checkAgain": "Check again",
@@ -149,8 +149,8 @@
     "keySetNote": "{variable} is set. To replace it, paste a new key. A variable set in your shell wins.",
     "keyEnvNote": "{variable} is set on this computer and wins over a saved key. To use another key, change it there, then choose Check again.",
     "keyKeychainNote": "Saved in the system keychain. To replace it, paste a new key.",
-    "serverKeySetNote": "A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.",
-    "serverKeyStore": "Stored in the system keychain for this server. A key in your shell counts only for the server in OPENSKYDIVE_API_BASE.",
+    "serverKeySetNote": "A key for this server is set. To replace it, paste a new key. A key in your shell counts only for the server in MUEKWA_API_BASE.",
+    "serverKeyStore": "Stored in the system keychain for this server. A key in your shell counts only for the server in MUEKWA_API_BASE.",
     "keyStoreKeychain": "Stored in the system keychain as {variable}. A variable set in your shell wins.",
     "keyStoreKeychainShort": "It will be saved in the system keychain.",
     "keyCheckError": "Could not check the API key.",
@@ -166,7 +166,7 @@
     "starterLabel": "Try",
     "demoStarter": "Play the 4-step demo",
     "demoSavedBanner": "Demo mode · Plays a scripted walkthrough without clicking.",
-    "demoForcedBanner": "Demo mode (--demo) · Restart without --demo or unset OPENSKYDIVE_FAKE to run a real model.",
+    "demoForcedBanner": "Demo mode (--demo) · Restart without --demo or unset MUEKWA_FAKE to run a real model.",
     "switchRealModel": "Switch to real model",
     "setupNeededModel": "Missing a task model, an API key or a ChatGPT sign-in for real tasks.",
     "setupNeededPermissions": "Missing macOS permission: {names}.",
@@ -325,7 +325,7 @@
       "openToReview": "Needs your OK",
       "pictureAlt": "The area the clicks are limited to",
       "pictureMissing": "No picture of the area could be shown, so this cannot be allowed.",
-      "from": "openSkydive",
+      "from": "MueKwa",
       "screenText": "Text in the area, as read from your window",
       "target": "The assistant describes it as",
       "scroll": {
@@ -429,15 +429,15 @@
     "voiceNotSetUp": "{voice} is not set up yet.",
     "setUp": "Set up in Settings",
     "mascot": {
-      "ready": "openSkydive: ready. Click to open.",
-      "now": "openSkydive: {line}",
+      "ready": "MueKwa: ready. Click to open.",
+      "now": "MueKwa: {line}",
       "listening": "Listening",
       "thinking": "Thinking",
       "working": "Working",
       "guiding": "Guiding"
     },
     "star": {
-      "ask": "Enjoying openSkydive?",
+      "ask": "Enjoying MueKwa?",
       "open": "Star on GitHub",
       "already": "Already starred",
       "hide": "Hide"
@@ -583,7 +583,7 @@
     "keyFound": "Found {variables} on this computer. Your {keyName} account is billed for its use.",
     "useKey": "Use this key",
     "serverReady": "Your chat server is set up",
-    "serverMissing": "Set your chat server up with the OPENSKYDIVE_LIVE variables in docs/live-voice.md, then start openSkydive again.",
+    "serverMissing": "Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.",
     "serverFound": "Found your chat server's variables on this computer.",
     "useServer": "Use this server",
     "save": "Save",
@@ -630,7 +630,7 @@
     "keepsStopping": "Dictation keeps stopping.",
     "notConnected": "The speech service did not accept dictation’s connection. This can happen while the internet works.",
     "errors": {
-      "not-allowed": "Dictation may not use the microphone. On Windows, turn on “Let desktop apps access your microphone” in Settings → Privacy & security → Microphone, and allow the microphone if openSkydive asks for it.",
+      "not-allowed": "Dictation may not use the microphone. On Windows, turn on “Let desktop apps access your microphone” in Settings → Privacy & security → Microphone, and allow the microphone if MueKwa asks for it.",
       "service-not-allowed": "The speech service of this system refused dictation.",
       "language-not-supported": "Dictation does not know this language. Pick another one under My language in Settings.",
       "network": "Dictation could not reach its speech service. Check the internet connection.",
@@ -692,7 +692,7 @@
       },
       "demoOn": "Demo is on. Save a model to turn it off.",
       "useDemo": "Use Demo",
-      "aboutDemo": "Demo plays a scripted task so you can see openSkydive work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.",
+      "aboutDemo": "Demo plays a scripted task so you can see MueKwa work with no key. No model runs, nothing is sent over the network, and nothing is clicked or typed.",
       "localUnchecked": "Fast local model: not checked ({reason})",
       "cloudModel": "Cloud model",
       "yourModel": "Your model",
@@ -759,7 +759,7 @@
     "appearance": {
       "mascot": {
         "label": "Show mascot",
-        "help": "Glide shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner."
+        "help": "Kwa shows how the task is going. Click it to open the bar, drag it anywhere, or right-click it to hide it until the next start. Turn this off and on to bring it back sooner."
       },
       "mic": {
         "label": "Microphone on when the bar opens",
@@ -768,7 +768,7 @@
       "noVoice": "Voice is not available here.",
       "login": {
         "label": "Start at login",
-        "help": "Opens openSkydive when you sign in. The microphone stays off and no task starts."
+        "help": "Opens MueKwa when you sign in. The microphone stays off and no task starts."
       },
       "loginUnread": "Not available: {reason}",
       "loginStillOn": "The system did not change Start at login. It is still on.",
@@ -838,7 +838,7 @@
         "help": "What you asked and how it ended. No screenshots."
       },
       "mcp": {
-        "label": "Let other agents use openSkydive (MCP)",
+        "label": "Let other agents use MueKwa (MCP)",
         "help": "Lets tools like Claude Code start tasks here."
       }
     },
@@ -873,7 +873,7 @@
       "downloading": "Downloading…",
       "downloadingPercent": "Downloading… {percent}%",
       "ready": "Downloaded. {why}",
-      "installing": "Installing. openSkydive closes and opens again.",
+      "installing": "Installing. MueKwa closes and opens again.",
       "notInstalled": "Could not install: {why}",
       "checkNow": "Check now",
       "cancel": "Cancel",
@@ -881,8 +881,8 @@
       "download": "Download",
       "updated": {
         "title": "Updated to {version}",
-        "ready": "openSkydive is ready. Press {keys} to open it.",
-        "readyNoKey": "openSkydive is ready.",
+        "ready": "MueKwa is ready. Press {keys} to open it.",
+        "readyNoKey": "MueKwa is ready.",
         "whatsNew": "See what's new"
       },
       "daily": {
@@ -905,18 +905,18 @@
   },
   "native": {
     "menu": {
-      "open": "Open openSkydive",
+      "open": "Open MueKwa",
       "history": "History",
       "settings": "Settings…",
       "permissions": "Permissions and key…",
       "setup": "Setup and keys…",
-      "quit": "Quit openSkydive",
+      "quit": "Quit MueKwa",
       "update": "Update available: {version}",
       "hideMascot": "Hide until next start"
     },
     "windows": {
-      "settings": "openSkydive Settings",
-      "welcome": "Welcome to openSkydive"
+      "settings": "MueKwa Settings",
+      "welcome": "Welcome to MueKwa"
     }
   },
   "providers": {
@@ -974,7 +974,7 @@
         "notWorking": "not found or not working at {path}",
         "fixWindows": "Run scripts/setup-agent.ps1 in PowerShell to set up the agent.",
         "fixCheckout": "Run scripts/start.sh once to set up the agent.",
-        "fixInstalled": "Reinstall openSkydive from the latest release."
+        "fixInstalled": "Reinstall MueKwa from the latest release."
       },
       "reply": {
         "demo": "Model reply: not tried; Demo runs no model",
@@ -1018,7 +1018,7 @@
       "granted": "Microphone permission granted.",
       "notAsked": "Microphone permission not checked yet. Click the microphone to request access.",
       "look": "Check microphone access in system settings.",
-      "off": "The microphone is off for openSkydive. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.",
+      "off": "The microphone is off for MueKwa. Turn it on in System Settings → Privacy & Security → Microphone, or type instead.",
       "offOnWindows": "The microphone is off for desktop apps. Turn on \"Let desktop apps access your microphone\" in Settings → Privacy & security → Microphone, or type instead."
     },
     "checks": {
@@ -1045,19 +1045,19 @@
     },
     "chatgpt": {
       "signedOut": "You are not signed in to ChatGPT.",
-      "planOff": "You are signed in to ChatGPT, but plan use is off for openSkydive.",
-      "noAnswer": "The sign-in helper of openSkydive gave no answer. Try again.",
-      "notOpened": "openSkydive could not open your browser.",
-      "keychainRefused": "macOS did not let openSkydive use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.",
-      "keychain": "openSkydive could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start openSkydive from the desktop, not from a remote session, and try again.",
+      "planOff": "You are signed in to ChatGPT, but plan use is off for MueKwa.",
+      "noAnswer": "The sign-in helper of MueKwa gave no answer. Try again.",
+      "notOpened": "MueKwa could not open your browser.",
+      "keychainRefused": "macOS did not let MueKwa use your saved ChatGPT sign-in. Try again, and choose Always Allow when it asks.",
+      "keychain": "MueKwa could not use the system keychain for your ChatGPT sign-in. Unlock the keychain, start MueKwa from the desktop, not from a remote session, and try again.",
       "damaged": "The ChatGPT sign-in in your keychain is damaged. Sign in again.",
       "notDeleted": "Part of your ChatGPT sign-in is still in the keychain. Choose Sign out again.",
-      "noLock": "openSkydive could not write to its settings folder. Check the folder's permissions and the free disk space, then try again.",
-      "notSaved": "openSkydive renewed your ChatGPT sign-in and could not save it in the system keychain. Sign in again."
+      "noLock": "MueKwa could not write to its settings folder. Check the folder's permissions and the free disk space, then try again.",
+      "notSaved": "MueKwa renewed your ChatGPT sign-in and could not save it in the system keychain. Sign in again."
     },
     "keys": {
       "addressFirst": "Enter the server's address before its key.",
-      "unknown": "{variable} is not a key openSkydive uses",
+      "unknown": "{variable} is not a key MueKwa uses",
       "empty": "The key is empty"
     },
     "notes": {
@@ -1083,17 +1083,17 @@
       "place": "line {line}, column {column}",
       "file": "settings.json could not be read in full ({place}).",
       "replaced": "{unread} Your last change replaced it, and the replaced file is kept as {copy}. Check your choices in Settings. To use the replaced file again, repair that copy, put it back as settings.json, then open the bar.",
-      "goesOn": "openSkydive goes on with the choices it had before.",
-      "careful": "openSkydive started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too.",
-      "copied": "{used} {unread} A copy of it is kept as {copy}, and saving a change replaces it. If you repair the file, openSkydive uses it the next time you open the bar.",
-      "blocked": "{used} No change can be saved yet: openSkydive cannot read and replace settings.json ({error}). Give your account access to the file and its folder, then start openSkydive again. Or move the file away and choose again in Settings, which makes a new file. If you start openSkydive again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on."
+      "goesOn": "MueKwa goes on with the choices it had before.",
+      "careful": "MueKwa started with Private mode on, and no task starts until you change that in Settings → Privacy and safety. Check your model and other choices too.",
+      "copied": "{used} {unread} A copy of it is kept as {copy}, and saving a change replaces it. If you repair the file, MueKwa uses it the next time you open the bar.",
+      "blocked": "{used} No change can be saved yet: MueKwa cannot read and replace settings.json ({error}). Give your account access to the file and its folder, then start MueKwa again. Or move the file away and choose again in Settings, which makes a new file. If you start MueKwa again before that, it uses its defaults: Private mode off, “Ask before every click” off and History on."
     },
     "dictation": {
-      "off": "Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen openSkydive. You can type instead.",
-      "noPermission": "Speech Recognition is off for openSkydive. Turn it on in System Settings → Privacy & Security → Speech Recognition, or type instead.",
+      "off": "Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen MueKwa. You can type instead.",
+      "noPermission": "Speech Recognition is off for MueKwa. Turn it on in System Settings → Privacy & Security → Speech Recognition, or type instead.",
       "noLanguage": "macOS has no speech recognition for {locale}. Type instead.",
-      "notOnThisMac": "Speech recognition for {locale} does not run on this Mac, and openSkydive does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.",
-      "noListener": "This system has no built-in listener in openSkydive yet.",
+      "notOnThisMac": "Speech recognition for {locale} does not run on this Mac, and MueKwa does not send your voice to Apple. Add the language under System Settings → Keyboard → Dictation, or type instead.",
+      "noListener": "This system has no built-in listener in MueKwa yet.",
       "stopped": "Speech recognition stopped: {description}.",
       "notNow": "Speech recognition is not available right now.",
       "noAudio": "Could not set up audio for speech recognition.",
@@ -1101,13 +1101,13 @@
       "micNotStarted": "The microphone did not start: {error}."
     },
     "voice": {
-      "noAnswer": "The agent's runtime did not answer. Reinstall openSkydive, or run scripts/start.sh in a checkout.",
+      "noAnswer": "The agent's runtime did not answer. Reinstall MueKwa, or run scripts/start.sh in a checkout.",
       "setUpFirst": "Set this voice up first.",
       "downloading": "The speech models are already downloading.",
       "notStarted": "Couldn't start the download: {error}",
       "cutShort": "The download stopped before it finished. Try again.",
       "failed": "Couldn't download the models: {error}",
-      "noAnswerOnWindows": "The agent's runtime did not answer. Reinstall openSkydive, or run scripts/setup-agent.ps1 in PowerShell."
+      "noAnswerOnWindows": "The agent's runtime did not answer. Reinstall MueKwa, or run scripts/setup-agent.ps1 in PowerShell."
     },
     "update": {
       "noRelease": "no release is published yet",
@@ -1120,23 +1120,23 @@
       "noWindowsFolder": "Cannot locate the Windows system folder.",
       "notRunning": "the update check is not running",
       "taskRuns": "Finish or stop the running task, then install.",
-      "othersOpen": "Something still uses openSkydive's files. Close the other openSkydive or the agent that uses it, or let a speech model finish downloading, then install.",
+      "othersOpen": "Something still uses MueKwa's files. Close the other MueKwa or the agent that uses it, or let a speech model finish downloading, then install.",
       "newer": "{version} is out now. Click Check now, then install it.",
       "notHere": "No update can be installed here.",
       "otherVersion": "the release's update file is for another version",
       "tooLarge": "the file is too large",
       "noPrograms": "could not list the running programs",
       "noAddress": "{address} is not an address: {error}",
-      "notReopened": "The update is installed, but openSkydive could not start it: {error}. Quit and open it again.",
+      "notReopened": "The update is installed, but MueKwa could not start it: {error}. Quit and open it again.",
       "none": "No update is available."
     },
     "task": {
       "seesLess": "You changed what the agent may see, so this task was ended.",
       "callerLeft": "The agent that asked for this task left or gave it up, so it was ended.",
-      "updating": "openSkydive is installing an update",
+      "updating": "MueKwa is installing an update",
       "notStarted": "Couldn't start the agent: {error}",
       "notReached": "Couldn't reach the agent: {error}",
-      "stuck": "openSkydive could not be made clickable again: {message}. Restart it if it stays so.",
+      "stuck": "MueKwa could not be made clickable again: {message}. Restart it if it stays so.",
       "stuckClicks": "the bar may not take clicks ({error})",
       "stuckEsc": "Esc may still be held ({error})",
       "stuckBoth": "{first}; {second}"

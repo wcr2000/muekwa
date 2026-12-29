@@ -43,7 +43,7 @@ export function watchSound(): SoundWatch {
       void audio.close();
     };
   };
-  look().catch((error: unknown) => console.warn(`openSkydive: could not watch the microphone: ${String(error)}`));
+  look().catch((error: unknown) => console.warn(`MueKwa: could not watch the microphone: ${String(error)}`));
   return {
     firstSound: () => (watchedFrom === null ? asked : first),
     stop: () => {

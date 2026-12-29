@@ -7,15 +7,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import code_loop, driver_patches, session as session_mod
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.instant import ABORT_PREFIX, MARKER_SENT, MARKER_VERIFIED, Target
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import LiveVoice
-from openskydive_bridge.messages import Message
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import code_loop, driver_patches, session as session_mod
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.instant import ABORT_PREFIX, MARKER_SENT, MARKER_VERIFIED, Target
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import LiveVoice
+from muekwa_bridge.messages import Message
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 from .test_instant import FailIfCalledPlanner, FakeDesktop, RecordingPlanner
 from .test_live_voice import App, call

@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import live_brain
-from openskydive_bridge.app_bindings import Bindings
-from openskydive_bridge.id_ledger import (_GIVE_TREE, PLANNED_BEFORE, READ_FOR_YOU, RENUMBERED_SAID, STALE_IDS, UNREAD_READ,
+from muekwa_bridge import live_brain
+from muekwa_bridge.app_bindings import Bindings
+from muekwa_bridge.id_ledger import (_GIVE_TREE, PLANNED_BEFORE, READ_FOR_YOU, RENUMBERED_SAID, STALE_IDS, UNREAD_READ,
                                           WINDOW_FOR_KEYS, IdLedger, apps_of,
                                           planning)
-from openskydive_bridge.real_agent import RealAgent
+from muekwa_bridge.real_agent import RealAgent
 
 from .test_live_brain import ENV, SYSTEM, TOOLS, FakeWire, result
 
@@ -667,7 +667,7 @@ async def test_no_new_read_when_the_code_does_not_name_one_app(code):
 
 
 async def test_a_live_brain_gets_no_second_read_as_it_looks_again_itself():
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     driver = LookingDriver()
     agent, toolkit, old = await looking(driver)
@@ -710,7 +710,7 @@ async def test_the_read_after_unread_input_is_in_the_text_the_model_gets():
 
 @pytest.mark.parametrize("platform, told", (("darwin", False), ("linux", False), ("win32", True)))
 async def test_the_read_after_unread_input_says_on_windows_that_the_keys_need_the_window(monkeypatch, platform, told):
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", platform)
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", platform)
     agent, toolkit, _ = await looking(LookingDriver())
     agent.ledger.plan()
     out = await toolkit.call("computer_use", {"title": "t", "code": KEY})
@@ -804,7 +804,7 @@ async def _task(code, answer, extra=None):
     are stand-ins. What the model was told of ``code``."""
     from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
     from .test_session import Overlay
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     first = tool_reply(("computer_use", {"title": "Open the folder", "code": code, **(extra or {})}))
     model = ScriptedModel([first, text_reply("Done")])
@@ -851,7 +851,7 @@ async def test_the_agent_the_product_runs_says_the_rest_of_what_a_failed_call_ne
         return "'Notepad' 1 window(s)"
 
     # Only real_agent's own look at the system: the rest of the bridge runs as on this one.
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys", SimpleNamespace(platform="win32"))
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys", SimpleNamespace(platform="win32"))
     told = await _task('computer.app("Notepad").press_key("enter")', driver)
     assert WINDOW_FOR_KEYS in told and UNREAD_READ.strip()[:40] in told and "9 button Save" in told
     told = await _task('computer.app("Notepad").press_key("enter")', driver, extra={"app": "Notepad"})

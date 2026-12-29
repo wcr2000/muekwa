@@ -108,7 +108,7 @@ pub fn start(folder: &Path, patience: Duration) -> io::Result<Start> {
 /// Says on stderr why a second start ends, and returns the exit code it ends with.
 pub fn say_it_runs(folder: &Path) -> i32 {
     eprintln!(
-        "openSkydive already runs with the settings in {}, and opens its bar. To run another copy beside it, set {} to \
+        "MueKwa already runs with the settings in {}, and opens its bar. To run another copy beside it, set {} to \
          another folder.",
         folder.display(),
         dev_home::VARIABLE,

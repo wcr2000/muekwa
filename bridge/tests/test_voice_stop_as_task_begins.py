@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_voice import WORD_PAUSED_EN, WORD_PAUSED_ZH
+from muekwa_bridge.live_voice import WORD_PAUSED_EN, WORD_PAUSED_ZH
 
 from .test_live_voice import SLOW, App, LiveEvent, Steerable, ear
 

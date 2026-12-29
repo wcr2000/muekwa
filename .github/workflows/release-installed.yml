@@ -18,7 +18,7 @@ permissions:
 jobs:
   verify:
     if: >-
-      github.repository == 'ThinkFlowLab/openSkydive' && github.ref == 'refs/heads/main' &&
+      github.repository == 'wcr2000/muekwa' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
@@ -80,15 +80,15 @@ jobs:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           qa/update/macos.sh --install-only installer
-          echo 'APP=/Applications/openSkydive.app/Contents/MacOS/openskydive' >>"$GITHUB_ENV"
-          echo 'BRIDGE=/Applications/openSkydive.app/Contents/Resources/bridge' >>"$GITHUB_ENV"
+          echo 'APP=/Applications/MueKwa.app/Contents/MacOS/muekwa' >>"$GITHUB_ENV"
+          echo 'BRIDGE=/Applications/MueKwa.app/Contents/Resources/bridge' >>"$GITHUB_ENV"
       - name: Install the Windows release
         if: runner.os == 'Windows'
         shell: bash
         run: |
           MSYS_NO_PATHCONV=1 installer/*-setup.exe /S
-          echo "APP=$LOCALAPPDATA/openSkydive/openskydive.exe" >>"$GITHUB_ENV"
-          echo "BRIDGE=$LOCALAPPDATA/openSkydive/bridge" >>"$GITHUB_ENV"
+          echo "APP=$LOCALAPPDATA/MueKwa/muekwa.exe" >>"$GITHUB_ENV"
+          echo "BRIDGE=$LOCALAPPDATA/MueKwa/bridge" >>"$GITHUB_ENV"
       - name: Check Calculator and double Escape through the installed app
         timeout-minutes: 10
         shell: bash

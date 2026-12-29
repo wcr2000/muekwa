@@ -89,7 +89,7 @@ export interface KeyStatus {
   found: boolean;
   /** Where the key is; an environment variable wins over a saved key. Null without a key. */
   source: "environment" | "keychain" | null;
-  /** Whether OPENSKYDIVE_API_BASE gives an address for a provider without one of its own. */
+  /** Whether MUEKWA_API_BASE gives an address for a provider without one of its own. */
   addressFound: boolean;
 }
 
@@ -243,7 +243,7 @@ export interface SettingsApi extends NotesApi {
   /** Takes several seconds: the check starts the agent's runtime. */
   checkSetup(online: boolean): Promise<LocalModelStatus[]>;
   localModelStatus(): Promise<LocalModelStatus>;
-  /** Whether the system has openSkydive's login item switched on. Rejects with a message a person can read. */
+  /** Whether the system has MueKwa's login item switched on. Rejects with a message a person can read. */
   startAtLogin(): Promise<boolean>;
   /** Adds or removes the login item. Rejects with a message a person can read. */
   setStartAtLogin(on: boolean): Promise<void>;

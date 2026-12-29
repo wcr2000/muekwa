@@ -18,13 +18,13 @@ NO_JOB_READS = ("docs/", "assets/", "qa/local-model/", "qa/screen_probe/", "qa/u
                 ".github/CODEOWNERS", ".github/dependabot.yml", "LICENSE", "CITATION.cff", ".gitignore")
 
 PAGE = ("src/", "public/", "brand/", "index.html", "package.json", "package-lock.json", "tsconfig.json",
-        "vite.config.ts", "bridge/openskydive_bridge/providers.json", "bridge/openskydive_bridge/messages.json")
+        "vite.config.ts", "bridge/muekwa_bridge/providers.json", "bridge/muekwa_bridge/messages.json")
 OVERLAY = (*PAGE, "tests/", "protocol/", "qa/overlay-webkit/",
            "qa/replay/duplex_controller.mjs")
 CORE = ("src-tauri/", "protocol/", "qa/replay/duplex_native.rs", "qa/replay/duplex_windows.rs", "src/i18n/", "scripts/",
-        "bridge/openskydive_bridge/", "bridge/pyproject.toml", "README.md", ".github/pull_request_template.md", ".github/workflows/build.yml",
+        "bridge/muekwa_bridge/", "bridge/pyproject.toml", "README.md", ".github/pull_request_template.md", ".github/workflows/build.yml",
         "qa/update/in_app.py")
-BRIDGE_CODE = ("bridge/openskydive_bridge/", "bridge/native/", "bridge/pyproject.toml")
+BRIDGE_CODE = ("bridge/muekwa_bridge/", "bridge/native/", "bridge/pyproject.toml")
 BRIDGE = ("bridge/", "protocol/")
 SCREEN_STREAM = (*BRIDGE, "scripts/build-screen-stream.sh", "scripts/build-exe.ps1", "scripts/build-linux.sh",
                  "scripts/check_runtime.py", "scripts/linux-packages.txt", "src-tauri/tauri.screen-stream-win.conf.json",
@@ -55,9 +55,9 @@ READS = {
                        "scripts/computer-use.ref"),
     "linux-remote-start": (*APP, *DRIVER, "bridge/tests/__init__.py", "bridge/tests/jiuwen_stand_ins.py",
                            "scripts/setup-agent.sh", "qa/linux-remote-start/", "qa/isolated_x11.py"),
-    "qa-demo": ("qa/demo/", "qa/live/", "bridge/openskydive_bridge/watch_click.py",
-                "bridge/openskydive_bridge/watch_area.py", "bridge/openskydive_bridge/agent_choice.py",
-                "bridge/openskydive_bridge/jiuwen_agent.py"),
+    "qa-demo": ("qa/demo/", "qa/live/", "bridge/muekwa_bridge/watch_click.py",
+                "bridge/muekwa_bridge/watch_area.py", "bridge/muekwa_bridge/agent_choice.py",
+                "bridge/muekwa_bridge/jiuwen_agent.py"),
     "ui-linux-smoke": (*APP, "qa/linux-smoke/"),
     "driver-patches": (*DRIVER, "scripts/tests/test_computer_use_patches.py", *BRIDGE_CODE,
                        "bridge/tests/__init__.py", "bridge/tests/conftest.py", "bridge/tests/test_background_input.py",

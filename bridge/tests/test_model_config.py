@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from openskydive_bridge.model_config import (
+from muekwa_bridge.model_config import (
     DROP_OUTDATED_THINKING, MAX_OUTPUT_TOKENS, THINKING_BINDING_BETA, ConfigError, MissingKey, ModelSettings,
     UnknownProvider, checks_thinking_history, from_env, reasoning_request, resolve, routing_request,
 )
@@ -56,7 +56,7 @@ def test_openrouter_models_it_does_not_cache_get_no_profile_so_no_warning_each_c
 ])
 def test_a_config_without_a_profile_sends_no_endpoint_profile_field(provider, model):
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     config = RealAgent(KEYS)._model(resolve(provider, model, KEYS)).model_client_config
     assert "endpoint_profile" not in config.model_fields_set
@@ -65,7 +65,7 @@ def test_a_config_without_a_profile_sends_no_endpoint_profile_field(provider, mo
 
 def test_an_openrouter_model_it_caches_sends_the_profile():
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     config = RealAgent(KEYS)._model(resolve("openrouter", "anthropic/claude-haiku-5.5", KEYS)).model_client_config
     assert config.endpoint_profile == "openrouter"
@@ -74,11 +74,11 @@ def test_an_openrouter_model_it_caches_sends_the_profile():
 @pytest.mark.parametrize("provider", ["openai", "anthropic", "google", "ollama", "lmstudio"])
 def test_only_openrouter_names_an_endpoint_profile(provider):
     assert resolve(provider, "m", KEYS).endpoint_profile is None
-    assert resolve("custom", "m", {"OPENSKYDIVE_API_BASE": "https://llm.example/v1"}).endpoint_profile is None
+    assert resolve("custom", "m", {"MUEKWA_API_BASE": "https://llm.example/v1"}).endpoint_profile is None
 
 
 def test_custom_stays_openai_compatible_even_for_claude_models():
-    env = {"OPENSKYDIVE_API_BASE": "https://llm.example/v1"}
+    env = {"MUEKWA_API_BASE": "https://llm.example/v1"}
     assert resolve("custom", "claude-sonnet-5-5", env).client_provider == "OpenAI"
 
 
@@ -112,20 +112,20 @@ def test_settings_never_hold_the_key_itself():
 
 
 def test_custom_takes_its_address_and_key_from_the_environment():
-    env = {"OPENSKYDIVE_API_BASE": "https://llm.example/v1", "OPENSKYDIVE_API_KEY": "k"}
+    env = {"MUEKWA_API_BASE": "https://llm.example/v1", "MUEKWA_API_KEY": "k"}
     assert resolve("custom", "m", env) == ModelSettings(
-        api_base="https://llm.example/v1", api_key_env="OPENSKYDIVE_API_KEY", model="m", client_provider="OpenAI"
+        api_base="https://llm.example/v1", api_key_env="MUEKWA_API_KEY", model="m", client_provider="OpenAI"
     )
 
 
 def test_custom_without_a_key_is_allowed_for_servers_that_need_none():
-    assert resolve("custom", "m", {"OPENSKYDIVE_API_BASE": "http://box:8000/v1"}).api_key_env is None
+    assert resolve("custom", "m", {"MUEKWA_API_BASE": "http://box:8000/v1"}).api_key_env is None
 
 
 def test_custom_without_an_address_is_an_error_that_names_the_variable():
     with pytest.raises(MissingKey) as error:
         resolve("custom", "m", {})
-    assert str(error.value) == "Enter the server's address in Settings → Models, or set OPENSKYDIVE_API_BASE."
+    assert str(error.value) == "Enter the server's address in Settings → Models, or set MUEKWA_API_BASE."
 
 
 def test_an_unknown_provider_is_an_error_that_lists_the_known_ones():
@@ -139,7 +139,7 @@ def test_provider_names_are_not_case_sensitive():
 
 
 def test_the_environment_picks_the_provider_and_model():
-    env = {"OPENSKYDIVE_PROVIDER": "ollama", "OPENSKYDIVE_MODEL": "qwen3"}
+    env = {"MUEKWA_PROVIDER": "ollama", "MUEKWA_MODEL": "qwen3"}
     assert from_env(env) == resolve("ollama", "qwen3", env)
 
 
@@ -153,29 +153,29 @@ def test_each_call_asks_for_a_bounded_number_of_output_tokens():
 
 
 def test_the_output_limit_can_be_changed():
-    assert from_env({**KEYS, "OPENSKYDIVE_MAX_TOKENS": "2048"}).max_tokens == 2048
+    assert from_env({**KEYS, "MUEKWA_MAX_TOKENS": "2048"}).max_tokens == 2048
 
 
 @pytest.mark.parametrize("value", ["", "lots", "0", "-5"])
 def test_an_unusable_output_limit_falls_back_to_the_default(value):
-    assert from_env({**KEYS, "OPENSKYDIVE_MAX_TOKENS": value}).max_tokens == MAX_OUTPUT_TOKENS
+    assert from_env({**KEYS, "MUEKWA_MAX_TOKENS": value}).max_tokens == MAX_OUTPUT_TOKENS
 
 
 def test_the_real_model_is_built_with_the_output_limit():
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
-    env = {"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MAX_TOKENS": "900"}
+    env = {"OPENROUTER_API_KEY": "k", "MUEKWA_MAX_TOKENS": "900"}
     model = RealAgent(env)._model(from_env(env))
     assert model.model_config.max_tokens == 900
 
 
-def test_the_agents_own_input_wait_stays_off_because_openskydive_pauses_instead():
+def test_the_agents_own_input_wait_stays_off_because_muekwa_pauses_instead():
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     assert RealAgent({})._config().pause_on_user_input is False
-    assert RealAgent({"OPENSKYDIVE_PAUSE_ON_INPUT": "1"})._config().pause_on_user_input is False
+    assert RealAgent({"MUEKWA_PAUSE_ON_INPUT": "1"})._config().pause_on_user_input is False
 
 
 @pytest.mark.parametrize(
@@ -187,7 +187,7 @@ def test_the_agents_own_input_wait_stays_off_because_openskydive_pauses_instead(
 )
 def test_the_real_model_uses_the_client_the_settings_name(provider, model, client):
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     model_obj = RealAgent(KEYS)._model(resolve(provider, model, KEYS))
     assert type(model_obj._client).__name__ == client
@@ -209,7 +209,7 @@ def test_which_models_refuse_thinking_sent_back_after_history_changed(model, che
 @pytest.mark.parametrize(("model", "drops"), [("claude-sonnet-5-5", True), ("claude-haiku-4-5", False)])
 def test_the_anthropic_client_drops_outdated_thinking_on_the_models_that_check_it(model, drops):
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     model_obj = RealAgent(KEYS)._model(resolve("anthropic", model, KEYS))
     request = model_obj.model_config.model_dump()
@@ -222,8 +222,8 @@ def test_the_anthropic_client_drops_outdated_thinking_on_the_models_that_check_i
 @pytest.mark.parametrize("address", ["https://gateway.example/v1", "http://127.0.0.1:8080/unit/v1", "http://[::1]:9/v1",
                                      "http://localhost:4000/v1"])
 def test_a_gateway_changes_the_address_and_nothing_else(provider, key, address):
-    env = {"OPENSKYDIVE_PROVIDER": provider, "OPENSKYDIVE_MODEL": "qwen/qwen4-35b-a3b", key: "k"}
-    plain, through = from_env(env), from_env({**env, "OPENSKYDIVE_GATEWAY_URL": address})
+    env = {"MUEKWA_PROVIDER": provider, "MUEKWA_MODEL": "qwen/qwen4-35b-a3b", key: "k"}
+    plain, through = from_env(env), from_env({**env, "MUEKWA_GATEWAY_URL": address})
     assert through.api_base == address and replace(through, api_base=plain.api_base) == plain
     assert reasoning_request(through, env) == reasoning_request(plain, env)
     assert routing_request(through, env) == routing_request(plain, env)
@@ -234,34 +234,34 @@ def test_a_gateway_changes_the_address_and_nothing_else(provider, key, address):
                                      "https://gateway.example/v1?", "https://gateway.example/v1#", "https://gateway.example/v1#part",
                                      "https://", "http://127.0.0.1.example/v1", "http://127.0.0.1:port/v1"])
 def test_a_gateway_that_would_show_the_key_is_refused(address):
-    env = {"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_GATEWAY_URL": address}
-    with pytest.raises(ConfigError, match="OPENSKYDIVE_GATEWAY_URL") as refused:
+    env = {"OPENROUTER_API_KEY": "k", "MUEKWA_GATEWAY_URL": address}
+    with pytest.raises(ConfigError, match="MUEKWA_GATEWAY_URL") as refused:
         from_env(env)
     assert "secret" not in str(refused.value)
 
 
 @pytest.mark.parametrize("provider", ["ollama", "lmstudio"])
 def test_a_model_on_this_computer_is_never_sent_to_a_gateway(provider):
-    env = {"OPENSKYDIVE_PROVIDER": provider, "OPENSKYDIVE_MODEL": "m"}
-    assert from_env({**env, "OPENSKYDIVE_GATEWAY_URL": "https://gateway.example/v1"}) == from_env(env)
-    assert from_env({**env, "OPENSKYDIVE_GATEWAY_URL": "http://gateway.example/v1"}) == from_env(env)
+    env = {"MUEKWA_PROVIDER": provider, "MUEKWA_MODEL": "m"}
+    assert from_env({**env, "MUEKWA_GATEWAY_URL": "https://gateway.example/v1"}) == from_env(env)
+    assert from_env({**env, "MUEKWA_GATEWAY_URL": "http://gateway.example/v1"}) == from_env(env)
 
 
 def test_your_own_server_keeps_its_own_address():
-    env = {"OPENSKYDIVE_PROVIDER": "custom", "OPENSKYDIVE_API_BASE": "http://localhost:1/v1",
-           "OPENSKYDIVE_GATEWAY_URL": "https://gateway.example/v1"}
+    env = {"MUEKWA_PROVIDER": "custom", "MUEKWA_API_BASE": "http://localhost:1/v1",
+           "MUEKWA_GATEWAY_URL": "https://gateway.example/v1"}
     assert from_env(env).api_base == "http://localhost:1/v1"
 
 
 @pytest.mark.parametrize("provider", ["ollama", "lmstudio"])
 def test_a_server_without_a_key_is_reached_at_the_address_the_app_gives(provider):
-    listed = resolve(provider, "m", {"OPENSKYDIVE_API_BASE": "http://for-custom/v1"})
-    moved = resolve(provider, "m", {"OPENSKYDIVE_SERVER_URL": " https://gpu.example.com/v1 "})
+    listed = resolve(provider, "m", {"MUEKWA_API_BASE": "http://for-custom/v1"})
+    moved = resolve(provider, "m", {"MUEKWA_SERVER_URL": " https://gpu.example.com/v1 "})
     assert listed.api_base.startswith("http://localhost:")
     assert (moved.api_base, moved.api_key_env) == ("https://gpu.example.com/v1", None)
 
 
 def test_the_servers_address_moves_no_provider_that_takes_a_key():
-    env = {"OPENSKYDIVE_SERVER_URL": "https://gpu.example.com/v1", "OPENAI_API_KEY": "k", "OPENSKYDIVE_API_BASE": "http://custom/v1"}
+    env = {"MUEKWA_SERVER_URL": "https://gpu.example.com/v1", "OPENAI_API_KEY": "k", "MUEKWA_API_BASE": "http://custom/v1"}
     assert resolve("openai", "m", env).api_base == "https://api.openai.com/v1"
     assert resolve("custom", "m", env).api_base == "http://custom/v1"

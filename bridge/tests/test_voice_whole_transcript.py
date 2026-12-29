@@ -6,13 +6,13 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.arbiter import voice_pause
-from openskydive_bridge.languages import language
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import ANSWER_SLOW_EN, ANSWER_SLOW_ZH, UNFINISHED_EN, UNFINISHED_ZH, VOICE_CANNOT_RESUME
-from openskydive_bridge.voice_decide import (ANSWER, DEFAULT, RESUME, Heard, State, accounts_for, decide, heard_out,
+from muekwa_bridge import live_gemini
+from muekwa_bridge.arbiter import voice_pause
+from muekwa_bridge.languages import language
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import ANSWER_SLOW_EN, ANSWER_SLOW_ZH, UNFINISHED_EN, UNFINISHED_ZH, VOICE_CANNOT_RESUME
+from muekwa_bridge.voice_decide import (ANSWER, DEFAULT, RESUME, Heard, State, accounts_for, decide, heard_out,
                                              recognizer_knows)
 
 from .test_live_gemini import DONE, SPEECH, WORDS, Sink, backend, say

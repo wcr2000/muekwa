@@ -35,29 +35,29 @@ describe("createMascotView", () => {
     show = createMascotView(root, { invoke: async (command, args) => void calls.push([command, args]) }, (run) => frames.push(run));
   });
 
-  it("shows Glide in its pose", () => {
+  it("shows Kwa in its pose", () => {
     show(state(working));
-    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/glide-laptop.svg");
+    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/kwa-laptop.svg");
   });
 
   it("plays the crash again for each failure", () => {
     const failed = state([...working, { type: "failed", task: "t1", reason: "no", detail: "" }]);
     show(failed);
     show(failed);
-    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/glide-sleepy.svg?crash=1");
+    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/kwa-sleepy.svg?crash=1");
     show(initialState());
     show(failed);
-    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/glide-sleepy.svg?crash=2");
+    expect(root.querySelector("img")?.getAttribute("src")).toBe("/mascot/kwa-sleepy.svg?crash=2");
   });
 
   it("describes what is happening for screen readers", () => {
     show(state(working));
-    expect(root.querySelector("button")?.getAttribute("aria-label")).toBe("openSkydive: Clicking Export");
+    expect(root.querySelector("button")?.getAttribute("aria-label")).toBe("MueKwa: Clicking Export");
   });
 
   it("says it is ready when idle", () => {
     show(initialState());
-    expect(root.querySelector("button")?.getAttribute("aria-label")).toBe("openSkydive: ready. Click to open.");
+    expect(root.querySelector("button")?.getAttribute("aria-label")).toBe("MueKwa: ready. Click to open.");
   });
 
   it("shows only its pose, and leaves the words to the bar", () => {

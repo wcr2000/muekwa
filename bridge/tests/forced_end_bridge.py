@@ -1,4 +1,4 @@
-"""The real bridge (``python -m openskydive_bridge --fake``) with an agent that behaves as the jiuwen agent did when the
+"""The real bridge (``python -m muekwa_bridge --fake``) with an agent that behaves as the jiuwen agent did when the
 app was ended by force while it asked for a confirmation (#189): an error out of ``authorize`` is taken as one
 refused call, and it goes on to its next model call and its next input.
 
@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from openskydive_bridge import __main__ as bridge
+from muekwa_bridge import __main__ as bridge
 
 CALLS = os.environ["FORCED_END_CALLS"]
 # A title the gate always asks about (gate.py: paying is hard to take back).

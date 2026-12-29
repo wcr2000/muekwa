@@ -66,7 +66,7 @@ export function createAlarmView(root: HTMLElement, deps: AlarmDeps): (ringing: R
       ...(rings.length > 0 ? [button(root, deps, text.stop, "stop", note, revision, "btn primary"), button(root, deps, text.snooze, "snooze", note, revision)] : []),
       ...(unread === null ? [] : [button(root, deps, text.close, "close", note, revision)]),
     ];
-    root.replaceChildren(el("div", { class: "glass alarm", role: "alertdialog", "aria-label": "openSkydive" }, [el("div", { class: "alarm-rows" }, rows), note, el("div", { class: "alarm-buttons" }, buttons)]));
+    root.replaceChildren(el("div", { class: "glass alarm", role: "alertdialog", "aria-label": "MueKwa" }, [el("div", { class: "alarm-rows" }, rows), note, el("div", { class: "alarm-buttons" }, buttons)]));
     void sound(rings, unread !== null, note);
   };
 }

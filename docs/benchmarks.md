@@ -1,8 +1,8 @@
-[← openSkydive](../README.md) · [All guides](README.md)
+[← MueKwa](../README.md) · [All guides](README.md)
 
 # Benchmarks
 
-The tests in this repository that measure how fast and how well openSkydive works on a real desktop. For each one:
+The tests in this repository that measure how fast and how well MueKwa works on a real desktop. For each one:
 what it measures, how to run it, and its latest recorded result. Every number is bound to the commit it ran on, the
 machine and the model. A number not measured is not given. Raw results and recordings are not kept in the repository.
 
@@ -19,7 +19,7 @@ All of them except the replay bench take the mouse and the front window while th
 `--dry-run` or self-test that touches nothing on the desktop.
 
 **v1 and v2.** v2 is the agent every task runs with (the jiuwen agent, [docs/jiuwen-agent.md](jiuwen-agent.md)); v1
-is the agent openSkydive used before it, still there as `OPENSKYDIVE_AGENT=classic`
+is the agent MueKwa used before it, still there as `MUEKWA_AGENT=classic`
 ([the classic agent](jiuwen-agent.md#the-classic-agent-v1)). The test harnesses call v1 `default`, the name it had
 when they were written, and v2 `jiuwen`; `jiuwen+local` is v2 with the local model.
 
@@ -94,9 +94,9 @@ took over 300 ms, against 0 with it off).
 
 Through the app, two agents were measured:
 
-- **v1** (the classic agent; the app's default at the time of these runs, now `OPENSKYDIVE_AGENT=classic`): the
+- **v1** (the classic agent; the app's default at the time of these runs, now `MUEKWA_AGENT=classic`): the
   cloud model looks at the screen and clicks once per answer.
-- **v2 with the local model** (`OPENSKYDIVE_AGENT=jiuwen` at the time, the default now): the cloud model calls
+- **v2 with the local model** (`MUEKWA_AGENT=jiuwen` at the time, the default now): the cloud model calls
   `watch_and_click` in area mode once; the local model finds and clicks each target.
 
 **Latest result through the app** (2026-12-18; grid 16, 640 px, seed 1, 60 s; every run 100% accurate, 0 misses;
@@ -209,7 +209,7 @@ changed edge cases. End-to-end now also waits at least 1.2 s after each picture,
 **An earlier round the same day**, one counted run per task:
 
 - On the mail, cascaded with the cloud brain took 13.0 s and end-to-end 36.8 s. Both were changed before the round above.
-- Cascaded with the experimental local brain (`OPENSKYDIVE_BRAIN=qwen4-local`) got 6 of 10 right. Mail took 34.8 s, the
+- Cascaded with the experimental local brain (`MUEKWA_BRAIN=qwen4-local`) got 6 of 10 right. Mail took 34.8 s, the
   form 16.2 s, the corrected mail 52.7 s and the train times 26.7 s.
 - [Option F](architecture.md#option-f-everything-on-the-mac-research) got 5 of 9 right. Mail took 4.0 s, the form 3.3 s,
   the corrected mail 5.9 s and the train times 5.0 s.
@@ -226,13 +226,13 @@ changed edge cases. End-to-end now also waits at least 1.2 s after each picture,
 ## Run profiles
 
 The live tasks, the spoken tasks and the comparison demo write a `.profile.svg` beside each run of v2, and its totals
-into the run's record. A demo run with a voice, or with `OPENSKYDIVE_RUN_LOGS=off`, has none. Four lanes: what the
+into the run's record. A demo run with a voice, or with `MUEKWA_RUN_LOGS=off`, has none. Four lanes: what the
 person waits on, their words when the task is spoken, the brain (model calls) and the hands (tool calls). Zero is the
 end of the sentence, or the moment a typed task was sent. "Hearing" is the time from there to the first model call.
 "Between steps" is time after it in which neither the model nor a tool call runs, or a tool call that had not ended
 when the run did.
 `python qa/live/run_profile.py DIR` collects a folder's profiles on one page.
-The run logs behind them are in the results folder (`<label>.logs`, or `logs/<sentence>` for the spoken tasks), or where `OPENSKYDIVE_RUN_LOGS` says;
+The run logs behind them are in the results folder (`<label>.logs`, or `logs/<sentence>` for the spoken tasks), or where `MUEKWA_RUN_LOGS` says;
 `scripts/run-times.py` takes that folder as its argument.
 
 ## Comparison demo
@@ -242,8 +242,8 @@ checkout:
 
 | Set-up | What it is |
 |---|---|
-| `default` | v1: `OPENSKYDIVE_AGENT=classic` (a bridge from before v2 became the default: no `OPENSKYDIVE_AGENT`). Every result below under this name is v1 |
-| `jiuwen` | v2, with `run_plan`; the local model off (`OPENSKYDIVE_LOCATE=off`) |
+| `default` | v1: `MUEKWA_AGENT=classic` (a bridge from before v2 became the default: no `MUEKWA_AGENT`). Every result below under this name is v1 |
+| `jiuwen` | v2, with `run_plan`; the local model off (`MUEKWA_LOCATE=off`) |
 | `jiuwen+local` | v2 with the local model: `locate` and `watch_and_click` |
 
 The tasks are synthetic canvas pages with no readable controls (export a report, then download it; draw on a

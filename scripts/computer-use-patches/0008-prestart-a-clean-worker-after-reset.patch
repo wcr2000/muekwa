@@ -1,5 +1,5 @@
 What: with COMPUTER_USE_PRESTART_WORKER=1 set by the host, computer_use_reset starts the next worker right after
-  retiring the old one, and that worker connects its native backend before it reports ready. openSkydive resets
+  retiring the old one, and that worker connects its native backend before it reports ready. MueKwa resets
   at the end of every task, so the next task's first call no longer waits for a worker and its native connection.
   The prestarted worker runs no code. A call that arrives while it starts waits for it instead of being refused;
   a reset retires it like any other worker; a failed prestart is retired once, quietly, and the next call starts
@@ -8,7 +8,7 @@ What: with COMPUTER_USE_PRESTART_WORKER=1 set by the host, computer_use_reset st
   Measured on a Mac through the real MCP server (development driver without patches 0002-0005; reset, 2 s wait,
   then computer.list_apps(); off and on alternating, 4 sets of 4): the first call after a reset took 513 / 519 ms
   off and 243 / 229 ms on (median). The reset itself took 7-8 ms instead of 4 ms.
-Default behaviour changed: no, unless the host sets COMPUTER_USE_PRESTART_WORKER=1 (openSkydive's bridge does).
+Default behaviour changed: no, unless the host sets COMPUTER_USE_PRESTART_WORKER=1 (MueKwa's bridge does).
   With it on, the native helper stays open between tasks, and a missing permission's system prompt can come at the
   reset instead of at the next task's first call.
 Systems: the MCP session and worker (interface_adapter/mcp), on all three. Applied on all three; the bridge turns it

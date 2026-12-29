@@ -4,7 +4,7 @@ np = pytest.importorskip("numpy", reason="numpy comes with a model backend; CI i
 
 from PIL import Image  # noqa: E402
 
-from openskydive_bridge.gui_actor import fit_size, model_input, region_point, to_frame  # noqa: E402
+from muekwa_bridge.gui_actor import fit_size, model_input, region_point, to_frame  # noqa: E402
 
 
 def test_the_input_keeps_the_longer_side_within_bounds_in_whole_tokens():
@@ -33,8 +33,8 @@ def test_a_fraction_maps_to_the_frame_and_stays_inside_it():
 
 
 def test_scores_that_are_not_numbers_or_do_not_fit_are_a_model_error_not_a_point():
-    from openskydive_bridge.gui_actor import point_from_logits
-    from openskydive_bridge.locate_model import ModelError
+    from muekwa_bridge.gui_actor import point_from_logits
+    from muekwa_bridge.locate_model import ModelError
 
     for raw in ([float("nan")] * 4, [0.0, float("inf"), 0.0, 0.0], [1.0, 2.0, 3.0]):
         with pytest.raises(ModelError):
@@ -52,7 +52,7 @@ def logits_with(mass, target, total, rng=None):
 
 
 def test_the_score_is_the_probability_in_the_region_whatever_the_picture_or_target_size():
-    from openskydive_bridge.gui_actor import point_from_logits
+    from muekwa_bridge.gui_actor import point_from_logits
 
     for rows, columns in ((2, 4), (4, 10), (10, 16), (16, 32)):
         for target in (1, 2, 4):
@@ -62,7 +62,7 @@ def test_the_score_is_the_probability_in_the_region_whatever_the_picture_or_targ
 
 def test_an_even_spread_scores_nothing_however_few_the_tokens():
     """Under the old score (the best token's share) 6 even tokens gave 0.17 and 1 token 1.0."""
-    from openskydive_bridge.gui_actor import point_from_logits
+    from muekwa_bridge.gui_actor import point_from_logits
 
     for rows, columns in ((1, 1), (1, 2), (2, 3), (16, 28)):
         found = point_from_logits(np.zeros(rows * columns), rows, columns, 100, 100)

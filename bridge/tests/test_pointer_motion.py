@@ -13,10 +13,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge_main, desk_input, session, x11
-from openskydive_bridge.hands_off import (GRACE, MOVING_ON, OWN_SLACK, POINTER_EVERY, WAVE_MOVED, HandsOff, PointerMotion,
+from muekwa_bridge import __main__ as bridge_main, desk_input, session, x11
+from muekwa_bridge.hands_off import (GRACE, MOVING_ON, OWN_SLACK, POINTER_EVERY, WAVE_MOVED, HandsOff, PointerMotion,
                                           may_drag)
-from openskydive_bridge.session import WATCH_EVERY, Session
+from muekwa_bridge.session import WATCH_EVERY, Session
 
 from .test_session import Overlay, Scripted
 

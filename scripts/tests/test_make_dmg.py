@@ -37,7 +37,7 @@ class MakeDmg(unittest.TestCase):
             environment = {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}",
                            "HDIUTIL_LIMIT_S": "1", "HDIUTIL_PAUSE_S": "0"}
             image = folder / "out" / "app.dmg"
-            done = subprocess.run(["bash", str(SCRIPT), str(folder / "openSkydive.app"), str(image)], env=environment,
+            done = subprocess.run(["bash", str(SCRIPT), str(folder / "MueKwa.app"), str(image)], env=environment,
                                   capture_output=True, text=True)
             return done, (folder / "calls").read_text(encoding="utf-8").split(), image.exists()
 

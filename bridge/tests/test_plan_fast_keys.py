@@ -1,16 +1,16 @@
 """A final key may leave its picture out only when the plan itself checks the screen."""
 import pytest
 
-from openskydive_bridge.authorizer import BRIDGE_ONLY_NOTE
-from openskydive_bridge import driver_options, foreground
-from openskydive_bridge.plan_runner import PlanRun
+from muekwa_bridge.authorizer import BRIDGE_ONLY_NOTE
+from muekwa_bridge import driver_options, foreground
+from muekwa_bridge.plan_runner import PlanRun
 
 from .test_always_ask import authorizer_for
 from .test_plan_runner import Calculator, plan
 
 
 def test_indirect_key_options_are_refused():
-    from openskydive_bridge.authorizer import SPELL_OUT_NOTE, bridge_only_note
+    from muekwa_bridge.authorizer import SPELL_OUT_NOTE, bridge_only_note
 
     for code in ('app.press_key("Return", **options)', 'partial(app.press_key, "Return")',
                  'operator.methodcaller("press_key", "Return")(app)'):
@@ -81,7 +81,7 @@ async def test_other_keys_unchecked_and_nonfinal_keep_observation():
 
 
 def test_opt_in_only_with_driver_support(monkeypatch):
-    env = {"OPENSKYDIVE_PLAN_FAST_KEYS": "1"}
+    env = {"MUEKWA_PLAN_FAST_KEYS": "1"}
     monkeypatch.setattr(driver_options, "key_observation_supported", lambda: True)
     assert driver_options.plan_fast_keys(env, "win32")
     assert not driver_options.plan_fast_keys({}, "win32")

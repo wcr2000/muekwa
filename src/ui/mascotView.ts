@@ -8,7 +8,7 @@ import type { Invoker } from "./shellSync";
 
 export type Pose = "sitting" | "peek" | "left" | "laptop" | "hop" | "happy" | "sleepy";
 
-/** Glide's pose for each phase: idle naps on a cloud, work carries the laptop, attention hops, done rolls, failed crashes. */
+/** Kwa's pose for each phase: idle naps on a cloud, work carries the laptop, attention hops, done rolls, failed crashes. */
 const POSES: Record<Phase, Pose> = {
   idle: "sitting",
   prompt: "peek",
@@ -46,7 +46,7 @@ function headline(state: OverlayState): string {
 
 const MASCOT_DRAG: DragCommands = { begin: "begin_mascot_drag", move: "drag_mascot", end: "end_mascot_drag" };
 
-/** Glide shows by its pose how the task is going. Clicking it opens the bar, dragging moves it, a right click opens its menu. */
+/** Kwa shows by its pose how the task is going. Clicking it opens the bar, dragging moves it, a right click opens its menu. */
 export function createMascotView(root: HTMLElement, shell: Invoker, schedule: Schedule): (state: OverlayState) => void {
   const picture = el("img", { alt: "", draggable: "false" });
   const button = el("button", { type: "button", class: "mascot" }, [picture]);
@@ -69,9 +69,9 @@ export function createMascotView(root: HTMLElement, shell: Invoker, schedule: Sc
     root.lang = state.uiLocale;
     if (pose !== shown) {
       shown = pose;
-      // The crash plays once and Glide stays down; a fresh copy per failure plays it again.
+      // The crash plays once and Kwa stays down; a fresh copy per failure plays it again.
       const replay = pose === "sleepy" ? `?crash=${++crashes}` : "";
-      picture.setAttribute("src", `/mascot/glide-${pose}.svg${replay}`);
+      picture.setAttribute("src", `/mascot/kwa-${pose}.svg${replay}`);
     }
     const { mascot } = textIn(state.uiLocale).bar;
     button.setAttribute("aria-label", line === "" ? mascot.ready : fill(mascot.now, { line }));

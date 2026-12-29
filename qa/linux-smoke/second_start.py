@@ -1,7 +1,7 @@
 """Starts the built app again while it runs, in demo mode with a temporary settings folder: no model, no key, no input.
 
   xvfb-run -a -s "-screen 0 1920x1080x24" dbus-run-session -- sh -c 'openbox & sleep 1; \
-      bridge/.venv/bin/python qa/linux-smoke/second_start.py --app src-tauri/target/debug/openskydive'
+      bridge/.venv/bin/python qa/linux-smoke/second_start.py --app src-tauri/target/debug/muekwa'
 
 The second start must end by itself and the first copy must show its bar, also when the bar is open already. After the
 first copy is killed, the next start must go on. A copy with another settings folder runs beside it, and of two starts
@@ -35,7 +35,7 @@ class Desk:
 
     def start(self, home: Path) -> subprocess.Popen:
         env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
-        env.update(OPENSKYDIVE_FAKE="1", OPENSKYDIVE_HOME=str(home), OPENSKYDIVE_MCP_FILE=str(home / "mcp.json"),
+        env.update(MUEKWA_FAKE="1", MUEKWA_HOME=str(home), MUEKWA_MCP_FILE=str(home / "mcp.json"),
                    RUST_BACKTRACE="1")
         with open(self.out / f"start-{len(self.started)}.log", "wb") as log:
             self.started.append(subprocess.Popen(self.app, stdout=log, stderr=subprocess.STDOUT, env=env))
@@ -61,7 +61,7 @@ class Desk:
 
 
 def new_home() -> Path:
-    home = Path(tempfile.mkdtemp(prefix="openskydive-home-"))
+    home = Path(tempfile.mkdtemp(prefix="muekwa-home-"))
     # Later than any version, so no notice of an update opens.
     (home / "settings.json").write_text(json.dumps({"mcpEnabled": True, "lastVersion": "999.0.0"}))
     return home

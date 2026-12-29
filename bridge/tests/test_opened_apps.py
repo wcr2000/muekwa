@@ -2,8 +2,8 @@
 
 import pytest
 
-from openskydive_bridge import __main__ as bridge_main
-from openskydive_bridge import real_desktop
+from muekwa_bridge import __main__ as bridge_main
+from muekwa_bridge import real_desktop
 
 SWITCH = "COMPUTER_USE_REPORT_OPENED_APPS"
 
@@ -17,7 +17,7 @@ SWITCH = "COMPUTER_USE_REPORT_OPENED_APPS"
 ])
 def test_private_mode_keeps_it_off_whatever_the_environment_says(monkeypatch, chosen, outside, argv, expected):
     pytest.importorskip("computer_use_agent")
-    monkeypatch.setenv("OPENSKYDIVE_AGENT", chosen)
+    monkeypatch.setenv("MUEKWA_AGENT", chosen)
     monkeypatch.delenv(SWITCH, raising=False) if outside is None else monkeypatch.setenv(SWITCH, outside)
     agent = bridge_main._agent(bridge_main._arguments(list(argv)), None, None)  # noqa: SLF001
     assert agent._config().mcp_config().env.get(SWITCH) == expected  # noqa: SLF001
@@ -26,7 +26,7 @@ def test_private_mode_keeps_it_off_whatever_the_environment_says(monkeypatch, ch
 @pytest.mark.parametrize("name", ["RealAgent", "JiuwenAgent"])
 def test_an_agent_that_was_not_told_keeps_it_off(name):
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge import jiuwen_agent, real_agent
+    from muekwa_bridge import jiuwen_agent, real_agent
 
     agent = getattr(real_agent if name == "RealAgent" else jiuwen_agent, name)({SWITCH: "1"})
     assert agent._config().mcp_config().env.get(SWITCH) == "0"  # noqa: SLF001

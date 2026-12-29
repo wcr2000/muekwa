@@ -2,7 +2,7 @@ from datetime import time
 
 import pytest
 
-from openskydive_bridge.commands.timers import parse
+from muekwa_bridge.commands.timers import parse
 
 
 @pytest.mark.parametrize("words,seconds", [

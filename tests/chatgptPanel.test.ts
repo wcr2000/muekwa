@@ -156,7 +156,7 @@ describe("the ChatGPT sign-in", () => {
   it("asks again when plan use was not allowed", async () => {
     plan.now = { ...plan.signedIn, plan: false };
     await open();
-    expect(said()).toContain("openSkydive may not use your plan");
+    expect(said()).toContain("MueKwa may not use your plan");
     expect([buttons(), offered, panel.ready()]).toEqual([["Continue with ChatGPT", "Sign out"], null, false]);
     await press("Continue with ChatGPT");
     expect([plan.calls, panel.ready()]).toEqual([["sign in"], true]);

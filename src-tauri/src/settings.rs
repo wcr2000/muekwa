@@ -714,7 +714,7 @@ impl FileStore {
             fields.entry("mode").or_insert_with(|| "background".into());
         }
         if let Err(error) = self.write(&fields) {
-            eprintln!("openSkydive: could not take the old background switch out of the settings: {error}");
+            eprintln!("MueKwa: could not take the old background switch out of the settings: {error}");
         }
     }
 
@@ -733,7 +733,7 @@ impl FileStore {
         let owner = entered.or_else(|| custom.then(|| shell(ADDRESS_VARIABLE)).flatten()).unwrap_or_default();
         fields.insert(UNNAMED_ENTRY.into(), owner.into());
         if let Err(error) = self.write(&fields) {
-            eprintln!("openSkydive: could not note which server the saved key is for: {error}");
+            eprintln!("MueKwa: could not note which server the saved key is for: {error}");
         }
     }
 
@@ -742,7 +742,7 @@ impl FileStore {
     /// that cannot be noted is not told as newer: it would be again at each start.
     pub fn note_version(&self, running: &str) -> bool {
         self.replace_version(running).unwrap_or_else(|error| {
-            eprintln!("openSkydive: could not note the running version: {error}");
+            eprintln!("MueKwa: could not note the running version: {error}");
             false
         })
     }
@@ -1073,7 +1073,7 @@ mod tests {
     fn the_bridge_gets_the_entered_address_before_the_shells_and_only_for_a_custom_server() {
         let shell = |name: &str| (name == ADDRESS_VARIABLE).then(|| "http://from-shell/v1".to_string());
         let given = |settings: &Settings, shell: &dyn Fn(&str) -> Option<String>| settings.address_env(shell).map(|(name, value)| {
-            assert_eq!(name, "OPENSKYDIVE_API_BASE");
+            assert_eq!(name, "MUEKWA_API_BASE");
             value
         });
         assert_eq!(given(&custom(Some("https://entered/v1")), &shell).as_deref(), Some("https://entered/v1"));
@@ -1093,8 +1093,8 @@ mod tests {
             ..custom(Some("https://custom/v1"))
         };
         let moved = ollama(Some("http://gpu:11434/v1"));
-        assert_eq!(moved.address_env(&shell), Some(("OPENSKYDIVE_SERVER_URL".into(), "http://gpu:11434/v1".into())));
-        let listed = Some(("OPENSKYDIVE_SERVER_URL".into(), String::new()));
+        assert_eq!(moved.address_env(&shell), Some(("MUEKWA_SERVER_URL".into(), "http://gpu:11434/v1".into())));
+        let listed = Some(("MUEKWA_SERVER_URL".into(), String::new()));
         assert_eq!(ollama(None).address_env(&shell), listed);
         let studio = Settings { model: ModelRef::parse("lmstudio/m").unwrap(), ..moved.clone() };
         assert_eq!(studio.address_env(&shell), listed);
@@ -1176,7 +1176,7 @@ mod tests {
         }
     }
 
-    const KEY: &str = "OPENSKYDIVE_API_KEY";
+    const KEY: &str = "MUEKWA_API_KEY";
     const A: &str = "https://server-a/v1";
     const B: &str = "https://server-b/v1";
 
@@ -1540,7 +1540,7 @@ mod tests {
         assert!(store.problem().is_some_and(|place| place.english().contains("line 1")));
         let told = store.untold_problem().unwrap().to_string();
         assert!(told.contains("goes on with the choices it had before") && !told.contains("Private mode"), "{told}");
-        assert!(told.contains("If you repair the file, openSkydive uses it the next time you open the bar."), "{told}");
+        assert!(told.contains("If you repair the file, MueKwa uses it the next time you open the bar."), "{told}");
         store.save(&Settings { mode: OverlayMode::Dry, ..store.load() }).unwrap();
         assert_eq!(restarted(&store).load(), Settings { mode: OverlayMode::Dry, ..mine });
     }
@@ -1565,7 +1565,7 @@ mod tests {
             store.save(&Settings { private_mode: false, ..store.load() }).unwrap();
             let told = store.untold_problem().unwrap().to_string();
             assert!(told.contains("Your last change replaced it"), "{told}");
-            assert!(!told.contains("If you repair the file"), "openSkydive never reads the copy: {told}");
+            assert!(!told.contains("If you repair the file"), "MueKwa never reads the copy: {told}");
             assert!(told.contains("repair that copy, put it back as settings.json, then open the bar"), "{told}");
             assert!(!told.contains("Private mode on") && !told.contains("goes on"), "{told}");
             assert_eq!(store.untold_problem(), None);
@@ -1620,7 +1620,7 @@ mod tests {
                     let named = store.untold_problem();
                     assert_eq!(named.is_none(), text == "good");
                     if let Some(told) = named.as_ref().map(Said::english) {
-                        assert!(told.contains("If you repair the file, openSkydive uses it the next time you open the bar."), "{told}");
+                        assert!(told.contains("If you repair the file, MueKwa uses it the next time you open the bar."), "{told}");
                         fs::write(&store.path, &good).unwrap();
                         assert_eq!(store.load(), guarded(), "as the bar opens");
                     }
@@ -1814,7 +1814,7 @@ mod tests {
     #[test]
     fn a_save_that_runs_out_of_room_leaves_the_settings_as_they_were() {
         use std::os::unix::process::CommandExt;
-        const FILE: &str = "OPENSKYDIVE_TEST_FULL_DISK";
+        const FILE: &str = "MUEKWA_TEST_FULL_DISK";
         if let Some(path) = std::env::var_os(FILE) {
             let store = FileStore::new(path.into());
             assert!(store.load().private_mode);

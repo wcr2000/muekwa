@@ -66,7 +66,7 @@ impl Alarm {
                 self.failures = self.failures.saturating_add(1);
                 let new_warning = !warned && self.warning();
                 if new_warning {
-                    eprintln!("openSkydive: cannot read the timer schedule: {}", error.kind());
+                    eprintln!("MueKwa: cannot read the timer schedule: {}", error.kind());
                 }
                 new_warning
             }

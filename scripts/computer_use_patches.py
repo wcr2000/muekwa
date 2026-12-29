@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 PATCHES = Path(__file__).resolve().parent / "computer-use-patches"
-PATCHED_REF = "refs/openskydive/patched"
+PATCHED_REF = "refs/muekwa/patched"
 
 
 class PatchError(Exception):
@@ -57,7 +57,7 @@ def git(checkout: Path, *args: str, index: "str | None" = None, check: bool = Tr
     env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     if index is not None:
         env["GIT_INDEX_FILE"] = index
-    # LF line ends whatever the openSkydive checkout did to the file (.gitattributes keeps them LF; a copy made
+    # LF line ends whatever the MueKwa checkout did to the file (.gitattributes keeps them LF; a copy made
     # some other way may not): git compares a patch with the driver's files as git stores them, LF.
     data = None if patch is None else patch.read_bytes().replace(b"\r\n", b"\n")
     r = subprocess.run(["git", "-C", str(checkout), *args], env=env, input=data, capture_output=True)

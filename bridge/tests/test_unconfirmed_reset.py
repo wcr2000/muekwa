@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import code_loop
-from openskydive_bridge.code_loop import WITHHELD_TOLD, Cut, Worker, begin_run
+from muekwa_bridge import code_loop
+from muekwa_bridge.code_loop import WITHHELD_TOLD, Cut, Worker, begin_run
 
 from .driven_tasks import DrivenTasks
 from .test_code_check import ThinkingAgent, _clicking, _until, leftover, tool_output  # noqa: F401 - leftover is a fixture
@@ -82,7 +82,7 @@ async def test_a_reset_that_never_answers_ends_the_run_and_says_how_to_go_on(mon
     await driven.task("act", APP + PRESS)
     outcomes, summary = await driven.task("dry", LOOK, LOOK, LOOK)
     assert outcomes == ["not_run"] * 3
-    assert "Start the task again" in summary and "quit and restart openSkydive" in summary
+    assert "Start the task again" in summary and "quit and restart MueKwa" in summary
     await driven.session.close()
 
 

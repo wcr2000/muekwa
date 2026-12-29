@@ -7,13 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.authorizer import WRITE_THE_NUMBER
-from openskydive_bridge.code_check import KNOWN
-from openskydive_bridge.code_loop import CLEARED_SAID, NAMES_GONE_SAID, Worker
-from openskydive_bridge.id_ledger import STALE_IDS, IdLedger
-from openskydive_bridge.kept_names import StoredStep
-from openskydive_bridge.real_agent import RealAgent, screen
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge.authorizer import WRITE_THE_NUMBER
+from muekwa_bridge.code_check import KNOWN
+from muekwa_bridge.code_loop import CLEARED_SAID, NAMES_GONE_SAID, Worker
+from muekwa_bridge.id_ledger import STALE_IDS, IdLedger
+from muekwa_bridge.kept_names import StoredStep
+from muekwa_bridge.real_agent import RealAgent, screen
+from muekwa_bridge.scope import EveryApp
 
 from .test_code_loop import tool_output
 from .test_session import Overlay
@@ -217,7 +217,7 @@ OLD_APPS = {
 @pytest.mark.parametrize("name, asks", (("Mail", False), ("Terminal", True)))
 async def test_typing_into_an_app_by_the_last_task_s_number_asks_only_for_a_terminal(asking, app, name, asks):
     """An app that cannot be named counts as a terminal. The driver still knows the number, so its name is still known."""
-    from openskydive_bridge.runs_commands import Apps, names
+    from muekwa_bridge.runs_commands import Apps, names
 
     driver = MailDriver()
     driver.tree = lambda only=None: (
@@ -426,7 +426,7 @@ async def test_a_plan_in_the_next_task_asks_about_a_button_the_last_task_read(wo
     """``left_out``: the new task's model no longer has the last task's window (earlier_tasks.py). A plan on its number is
     then not run, whatever the button, and the window is read again; the plan made on that read is asked about as ever."""
     pytest.importorskip("openjiuwen")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
     from .test_jiuwen_agent import CalculatorDriver, _acts, _press
@@ -491,7 +491,7 @@ def test_an_app_s_number_ends_with_the_driver_session_and_its_id_never_names_ano
 async def test_after_a_reset_an_old_app_number_stands_for_the_app_that_has_it_now(asking, follow, now, asks, typed):
     """The driver gives the numbers anew at its next list, the bridge's own: 11 may be a terminal then. Where the model was
     told of 11 as another app, nothing is typed or asked, and the model is to list the apps."""
-    from openskydive_bridge.runs_commands import Apps, names
+    from muekwa_bridge.runs_commands import Apps, names
 
     driver = MailDriver()
     listed = {"name": "Mail"}
@@ -517,8 +517,8 @@ async def test_each_task_of_a_live_model_looks_before_it_is_done_and_the_driver_
     The next task does so too in the same driver session, and goes on with the numbers of the last one."""
     pytest.importorskip("computer_use_agent")
     pytest.importorskip("mcp")
-    from openskydive_bridge import live_brain
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge import live_brain
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .jiuwen_stand_ins import Connection
     from .test_jiuwen_agent import _allow
@@ -544,7 +544,7 @@ async def test_each_task_of_a_live_model_looks_before_it_is_done_and_the_driver_
 
     wire = FakeWire([[act(1, "look", app=1)], *click_and_finish(2), *click_and_finish(4)])
     monkeypatch.setattr(live_brain, "QwenWire", lambda env: wire)
-    agent, connection = JiuwenAgent({**ENV, "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off"}), Connection(answer)
+    agent, connection = JiuwenAgent({**ENV, "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off"}), Connection(answer)
     try:
         agent._agent = agent._build()
         agent._agent.toolkit.connection = connection
@@ -647,7 +647,7 @@ async def test_a_number_that_only_the_running_code_knows_is_to_be_written_where_
 
 
 async def test_the_driver_begins_anew_between_two_tasks_once_it_gave_many_numbers(asking, monkeypatch):
-    from openskydive_bridge import real_agent
+    from muekwa_bridge import real_agent
 
     monkeypatch.setattr(real_agent, "MAX_NUMBERS", 100)
     driver, resets = MailDriver(), []
@@ -664,7 +664,7 @@ async def test_the_driver_begins_anew_between_two_tasks_once_it_gave_many_number
 async def test_after_macos_denied_the_driver_something_its_helper_begins_anew(asking, monkeypatch, system, resets):
     driver = MailDriver()
     driver.tree = lambda only=None: "ComputerUseError: screen recording permission denied"
-    monkeypatch.setattr("openskydive_bridge.real_agent.sys.platform", system)
+    monkeypatch.setattr("muekwa_bridge.real_agent.sys.platform", system)
     await asking(driver, [READ])
     assert driver.resets == resets
 
@@ -672,7 +672,7 @@ async def test_after_macos_denied_the_driver_something_its_helper_begins_anew(as
 async def test_a_conversation_cut_short_in_a_task_does_not_reset_a_driver_that_cannot_forget(monkeypatch):
     """The Linux driver has no patch 0057: the agent goes on with the numbers it has, as before."""
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     from .jiuwen_stand_ins import Connection, ScriptedModel, text_reply, tool_reply
     from .test_jiuwen_agent import _allow

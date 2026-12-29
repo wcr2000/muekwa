@@ -4,8 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import computer_folders
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_folders
+from muekwa_bridge.scope import OneApp
 from tests.test_local_answers import Told
 
 

@@ -19,7 +19,7 @@ import demo_platform
 import run_cassettes
 import run_demo
 from types import SimpleNamespace
-from openskydive_bridge.window_frames import RULERS
+from muekwa_bridge.window_frames import RULERS
 from cassette import BLANK, browser_id, is_blank, clean_reply, Tape, fingerprint, replay_handler, RERECORD
 
 REQ = dict(model="fixture", messages=[dict(role="system", content="synthetic prompt")],
@@ -262,7 +262,7 @@ class Tests(unittest.TestCase):
                     model_proxy, "handler", wraps=model_proxy.handler) as upstream:
                 with self.assertRaises(InterruptedError):
                     run_cassettes.run("calc", record)
-            self.assertEqual(worker.call_args.kwargs["env"]["OPENSKYDIVE_MODEL"], run_cassettes.DEFAULT_MODEL)
+            self.assertEqual(worker.call_args.kwargs["env"]["MUEKWA_MODEL"], run_cassettes.DEFAULT_MODEL)
             self.assertEqual([call.args[0] for call in upstream.call_args_list], upstreams)
 
     def test_reject_private_response(self):

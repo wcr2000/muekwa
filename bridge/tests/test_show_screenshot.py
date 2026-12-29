@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from openskydive_bridge import computer_capture, computer_folders
+from muekwa_bridge import computer_capture, computer_folders
 from tests.test_local_answers import Told
 
 

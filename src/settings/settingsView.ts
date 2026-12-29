@@ -240,7 +240,7 @@ function updateLine(first: UpdateStatus, running: boolean, api: UpdateCalls, loc
   };
   const show = (): void => {
     result.replaceChildren(...checkResult(status, locale), ...installResult(status.install, locale));
-    line.replaceChildren(el("p", {}, [`openSkydive ${status.current}`]), result, el("div", { class: "actions" }, buttons()));
+    line.replaceChildren(el("p", {}, [`MueKwa ${status.current}`]), result, el("div", { class: "actions" }, buttons()));
   };
   const moved = (now: Install): void => {
     status = { ...status, install: now };
@@ -787,7 +787,7 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
 
   const brand = el("div", { class: "brand" }, [
     el("img", { src: "/brand/logo.svg", alt: "", width: "28", height: "28" }),
-    el("span", {}, ["openSkydive"]),
+    el("span", {}, ["MueKwa"]),
   ]);
 
   const uiLanguage = el("select", { name: "uiLanguage" }, LOCALES.map(([tag, name]) => el("option", { value: tag }, [name])));

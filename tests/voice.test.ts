@@ -571,7 +571,7 @@ describe("NativeSpeechSource", () => {
     const ended: string[] = [];
     const voice = new VoiceLink(source, { heard: () => {}, submit: () => {}, ended: (why) => ended.push(why) });
     voice.update(prompt);
-    const why = "Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen openSkydive. You can type instead.";
+    const why = "Dictation is off on this Mac. Turn it on in System Settings → Keyboard → Dictation, then reopen MueKwa. You can type instead.";
     shell.emit("voice-ended", { reason: why, kind: "lasting" });
     expect(ended).toEqual([why]);
     expect([source.available, source.reason, source.stopped]).toEqual([false, why, why]);
@@ -652,7 +652,7 @@ describe("speechSourceFor", () => {
     let locale: UiLocale = "zh-CN";
     shell.status = { available: false, reason: asCore("core.dictation.off") };
     const off = await speechSourceFor("mac", shell, "en-US", () => locale);
-    expect(off.reason).toBe("这台 Mac 的听写未开启。请到 系统设置 → 键盘 → 听写 开启，然后重新打开 openSkydive，也可以直接打字。");
+    expect(off.reason).toBe("这台 Mac 的听写未开启。请到 系统设置 → 键盘 → 听写 开启，然后重新打开 MueKwa，也可以直接打字。");
     shell.status = { available: true, reason: null };
     const source = await speechSourceFor("mac", shell, "en-US", () => locale);
     const ended: string[] = [];

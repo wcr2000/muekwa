@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.app_selector import ambiguity_note, ambiguous, candidates, literal, selector
-from openskydive_bridge.locate import Locate
-from openskydive_bridge.locate_model import Located
-from openskydive_bridge.plan_steps import app_handle
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.window_frames import DeliveredFrames
+from muekwa_bridge.app_selector import ambiguity_note, ambiguous, candidates, literal, selector
+from muekwa_bridge.locate import Locate
+from muekwa_bridge.locate_model import Located
+from muekwa_bridge.plan_steps import app_handle
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.window_frames import DeliveredFrames
 
 from .test_window_frames import CAPTION, Bridge, image, png, result, text
 
@@ -115,12 +115,12 @@ async def test_with_the_listing_not_allowed_the_note_still_says_how_to_choose(on
 @pytest.fixture
 def on_macos(monkeypatch):
     """Only the macOS driver has list_windows, so only there does the note name it."""
-    monkeypatch.setattr("openskydive_bridge.app_selector.sys", SimpleNamespace(platform="darwin"))
+    monkeypatch.setattr("muekwa_bridge.app_selector.sys", SimpleNamespace(platform="darwin"))
 
 
 @pytest.mark.parametrize("platform", ("linux", "win32"))
 def test_where_the_driver_has_no_list_windows_the_note_names_list_apps(monkeypatch, platform):
-    monkeypatch.setattr("openskydive_bridge.app_selector.sys", SimpleNamespace(platform=platform))
+    monkeypatch.setattr("muekwa_bridge.app_selector.sys", SimpleNamespace(platform=platform))
     note = ambiguity_note("Mail", None)
     assert "list_apps()" in note and "list_windows" not in note
 
@@ -145,7 +145,7 @@ def test_private_mode_does_not_let_an_app_id_through(app):
 
 
 async def test_watch_and_clicks_read_lists_the_candidates_for_a_shared_name_and_reads_an_app_id():
-    from openskydive_bridge.watch_click import TextFrames, _arguments, click_code
+    from muekwa_bridge.watch_click import TextFrames, _arguments, click_code
 
     driver, bridge = TwoChromes(), Bridge()
     said = await TextFrames(driver.call, bridge)(NAME)

@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from openskydive_bridge import screen_stream as ss
+from muekwa_bridge import screen_stream as ss
 
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux") or ss.offered() is not None,
                                 reason="Linux under X11 with the screen stream helper built")
@@ -69,7 +69,7 @@ def test_a_region_or_a_scale_is_refused():
 def test_the_window_by_itself_its_place_and_changes(xterm):
     window, _ = xterm
     assert window["app"] == "XTerm"
-    with ss.ScreenStream(window_id=window["id"], front_own="dev.thinkflowlab.openskydive") as stream:
+    with ss.ScreenStream(window_id=window["id"], front_own="com.muekwa.desktop") as stream:
         assert stream.mode == "window" and (stream.width, stream.height) == (window["width"], window["height"])
         assert stream.start_window.origin == (window["x"], window["y"])
         first = stream.wait_newer(0, timeout=2)
@@ -101,7 +101,7 @@ def test_the_window_by_itself_its_place_and_changes(xterm):
 
 def test_the_app_in_front_is_published_and_follows_a_switch(xterm):
     window, proc = xterm
-    with ss.ScreenStream(window_id=window["id"], front_own="dev.thinkflowlab.openskydive") as stream:
+    with ss.ScreenStream(window_id=window["id"], front_own="com.muekwa.desktop") as stream:
         _xdotool("windowactivate", "--sync", str(window["id"]))
         front = _until(lambda: (lambda f: f if f and f.pid == proc.pid else None)(stream.front()))
         assert front is not None and not front.own and (ss.now_ns() - front.ns) / 1e6 < 50
@@ -189,7 +189,7 @@ def _still_confirmed(stream):
 
 
 def test_a_window_put_over_it_is_seen_and_stops_the_stream(xterm):
-    from openskydive_bridge.area_stream import WindowStream
+    from muekwa_bridge.area_stream import WindowStream
 
     window, _ = xterm
     other = subprocess.Popen(["xterm", "-T", f"over-{time.monotonic_ns()}", "-geometry", "20x5+900+600", "-e", "cat"])
@@ -280,7 +280,7 @@ def test_a_window_over_it_inside_its_frame_is_seen(xterm):
             inside.wait()
 
 
-# -- openSkydive's own click-through strips (the edge ring) with --own-pid ----------------------------------------------
+# -- MueKwa's own click-through strips (the edge ring) with --own-pid ----------------------------------------------
 
 STRIP = r"""
 import ctypes, sys
@@ -322,7 +322,7 @@ x, y, w, h = (int(v) for v in sys.argv[1:5])
 flags = set(sys.argv[5:])
 dpy = X.XOpenDisplay(None)
 win = X.XCreateSimpleWindow(dpy, X.XDefaultRootWindow(dpy), x, y, w, h, 0, 0, 0x50AAFF)
-X.XStoreName(dpy, win, b"osss-target" if "target" in flags else b"openSkydive ring")
+X.XStoreName(dpy, win, b"osss-target" if "target" in flags else b"MueKwa ring")
 if "framed" in flags:  # managed by the window manager, which puts it in a frame of its own, where it asks
     X.XSetWMNormalHints(dpy, win, ctypes.byref(SizeHints(flags=1 | 2, x=x, y=y, width=w, height=h)))  # USPosition|USSize
     if "target" not in flags:  # no title bar, as GTK asks for an undecorated window (the ring's strips)
@@ -564,7 +564,7 @@ def test_an_area_the_helper_cannot_read_leaves_the_whole_window_counting(target)
 
 
 def test_the_cover_before_a_click_is_the_helpers_fresh_read_and_sees_a_window_come_over_the_area(target):
-    from openskydive_bridge.area_stream import COVER_GAP, X11WindowStream
+    from muekwa_bridge.area_stream import COVER_GAP, X11WindowStream
 
     with ss.ScreenStream(window_id=target["id"], cover_area=AREA) as stream:
         source = X11WindowStream(stream, (300, 200))
@@ -600,7 +600,7 @@ def test_the_helper_says_its_cover_rules_and_stamps_the_state_with_its_time_in_o
 
 
 def test_a_window_moved_after_the_stream_started_has_no_cover_answer_until_it_is_back(target):
-    from openskydive_bridge.area_stream import X11WindowStream
+    from muekwa_bridge.area_stream import X11WindowStream
 
     if not shutil.which("xdotool"):
         pytest.skip("needs xdotool")

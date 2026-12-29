@@ -10,14 +10,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_patches, instant, session as session_mod, x11
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.instant import ABORT_PREFIX, MARKER_PRESSED, MARKER_SENT, MARKER_VERIFIED, NOTHING_SENT, Target, plan
-from openskydive_bridge.kept_names import KeptNames
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.runs_commands import Apps, CommandInput, names
-from openskydive_bridge.scope import EveryApp, OneApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import driver_patches, instant, session as session_mod, x11
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.instant import ABORT_PREFIX, MARKER_PRESSED, MARKER_SENT, MARKER_VERIFIED, NOTHING_SENT, Target, plan
+from muekwa_bridge.kept_names import KeptNames
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.runs_commands import Apps, CommandInput, names
+from muekwa_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.session import Session
 from tests.test_instant import FakeDesktop, RecordingPlanner, _auto_ack_keys, _wait_for
 
 HI, OTHER = 'Say "hi" - Google Chrome', "Other - Google Chrome"
@@ -200,15 +200,15 @@ def test_the_bar_returns_the_keyboard_once(monkeypatch, pid: int | None, first: 
 
     monkeypatch.setattr(display, "wait_for_switch", switch)
     monkeypatch.setattr(x11, "open_display", lambda: display)
-    monkeypatch.setattr(instant, "_linux_program", {7: "openskydive", 42: "chrome"}.get)
+    monkeypatch.setattr(instant, "_linux_program", {7: "muekwa", 42: "chrome"}.get)
     assert instant.desktop_target_reader("linux", None).for_request([9, 42]) == (CHROME if pid == 42 else None)
     assert waits == [first]
 
 
 @pytest.mark.parametrize("program, changed", (
-    ("openskydive", {}), (None, {}), ("chrome", {"_NET_ACTIVE_WINDOW": [0]}), ("chrome", {"_NET_WM_PID": None}),
+    ("muekwa", {}), (None, {}), ("chrome", {"_NET_ACTIVE_WINDOW": [0]}), ("chrome", {"_NET_WM_PID": None}),
     ("chrome", {"WM_CLIENT_MACHINE": ["another-machine"]})))
-def test_openskydives_own_bar_or_a_window_that_cannot_be_told_is_no_target(monkeypatch, program, changed):
+def test_muekwas_own_bar_or_a_window_that_cannot_be_told_is_no_target(monkeypatch, program, changed):
     assert in_front(monkeypatch, program, **changed) is None
 
 
@@ -608,7 +608,7 @@ def test_unrequested_switch_does_not_bind_an_unrelated_window(monkeypatch):
 
     monkeypatch.setattr(display, "wait_for_switch", switch)
     monkeypatch.setattr(x11, "open_display", lambda: display)
-    monkeypatch.setattr(instant, "_linux_program", {7: "openskydive", 42: "chrome"}.get)
+    monkeypatch.setattr(instant, "_linux_program", {7: "muekwa", 42: "chrome"}.get)
     assert instant.desktop_target_reader("linux", None)() is None
 
 
@@ -627,7 +627,7 @@ async def test_typed_close_after_approval(monkeypatch, prompt, window, pid, titl
     monkeypatch.setattr(session_mod, "APP_INPUT_TAKES_OVER", True)
     monkeypatch.setattr(display, "wait_for_switch", returned)
     monkeypatch.setattr(x11, "open_display", lambda: display)
-    monkeypatch.setattr(instant, "_linux_program", {7: "openskydive", 42: "chrome", 43: "chrome"}.get)
+    monkeypatch.setattr(instant, "_linux_program", {7: "muekwa", 42: "chrome", 43: "chrome"}.get)
     planner, desktop, events = RecordingPlanner(), FakeDesktop(), []
     session = Session(planner, lambda _: None, confirm=True, driving=Driving(desktop, lambda _: None), scope=EveryApp(),
                       instant=True, instant_target=instant.desktop_target_reader("linux", None))

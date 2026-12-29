@@ -1,4 +1,4 @@
-"""Runs one task in a running openSkydive through its MCP socket, then optionally a follow-up.
+"""Runs one task in a running MueKwa through its MCP socket, then optionally a follow-up.
 
 Development only: scripts/record-overlay.sh uses it to put the overlay through its paces.
 Usage: drive_demo.py <mcp.json> <task> [follow-up]
@@ -8,8 +8,8 @@ import asyncio
 import sys
 from pathlib import Path
 
-from openskydive_bridge.app_link import AppLink, read_endpoint
-from openskydive_bridge.remote_control import RemoteControl
+from muekwa_bridge.app_link import AppLink, read_endpoint
+from muekwa_bridge.remote_control import RemoteControl
 
 
 async def main(location: Path, task: str, follow_up: str | None) -> None:

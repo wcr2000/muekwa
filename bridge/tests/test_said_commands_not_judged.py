@@ -1,19 +1,19 @@
-"""A command that the user said and openSkydive wrote the step for: Normal mode sends it without asking the user or a model.
+"""A command that the user said and MueKwa wrote the step for: Normal mode sends it without asking the user or a model.
 
 A button pressed by its name is still judged: what it does is told by the app, not by the command.
 """
 
 import pytest
 
-import openskydive_bridge.aimed_agent as aimed_agent
-import openskydive_bridge.session as session_mod
-from openskydive_bridge.chords import DELETE_FOR_GOOD
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.instant import Target
-from openskydive_bridge.protocol import Command, Event
-from openskydive_bridge.runs_commands import Apps
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+import muekwa_bridge.aimed_agent as aimed_agent
+import muekwa_bridge.session as session_mod
+from muekwa_bridge.chords import DELETE_FOR_GOOD
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.instant import Target
+from muekwa_bridge.protocol import Command, Event
+from muekwa_bridge.runs_commands import Apps
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 from .test_ask_first import DELETES, NOTHING, Judge, judged
 from .test_instant import FakeDesktop, RecordingPlanner, _auto_ack_keys, _wait_for

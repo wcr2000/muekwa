@@ -4,9 +4,9 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from openskydive_bridge.locate import Locate, unusable
-from openskydive_bridge.locate_model import Located
-from openskydive_bridge.window_frames import Frame
+from muekwa_bridge.locate import Locate, unusable
+from muekwa_bridge.locate_model import Located
+from muekwa_bridge.window_frames import Frame
 
 
 def png(width=300, height=200) -> bytes:
@@ -126,12 +126,12 @@ class Failing:
 async def test_a_model_that_cannot_run_is_told_as_not_available_and_its_reason_stays_in_the_local_log(caplog):
     # The reason can name this computer's folders (the weights', the cache's): the model may be a remote one, so
     # it gets a plain sentence and the bridge's own log gets the reason.
-    from openskydive_bridge.locate_model import BackendError
+    from muekwa_bridge.locate_model import BackendError
 
-    folder = "/Users/someone/.cache/openskydive/gui-actor"
+    folder = "/Users/someone/.cache/muekwa/gui-actor"
     model = Failing(BackendError(f"model.safetensors in {folder} is not the pinned revision 8f87b366: its content "
                                  "differs"))
-    with caplog.at_level("WARNING", logger="openskydive_bridge.locate"):
+    with caplog.at_level("WARNING", logger="muekwa_bridge.locate"):
         found = await Locate(Frames(frame(on_screen=True)), model)({"app": "A", "target": "x"})
     assert found.point is None and found.text == "Not available: the local model cannot run here; go on without it."
     assert folder not in found.text and "someone" not in found.text and "safetensors" not in found.text
@@ -140,7 +140,7 @@ async def test_a_model_that_cannot_run_is_told_as_not_available_and_its_reason_s
 
 
 async def test_a_model_short_of_memory_now_is_told_to_try_later_without_its_reason():
-    from openskydive_bridge.locate_model import NotNow
+    from muekwa_bridge.locate_model import NotNow
 
     model = Failing(NotNow("out of memory while loading the model (/Users/someone/w/model.safetensors)"))
     found = await Locate(Frames(frame(on_screen=True)), model)({"app": "A", "target": "x"})
@@ -149,7 +149,7 @@ async def test_a_model_short_of_memory_now_is_told_to_try_later_without_its_reas
 
 
 async def test_a_model_that_gave_nothing_usable_is_told_so_without_its_reason():
-    from openskydive_bridge.locate_model import ModelError
+    from muekwa_bridge.locate_model import ModelError
 
     found = await Locate(Frames(frame(on_screen=True)), Failing(ModelError("the model's scores were not finite")))(
         {"app": "A", "target": "x"})
@@ -170,13 +170,13 @@ async def test_an_answer_that_is_not_a_number_is_not_a_point():
 
 
 async def test_a_failed_load_is_said_at_once_on_later_calls_and_the_load_time_is_noted():
-    from openskydive_bridge.locate_model import OnFirstUse
+    from muekwa_bridge.locate_model import OnFirstUse
 
     loads = []
 
     def broken():
         loads.append(1)
-        raise FileNotFoundError(2, "No such file", "/Users/someone/.cache/openskydive/staged/model.safetensors")
+        raise FileNotFoundError(2, "No such file", "/Users/someone/.cache/muekwa/staged/model.safetensors")
 
     locate = Locate(Frames(frame(on_screen=True)), OnFirstUse("stand-in", broken))
     first = await locate({"app": "A", "target": "x"})
@@ -198,10 +198,10 @@ async def test_a_low_score_is_not_found_and_its_guess_is_not_given_as_a_point():
 
 
 async def test_the_threshold_comes_from_the_setting():
-    from openskydive_bridge.locate import MIN_SCORE, min_score
+    from muekwa_bridge.locate import MIN_SCORE, min_score
 
-    assert min_score({}) == MIN_SCORE and min_score({"OPENSKYDIVE_LOCATE_MIN_SCORE": "0.4"}) == 0.4
-    assert min_score({"OPENSKYDIVE_LOCATE_MIN_SCORE": "x"}) == MIN_SCORE
+    assert min_score({}) == MIN_SCORE and min_score({"MUEKWA_LOCATE_MIN_SCORE": "0.4"}) == 0.4
+    assert min_score({"MUEKWA_LOCATE_MIN_SCORE": "x"}) == MIN_SCORE
     found = await Locate(Frames(frame()), Model(Located(10, 10, 0.3)), min_score=0.4)({"app": "A", "target": "x"})
     assert found.point is None
 
@@ -221,7 +221,7 @@ async def test_a_region_that_is_too_small_or_not_numbers_runs_nothing():
 
 
 async def test_a_point_found_is_kept_in_the_driver_for_its_picture_and_the_name_is_given():
-    from openskydive_bridge.locate import point_binder
+    from muekwa_bridge.locate import point_binder
 
     calls, asked = [], []
 
@@ -244,7 +244,7 @@ async def test_a_point_found_is_kept_in_the_driver_for_its_picture_and_the_name_
 
 
 async def test_when_the_point_cannot_be_kept_the_bare_point_is_still_given():
-    from openskydive_bridge.locate import point_binder
+    from muekwa_bridge.locate import point_binder
 
     async def call(name, arguments):
         raise ConnectionError("gone")
@@ -272,7 +272,7 @@ async def test_a_guess_is_not_kept():
 async def test_a_found_point_is_not_said_to_prove_the_target_is_there():
     """On a real machine (line 4, 8a849cb, Windows CPU) absent targets scored 0.66-0.92: the model
     points at the most similar element (no Delete button: it pointed at Cancel)."""
-    from openskydive_bridge.locate import PROMPT_SECTION, TOOL_DESCRIPTION
+    from muekwa_bridge.locate import PROMPT_SECTION, TOOL_DESCRIPTION
 
     found = await Locate(Frames(frame()), Model())({"app": "A", "target": "the Delete button"})
     assert found.point is not None
@@ -282,7 +282,7 @@ async def test_a_found_point_is_not_said_to_prove_the_target_is_there():
 
 
 async def test_the_answer_is_a_candidate_with_what_the_check_found_under_it():
-    from openskydive_bridge.point_check import Checked
+    from muekwa_bridge.point_check import Checked
 
     checked = []
 
@@ -301,7 +301,7 @@ async def test_the_answer_is_a_candidate_with_what_the_check_found_under_it():
 
 
 async def test_a_low_score_is_a_candidate_above_the_floor_with_a_region_suggested_only_without_one():
-    from openskydive_bridge.locate import LOW_SCORE, MIN_SCORE
+    from muekwa_bridge.locate import LOW_SCORE, MIN_SCORE
 
     assert MIN_SCORE == 0.1 and LOW_SCORE == 0.5
     found = await Locate(Frames(frame(on_screen=True)), Model(Located(120, 80, 0.3)))({"app": "A", "target": "the star"})
@@ -319,7 +319,7 @@ async def test_a_low_score_is_a_candidate_above_the_floor_with_a_region_suggeste
 # Review 4, N3: no call of locate waits for ever on the model or the driver.
 
 async def test_a_model_that_does_not_answer_in_time_is_not_available_and_later_calls_wait_for_it(monkeypatch):
-    from openskydive_bridge import locate as module
+    from muekwa_bridge import locate as module
 
     limit = module.MODEL_TIMEOUT
     monkeypatch.setattr(module, "MODEL_TIMEOUT", 0.01)
@@ -375,8 +375,8 @@ async def test_a_call_stopped_while_the_model_runs_keeps_later_calls_from_runnin
 
 
 async def test_keeping_the_point_that_does_not_answer_in_time_gives_the_bare_point(monkeypatch):
-    from openskydive_bridge import locate as module
-    from openskydive_bridge.locate import point_binder
+    from muekwa_bridge import locate as module
+    from muekwa_bridge.locate import point_binder
 
     monkeypatch.setattr(module, "BIND_TIMEOUT", 0.01)
 
@@ -393,8 +393,8 @@ async def test_keeping_the_point_that_does_not_answer_in_time_gives_the_bare_poi
 async def test_a_check_that_does_not_answer_in_time_gives_the_bare_point_not_a_name_the_reset_dropped():
     """A check cut off by its limit cancels the driver call, which resets the driver and drops osd_locate_N:
     the answer then offers the numbers only."""
-    from openskydive_bridge.locate import point_binder
-    from openskydive_bridge.point_check import text_checker
+    from muekwa_bridge.locate import point_binder
+    from muekwa_bridge.point_check import text_checker
 
     async def allow(title, code):
         return None
@@ -416,7 +416,7 @@ async def test_a_check_that_does_not_answer_in_time_gives_the_bare_point_not_a_n
 def test_with_timing_the_record_gets_each_stage_and_the_wait_for_the_models_thread():
     import time
 
-    from openskydive_bridge.locate import locate_with
+    from muekwa_bridge.locate import locate_with
 
     class Timed:
         def __init__(self, parts):
@@ -443,7 +443,7 @@ def test_with_timing_the_record_gets_each_stage_and_the_wait_for_the_models_thre
 
 
 def test_the_prompt_says_to_locate_rather_than_estimate_a_point():
-    from openskydive_bridge.locate import PROMPT_SECTION
+    from muekwa_bridge.locate import PROMPT_SECTION
 
     text = " ".join(PROMPT_SECTION.split())
     assert "call locate rather than estimating the point from a screenshot yourself" in text
@@ -451,8 +451,8 @@ def test_the_prompt_says_to_locate_rather_than_estimate_a_point():
 
 
 def test_every_own_tool_s_section_says_it_is_not_in_computer_use_code():
-    from openskydive_bridge import watch_click
-    from openskydive_bridge.plan_steps import PROMPT_SECTION as PLAN
+    from muekwa_bridge import watch_click
+    from muekwa_bridge.plan_steps import PROMPT_SECTION as PLAN
 
     words = "call it directly, never inside computer_use code"
     for section in (PLAN, watch_click.PROMPT_SECTION, watch_click.CONTROL_SECTION):
@@ -538,7 +538,7 @@ async def test_the_fine_crop_stays_inside_the_window_near_its_edges_and_never_on
 
 
 async def test_the_fine_box_ends_inside_the_windows_part_of_the_picture():
-    from openskydive_bridge.locate import fine_box
+    from muekwa_bridge.locate import fine_box
 
     frame = picture(2048 + 64, 1280 + 38, (0, 0, 1), margins=(64, 38))
     for x, y in ((0, 0), (2100, 1300), (2047, 0), (5000, -40), (1000, 640)):
@@ -629,7 +629,7 @@ async def test_a_coarse_pass_below_the_floor_takes_no_second_pass():
 
 
 def test_the_fine_crop_is_the_models_input_side():
-    from openskydive_bridge import locate
+    from muekwa_bridge import locate
 
-    gui_actor = pytest.importorskip("openskydive_bridge.gui_actor")
+    gui_actor = pytest.importorskip("muekwa_bridge.gui_actor")
     assert locate.FINE_SIDE == gui_actor.SIDE == 448

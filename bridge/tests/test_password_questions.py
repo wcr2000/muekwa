@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.arbiter import pause_button
-from openskydive_bridge.authorizer import APPS_NOT_READ, INTERRUPTED, NAME_THE_FIELD, NOT_RUN, NOT_SEEN, THEIRS_UNLESS_ASKED
-from openskydive_bridge.password_fields import sign_in_field, without_passwords
+from muekwa_bridge.arbiter import pause_button
+from muekwa_bridge.authorizer import APPS_NOT_READ, INTERRUPTED, NAME_THE_FIELD, NOT_RUN, NOT_SEEN, THEIRS_UNLESS_ASKED
+from muekwa_bridge.password_fields import sign_in_field, without_passwords
 
 from .test_normal_mode import CHAT, steps
 from .test_question_codes import codes

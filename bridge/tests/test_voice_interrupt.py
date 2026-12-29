@@ -5,9 +5,9 @@ import threading
 
 import pytest
 
-from openskydive_bridge import live_openai
-from openskydive_bridge.live_voice import LiveVoice
-from openskydive_bridge.speech_detect import SpeechDetector
+from muekwa_bridge import live_openai
+from muekwa_bridge.live_voice import LiveVoice
+from muekwa_bridge.speech_detect import SpeechDetector
 from .test_driving import CLICK, SEND, Desk, Driven
 from .test_gpt_live_preview import LOUD, QUIET, Peer
 from .test_live_voice import FakeBackend
@@ -320,7 +320,7 @@ async def test_a_spoken_pause_during_a_call_cuts_it_at_once(monkeypatch):
 
 
 async def test_hands_while_speaking_cut_the_call_at_once(monkeypatch):
-    from openskydive_bridge.arbiter import user_input
+    from muekwa_bridge.arbiter import user_input
     driven = await begin(monkeypatch, "qwen", _Resets(slow=20))
     try:
         await driven.step(CLICK)

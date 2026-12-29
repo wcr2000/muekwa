@@ -7,11 +7,11 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/slow-click.yml
-      - bridge/openskydive_bridge/live_brain.py
-      - bridge/openskydive_bridge/late_answer.py
-      - bridge/openskydive_bridge/chat_wire.py
-      - bridge/openskydive_bridge/jiuwen_agent.py
-      - bridge/openskydive_bridge/real_agent.py
+      - bridge/muekwa_bridge/live_brain.py
+      - bridge/muekwa_bridge/late_answer.py
+      - bridge/muekwa_bridge/chat_wire.py
+      - bridge/muekwa_bridge/jiuwen_agent.py
+      - bridge/muekwa_bridge/real_agent.py
       - qa/demo/demo_platform.py
       - qa/live/bridge_task.py
       - qa/live/form_page.py

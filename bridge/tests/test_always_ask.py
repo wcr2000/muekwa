@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 """``always_ask``: a step that is asked about in Normal mode too, and what covers the later clicks of repeated clicking."""
 
-from openskydive_bridge.gate import Decision, Gate, OutOfScope
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge.gate import Decision, Gate, OutOfScope
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .test_session import TAKE_OVER, Overlay, Scripted, event
 
@@ -67,10 +67,10 @@ CLICK = 'computer.click(target=computer.app("Wizard").point((195, 214), window=0
 
 
 def authorizer_for(confirm=False, pictures=True, foreground=None, runs_commands=None):
-    from openskydive_bridge.arbiter import Arbiter
-    from openskydive_bridge.authorizer import Authorizer
-    from openskydive_bridge.confirmation import Confirmations
-    from openskydive_bridge.run import Run
+    from muekwa_bridge.arbiter import Arbiter
+    from muekwa_bridge.authorizer import Authorizer
+    from muekwa_bridge.confirmation import Confirmations
+    from muekwa_bridge.run import Run
 
     confirmations, questions = Confirmations(), []
 
@@ -91,7 +91,7 @@ def authorizer_for(confirm=False, pictures=True, foreground=None, runs_commands=
 
 
 def agreement(clicks=10, until=1e9, clock=lambda: 0.0, app="Wizard", area=(150, 180, 250, 260), window=0):
-    from openskydive_bridge.authorizer import Agreement
+    from muekwa_bridge.authorizer import Agreement
 
     return Agreement(app, area, clicks, until, clock, window=window)
 
@@ -112,8 +112,8 @@ async def test_later_clicks_of_the_agreement_are_not_asked_about_even_with_confi
 
 
 async def test_a_pause_ends_the_agreement_even_one_already_resumed():
-    from openskydive_bridge.arbiter import pause_button, resume_button
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.arbiter import pause_button, resume_button
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     authorizer, arbiter, questions = authorizer_for(confirm=True)
     token = agreement()
@@ -126,7 +126,7 @@ async def test_a_pause_ends_the_agreement_even_one_already_resumed():
 
 
 async def test_the_agreement_covers_its_app_inside_its_area_edges_included_and_nothing_else():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     authorizer, _, _ = authorizer_for()
     token = agreement()
@@ -149,7 +149,7 @@ async def test_the_agreement_covers_its_app_inside_its_area_edges_included_and_n
 
 async def test_the_agreement_covers_only_clicks_on_its_window_named_in_the_code():
     """R3: the window the loop reads is in the agreement; a click on another window, or naming none, is not run."""
-    from openskydive_bridge.authorizer import REPEAT_ENDED, agreed_click
+    from muekwa_bridge.authorizer import REPEAT_ENDED, agreed_click
 
     authorizer, _, _ = authorizer_for()
     token = agreement(window=3)
@@ -167,7 +167,7 @@ async def test_the_agreement_covers_only_clicks_on_its_window_named_in_the_code(
 
 
 async def test_the_one_asked_about_must_be_covered_too_and_is_not_asked_otherwise():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     authorizer, _, questions = authorizer_for()
     token = agreement()
@@ -183,7 +183,7 @@ async def test_an_app_id_agreement_covers_that_id_only():
 
 
 async def test_the_agreement_counts_its_clicks_and_ends_at_its_time():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     now = [0.0]
     authorizer, _, _ = authorizer_for()
@@ -199,7 +199,7 @@ async def test_the_agreement_counts_its_clicks_and_ends_at_its_time():
 
 
 async def test_revoke_and_a_new_instruction_end_the_agreement_at_once():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.authorizer import REPEAT_ENDED
 
     authorizer, _, _ = authorizer_for()
     one, two = agreement(), agreement()
@@ -213,8 +213,8 @@ async def test_revoke_and_a_new_instruction_end_the_agreement_at_once():
 
 
 async def test_a_new_instruction_to_the_jiuwen_agent_revokes_the_agreements():
-    from openskydive_bridge.authorizer import REPEAT_ENDED
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.authorizer import REPEAT_ENDED
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     authorizer, _, _ = authorizer_for()
     token = agreement()
@@ -227,7 +227,7 @@ async def test_a_new_instruction_to_the_jiuwen_agent_revokes_the_agreements():
 
 
 async def test_a_probe_asks_nothing_and_notes_nothing():
-    from openskydive_bridge.scope import OneApp
+    from muekwa_bridge.scope import OneApp
 
     authorizer, _, questions = authorizer_for(confirm=True)
     assert await authorizer("Click", CLICK, probe=True, always_ask=True) is None
@@ -237,7 +237,7 @@ async def test_a_probe_asks_nothing_and_notes_nothing():
 
 
 async def test_a_question_with_a_picture_shows_it_and_the_windows_text_and_the_assistants_words_apart():
-    from openskydive_bridge.authorizer import valid_preview
+    from muekwa_bridge.authorizer import valid_preview
 
     authorizer, _, questions = authorizer_for(confirm=True)
     events = []
@@ -258,7 +258,7 @@ async def test_a_question_with_a_picture_shows_it_and_the_windows_text_and_the_a
 
 
 async def test_a_question_whose_picture_cannot_be_shown_is_not_asked():
-    from openskydive_bridge.authorizer import PICTURE_NOT_MADE, PICTURE_NOT_SHOWN
+    from muekwa_bridge.authorizer import PICTURE_NOT_MADE, PICTURE_NOT_SHOWN
 
     good = "data:image/png;base64,iVBORw0KGgo="
     for options in ({"preview": "data:image/png;base64,"}, {"preview": "data:image/svg+xml;base64,PHN2Zz4="},
@@ -275,8 +275,8 @@ async def test_a_question_whose_picture_cannot_be_shown_is_not_asked():
 
 
 async def test_a_question_whose_text_the_scrub_would_lengthen_past_its_limits_is_not_asked():
-    from openskydive_bridge.authorizer import PICTURE_NOT_MADE
-    from openskydive_bridge.redact import Redactor
+    from muekwa_bridge.authorizer import PICTURE_NOT_MADE
+    from muekwa_bridge.redact import Redactor
 
     good = "data:image/png;base64,iVBORw0KGgo="
     key = "ab12cd34"  # "[redacted]" is two characters longer
@@ -446,7 +446,7 @@ QUICK = ', observe="none")'
 
 
 async def test_the_loops_click_with_no_read_after_it_is_covered_as_the_same_click():
-    from openskydive_bridge.authorizer import REPEAT_ENDED, agreed_click
+    from muekwa_bridge.authorizer import REPEAT_ENDED, agreed_click
 
     authorizer, _, _ = authorizer_for()
     token = agreement(window=3)
@@ -465,7 +465,7 @@ async def test_the_loops_click_with_no_read_after_it_is_covered_as_the_same_clic
 
 async def test_code_from_the_model_may_not_leave_out_the_read_after_a_click():
     """The model's computer_use code (and run_plan's, and MCP act's) reaches the Authorizer with no agreement."""
-    from openskydive_bridge.authorizer import BRIDGE_ONLY_NOTE, SPELL_OUT_NOTE
+    from muekwa_bridge.authorizer import BRIDGE_ONLY_NOTE, SPELL_OUT_NOTE
 
     authorizer, _, _ = authorizer_for()
     for code in (CLICK[:-1] + QUICK,
@@ -507,7 +507,7 @@ async def test_repro_a_variable_named_keywords_in_code_that_reads_is_not_refused
     of words to look for (``keywords = [...]``) was refused with a note about ``**`` and ``partial``. Only a partial's
     ``.keywords`` (an attribute, or the name ``getattr`` is given) reaches the options a partial passes; a variable of
     the code's own named so does not."""
-    from openskydive_bridge.authorizer import SPELL_OUT_NOTE
+    from muekwa_bridge.authorizer import SPELL_OUT_NOTE
 
     authorizer, _, _ = authorizer_for()
     for code in ('keywords = ["OK", "Cancel"]\ntext = computer.app("Wizard").read(view="tree")\n'
@@ -525,7 +525,7 @@ async def test_repro_a_variable_named_keywords_in_code_that_reads_is_not_refused
 
 
 def test_the_loops_click_says_observe_none_only_where_it_is_quick(monkeypatch):
-    from openskydive_bridge import driver_options, watch_click
+    from muekwa_bridge import driver_options, watch_click
 
     monkeypatch.setattr(driver_options, "supported", lambda: True)
     monkeypatch.setattr(watch_click, "QUICK_CLICK", False)
@@ -538,7 +538,7 @@ def test_the_loops_click_says_observe_none_only_where_it_is_quick(monkeypatch):
 def test_only_windows_clicks_without_the_read_after_them():
     import sys
 
-    from openskydive_bridge import watch_click
+    from muekwa_bridge import watch_click
 
     assert watch_click.QUICK_CLICK is (sys.platform == "win32")
 
@@ -546,8 +546,8 @@ def test_only_windows_clicks_without_the_read_after_them():
 async def test_the_background_checks_read_without_the_wait_is_the_bridges_own_look():
     """TextFrames' read for watch_area's background check says settle="none"; it goes through may_look, the
     bridge's own looks, which the model's code never reaches."""
-    from openskydive_bridge.point_check import check_code
-    from openskydive_bridge.watch_click import TextFrames
+    from muekwa_bridge.point_check import check_code
+    from muekwa_bridge.watch_click import TextFrames
 
     authorizer, _, _ = authorizer_for()
     assert 'settle="none"' not in check_code("Wizard", "M", 0)

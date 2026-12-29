@@ -17,16 +17,16 @@ pub struct Provider {
 }
 
 pub static PROVIDERS: LazyLock<Vec<Provider>> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../bridge/openskydive_bridge/providers.json"))
+    serde_json::from_str(include_str!("../../bridge/muekwa_bridge/providers.json"))
         .expect("providers.json lists the providers")
 });
 
 /// The variable that gives the bridge the address of a server of the person's own.
-pub const ADDRESS_VARIABLE: &str = "OPENSKYDIVE_API_BASE";
+pub const ADDRESS_VARIABLE: &str = "MUEKWA_API_BASE";
 
 /// The variable that gives the bridge another address for a server that needs no key (Ollama, LM Studio). It is not
 /// `ADDRESS_VARIABLE`, which a shell may set for a custom server.
-pub const SERVER_VARIABLE: &str = "OPENSKYDIVE_SERVER_URL";
+pub const SERVER_VARIABLE: &str = "MUEKWA_SERVER_URL";
 
 /// The variable a task cannot start without: the key, or the address of a server of the person's own, whose key is
 /// optional. None for a provider that runs locally.

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.confirmation import Confirmations, allow_label, question_for, take_over_question
+from muekwa_bridge.confirmation import Confirmations, allow_label, question_for, take_over_question
 
 
 def test_the_question_is_the_title_asked():

@@ -11,7 +11,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 TESTS = Path(__file__).resolve().parents[1] / "bridge" / "tests"
-NEEDS = re.compile(r"""importorskip\(\s*["'](?:computer_use|openjiuwen|openskydive_bridge\.jiuwen)|\bneeds_computer_use\b""")
+NEEDS = re.compile(r"""importorskip\(\s*["'](?:computer_use|openjiuwen|muekwa_bridge\.jiuwen)|\bneeds_computer_use\b""")
 # pytest's own words for a missing module, and the reasons that tests give.
 MISSING = re.compile(r"No module named '(?:computer_use|openjiuwen|httpx2)|needs? (?:computer-use|openjiuwen)", re.I)
 

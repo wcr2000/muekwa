@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.live_port import INTENT, INTENT_TOOL, KINDS, LEGACY_INTENTS
+from muekwa_bridge.live_port import INTENT, INTENT_TOOL, KINDS, LEGACY_INTENTS
 
 from .test_live_voice import SLOW, App, LiveEvent, Steerable, call
 

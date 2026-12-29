@@ -10,13 +10,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_patches
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.plan_steps import InvalidStep, read_step
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.real_desktop import ComputerUseDesktop
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.session import Session
+from muekwa_bridge import driver_patches
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.plan_steps import InvalidStep, read_step
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.real_desktop import ComputerUseDesktop
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.session import Session
 
 CODE = 'computer.app("Google Chrome").press_key("ctrl+w", window=1)'
 NAMES = ("real_keys", "_real_keys", "realKeys", "computer-use-real-keys", "_meta", "meta", "_front_keys", "front_keys")
@@ -92,8 +92,8 @@ class Yes:
 
 @pytest.mark.parametrize("front", (True, False, {"chord": "ctrl+w", "window": "17:33"}))
 async def test_a_step_run_without_a_model_says_it_when_its_mode_allows_it(front):
-    from openskydive_bridge.code_loop import Worker
-    from openskydive_bridge.driver import run_step
+    from muekwa_bridge.code_loop import Worker
+    from muekwa_bridge.driver import run_step
 
     desktop = Desktop()
     await run_step(desktop, Worker(), "Close", CODE, lambda kind, data: None, Yes(front))
@@ -101,9 +101,9 @@ async def test_a_step_run_without_a_model_says_it_when_its_mode_allows_it(front)
 
 
 async def test_the_demo_s_desktop_takes_the_word():
-    from openskydive_bridge.code_loop import Worker
-    from openskydive_bridge.driver import run_step
-    from openskydive_bridge.fake_agent import DemoDesktop
+    from muekwa_bridge.code_loop import Worker
+    from muekwa_bridge.driver import run_step
+    from muekwa_bridge.fake_agent import DemoDesktop
 
     said = []
     await run_step(DemoDesktop(), Worker(), "Close", CODE, lambda kind, data: said.append((kind, repr(data))), Yes(True))

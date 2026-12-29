@@ -30,7 +30,7 @@ concurrency:
 jobs:
   versions:
     if: >-
-      github.repository == 'ThinkFlowLab/openSkydive' && github.ref == 'refs/heads/main' &&
+      github.repository == 'wcr2000/muekwa' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 5

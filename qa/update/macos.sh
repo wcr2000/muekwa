@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Checks that macOS keeps openSkydive's permissions and saved keys when a new build replaces the last release, both
+# Checks that macOS keeps MueKwa's permissions and saved keys when a new build replaces the last release, both
 # signed with one certificate, and that it does not when the certificate changes (else the check proves nothing).
 # Usage: qa/update/macos.sh <last release.dmg> <new build.dmg>
 # For GitHub's Macs only: it writes permissions into the system's own list, which a person's Mac does not allow, and
-# replaces /Applications/openSkydive.app.
+# replaces /Applications/MueKwa.app.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 [ -n "${GITHUB_ACTIONS:-}" ] || { echo "qa/update/macos.sh changes the Mac's permissions: run it in CI only." >&2; exit 2; }
 work="$(mktemp -d)"
 export MAC_CERT_PASSWORD=test
-INSTALLED=/Applications/openSkydive.app
+INSTALLED=/Applications/MueKwa.app
 HELPER="Contents/Resources/bridge/runtime/lib/python3.12/site-packages/computer_use/_resources/os_adapter/macos/.build/Jiuwen CUA.app"
 LIST="/Library/Application Support/com.apple.TCC/TCC.db"
 
@@ -18,8 +18,8 @@ requirement() { codesign -d -r- "$1" 2>/dev/null | sed -n 's/^#* *designated => 
 
 install_app() { # <signed folder>
   rm -rf "$INSTALLED"
-  hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$work/image" "$1/openSkydive-macOS.dmg"
-  ditto "$work/image/openSkydive.app" "$INSTALLED"
+  hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$work/image" "$1/MueKwa-macOS.dmg"
+  ditto "$work/image/MueKwa.app" "$INSTALLED"
   hdiutil detach -quiet "$work/image"
 }
 
@@ -40,7 +40,7 @@ grant() {
 
 permissions() { # <on|off> <when>
   local report
-  report="$(perl -e 'alarm 180; exec @ARGV' "$INSTALLED/Contents/MacOS/openskydive" --doctor 2>&1 || true)"
+  report="$(perl -e 'alarm 180; exec @ARGV' "$INSTALLED/Contents/MacOS/muekwa" --doctor 2>&1 || true)"
   grep -E "^(ok|missing) +(Accessibility|Screen Recording):" <<<"$report" || fail "$2: no permission in the setup check: $report"
   [ "$(grep -cE "(Accessibility|Screen Recording): $1 for the agent's helper" <<<"$report")" = 2 ] ||
     fail "$2: both permissions should be $1"
@@ -87,7 +87,7 @@ stand_in() { # <certificate> <name>: a program with the app's identity, and othe
   identity="$("$ROOT/scripts/import-mac-certificate.sh" "$work/$1.p12" "$keychain")"
   clang -Wno-deprecated-declarations -DBUILD="\"$2\"" -framework Security -framework CoreFoundation \
     -o "$work/$2" "$ROOT/qa/update/keychain.c"
-  codesign --force --sign "$identity" --keychain "$keychain" --identifier dev.thinkflowlab.openskydive "$work/$2"
+  codesign --force --sign "$identity" --keychain "$keychain" --identifier com.muekwa.desktop "$work/$2"
 }
 stand_in kept saved_by
 stand_in kept next

@@ -322,7 +322,7 @@ export async function createWelcomeView(root: HTMLElement, api: WelcomeApi, time
     const step = steps[index] ?? "ready";
     const brand = el("div", { class: "welcome-brand" }, [
       el("img", { src: "/brand/logo.svg", alt: "", width: "22", height: "22" }),
-      el("span", {}, ["openSkydive"]),
+      el("span", {}, ["MueKwa"]),
     ]);
     const content = pages[step]();
     if (step === "ready") {

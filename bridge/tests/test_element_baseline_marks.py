@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import driver_patches
-from openskydive_bridge.plan_runner import PlanRun
+from muekwa_bridge import driver_patches
+from muekwa_bridge.plan_runner import PlanRun
 
 from .test_call_target_check import CLICK_EIGHT, Desk, in_a_session
 from .test_plan_runner import instant
@@ -53,7 +53,7 @@ def test_the_driver_offers_closed_apps_only_with_that_patch_s_file(tmp_path, mon
 
 @pytest.mark.parametrize("offered", [True, False])
 def test_the_driver_is_switched_on_only_where_it_has_the_patch(monkeypatch, offered):
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     monkeypatch.setattr(driver_patches, "offers_element_baseline", lambda: offered)
     env = RealAgent({})._config().mcp_config().env
@@ -158,7 +158,7 @@ async def test_run_plan_s_confirmation_of_a_step_s_element_is_judged_and_its_rec
 
 
 async def test_run_plan_s_judged_look_is_marked_on_the_driver_and_its_other_looks_are_not(monkeypatch, patched):
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     sent = []
 
@@ -202,7 +202,7 @@ def live_brain_agent(monkeypatch, *replies):
 
 
 def test_a_live_brain_s_own_look_that_the_model_never_gets_is_not_marked(monkeypatch, patched):
-    from openskydive_bridge.live_brain import KEPT_BACK
+    from muekwa_bridge.live_brain import KEPT_BACK
 
     from .test_live_brain import act, ask, png, preamble_act, result
     from .test_live_brain_controls import LISTED, TREE, started, told
@@ -282,7 +282,7 @@ async def test_an_open_that_was_the_whole_request_is_not_marked(patched):
 async def test_an_open_that_was_the_whole_request_gives_a_later_turn_no_numbers_and_no_handle(patched):
     """The model never got that read (only that the app was opened): a steer in the same task ("press 7") may not use
     its element numbers, nor the handle its code bound, as if the model had seen them."""
-    from openskydive_bridge.app_bindings import UNKNOWN
+    from muekwa_bridge.app_bindings import UNKNOWN
 
     from .test_open_first import Hints, Toolkit, act, agent_with, authorizing
 

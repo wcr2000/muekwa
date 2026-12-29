@@ -4,8 +4,8 @@ import json
 import os
 from pathlib import Path
 
-from openskydive_bridge.plan_runner import PlanRun
-from openskydive_bridge.run_log import _RUN_NAME, RunLog, folder
+from muekwa_bridge.plan_runner import PlanRun
+from muekwa_bridge.run_log import _RUN_NAME, RunLog, folder
 
 from .test_plan_runner import Calculator, instant
 
@@ -25,11 +25,11 @@ def lines(path: Path) -> list[dict]:
 def test_the_folder_is_beside_the_apps_file_unless_named_or_off(tmp_path):
     home = Path("/home/someone")
     assert folder({}, "darwin", home) == \
-        home / "Library" / "Application Support" / "dev.thinkflowlab.openskydive" / "runs"
-    assert folder({"XDG_DATA_HOME": "/data"}, "linux", home) == Path("/data/dev.thinkflowlab.openskydive/runs")
-    assert folder({"OPENSKYDIVE_RUN_LOGS": str(tmp_path)}, "darwin", home) == tmp_path
+        home / "Library" / "Application Support" / "com.muekwa.desktop" / "runs"
+    assert folder({"XDG_DATA_HOME": "/data"}, "linux", home) == Path("/data/com.muekwa.desktop/runs")
+    assert folder({"MUEKWA_RUN_LOGS": str(tmp_path)}, "darwin", home) == tmp_path
     for off in ("off", "OFF", "0", "no"):
-        assert folder({"OPENSKYDIVE_RUN_LOGS": off}, "darwin", home) is None
+        assert folder({"MUEKWA_RUN_LOGS": off}, "darwin", home) is None
 
 
 def test_each_mark_is_one_line_timed_from_the_start(tmp_path):
@@ -44,7 +44,7 @@ def test_each_mark_is_one_line_timed_from_the_start(tmp_path):
 
 def test_two_runs_that_start_at_the_same_moment_have_a_file_each(tmp_path, monkeypatch):
     # Windows' clock moves in steps of 15.6 ms, so what the name takes from it has 8 values in a second.
-    monkeypatch.setattr("openskydive_bridge.run_log.time.monotonic_ns", lambda: 999_999)
+    monkeypatch.setattr("muekwa_bridge.run_log.time.monotonic_ns", lambda: 999_999)
     first, second = (RunLog.start(tmp_path, now=lambda: 1_790_000_000.0) for _ in range(2))
     first.mark("one")
     second.mark("two")
@@ -65,7 +65,7 @@ def test_only_the_latest_runs_are_kept(tmp_path):
 
 
 def test_other_jsonl_files_in_the_folder_are_never_removed(tmp_path):
-    """(review 1, item 12) OPENSKYDIVE_RUN_LOGS may name a folder that holds other files."""
+    """(review 1, item 12) MUEKWA_RUN_LOGS may name a folder that holds other files."""
     for n in range(5):
         other = tmp_path / f"data-{n}.jsonl"
         other.write_text("{}\n")
@@ -95,7 +95,7 @@ async def test_a_plan_records_typed_text_by_its_length_only():
 
 def test_runs_are_kept_for_seven_days_not_by_count(tmp_path):
     """(v8.1 Mac runs, 12-21) Twenty runs were less than one evening's tasks: a run is kept for seven days."""
-    from openskydive_bridge.run_log import MAX_AGE
+    from muekwa_bridge.run_log import MAX_AGE
 
     now = 10_000_000.0
     for n in range(30):

@@ -1,6 +1,6 @@
 """Clock rows: one run's moments on one time line, read from its run log.
 
-A run log (``bridge/openskydive_bridge/run_log.py``) is one JSONL file per run, each line
+A run log (``bridge/muekwa_bridge/run_log.py``) is one JSONL file per run, each line
 ``{"event": ..., "t_ms": <since the task came in>, ...}``. This module puts those lines on lanes:
 
 * ``voice``: what was said, and when (``speech`` lines; only the replay bench writes them today);

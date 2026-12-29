@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "update_manifest.py"
-MAC, WINDOWS = "openSkydive-macOS.app.tar.gz", "openSkydive-Windows-setup.exe"
+MAC, WINDOWS = "MueKwa-macOS.app.tar.gz", "MueKwa-Windows-setup.exe"
 
 
 def key(name: bytes) -> str:
@@ -57,7 +57,7 @@ class UpdateManifest(unittest.TestCase):
     def test_it_names_each_systems_file_in_this_release_with_its_signature(self) -> None:
         result = self.run_script("v0.4.0")
         self.assertEqual(result.returncode, 0, result.stderr)
-        release = "https://github.com/ThinkFlowLab/openSkydive/releases/download/v0.4.0"
+        release = "https://github.com/wcr2000/muekwa/releases/download/v0.4.0"
         self.assertEqual(json.loads((self.folder / "latest.json").read_text(encoding="utf-8")), {
             "version": "0.4.0",
             "platforms": {

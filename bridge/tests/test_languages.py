@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from openskydive_bridge import live_gemini, live_openai_realtime, live_qwen, protocol  # noqa: F401
-from openskydive_bridge.languages import LANGUAGES, TAGS, language
-from openskydive_bridge.live_brain import request_of
-from openskydive_bridge.preamble import mode_preamble, request_in, with_preamble
+from muekwa_bridge import live_gemini, live_openai_realtime, live_qwen, protocol  # noqa: F401
+from muekwa_bridge.languages import LANGUAGES, TAGS, language
+from muekwa_bridge.live_brain import request_of
+from muekwa_bridge.preamble import mode_preamble, request_in, with_preamble
 
 
 def line(**fields):
@@ -79,7 +79,7 @@ def test_a_picked_language_is_named_as_the_user_s_and_replaces_the_same_language
 
 @pytest.mark.parametrize("mode", ["act", "dry", "guide"])
 def test_the_language_named_is_read_back_from_either_named_rule(mode):
-    from openskydive_bridge.preamble import language_named
+    from muekwa_bridge.preamble import language_named
 
     assert language_named(mode, with_preamble(mode, "Open it", language="Simplified Chinese")) == "Simplified Chinese"
     assert language_named(mode, mode_preamble(mode, "Korean") + "\n\nOpen it") == "Korean"
@@ -88,7 +88,7 @@ def test_the_language_named_is_read_back_from_either_named_rule(mode):
 
 def test_the_live_brain_is_told_the_picked_language_too():
     """The Qwen live brain takes the request without the agent's preamble: the language must not go with it."""
-    from openskydive_bridge.live_brain import LANGUAGE_IS
+    from muekwa_bridge.live_brain import LANGUAGE_IS
 
     text = request_of(with_preamble("act", "Open Notepad", language="English"))
     assert text == LANGUAGE_IS.format(language="English") + "\n\nOpen Notepad"
@@ -96,7 +96,7 @@ def test_the_live_brain_is_told_the_picked_language_too():
 
 
 def test_what_a_scope_says_before_the_instructions_stays_with_a_picked_language():
-    from openskydive_bridge.live_brain import request_of
+    from muekwa_bridge.live_brain import request_of
 
     text = request_of("Only Notes is shared.\n\n" + with_preamble("act", "Open it", language="English"))
     assert text.startswith("Only Notes is shared.\n\n") and text.endswith("\n\nOpen it") and "English" in text

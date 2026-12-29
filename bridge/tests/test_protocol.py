@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import protocol
-from openskydive_bridge.redact import Redactor
+from muekwa_bridge import protocol
+from muekwa_bridge.redact import Redactor
 
 FIXTURES = [
     json.loads(line)

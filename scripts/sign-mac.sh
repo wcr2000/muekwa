@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Signs openSkydive.app and the two helpers in it with one certificate, so that macOS takes the next release for the
+# Signs MueKwa.app and the two helpers in it with one certificate, so that macOS takes the next release for the
 # same app and keeps its permissions and saved keys. Run it on a finished app: it changes nothing but signatures and
 # the driver's file lists.
-# Usage: MAC_SIGN_IDENTITY=<sha1> MAC_SIGN_KEYCHAIN=<keychain> scripts/sign-mac.sh <openSkydive.app>
+# Usage: MAC_SIGN_IDENTITY=<sha1> MAC_SIGN_KEYCHAIN=<keychain> scripts/sign-mac.sh <MueKwa.app>
 #   Both values come from scripts/import-mac-certificate.sh.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,13 +18,13 @@ sign() { # <bundle> <identifier>
 resources="$(echo "$app"/Contents/Resources/bridge/runtime/lib/python3.*/site-packages/computer_use/_resources)"
 [ -d "$resources" ] || { echo "$app has no bundled agent: $resources" >&2; exit 1; }
 helper="$resources/os_adapter/macos/.build/Jiuwen CUA.app"
-stream="$app/Contents/Helpers/OpenSkydiveScreenStream.app"
+stream="$app/Contents/Helpers/MueKwaScreenStream.app"
 
 # Inside out: the app's signature covers the helpers and the lists.
 sign "$helper" com.openjiuwen.cua
 python3 "$ROOT/scripts/helper_hashes.py" "$resources"
-sign "$stream" dev.thinkflowlab.openskydive.capture
-sign "$app" dev.thinkflowlab.openskydive
+sign "$stream" com.muekwa.desktop.capture
+sign "$app" com.muekwa.desktop
 
 for bundle in "$helper" "$stream" "$app"; do
   codesign --verify --strict "$bundle"

@@ -3,12 +3,12 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import session as session_module
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.instant import ABORT_PREFIX, MARKER_SENT, Target
-from openskydive_bridge.session import Session
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.undo_log import Field, Why
+from muekwa_bridge import session as session_module
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.instant import ABORT_PREFIX, MARKER_SENT, Target
+from muekwa_bridge.session import Session
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.undo_log import Field, Why
 from tests.test_instant import FakeDesktop, _auto_ack_keys, _wait_for
 from tests.test_session import CLICK, Overlay, Scripted, command, plays
 

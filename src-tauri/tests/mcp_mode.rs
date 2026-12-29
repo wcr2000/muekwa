@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 #[cfg(unix)]
 mod common;
 
-const APP: &str = env!("CARGO_BIN_EXE_openskydive");
+const APP: &str = env!("CARGO_BIN_EXE_muekwa");
 
 /// What the stand-in does: a shell script, and on Windows, whose Python is an .exe, the C# of its `Main`.
 struct Does {
@@ -48,7 +48,7 @@ fn app(bridge: &Path, arguments: &[&str]) -> Command {
     let mut command = Command::new(APP);
     command
         .args(arguments)
-        .env("OPENSKYDIVE_BRIDGE_DIR", bridge)
+        .env("MUEKWA_BRIDGE_DIR", bridge)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped());
     command
@@ -73,7 +73,7 @@ fn the_app_becomes_the_mcp_server_on_the_callers_pipes() {
     let started = format!("{} {}", child.id(), bridge.path().canonicalize().unwrap().display());
     #[cfg(windows)]
     let started = bridge.path().canonicalize().unwrap().display().to_string().replace(r"\\?\", "");
-    assert_eq!(first.trim(), format!("{started} -m openskydive_bridge.mcp_server --tools drive"));
+    assert_eq!(first.trim(), format!("{started} -m muekwa_bridge.mcp_server --tools drive"));
     assert_eq!(second.trim(), r#"got {"jsonrpc":"2.0"}"#);
     assert!(child.wait().unwrap().success());
 }
@@ -97,8 +97,8 @@ fn print_config_prints_this_binarys_entries_without_starting_the_server() {
     let executable = Path::new(APP).canonicalize().unwrap().display().to_string().replace(r"\\?\", "");
     // A shell needs quotes around a path with backslashes.
     let quote = if cfg!(windows) { "\"" } else { "" };
-    assert!(printed.contains(&format!("claude mcp add openskydive -- {quote}{executable}{quote} --mcp")), "{printed}");
-    assert!(printed.contains("[mcp_servers.openskydive]"), "{printed}");
+    assert!(printed.contains(&format!("claude mcp add muekwa -- {quote}{executable}{quote} --mcp")), "{printed}");
+    assert!(printed.contains("[mcp_servers.muekwa]"), "{printed}");
     assert!(printed.contains("tool_timeout_sec = 600"), "{printed}");
     assert!(printed.contains("\"mcpServers\""), "{printed}");
     assert!(printed.contains(&format!("\"command\": {}", serde_json::json!(&executable))), "{printed}");

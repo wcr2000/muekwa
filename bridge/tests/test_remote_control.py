@@ -2,10 +2,10 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.local_status import without_paths
-from openskydive_bridge.app_link import AppLink, AppRefused, AppUnavailable, Endpoint
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.remote_control import (GIVE_UP_AFTER, NO_STEP_ANSWER, BadRequest, Busy, ModeKept, NoAnswer, Rejected,
+from muekwa_bridge.local_status import without_paths
+from muekwa_bridge.app_link import AppLink, AppRefused, AppUnavailable, Endpoint
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.remote_control import (GIVE_UP_AFTER, NO_STEP_ANSWER, BadRequest, Busy, ModeKept, NoAnswer, Rejected,
                                                RemoteControl, for_caller)
 
 from .fake_app import TOKEN, FakeApp, until
@@ -76,7 +76,7 @@ async def test_without_the_app_the_error_says_what_to_do():
     remote = RemoteControl(absent)
     with pytest.raises(AppUnavailable) as error:
         await remote.run_task("Export this report")
-    assert str(error.value) == "openSkydive is not running, or MCP is off in Settings → Privacy and safety"
+    assert str(error.value) == "MueKwa is not running, or MCP is off in Settings → Privacy and safety"
 
 
 async def test_a_task_the_app_rejects_as_busy_is_reported_as_busy():
@@ -85,7 +85,7 @@ async def test_a_task_the_app_rejects_as_busy_is_reported_as_busy():
         remote = control(app)
         with pytest.raises(Busy) as error:
             await remote.run_task("Export this report")
-        assert str(error.value) == "openSkydive is busy with another task"
+        assert str(error.value) == "MueKwa is busy with another task"
         await remote.close()
 
 
@@ -108,7 +108,7 @@ async def test_a_rejection_for_another_reason_says_the_reason():
         await app.raw('{"type":"rejected","reason":"locked"}')
         with pytest.raises(Rejected) as error:
             await running
-        assert str(error.value) == "openSkydive did not take the task: locked"
+        assert str(error.value) == "MueKwa did not take the task: locked"
         await remote.close()
 
 
@@ -117,7 +117,7 @@ async def test_an_app_that_does_not_answer_in_time_is_an_error_of_its_own():
         remote = control(app, accept_timeout=QUICK)
         with pytest.raises(NoAnswer) as error:
             await remote.run_task("Export this report")
-        assert str(error.value) == "openSkydive did not answer in time; check the app"
+        assert str(error.value) == "MueKwa did not answer in time; check the app"
         await remote.close()
 
 
@@ -213,7 +213,7 @@ async def test_the_app_going_away_ends_the_wait_with_the_task_lost():
         await app.drop_clients()
         assert await asyncio.wait_for(running, 2) == {
             "task": "app-1", "outcome": "lost", "steps": ["Reading the window"],
-            "failure": "The connection to openSkydive was lost",
+            "failure": "The connection to MueKwa was lost",
         }
         await remote.close()
 
@@ -300,7 +300,7 @@ async def test_a_mode_the_app_keeps_fails_with_its_reason_and_the_next_call_work
         app.mode_refusal = "it is one that clicks nothing."
         with pytest.raises(ModeKept) as error:
             await remote.set_mode("act")
-        assert str(error.value) == "openSkydive did not change its mode: it is one that clicks nothing."
+        assert str(error.value) == "MueKwa did not change its mode: it is one that clicks nothing."
         app.mode_refusal = None
         assert await remote.set_mode("dry") == {"mode": "dry"}
         assert (await remote.run_task("Export this report", mode="act", wait=False))["task"] == "app-1"
@@ -508,7 +508,7 @@ async def test_a_step_whose_app_went_away_says_the_connection_was_lost():
         await app.drop_clients()
         result = await asyncio.wait_for(acting, 2)
         assert result.status["outcome"] == "failed" and result.status["phase"] == "lost"
-        assert result.status["failure"] == "The connection to openSkydive was lost"
+        assert result.status["failure"] == "The connection to MueKwa was lost"
 
 
 async def test_a_step_whose_code_raised_is_marked_as_an_error():

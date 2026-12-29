@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from PIL import Image
 
-from openskydive_bridge.window_frames import DeliveredFrames, frame_from_result, image_code
+from muekwa_bridge.window_frames import DeliveredFrames, frame_from_result, image_code
 
 CAPTION = (
     "Image 1.1\nImage: window 300x200 px\nWindow 0: \"Calculator\", App: Calculator\n"
@@ -180,7 +180,7 @@ async def test_a_read_that_fails_or_does_not_answer_is_a_reason_not_a_frame():
 
 
 def test_the_window_title_stops_before_the_apps_name_quoted_or_not():
-    from openskydive_bridge.window_frames import window_of
+    from muekwa_bridge.window_frames import window_of
 
     linux = ('Window 0: "OSD probe", App: "Google Chrome for Testing"; '
              "computer.app('application:7d2d').read(window=0).")

@@ -2,11 +2,11 @@
 
 use std::ffi::OsString;
 
-use openskydive_lib::doctor::*;
-use openskydive_lib::keys::KeySource;
-use openskydive_lib::model_ref::ModelRef;
-use openskydive_lib::permissions::Permissions;
-use openskydive_lib::said::Said;
+use muekwa_lib::doctor::*;
+use muekwa_lib::keys::KeySource;
+use muekwa_lib::model_ref::ModelRef;
+use muekwa_lib::permissions::Permissions;
+use muekwa_lib::said::Said;
 
 fn words(words: &[&str]) -> Vec<OsString> {
     words.iter().map(OsString::from).collect()
@@ -111,7 +111,7 @@ fn a_complete_setup_passes_and_names_where_the_key_was_found_without_its_value()
     assert!(lines.iter().all(|l| l.status == Status::Ok), "{text}");
     assert!(text.contains("ok       Model key: OPENROUTER_API_KEY found in the keychain"), "{text}");
     assert!(text.contains("ok       Model: openrouter/some/model"), "{text}");
-    assert!(text.contains("Everything openSkydive needs is in place."), "{text}");
+    assert!(text.contains("Everything MueKwa needs is in place."), "{text}");
     assert!(text.contains("Add --ping"), "{text}");
     assert!(!text.contains("To fix"), "{text}");
 }
@@ -119,7 +119,7 @@ fn a_complete_setup_passes_and_names_where_the_key_was_found_without_its_value()
 #[test]
 fn deepseek_report_names_the_missing_key() {
     let model = ModelRef::parse("deepseek/deepseek-chat").unwrap();
-    let key = openskydive_lib::keys::key_variable(&model.provider).map(|name| (name, None));
+    let key = muekwa_lib::keys::key_variable(&model.provider).map(|name| (name, None));
     let (text, healthy) = report(&lines(&Facts { model, key, ..facts() }), false);
     assert!(!healthy);
     assert!(text.contains("DEEPSEEK_API_KEY"), "{text}");
@@ -134,17 +134,17 @@ fn a_chatgpt_plan_has_a_sign_in_in_place_of_a_key() {
     let signed_out = Said::field(&told, "why").unwrap();
     let (text, healthy) = with(Err(signed_out.clone()));
     assert!(!healthy && text.contains(&format!("missing  ChatGPT plan: {signed_out}\n")) && text.contains("1. Choose Continue with ChatGPT in "), "{text}");
-    let (text, healthy) = with(Err("openSkydive could not reach OpenAI.".into()));
-    assert!(!healthy && text.contains("1. openSkydive could not reach OpenAI.\n"), "a new sign-in would not help: {text}");
+    let (text, healthy) = with(Err("MueKwa could not reach OpenAI.".into()));
+    assert!(!healthy && text.contains("1. MueKwa could not reach OpenAI.\n"), "a new sign-in would not help: {text}");
 }
 
 #[test]
 fn a_custom_server_without_a_key_is_healthy() {
     let model = ModelRef::parse("custom/my-model").unwrap();
-    let key = Some(("OPENSKYDIVE_API_KEY", None));
+    let key = Some(("MUEKWA_API_KEY", None));
     let (text, healthy) = report(&lines(&Facts { model, key, ..facts() }), false);
     assert!(healthy, "{text}");
-    assert!(text.contains("ok       Model key: OPENSKYDIVE_API_KEY not set for this server, and custom works without one"), "{text}");
+    assert!(text.contains("ok       Model key: MUEKWA_API_KEY not set for this server, and custom works without one"), "{text}");
 }
 
 #[test]
@@ -320,7 +320,7 @@ fn a_key_from_the_environment_says_so_and_a_local_model_needs_none() {
 fn a_model_problem_from_the_bridge_is_shown_with_where_to_pick_another() {
     let facts = Facts {
         probe: Ok(Probe {
-            model: Some("Set OPENSKYDIVE_API_BASE to use the custom provider.".into()),
+            model: Some("Set MUEKWA_API_BASE to use the custom provider.".into()),
             ..clean()
         }),
         ..facts()
@@ -427,7 +427,7 @@ mod binary {
     use std::path::Path;
     use std::process::{Command, Output};
 
-    const APP: &str = env!("CARGO_BIN_EXE_openskydive");
+    const APP: &str = env!("CARGO_BIN_EXE_muekwa");
     const GRANTED: &str = r#"{"accessibility":true,"input":true,"screenCapture":true}"#;
 
     /// A bridge whose Python answers the permission check and, for the probe, records what it was given.
@@ -437,8 +437,8 @@ mod binary {
         std::fs::create_dir_all(&bin).unwrap();
         let seen = dir.path().join("seen");
         let script = format!(
-            "#!/bin/sh\ncase \"$*\" in\n*openskydive_bridge.doctor*)\n  \
-             echo \"$* $OPENSKYDIVE_PROVIDER $OPENSKYDIVE_MODEL ${{OPENROUTER_API_KEY:+key}}\" > '{}'\n  \
+            "#!/bin/sh\ncase \"$*\" in\n*muekwa_bridge.doctor*)\n  \
+             echo \"$* $MUEKWA_PROVIDER $MUEKWA_MODEL ${{OPENROUTER_API_KEY:+key}}\" > '{}'\n  \
              echo '{probe}';;\n*) echo '{GRANTED}';;\nesac\n",
             seen.display()
         );
@@ -456,8 +456,8 @@ mod binary {
         .unwrap();
         Command::new(APP)
             .args(arguments)
-            .env("OPENSKYDIVE_BRIDGE_DIR", bridge)
-            .env("OPENSKYDIVE_HOME", &home)
+            .env("MUEKWA_BRIDGE_DIR", bridge)
+            .env("MUEKWA_HOME", &home)
             .env("OPENROUTER_API_KEY", "sk-never-printed")
             .output()
             .unwrap()
@@ -474,7 +474,7 @@ mod binary {
         assert!(text.contains("ok       Model reply: openrouter/a/b answered"), "{text}");
         assert!(!text.contains("sk-never-printed"), "{text}");
         let seen = std::fs::read_to_string(bridge.path().join("seen")).unwrap();
-        assert_eq!(seen.trim(), "-m openskydive_bridge.doctor --ping openrouter a/b key");
+        assert_eq!(seen.trim(), "-m muekwa_bridge.doctor --ping openrouter a/b key");
     }
 
     #[test]
@@ -494,7 +494,7 @@ mod binary {
         let text = String::from_utf8(output.stdout).unwrap();
         assert_eq!(output.status.code(), Some(1), "{text}");
         assert!(text.contains("missing  Agent runtime: not found or not working at"), "{text}");
-        assert!(text.contains("Reinstall openSkydive"), "{text}");
+        assert!(text.contains("Reinstall MueKwa"), "{text}");
     }
 
     #[test]
@@ -518,7 +518,7 @@ mod binary {
         let reply = checks.iter().find(|check| check["name"] == "model_reply").unwrap();
         assert_eq!(reply["text"], "Model reply: openrouter/a/b answered");
         let seen = std::fs::read_to_string(bridge.path().join("seen")).unwrap();
-        assert_eq!(seen.trim(), "-m openskydive_bridge.doctor --ping openrouter a/b key");
+        assert_eq!(seen.trim(), "-m muekwa_bridge.doctor --ping openrouter a/b key");
     }
 
     #[test]
@@ -617,7 +617,7 @@ fn the_classic_agent_is_a_warning_first_even_with_both_tools_there() {
         Some(LocalModel {
             agent: false,
             reason: Some(
-                "the classic agent is chosen (OPENSKYDIVE_AGENT=classic); only the default agent, jiuwen, uses the \
+                "the classic agent is chosen (MUEKWA_AGENT=classic); only the default agent, jiuwen, uses the \
                  local model"
                     .into(),
             ),
@@ -628,7 +628,7 @@ fn the_classic_agent_is_a_warning_first_even_with_both_tools_there() {
     assert_eq!(line.status, Status::Warn);
     assert_eq!(
         line.text.english(),
-        "Fast local model: not used: the classic agent is chosen (OPENSKYDIVE_AGENT=classic); only the default \
+        "Fast local model: not used: the classic agent is chosen (MUEKWA_AGENT=classic); only the default \
          agent, jiuwen, uses the local model."
     );
     assert!(line.fix.is_some());
@@ -675,7 +675,7 @@ fn every_setup() -> Vec<Facts> {
         on_linux(LinuxSession::NoDisplay),
         with_key("openrouter", Some(("OPENROUTER_API_KEY", Some(KeySource::Environment)))),
         with_key("openrouter", Some(("OPENROUTER_API_KEY", None))),
-        with_key("custom", Some(("OPENSKYDIVE_API_KEY", None))),
+        with_key("custom", Some(("MUEKWA_API_KEY", None))),
         with_key("ollama", None),
         without_runtime(Desktop::Windows, true),
         without_runtime(Desktop::Linux(LinuxSession::X11), true),

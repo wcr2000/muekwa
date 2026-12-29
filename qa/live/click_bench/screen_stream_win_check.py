@@ -1,4 +1,4 @@
-"""Checks the bridge's Windows screen stream (openskydive_bridge.screen_stream) on a Windows machine.
+"""Checks the bridge's Windows screen stream (muekwa_bridge.screen_stream) on a Windows machine.
 
 Needs the helper built by ``scripts\\build-screen-stream-win.ps1``. None of the parts moves the mouse or presses a key.
 Window titles other than the target's are never printed or written (only counts).
@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "bridge"))
-from openskydive_bridge import screen_stream as ss  # noqa: E402
+from muekwa_bridge import screen_stream as ss  # noqa: E402
 
 
 def pct(values, q):

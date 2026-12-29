@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from openskydive_bridge.openjiuwen_shapes import Call
-from openskydive_bridge.real_agent import BASELINE, CHECK_FAILED, UNREADABLE, screen, unknown_arguments
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge.openjiuwen_shapes import Call
+from muekwa_bridge.real_agent import BASELINE, CHECK_FAILED, UNREADABLE, screen, unknown_arguments
+from muekwa_bridge.scope import OneApp
 
 UNCLOSED = '{"title": "Read Notes", "code": "print(computer.list_apps())"'
 

@@ -7,7 +7,7 @@ set -euo pipefail
 export MAC_CERT_PASSWORD
 folder="$(mktemp -d)"
 trap 'rm -rf "$folder"' EXIT
-/usr/bin/openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 2 -subj "/CN=openSkydive test, not a release" \
+/usr/bin/openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 2 -subj "/CN=MueKwa test, not a release" \
   -addext "basicConstraints=critical,CA:false" -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning" -keyout "$folder/key.pem" -out "$folder/cert.pem" 2>/dev/null
 /usr/bin/openssl pkcs12 -export -passout env:MAC_CERT_PASSWORD -inkey "$folder/key.pem" -in "$folder/cert.pem" -out "$1"

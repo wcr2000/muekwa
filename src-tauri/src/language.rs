@@ -1,4 +1,4 @@
-//! "My language" in Settings: the language the person speaks and writes to openSkydive in. Automatic, the default,
+//! "My language" in Settings: the language the person speaks and writes to MueKwa in. Automatic, the default,
 //! leaves each model to guess as before. A picked language goes to the bridge as `language` on each request (the task
 //! model is told to answer in it) and on the cloud voice switch (each voice's speech recognition is told it).
 
@@ -27,7 +27,7 @@ pub enum Language {
 }
 
 impl Language {
-    /// The tag the bridge reads (`bridge/openskydive_bridge/languages.py`), or None for Automatic.
+    /// The tag the bridge reads (`bridge/muekwa_bridge/languages.py`), or None for Automatic.
     pub fn tag(self) -> Option<&'static str> {
         Some(match self {
             Language::Auto => return None,
@@ -145,7 +145,7 @@ mod tests {
             assert_eq!(serde_json::to_value(language).unwrap(), tag);
         }
         assert_eq!(Language::Auto.tag(), None);
-        let bridge = include_str!("../../bridge/openskydive_bridge/languages.py");
+        let bridge = include_str!("../../bridge/muekwa_bridge/languages.py");
         for (_, tag) in all {
             assert!(bridge.contains(&format!("\"{tag}\": Language(")), "the bridge does not know {tag}");
         }

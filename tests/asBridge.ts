@@ -1,4 +1,4 @@
-import messages from "../bridge/openskydive_bridge/messages.json";
+import messages from "../bridge/muekwa_bridge/messages.json";
 import type { AgentEvent, Say } from "../src/core/protocol";
 
 /** Every sentence of the bridge that takes no value, with its code. */

@@ -3,29 +3,29 @@ address, so a relay or a proxy in front of the provider changes nothing."""
 
 from dataclasses import replace
 
-from openskydive_bridge.model_config import from_env, reasoning_request, routing_request
+from muekwa_bridge.model_config import from_env, reasoning_request, routing_request
 
 
 def test_nothing_is_asked_unless_an_effort_is_set():
-    settings = from_env({"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MODEL": "anthropic/claude-haiku-5.5"})
+    settings = from_env({"OPENROUTER_API_KEY": "k", "MUEKWA_MODEL": "anthropic/claude-haiku-5.5"})
     assert reasoning_request(settings, {}) == {}
-    assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": ""}) == {}
-    assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": "default"}) == {}
-    assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": "turbo"}) == {}  # unknown: nothing
+    assert reasoning_request(settings, {"MUEKWA_REASONING": ""}) == {}
+    assert reasoning_request(settings, {"MUEKWA_REASONING": "default"}) == {}
+    assert reasoning_request(settings, {"MUEKWA_REASONING": "turbo"}) == {}  # unknown: nothing
 
 
 def test_openrouter_models_are_asked_through_openrouter_s_own_field_whatever_the_address():
     for model in ("anthropic/claude-haiku-5.5", "qwen/qwen4-35b-a3b"):
-        settings = from_env({"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MODEL": model})
+        settings = from_env({"OPENROUTER_API_KEY": "k", "MUEKWA_MODEL": model})
         settings = replace(settings, api_base="http://127.0.0.1:9/api/v1")  # a relay in front of OpenRouter
-        assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": "Low "}) == {"reasoning": {"effort": "low"}}
-        assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": "none"}) == {"reasoning": {"effort": "none"}}
+        assert reasoning_request(settings, {"MUEKWA_REASONING": "Low "}) == {"reasoning": {"effort": "low"}}
+        assert reasoning_request(settings, {"MUEKWA_REASONING": "none"}) == {"reasoning": {"effort": "none"}}
 
 
 def test_other_providers_are_asked_nothing_their_own_settings_apply():
-    for env in ({"OPENSKYDIVE_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "OPENSKYDIVE_MODEL": "claude-haiku-5-5"},
-                {"OPENSKYDIVE_PROVIDER": "ollama", "OPENSKYDIVE_MODEL": "qwen3"}):
-        assert reasoning_request(from_env(env), {"OPENSKYDIVE_REASONING": "low"}) == {}
+    for env in ({"MUEKWA_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "MUEKWA_MODEL": "claude-haiku-5-5"},
+                {"MUEKWA_PROVIDER": "ollama", "MUEKWA_MODEL": "qwen3"}):
+        assert reasoning_request(from_env(env), {"MUEKWA_REASONING": "low"}) == {}
 
 
 async def test_the_effort_is_in_the_request_the_model_gets():
@@ -37,7 +37,7 @@ async def test_the_effort_is_in_the_request_the_model_gets():
     import openai
     from openjiuwen.core.foundation.llm import UserMessage
 
-    from openskydive_bridge.real_agent import RealAgent
+    from muekwa_bridge.real_agent import RealAgent
 
     sent = []
 
@@ -46,8 +46,8 @@ async def test_the_effort_is_in_the_request_the_model_gets():
         return httpx2.Response(200, json={"id": "r", "object": "chat.completion", "created": 0, "model": "m", "choices": [
             {"index": 0, "message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}]})
 
-    env = {"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MODEL": "qwen/qwen4-35b-a3b", "OPENSKYDIVE_REASONING": "low",
-           "OPENSKYDIVE_HOSTS": "Morph, Inworld"}
+    env = {"OPENROUTER_API_KEY": "k", "MUEKWA_MODEL": "qwen/qwen4-35b-a3b", "MUEKWA_REASONING": "low",
+           "MUEKWA_HOSTS": "Morph, Inworld"}
     settings = from_env(env)
     model = RealAgent(env)._model(settings)
     client = openai.AsyncOpenAI(api_key="test", base_url=settings.api_base, max_retries=0,
@@ -58,21 +58,21 @@ async def test_the_effort_is_in_the_request_the_model_gets():
 
 
 def test_hosts_are_named_only_to_openrouter_and_only_when_set():
-    settings = from_env({"OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MODEL": "anthropic/claude-haiku-5.5"})
-    assert routing_request(settings, {}) == routing_request(settings, {"OPENSKYDIVE_HOSTS": " , "}) == {}
-    direct = from_env({"OPENSKYDIVE_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "OPENSKYDIVE_MODEL": "claude-haiku-5-5"})
-    assert routing_request(direct, {"OPENSKYDIVE_HOSTS": "Morph"}) == {}
+    settings = from_env({"OPENROUTER_API_KEY": "k", "MUEKWA_MODEL": "anthropic/claude-haiku-5.5"})
+    assert routing_request(settings, {}) == routing_request(settings, {"MUEKWA_HOSTS": " , "}) == {}
+    direct = from_env({"MUEKWA_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "MUEKWA_MODEL": "claude-haiku-5-5"})
+    assert routing_request(direct, {"MUEKWA_HOSTS": "Morph"}) == {}
 
 
 def test_the_default_model_is_asked_for_its_fast_settings_with_nothing_set():
     settings = from_env({"OPENROUTER_API_KEY": "k"})
     assert reasoning_request(settings, {}) == {"reasoning": {"effort": "minimal"}}
     assert routing_request(settings, {}) == {"extra_body": {"provider": {"order": ["primeintellect/fp8", "Inworld", "DeepInfra"]}}}
-    own = {"OPENSKYDIVE_REASONING": "default", "OPENSKYDIVE_HOSTS": "default"}
+    own = {"MUEKWA_REASONING": "default", "MUEKWA_HOSTS": "default"}
     assert reasoning_request(settings, own) == routing_request(settings, own) == {}
-    assert reasoning_request(settings, {"OPENSKYDIVE_REASONING": "high"}) == {"reasoning": {"effort": "high"}}
+    assert reasoning_request(settings, {"MUEKWA_REASONING": "high"}) == {"reasoning": {"effort": "high"}}
 
 
 def test_the_same_model_from_another_provider_is_asked_nothing():
-    settings = from_env({"OPENSKYDIVE_PROVIDER": "ollama", "OPENSKYDIVE_MODEL": "qwen/qwen4-35b-a3b"})
+    settings = from_env({"MUEKWA_PROVIDER": "ollama", "MUEKWA_MODEL": "qwen/qwen4-35b-a3b"})
     assert reasoning_request(settings, {}) == routing_request(settings, {}) == {}

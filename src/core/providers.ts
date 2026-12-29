@@ -1,6 +1,6 @@
 // The one list of model providers. The bridge and the core read the same file.
 import type { UiText } from "../i18n";
-import listed from "../../bridge/openskydive_bridge/providers.json";
+import listed from "../../bridge/muekwa_bridge/providers.json";
 
 export interface ProviderInfo {
   id: string;

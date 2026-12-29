@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge import live_gemini
-from openskydive_bridge.arbiter import user_input
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.speech_detect import SpeechDetector
+from muekwa_bridge import live_gemini
+from muekwa_bridge.arbiter import user_input
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.speech_detect import SpeechDetector
 
 from .test_gpt_live_preview import LOUD, OLD, QUIET
 from .test_live_voice import SLOW, App, Steerable, ear

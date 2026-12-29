@@ -15,7 +15,7 @@ const tags = LOCALES.map(([tag]) => tag);
 /** What the language's own file has: `textIn` fills its gaps with English. */
 const fileOf = (path: string): Record<string, unknown> => JSON.parse(readFileSync(resolve(path), "utf8"));
 const own = (tag: UiLocale): Record<string, string> =>
-  texts({ ...fileOf(`src/i18n/${tag}.json`), ...(tag === "en" ? { bridge: fileOf("bridge/openskydive_bridge/messages.json") } : {}) });
+  texts({ ...fileOf(`src/i18n/${tag}.json`), ...(tag === "en" ? { bridge: fileOf("bridge/muekwa_bridge/messages.json") } : {}) });
 const english = own("en");
 const isPlural = (key: string): boolean => key.replace(/\.\w+$/, ".other") in english && /\.(zero|one|two|few|many|other)$/.test(key);
 /** The texts a language needs: English's, with the plural forms of its own rules. */

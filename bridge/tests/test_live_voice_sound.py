@@ -4,8 +4,8 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import ONE_HEARING, LiveEvent
-from openskydive_bridge.live_voice import NO_YES_WORD, ON_SCREEN, SAID_MOST, SAY_RESULT, Ledger, _language
+from muekwa_bridge.live_port import ONE_HEARING, LiveEvent
+from muekwa_bridge.live_voice import NO_YES_WORD, ON_SCREEN, SAID_MOST, SAY_RESULT, Ledger, _language
 
 from .test_live_voice import SLOW, App, FakeAgent, Steerable, call
 from .test_live_voice_clarify import Responds

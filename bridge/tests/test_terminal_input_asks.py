@@ -23,15 +23,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge import authorizer, live_brain, typed_text
-from openskydive_bridge.app_bindings import Bindings
-from openskydive_bridge.confirmation import STEERED_NOTE
-from openskydive_bridge.element_check import ElementCheck
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.plan_runner import Reply
-from openskydive_bridge.real_agent import Call, screen
-from openskydive_bridge.runs_commands import MAY_HAVE_MOVED, NOT_NAMED, NOT_OPEN, Apps, Kind, chord, names
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import authorizer, live_brain, typed_text
+from muekwa_bridge.app_bindings import Bindings
+from muekwa_bridge.confirmation import STEERED_NOTE
+from muekwa_bridge.element_check import ElementCheck
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.plan_runner import Reply
+from muekwa_bridge.real_agent import Call, screen
+from muekwa_bridge.runs_commands import MAY_HAVE_MOVED, NOT_NAMED, NOT_OPEN, Apps, Kind, chord, names
+from muekwa_bridge.scope import EveryApp, OneApp
 
 from .test_always_ask import authorizer_for
 
@@ -582,7 +582,7 @@ async def test_the_bridge_goes_on_while_a_step_waits_for_the_apps_to_be_read(mon
 
 
 async def test_an_instruction_that_comes_while_the_apps_are_read_drops_the_step():
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
 
     agent = JiuwenAgent({})
 
@@ -789,7 +789,7 @@ async def test_an_open_app_under_another_name_is_looked_up_once_for_all_steps(mo
 
 
 def _live(name, scoped, plain, **args):
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
 
     code = live_brain.translate(name, {"app": 1, "title": "Work", **args}, None)["code"]
     code = code.replace(live_brain._read(0), 'app.read(view="both", window=0)') if plain else code
@@ -850,8 +850,8 @@ async def test_a_text_that_only_a_failure_types_is_not_shown_as_part_of_the_comm
 
 
 def straight(code):
-    from openskydive_bridge.code_apps import CodeApps
-    from openskydive_bridge.runs_commands import _straight
+    from muekwa_bridge.code_apps import CodeApps
+    from muekwa_bridge.runs_commands import _straight
 
     return _straight(CodeApps().read(code))
 
@@ -870,9 +870,9 @@ def test_code_that_may_go_two_ways_is_straight_only_when_it_just_reads(tried, wh
 @pytest.mark.parametrize("read", [False, True])
 @pytest.mark.parametrize("more, shown", [({"enter": True}, "ls⏎rm -rf x⏎"), ({"element": 7}, "ls⏎rm -rf x")])
 async def test_the_lines_the_live_model_pastes_into_a_terminal_are_the_ones_agreed_to(monkeypatch, read, more, shown):
-    from openskydive_bridge.live_brain import translate
+    from muekwa_bridge.live_brain import translate
 
-    monkeypatch.setattr("openskydive_bridge.live_brain.sys.platform", "linux")
+    monkeypatch.setattr("muekwa_bridge.live_brain.sys.platform", "linux")
     steps = in_terminal(apps=Apps(commands=names(["Terminal"]), others=names(["Notes"]), front_name="Notes"))
     await steps.step("List the apps", "print(computer.list_apps())")
     steps.authorize.step_ended("tool_result", {"result": 'app=1 "Terminal" (running) · 1 window "~"'})
@@ -884,9 +884,9 @@ async def test_the_lines_the_live_model_pastes_into_a_terminal_are_the_ones_agre
 
 
 async def test_the_enter_after_text_that_the_live_model_typed_is_not_asked_about_again(monkeypatch):
-    from openskydive_bridge.live_brain import translate
+    from muekwa_bridge.live_brain import translate
 
-    monkeypatch.setattr("openskydive_bridge.live_brain.sys.platform", "linux")
+    monkeypatch.setattr("muekwa_bridge.live_brain.sys.platform", "linux")
     steps = in_terminal()
     for name, args in (("type", {"text": "ls"}), ("key", {"key": "Return"})):
         code = translate(name, {"app": 1, "title": "Go", **args}, None)["code"].replace("computer.app(1)", 'computer.app("Terminal")')
@@ -909,8 +909,8 @@ def test_a_try_of_the_model_s_own_does_not_let_the_enter_after_it_go_unasked(han
 
 @pytest.mark.parametrize("ended, asked", [("Tree: unchanged", 1), ("Window 2 is not a window of this app now, so the whole app is read.\nTree: full", 2)])
 async def test_an_enter_is_asked_about_when_the_window_with_the_agreed_text_has_closed(ended, asked):
-    from openskydive_bridge.jiuwen_agent import JiuwenAgent
-    from openskydive_bridge.live_brain import _read
+    from muekwa_bridge.jiuwen_agent import JiuwenAgent
+    from muekwa_bridge.live_brain import _read
 
     steps, agent = in_terminal(), JiuwenAgent({})
     agent._authorize = steps.authorize

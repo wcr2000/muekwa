@@ -3,7 +3,7 @@ with the user's words it rests on checked here to be in the transcript, for the 
 began. Repro of the v8.2 run (runs/20261221-171423-...): "批准粘贴" and "同意粘贴" were refused by the word list."""
 import pytest
 
-from openskydive_bridge.live_port import ANSWER, LiveEvent
+from muekwa_bridge.live_port import ANSWER, LiveEvent
 
 from .test_live_voice import call
 from .test_live_voice_answer import asking, results, until

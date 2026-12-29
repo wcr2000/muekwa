@@ -15,7 +15,7 @@ it("the native duplex replay's controller writes only commands to stdout when Vi
   root = realpathSync.native(mkdtempSync(join(tmpdir(), "duplex-controller-")));
   cpSync(join(repo, "src"), join(root, "src"), { recursive: true });
   for (const shared of ["providers.json", "messages.json"]) {
-    cpSync(join(repo, "bridge/openskydive_bridge", shared), join(root, "bridge/openskydive_bridge", shared));
+    cpSync(join(repo, "bridge/muekwa_bridge", shared), join(root, "bridge/muekwa_bridge", shared));
   }
   writeFileSync(join(root, "package.json"), "{}");
   // Vite's record of a start with another lockfile: it announces that it prepares the dependencies again.
@@ -25,7 +25,7 @@ it("the native duplex replay's controller writes only commands to stdout when Vi
 
   const ran = spawnSync(process.execPath, [join(repo, "qa/replay/duplex_controller.mjs")], {
     cwd: root,
-    env: { ...process.env, OPENSKYDIVE_QA_QWEN_SCRIPT: "en" },
+    env: { ...process.env, MUEKWA_QA_QWEN_SCRIPT: "en" },
     input: "",
     encoding: "utf8",
   });

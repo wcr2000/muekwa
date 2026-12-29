@@ -8,14 +8,14 @@ import pytest
 from tests.test_instant import _wait_for
 from tests.test_local_answers import Told
 
-from openskydive_bridge import computer_browser
-from openskydive_bridge.arbiter import Arbiter
-from openskydive_bridge.commands.websites import SITES
-from openskydive_bridge.instant import website
-from openskydive_bridge.local_agent import BrowserAgent, CommandPreview
-from openskydive_bridge.messages import Message
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import computer_browser
+from muekwa_bridge.arbiter import Arbiter
+from muekwa_bridge.commands.websites import SITES
+from muekwa_bridge.instant import website
+from muekwa_bridge.local_agent import BrowserAgent, CommandPreview
+from muekwa_bridge.messages import Message
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import OneApp
 
 
 def opened(words: str) -> str | None:
@@ -114,7 +114,7 @@ async def test_only_act_opens_the_page(mode: str) -> None:
 async def test_a_restricted_request_cannot_open_an_external_page(options: dict[str, object]) -> None:
     told = Told(**options)
     told.session.use_browser(lambda url: pytest.fail("opened a page"))
-    await told.says("search GitHub for OpenSkydive")
+    await told.says("search GitHub for MueKwa")
     assert told.planner.queries
 
 
@@ -169,7 +169,7 @@ def test_an_unclear_site_or_placeholder_does_not_send_a_query(words: str) -> Non
 async def test_a_reply_to_the_model_does_not_start_a_search() -> None:
     told = Told()
     told.session.use_browser(lambda url: pytest.fail("opened a page"))
-    await told.says("what is on my screen?", "search GitHub for OpenSkydive")
+    await told.says("what is on my screen?", "search GitHub for MueKwa")
     assert len(told.planner.queries) == 2
 
 

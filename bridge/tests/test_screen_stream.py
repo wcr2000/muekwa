@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge import screen_stream as ss
+from muekwa_bridge import screen_stream as ss
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shared memory")
 STAND_IN = Path(__file__).with_name("screen_stream_stand_in.py")
@@ -47,7 +47,7 @@ def test_offered_on_macos_linux_x11_and_windows_only(tmp_path, helper):
         assert "X11 only" in ss.offered("linux", helper, env=env)
     assert "not built" in ss.offered("win32", missing)
     assert "scripts/build-screen-stream-win.ps1" in ss.offered("win32", missing)
-    built = tmp_path / "openskydive-screen-stream.exe"
+    built = tmp_path / "muekwa-screen-stream.exe"
     built.write_bytes(b"")
     built.chmod(0o755)
     assert ss.offered("win32", built) is None
@@ -65,7 +65,7 @@ def test_each_system_has_its_own_helper(monkeypatch):
     monkeypatch.delenv(ss.ENV, raising=False)
     assert ss.helper_path("darwin") == ss.DEFAULT_HELPER
     assert ss.helper_path("win32") == ss.DEFAULT_HELPER_WINDOWS
-    assert ss.DEFAULT_HELPER_WINDOWS.parts[-3:] == ("native", "screen-stream-win", "openskydive-screen-stream.exe")
+    assert ss.DEFAULT_HELPER_WINDOWS.parts[-3:] == ("native", "screen-stream-win", "muekwa-screen-stream.exe")
     monkeypatch.setenv(ss.ENV, "/elsewhere/helper")
     assert ss.helper_path("win32") == Path("/elsewhere/helper")
 
@@ -75,7 +75,7 @@ def test_the_installed_windows_app_runs_the_helper_it_ships(monkeypatch, tmp_pat
     ``<app>/build/native/screen-stream-win`` (a checkout's place), which an installed app has not, so the area mode
     never streamed. The app ships it beside its bridge, ``<app>/bridge/screen-stream-win``, and runs that one."""
     monkeypatch.delenv(ss.ENV, raising=False)
-    module = tmp_path / "bridge" / "openskydive_bridge" / "screen_stream.py"
+    module = tmp_path / "bridge" / "muekwa_bridge" / "screen_stream.py"
     module.parent.mkdir(parents=True)
     module.write_text("")
     shipped = tmp_path / "bridge" / "screen-stream-win" / ss.EXE_WINDOWS
@@ -90,14 +90,14 @@ def test_the_installed_windows_app_runs_the_helper_it_ships(monkeypatch, tmp_pat
 
 def test_the_windows_installer_ships_the_helper_and_checks_the_bridge_runs_it():
     """build-exe.ps1 builds the helper, puts it where windows_app_helper looks, and fails when the built app's bridge
-    would not run it (check_runtime.py with OPENSKYDIVE_CHECK_SCREEN_STREAM, as build-dmg.sh does)."""
+    would not run it (check_runtime.py with MUEKWA_CHECK_SCREEN_STREAM, as build-dmg.sh does)."""
     import json
 
     root = Path(__file__).resolve().parents[2]
     build = (root / "scripts" / "build-exe.ps1").read_text(encoding="utf-8")
     conf = json.loads((root / "src-tauri" / "tauri.screen-stream-win.conf.json").read_text(encoding="utf-8"))
     assert "build-screen-stream-win.ps1" in build and "tauri.screen-stream-win.conf.json" in build
-    assert "OPENSKYDIVE_CHECK_SCREEN_STREAM" in build
+    assert "MUEKWA_CHECK_SCREEN_STREAM" in build
     resources = conf["bundle"]["resources"]
     assert resources == {"../build/native/screen-stream-win/" + ss.EXE_WINDOWS: "bridge/screen-stream-win/" + ss.EXE_WINDOWS}
     check = (root / "scripts" / "check_runtime.py").read_text(encoding="utf-8")
@@ -106,10 +106,10 @@ def test_the_windows_installer_ships_the_helper_and_checks_the_bridge_runs_it():
 
 def test_the_installed_linux_app_runs_the_helper_it_ships(monkeypatch, tmp_path):
     """Read on main a41a7c7: build-linux.sh neither built nor packaged the helper, and the installed bridge
-    (/usr/lib/openskydive/bridge) looked for it at a checkout's place, ``build/native/linux``, so the area mode never
+    (/usr/lib/muekwa/bridge) looked for it at a checkout's place, ``build/native/linux``, so the area mode never
     streamed from the .deb. The package ships it beside its bridge, ``bridge/screen-stream-linux``, and runs that one."""
     monkeypatch.delenv(ss.ENV, raising=False)
-    module = tmp_path / "bridge" / "openskydive_bridge" / "screen_stream.py"
+    module = tmp_path / "bridge" / "muekwa_bridge" / "screen_stream.py"
     module.parent.mkdir(parents=True)
     module.write_text("")
     shipped = tmp_path / "bridge" / "screen-stream-linux" / ss.EXE
@@ -125,7 +125,7 @@ def test_the_installed_linux_app_runs_the_helper_it_ships(monkeypatch, tmp_path)
 def test_the_linux_package_ships_the_helper_needs_its_libraries_and_checks_the_bridge_runs_it():
     """build-linux.sh builds the helper, puts it where linux_app_helper looks, makes the .deb depend on the libraries
     it links, and fails when the package's bridge would not run it (check_runtime.py with
-    OPENSKYDIVE_CHECK_SCREEN_STREAM, on the unpacked .deb)."""
+    MUEKWA_CHECK_SCREEN_STREAM, on the unpacked .deb)."""
     import json
     import re
 
@@ -134,7 +134,7 @@ def test_the_linux_package_ships_the_helper_needs_its_libraries_and_checks_the_b
     conf = json.loads((root / "src-tauri" / "tauri.screen-stream-linux.conf.json").read_text(encoding="utf-8"))
     assert "scripts/build-screen-stream.sh" in build and "tauri.screen-stream-linux.conf.json" in build
     assert build.index("build-screen-stream.sh") < build.index("npx tauri build")
-    assert re.search(r"OPENSKYDIVE_CHECK_SCREEN_STREAM=1\s*\\?\s*\"\$bridge/runtime/bin/python3\"", build)
+    assert re.search(r"MUEKWA_CHECK_SCREEN_STREAM=1\s*\\?\s*\"\$bridge/runtime/bin/python3\"", build)
     assert conf["bundle"]["resources"] == {"../build/native/linux/" + ss.EXE: "bridge/screen-stream-linux/" + ss.EXE}
     helper_build = (root / "scripts" / "build-screen-stream.sh").read_text(encoding="utf-8")
     libs = re.search(r'LIBS="([^"]+)"', helper_build).group(1).split()
@@ -369,7 +369,7 @@ def test_find_window():
 
 
 def test_the_helper_publishes_the_app_in_front_and_a_stalled_one_is_not_believed(helper):
-    from openskydive_bridge.area_stream import WindowStream
+    from muekwa_bridge.area_stream import WindowStream
 
     with stream(helper, "--front-pid", "77", front_own="dev.own") as s:
         s.wait_newer(0, timeout=5)
@@ -397,8 +397,8 @@ def test_the_real_helper_follows_an_app_switch_within_the_gap():
     import statistics
     import subprocess
 
-    from openskydive_bridge.area_stream import FRONT_GAP, WindowStream
-    from openskydive_bridge.foreground import OWN_BUNDLE_ID, MacForeground
+    from muekwa_bridge.area_stream import FRONT_GAP, WindowStream
+    from muekwa_bridge.foreground import OWN_BUNDLE_ID, MacForeground
 
     load = []
     if os.environ.get("OSD_LIVE_FRONT_LOAD") == "1":
@@ -439,7 +439,7 @@ def test_the_real_helper_follows_an_app_switch_within_the_gap():
 @pytest.mark.skipif(ss.offered() is not None or sys.platform != "darwin", reason="the macOS helper is not built here")
 def test_the_real_helpers_front_app_is_the_one_launch_services_gives():
     """The helper's NSWorkspace answer against foreground.MacForeground (lsappinfo) on this Mac, the desktop as it is."""
-    from openskydive_bridge.foreground import OWN_BUNDLE_ID, MacForeground
+    from muekwa_bridge.foreground import OWN_BUNDLE_ID, MacForeground
 
     with ss.ScreenStream(region=(10, 20, 32, 16), synthetic=(64, 32), fps=60, front_own=OWN_BUNDLE_ID) as s:
         s.wait_newer(0, timeout=5)
@@ -491,7 +491,7 @@ def test_a_record_the_helper_is_writing_is_never_read_half_written(helper):
 def test_after_a_callback_whose_frame_was_not_published_idle_callbacks_vouch_for_nothing(helper):
     """Review: a frame received but not published (no pixels, another status), then idle callbacks: those are idle
     relative to the unpublished frame, so they must not confirm the last published one."""
-    from openskydive_bridge.area_stream import WindowStream
+    from muekwa_bridge.area_stream import WindowStream
 
     with stream(helper, "--idle-after", "2", "--unpublished-before-idle") as s:
         last = s.wait_newer(1, timeout=5)
@@ -622,7 +622,7 @@ def test_a_torn_cover_read_is_retried_and_one_that_never_settles_is_an_error():
 
 
 def test_the_stand_in_publishes_a_window_that_is_not_on_screen(helper):
-    from openskydive_bridge.area_stream import CoveredWindowStream
+    from muekwa_bridge.area_stream import CoveredWindowStream
 
     with stream(helper, "--cover-script", "4,0", window_id=5, cover_area=(1, 2, 3, 4)) as s:
         s.wait_newer(0, timeout=5)
@@ -643,7 +643,7 @@ def cover_test(tmp_path, desktop, *passes):
 
 @pytest.mark.skipif(ss.offered() is not None or sys.platform != "darwin", reason="the macOS helper is not built here")
 def test_the_real_helpers_cover_rules_on_made_up_desktops(tmp_path):
-    """coverIn, the Swift rule itself: only openSkydive's click-through overlays (its own windows with a --cover-pass
+    """coverIn, the Swift rule itself: only MueKwa's click-through overlays (its own windows with a --cover-pass
     title) are left out; overlap in negative and second-display coordinates; a window whose bounds cannot be read
     counts; an area across two displays, and a window not on screen, are never "nothing over it"."""
     main, left = [0, 0, 1710, 1107], [-1920, -200, 1920, 1080]
@@ -654,15 +654,15 @@ def test_the_real_helpers_cover_rules_on_made_up_desktops(tmp_path):
 
     def run(windows, area=area, on_screen=True, displays=(main, left)):
         return cover_test(tmp_path, {"area": area, "on_screen": on_screen, "displays": list(displays),
-                                     "windows": windows}, "openSkydive ring", "openSkydive ink")
+                                     "windows": windows}, "MueKwa ring", "MueKwa ink")
 
-    ring = win(1, [0, 0, 1710, 6], own=True, name="openSkydive ring")
-    ink = win(2, [0, 0, 1710, 1107], own=True, name="openSkydive ink")
+    ring = win(1, [0, 0, 1710, 6], own=True, name="MueKwa ring")
+    ink = win(2, [0, 0, 1710, 1107], own=True, name="MueKwa ink")
     assert run([ring, ink])["state"] == ss.COVER_CLEAR  # click-through overlays over the area: left out
-    bar = win(3, [150, 150, 300, 40], own=True, name="openSkydive")
+    bar = win(3, [150, 150, 300, 40], own=True, name="MueKwa")
     got = run([ring, ink, bar])
     assert (got["state"], got["count"], got["window"]) == (ss.COVER_COVERED, 1, 3)  # its own clickable bar counts
-    assert run([win(4, [150, 150, 10, 10], name="openSkydive ring")])["state"] == ss.COVER_COVERED  # another app's
+    assert run([win(4, [150, 150, 10, 10], name="MueKwa ring")])["state"] == ss.COVER_COVERED  # another app's
     assert run([win(5, [0, 0, 100, 100]), win(6, [300, 300, 50, 50])])["state"] == ss.COVER_CLEAR  # edges touch only
     assert run([win(7, [299.5, 299.5, 10, 10])])["state"] == ss.COVER_COVERED  # half a point is over it
     assert run([win(8, None)])["state"] == ss.COVER_COVERED  # bounds unknown: counts
@@ -678,15 +678,15 @@ def test_the_real_helpers_cover_rules_on_made_up_desktops(tmp_path):
 @pytest.mark.skipif(ss.offered() is not None or sys.platform != "darwin", reason="the macOS helper is not built here")
 def test_the_rings_strips_over_an_area_at_the_screens_edge_are_left_out_and_another_apps_window_there_is_not(tmp_path):
     """The edge ring's four strips sit on the screen's edges (ring::strips: 6 points thick on this screen), so they are
-    over the area whenever the window is maximized or the area reaches an edge. They are left out as openSkydive's own
-    click-through overlays, as on Linux after #129; a window of another app, or openSkydive's clickable bar, in the
+    over the area whenever the window is maximized or the area reaches an edge. They are left out as MueKwa's own
+    click-through overlays, as on Linux after #129; a window of another app, or MueKwa's clickable bar, in the
     same place still counts."""
     main = [0, 0, 1710, 1107]
     strips = [[0, 0, 1710, 6], [0, 1101, 1710, 6], [0, 6, 6, 1095], [1704, 6, 6, 1095]]  # top, bottom, left, right
 
     def run(windows, area):
         return cover_test(tmp_path, {"area": area, "on_screen": True, "displays": [main], "windows": windows},
-                          "openSkydive ring", "openSkydive ink")
+                          "MueKwa ring", "MueKwa ink")
 
     def at(own, name):
         return [{"id": 20 + i, "pid": 70 + i, "bounds": r, "own": own, "name": name} for i, r in enumerate(strips)]
@@ -694,12 +694,12 @@ def test_the_rings_strips_over_an_area_at_the_screens_edge_are_left_out_and_anot
     whole = main  # a maximized window's area: every strip is over it
     top = [300, 0, 640, 640]  # an area touching the top edge: only the top strip is over it
     for area in (whole, top):
-        assert run(at(True, "openSkydive ring"), area)["state"] == ss.COVER_CLEAR
-        got = run(at(False, "openSkydive ring"), area)  # the same strips, but another app's windows
+        assert run(at(True, "MueKwa ring"), area)["state"] == ss.COVER_CLEAR
+        got = run(at(False, "MueKwa ring"), area)  # the same strips, but another app's windows
         assert got["state"] == ss.COVER_COVERED and got["window"] in (20, 21, 22, 23), got
-        assert run(at(True, "openSkydive"), area)["state"] == ss.COVER_COVERED  # openSkydive's clickable bar's title
+        assert run(at(True, "MueKwa"), area)["state"] == ss.COVER_COVERED  # MueKwa's clickable bar's title
     other = {"id": 30, "pid": 90, "bounds": [400, 0, 100, 6], "own": False, "name": ""}  # another app's, at the edge
-    got = run(at(True, "openSkydive ring") + [other], top)
+    got = run(at(True, "MueKwa ring") + [other], top)
     assert (got["state"], got["window"]) == (ss.COVER_COVERED, 30), got
 
 
@@ -754,12 +754,12 @@ def test_the_real_helper_says_a_missing_window_is_not_on_screen():
 
 
 def test_the_installed_app_runs_its_own_helper(tmp_path, monkeypatch):
-    module = tmp_path / "openSkydive.app" / "Contents" / "Resources" / "bridge" / "openskydive_bridge" / "screen_stream.py"
+    module = tmp_path / "MueKwa.app" / "Contents" / "Resources" / "bridge" / "muekwa_bridge" / "screen_stream.py"
     module.parent.mkdir(parents=True)
     module.touch()
-    expected = (tmp_path / "openSkydive.app" / "Contents" / "Helpers" / ss.APP / "Contents" / "MacOS" / ss.EXE).resolve()
+    expected = (tmp_path / "MueKwa.app" / "Contents" / "Helpers" / ss.APP / "Contents" / "MacOS" / ss.EXE).resolve()
     assert ss.bundled_helper(module) == expected
-    checkout = tmp_path / "checkout" / "bridge" / "openskydive_bridge" / "screen_stream.py"
+    checkout = tmp_path / "checkout" / "bridge" / "muekwa_bridge" / "screen_stream.py"
     checkout.parent.mkdir(parents=True)
     checkout.touch()
     assert ss.bundled_helper(checkout) is None
@@ -771,7 +771,7 @@ def test_the_setting_comes_first_then_the_apps_copy_then_the_checkout(tmp_path, 
     monkeypatch.delenv(ss.ENV)
     monkeypatch.setattr(ss, "bundled_helper", lambda: tmp_path / "app-helper")
     assert ss.helper_path("darwin") == ss.support_helper()
-    assert ss.support_helper().parts[-6:-3] == ("Application Support", "openSkydive", ss.APP)
+    assert ss.support_helper().parts[-6:-3] == ("Application Support", "MueKwa", ss.APP)
     assert ss.helper_path("linux") == ss.DEFAULT_HELPER_LINUX  # no app copy there: the checkout's build
     monkeypatch.setattr(ss, "bundled_helper", lambda: None)
     assert ss.helper_path("darwin") == ss.DEFAULT_HELPER
@@ -1081,7 +1081,7 @@ def test_every_helper_writes_the_layout_this_bridge_reads():
     import re
 
     native = Path(__file__).resolve().parents[1] / "native"
-    swift = (native / "screen-stream" / "Sources" / "openskydive-screen-stream" / "main.swift").read_text(encoding="utf-8")
+    swift = (native / "screen-stream" / "Sources" / "muekwa-screen-stream" / "main.swift").read_text(encoding="utf-8")
     linux = (native / "screen-stream-linux" / "screen_stream.c").read_text(encoding="utf-8")
     windows = (native / "screen-stream-win" / "ScreenStream.cs").read_text(encoding="utf-8")
     assert int(re.search(r"let kVersion: UInt32 = (\d+)", swift)[1]) == ss.VERSION

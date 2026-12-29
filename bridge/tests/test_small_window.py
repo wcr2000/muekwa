@@ -9,14 +9,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from openskydive_bridge import driver_patches, instant
-from openskydive_bridge import session as session_mod
-from openskydive_bridge.driver import Driving
-from openskydive_bridge.foreground import WindowsShow, browser_window
-from openskydive_bridge.instant import Target
-from openskydive_bridge.instant_agent import InstantAgent, LeftToTheAgent
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import EveryApp
+from muekwa_bridge import driver_patches, instant
+from muekwa_bridge import session as session_mod
+from muekwa_bridge.driver import Driving
+from muekwa_bridge.foreground import WindowsShow, browser_window
+from muekwa_bridge.instant import Target
+from muekwa_bridge.instant_agent import InstantAgent, LeftToTheAgent
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import EveryApp
 
 from .test_instant import FailIfCalledPlanner, FakeDesktop, RecordingPlanner, _chrome_session, _said
 
@@ -114,10 +114,10 @@ def test_a_dialog_of_the_browser_is_no_target(reads):
 @pytest.mark.parametrize("enabled, found", ((True, TARGET), (False, None)))
 def test_a_dialog_behind_the_bar_leaves_the_command_to_the_model(reads, monkeypatch, enabled, found):
     """The bar is in front while the person types. The list of windows has the browser's own, which waits for the dialog."""
-    user32 = Desktop32(title="openSkydive", owner=None)
+    user32 = Desktop32(title="MueKwa", owner=None)
     user32.windows[BROWSER].enabled = enabled
-    monkeypatch.setattr(WindowsShow, "_listed", lambda self: [(SMALL, "openSkydive", instant.OWN_PROGRAM), (BROWSER, TARGET.title, "chrome")])
-    assert reads(user32, front="openskydive") == found
+    monkeypatch.setattr(WindowsShow, "_listed", lambda self: [(SMALL, "MueKwa", instant.OWN_PROGRAM), (BROWSER, TARGET.title, "chrome")])
+    assert reads(user32, front="muekwa") == found
 
 
 class Show:
@@ -216,7 +216,7 @@ async def test_other_modes_bring_nothing_forward(mode):
 @pytest.mark.parametrize("words", ("select all", "copy that", "cut that", "paste", "undo", "redo"))
 @pytest.mark.parametrize("seen", ((COVERED,), (TARGET, COVERED)))
 async def test_what_may_mean_the_small_window_s_own_field_goes_to_the_model(words, seen):
-    """Also when that window is seen only at the last look, as Edge's search field under openSkydive's bar."""
+    """Also when that window is seen only at the last look, as Edge's search field under MueKwa's bar."""
     desktop, events, planner, show = FakeDesktop(), [], RecordingPlanner(), Show(works=True)
     session = _session(planner, desktop, events, show, *seen)
     await _said(session, events, "start", words)

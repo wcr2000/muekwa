@@ -7,12 +7,12 @@ use std::path::Path;
 use std::sync::{mpsc, Arc};
 use std::time::Duration;
 
-use openskydive_lib::install::*;
-use openskydive_lib::programs::{another_in, stays};
+use muekwa_lib::install::*;
+use muekwa_lib::programs::{another_in, stays};
 #[cfg(any(windows, target_os = "macos"))]
-use openskydive_lib::programs::runs_from;
-use openskydive_lib::said::Said;
-use openskydive_lib::update::{Os, Update};
+use muekwa_lib::programs::runs_from;
+use muekwa_lib::said::Said;
+use muekwa_lib::update::{Os, Update};
 
 /// Plays the app: each step answers as told, and every state shown is kept.
 struct App {
@@ -171,17 +171,17 @@ fn a_cancelled_download_leaves_nothing_and_a_failed_one_says_why() {
 #[test]
 fn only_an_installed_app_with_an_update_key_can_install() {
     let mac = |exe: &str| can_install(Os::MacOs, Path::new(exe), "key");
-    assert!(mac("/Applications/openSkydive.app/Contents/MacOS/openskydive"));
-    assert!(mac("/Users/me/Applications/openSkydive.app/Contents/MacOS/openskydive"));
+    assert!(mac("/Applications/MueKwa.app/Contents/MacOS/muekwa"));
+    assert!(mac("/Users/me/Applications/MueKwa.app/Contents/MacOS/muekwa"));
     for elsewhere in [
-        "/Volumes/openSkydive/openSkydive.app/Contents/MacOS/openskydive",
-        "/private/var/folders/x/T/AppTranslocation/1/d/openSkydive.app/Contents/MacOS/openskydive",
-        "/Users/me/openSkydive/src-tauri/target/release/openskydive",
+        "/Volumes/MueKwa/MueKwa.app/Contents/MacOS/muekwa",
+        "/private/var/folders/x/T/AppTranslocation/1/d/MueKwa.app/Contents/MacOS/muekwa",
+        "/Users/me/MueKwa/src-tauri/target/release/muekwa",
     ] {
         assert!(!mac(elsewhere), "{elsewhere}");
     }
     let folder = tempfile::tempdir().unwrap();
-    let exe = folder.path().join("openskydive.exe");
+    let exe = folder.path().join("muekwa.exe");
     assert!(!can_install(Os::Windows, &exe, "key"));
     std::fs::write(folder.path().join("uninstall.exe"), "").unwrap();
     assert!(can_install(Os::Windows, &exe, "key"));
@@ -203,9 +203,9 @@ fn a_click_installs_the_release_it_was_shown_beside_and_no_other() {
 
 #[test]
 fn an_update_replaces_the_whole_bundle_or_install_folder() {
-    let mac = Path::new("/Applications/openSkydive.app/Contents/MacOS/openskydive");
-    assert_eq!(app_folder(mac), Path::new("/Applications/openSkydive.app"));
-    assert_eq!(app_folder(Path::new("/x/openSkydive/openskydive.exe")), Path::new("/x/openSkydive"));
+    let mac = Path::new("/Applications/MueKwa.app/Contents/MacOS/muekwa");
+    assert_eq!(app_folder(mac), Path::new("/Applications/MueKwa.app"));
+    assert_eq!(app_folder(Path::new("/x/MueKwa/muekwa.exe")), Path::new("/x/MueKwa"));
 }
 
 #[test]
@@ -228,7 +228,7 @@ fn the_agents_programs_get_a_moment_to_end() {
 #[test]
 fn it_quits_without_an_error_once_the_new_app_waits_to_open() {
     let code = RefCell::new(None);
-    reopen_after_exit(Path::new("/no/such/openSkydive.app"), |quit| *code.borrow_mut() = Some(quit)).unwrap();
+    reopen_after_exit(Path::new("/no/such/MueKwa.app"), |quit| *code.borrow_mut() = Some(quit)).unwrap();
     assert_eq!(*code.borrow(), Some(0));
 }
 
@@ -257,12 +257,12 @@ fn only_one_install_runs_at_a_time() {
 
 #[test]
 fn another_program_in_the_folder_is_told_from_this_one_and_from_a_folder_with_a_longer_name() {
-    let list = "    1 /sbin/launchd\n  70 /Apps/openSkydive.app/Contents/MacOS/openskydive\n 71 /Apps/openSkydive.app/x y/python3\n\n";
+    let list = "    1 /sbin/launchd\n  70 /Apps/MueKwa.app/Contents/MacOS/muekwa\n 71 /Apps/MueKwa.app/x y/python3\n\n";
     let another = |own, place: &str| another_in(list, own, &[place.into()]);
-    assert_eq!(another(70, "/Apps/openSkydive.app"), Ok(true));
-    assert_eq!(another(71, "/Apps/openSkydive.app/x y"), Ok(false));
-    assert_eq!(another(1, "/Apps/openSkydive.app/x y/python3"), Ok(true));
-    assert_eq!(another(1, "/Apps/openSkydive"), Ok(false));
+    assert_eq!(another(70, "/Apps/MueKwa.app"), Ok(true));
+    assert_eq!(another(71, "/Apps/MueKwa.app/x y"), Ok(false));
+    assert_eq!(another(1, "/Apps/MueKwa.app/x y/python3"), Ok(true));
+    assert_eq!(another(1, "/Apps/MueKwa"), Ok(false));
     assert_eq!(another_in(list, 1, &["/none".into(), "/Apps".into()]), Ok(true));
 }
 

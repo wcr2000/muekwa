@@ -61,12 +61,12 @@ pub fn python(bridge_dir: &Path, windows: bool) -> Python {
 impl Invocation {
     /// How to start the Python bridge that lives in `bridge_dir`.
     pub fn bridge(bridge_dir: &Path, fake: bool, windows: bool) -> Self {
-        Self::python_module(bridge_dir, "openskydive_bridge", fake.then(|| "--fake".into()), windows)
+        Self::python_module(bridge_dir, "muekwa_bridge", fake.then(|| "--fake".into()), windows)
     }
 
     /// How to start the MCP server that lives in `bridge_dir`, passing it `arguments`.
     pub fn mcp_server(bridge_dir: &Path, arguments: &[String], windows: bool) -> Self {
-        Self::python_module(bridge_dir, "openskydive_bridge.mcp_server", arguments.iter().cloned(), windows)
+        Self::python_module(bridge_dir, "muekwa_bridge.mcp_server", arguments.iter().cloned(), windows)
     }
 
     /// The one app the bridge is started for in Private mode; none when it may see every app.
@@ -77,23 +77,23 @@ impl Invocation {
 
     /// How to run the setup check's probe in `bridge_dir`, pinging the model when `ping`.
     pub fn doctor(bridge_dir: &Path, ping: bool, windows: bool) -> Self {
-        Self::python_module(bridge_dir, "openskydive_bridge.doctor", ping.then(|| "--ping".into()), windows)
+        Self::python_module(bridge_dir, "muekwa_bridge.doctor", ping.then(|| "--ping".into()), windows)
     }
 
     /// How to check the speech models cloud voice needs, or fetch the missing ones when `download`.
     pub fn voice_models(bridge_dir: &Path, download: bool, windows: bool) -> Self {
         let arguments = download.then(|| "--download".into());
-        Self::python_module(bridge_dir, "openskydive_bridge.voice_models", arguments, windows)
+        Self::python_module(bridge_dir, "muekwa_bridge.voice_models", arguments, windows)
     }
 
     /// How to run the helper that asks OpenAI about a ChatGPT sign-in; it reads one request from its input.
     pub fn chatgpt_account(bridge_dir: &Path, windows: bool) -> Self {
-        Self::python_module(bridge_dir, "openskydive_bridge.chatgpt_account", [], windows)
+        Self::python_module(bridge_dir, "muekwa_bridge.chatgpt_account", [], windows)
     }
 
     /// How to open one session with a cloud voice and close it.
     pub fn voice_check(bridge_dir: &Path, provider: &str, windows: bool) -> Self {
-        Self::python_module(bridge_dir, "openskydive_bridge.voice_check", [provider.into()], windows)
+        Self::python_module(bridge_dir, "muekwa_bridge.voice_check", [provider.into()], windows)
     }
 
     // `-m` puts the working directory on the import path: that is how the bundled runtime finds the bridge.
@@ -279,7 +279,7 @@ mod tests {
         let dir = checkout();
         let invocation = Invocation::bridge(dir.path(), false, false);
         assert_eq!(invocation.program, dir.path().join(".venv/bin/python"));
-        assert_eq!(invocation.args, ["-m", "openskydive_bridge"]);
+        assert_eq!(invocation.args, ["-m", "muekwa_bridge"]);
         assert_eq!(invocation.cwd, dir.path());
         assert_eq!(
             python(dir.path(), true).program,
@@ -302,14 +302,14 @@ mod tests {
     fn the_bundled_runtime_ignores_the_user_environment_and_writes_no_bytecode() {
         let dir = tempfile::tempdir().unwrap();
         let invocation = Invocation::bridge(dir.path(), false, false);
-        assert_eq!(invocation.args, ["-B", "-s", "-E", "-m", "openskydive_bridge"]);
+        assert_eq!(invocation.args, ["-B", "-s", "-E", "-m", "muekwa_bridge"]);
     }
 
     #[test]
     fn the_scripted_agent_is_asked_for_with_a_flag() {
         let dir = checkout();
         let invocation = Invocation::bridge(dir.path(), true, false);
-        assert_eq!(invocation.args, ["-m", "openskydive_bridge", "--fake"]);
+        assert_eq!(invocation.args, ["-m", "muekwa_bridge", "--fake"]);
     }
 
     #[test]
@@ -319,12 +319,12 @@ mod tests {
         assert_eq!(invocation.program, dir.path().join("runtime/bin/python3"));
         assert_eq!(
             invocation.args,
-            ["-B", "-s", "-E", "-m", "openskydive_bridge.mcp_server", "--tools", "drive"]
+            ["-B", "-s", "-E", "-m", "muekwa_bridge.mcp_server", "--tools", "drive"]
         );
         assert_eq!(invocation.cwd, dir.path());
         assert_eq!(
             Invocation::mcp_server(checkout().path(), &[], true).args,
-            ["-m", "openskydive_bridge.mcp_server"]
+            ["-m", "muekwa_bridge.mcp_server"]
         );
     }
 
@@ -375,7 +375,7 @@ mod tests {
     #[cfg(windows)]
     mod scripts {
         pub const ECHO: &str = "while ($null -ne ($line = [Console]::In.ReadLine())) { $line }";
-        pub const MODEL: &str = "$env:OPENSKYDIVE_MODEL";
+        pub const MODEL: &str = "$env:MUEKWA_MODEL";
         pub const SLEEP: &str = "Start-Sleep 60";
         pub const LETS_GO: &str = "'up'; while ($null -ne [Console]::In.ReadLine()) {}; Set-Content 'PLACE' x";
         pub const STAYS: &str = "'up'; Start-Sleep 60";
@@ -385,7 +385,7 @@ mod tests {
     #[cfg(unix)]
     mod scripts {
         pub const ECHO: &str = "cat";
-        pub const MODEL: &str = "echo $OPENSKYDIVE_MODEL";
+        pub const MODEL: &str = "echo $MUEKWA_MODEL";
         pub const SLEEP: &str = "sleep 30";
         pub const LETS_GO: &str = "echo up; while read -r line; do :; done; echo x > 'PLACE'";
         pub const STAYS: &str = "echo up; exec sleep 60";
@@ -430,7 +430,7 @@ mod tests {
     fn the_process_sees_the_environment_it_was_given() {
         let (tx, rx) = mpsc::channel();
         let mut invocation = shell(scripts::MODEL);
-        invocation.env.push(("OPENSKYDIVE_MODEL".into(), "some/model".into()));
+        invocation.env.push(("MUEKWA_MODEL".into(), "some/model".into()));
         let _backend = ProcessBackend::spawn(&invocation, move |line| tx.send(line).unwrap(), || {}).unwrap();
         assert_eq!(rx.recv_timeout(WAIT).unwrap(), "some/model");
     }

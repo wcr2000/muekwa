@@ -1,7 +1,7 @@
-// openskydive-screen-stream (Windows): a continuous capture of one screen region into named shared memory.
+// muekwa-screen-stream (Windows): a continuous capture of one screen region into named shared memory.
 //
 // The Windows counterpart of bridge/native/screen-stream (macOS, ScreenCaptureKit). The reader is
-// bridge/openskydive_bridge/screen_stream.py; the arguments, handshake and shared-memory layout (version 1) are the
+// bridge/muekwa_bridge/screen_stream.py; the arguments, handshake and shared-memory layout (version 1) are the
 // macOS helper's, so the layout below must match both.
 //
 // Capture: Windows.Graphics.Capture of the display that holds the region (the display's pixels, so a window that
@@ -42,7 +42,7 @@ using Windows.Graphics.Capture;
 using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
 
-namespace OpenSkydive.ScreenStream
+namespace MueKwa.ScreenStream
 {
     // MARK: layout (must match screen_stream.py and the macOS helper)
     static class H

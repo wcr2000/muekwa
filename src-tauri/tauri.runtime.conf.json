@@ -1,7 +1,7 @@
 {
   "bundle": {
     "resources": {
-      "../bridge/openskydive_bridge": "bridge/openskydive_bridge",
+      "../bridge/muekwa_bridge": "bridge/muekwa_bridge",
       "../build/runtime": "bridge/runtime"
     }
   }

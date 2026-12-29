@@ -11,9 +11,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from openskydive_bridge.first_look import look_code, running_apps
-from openskydive_bridge.open_first import CLOSED_MARK
-from openskydive_bridge.restart import APPS_NOTE, LISTING_CAP, MORE_APPS, Refresher, with_apps
+from muekwa_bridge.first_look import look_code, running_apps
+from muekwa_bridge.open_first import CLOSED_MARK
+from muekwa_bridge.restart import APPS_NOTE, LISTING_CAP, MORE_APPS, Refresher, with_apps
 
 from .test_first_look import Toolkit, agent_with, run_asked
 

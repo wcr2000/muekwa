@@ -10,9 +10,9 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from openskydive_bridge import __main__ as bridge
-from openskydive_bridge.app_notes import AppNotes
-from openskydive_bridge.scope import EveryApp, OneApp
+from muekwa_bridge import __main__ as bridge
+from muekwa_bridge.app_notes import AppNotes
+from muekwa_bridge.scope import EveryApp, OneApp
 
 TEST_APPS = frozenset({"Calculator", "Dictionary", "Google Chrome for Testing", "python"})  # python: background_front.py's window
 _RULE = (

@@ -4,11 +4,11 @@ from dataclasses import replace
 
 import pytest
 
-from openskydive_bridge.confirmation import allow_label, question_for, take_over_question
-from openskydive_bridge.messages import Message
-from openskydive_bridge.runs_commands import UNREAD, Apps, CommandInput, names
-from openskydive_bridge.task_outcome import TaskOutcome
-from openskydive_bridge.watch_area import placed
+from muekwa_bridge.confirmation import allow_label, question_for, take_over_question
+from muekwa_bridge.messages import Message
+from muekwa_bridge.runs_commands import UNREAD, Apps, CommandInput, names
+from muekwa_bridge.task_outcome import TaskOutcome
+from muekwa_bridge.watch_area import placed
 
 
 def codes(say):

@@ -12,12 +12,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from openskydive_bridge import live_openrouter, realtime_backend
-from openskydive_bridge.languages import language
-from openskydive_bridge.live_openai_realtime import TRANSCRIBE_USD_PER_S
-from openskydive_bridge.live_openrouter import OpenRouterRealtime, Words
-from openskydive_bridge.live_port import INSTRUCTIONS, TOOLS
-from openskydive_bridge.live_voice import UNREPORTED_REPLY_USD
+from muekwa_bridge import live_openrouter, realtime_backend
+from muekwa_bridge.languages import language
+from muekwa_bridge.live_openai_realtime import TRANSCRIBE_USD_PER_S
+from muekwa_bridge.live_openrouter import OpenRouterRealtime, Words
+from muekwa_bridge.live_port import INSTRUCTIONS, TOOLS
+from muekwa_bridge.live_voice import UNREPORTED_REPLY_USD
 from .test_live_openai_realtime import Sink, call, done, say
 
 ENV = {"OPENROUTER_API_KEY": "k"}
@@ -429,7 +429,7 @@ async def test_a_dropped_turn_setting_ends_voice():
 # GPT Realtime through OpenRouter decides as the other ears do (2026-12-22): the same tool and card rule, its words
 # from the transcription endpoint, and its reply's own transcript for telling its echo (``voice_decide.echoes``).
 def test_its_rules_on_a_card_are_the_other_ears():
-    from openskydive_bridge.live_port import INTENT_TOOL
+    from muekwa_bridge.live_port import INTENT_TOOL
     g, _ = backend(None)
     g._tools = (INTENT_TOOL,)
     g.bind_task_state(lambda: True, lambda: False)

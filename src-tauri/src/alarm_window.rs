@@ -107,7 +107,7 @@ fn watch(app: AppHandle) {
             })
         });
         if let Err(error) = result {
-            eprintln!("openSkydive: alarm display unavailable: {error}");
+            eprintln!("MueKwa: alarm display unavailable: {error}");
         }
         std::thread::sleep(CHECK_INTERVAL);
     }
@@ -117,7 +117,7 @@ fn window_config() -> WindowConfig {
     WindowConfig {
         label: WINDOW.into(),
         url: WebviewUrl::App("index.html?view=alarm".into()),
-        title: "openSkydive alarm".into(),
+        title: "MueKwa alarm".into(),
         transparent: true,
         decorations: false,
         always_on_top: true,

@@ -1,7 +1,7 @@
 """The user's decisions (2026-12-22): the app's own words coming back over its audio, or within ECHO_TAIL_S after it
 seems to end, may only cut it. Its echo starts no task and changes none (as it answers, approves, resumes and ends
 nothing); a real "停" still pauses. Other speech over the app's voice is the user's (test_voice_echo_by_content.py)."""
-from openskydive_bridge.voice_decide import DEFAULT, NOTHING, State, decide
+from muekwa_bridge.voice_decide import DEFAULT, NOTHING, State, decide
 
 from .test_live_voice import App, LiveEvent
 from .test_voice_decide import said

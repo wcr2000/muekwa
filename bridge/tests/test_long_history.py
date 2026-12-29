@@ -7,13 +7,13 @@ pytest.importorskip("computer_use_agent")
 from computer_use_agent.history import remember_observations  # noqa: E402
 from openjiuwen.core.foundation.llm import AssistantMessage, ToolCall, ToolMessage, UserMessage  # noqa: E402
 
-from openskydive_bridge import id_ledger, long_history, open_first, restart  # noqa: E402
-from openskydive_bridge.code_loop import SHOWN  # noqa: E402
-from openskydive_bridge.earlier_tasks import LEFT_OUT, leave_out  # noqa: E402
-from openskydive_bridge.first_look import exchange, look_code  # noqa: E402
-from openskydive_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
-from openskydive_bridge.jiuwen_rails import HintRail  # noqa: E402
-from openskydive_bridge.plan_runner import APP_NOW, TREE_CUT  # noqa: E402
+from muekwa_bridge import id_ledger, long_history, open_first, restart  # noqa: E402
+from muekwa_bridge.code_loop import SHOWN  # noqa: E402
+from muekwa_bridge.earlier_tasks import LEFT_OUT, leave_out  # noqa: E402
+from muekwa_bridge.first_look import exchange, look_code  # noqa: E402
+from muekwa_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
+from muekwa_bridge.jiuwen_rails import HintRail  # noqa: E402
+from muekwa_bridge.plan_runner import APP_NOW, TREE_CUT  # noqa: E402
 
 from .jiuwen_stand_ins import CONTEXT_FULL, Connection, ScriptedModel, text_reply, tool_reply  # noqa: E402
 from .test_jiuwen_rails import Context, unheard  # noqa: E402
@@ -251,17 +251,17 @@ async def test_a_rail_not_asked_to_shorten_changes_nothing():
 
 
 @pytest.mark.parametrize("env, shortens", [
-    ({"OPENSKYDIVE_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "OPENSKYDIVE_MODEL": "claude-haiku-5-5"}, False),
-    ({"OPENSKYDIVE_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "k", "OPENSKYDIVE_MODEL": "anthropic/claude-sonnet-5.5"}, True), (None, False)],
+    ({"MUEKWA_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k", "MUEKWA_MODEL": "claude-haiku-5-5"}, False),
+    ({"MUEKWA_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "k", "MUEKWA_MODEL": "anthropic/claude-sonnet-5.5"}, True), (None, False)],
     ids=["Anthropic", "OpenRouter", "live"])
 def test_only_a_model_whose_reasoning_is_not_signed_over_the_conversation_has_it_shortened(monkeypatch, env, shortens):
-    from openskydive_bridge import live_brain
+    from muekwa_bridge import live_brain
     from .test_live_brain import ENV, FakeWire
 
     given, real = [], JiuwenAgent._rails
     monkeypatch.setattr(JiuwenAgent, "_rails", lambda self, toolkit, shortens=False: given.append(shortens) or real(self, toolkit, shortens))
     monkeypatch.setattr(live_brain, "QwenWire", lambda env: FakeWire([]))
-    JiuwenAgent({**(env or ENV), "OPENSKYDIVE_RUN_LOGS": "off", "OPENSKYDIVE_LOCATE": "off"})._build()
+    JiuwenAgent({**(env or ENV), "MUEKWA_RUN_LOGS": "off", "MUEKWA_LOCATE": "off"})._build()
     assert given == [shortens]
 
 
@@ -302,7 +302,7 @@ async def a_long_task(tmp_path, first, first_look=None, tokens=90_000, then=("pr
     for n, reply in enumerate(model.replies[:-1]):
         reply["tool_calls"][0]["id"] = f"call_{n}"
     model.tokens = lambda: tokens if len(model.requests) == long_after else 1
-    agent = JiuwenAgent({**model.env, "OPENSKYDIVE_RUN_LOGS": str(tmp_path)})
+    agent = JiuwenAgent({**model.env, "MUEKWA_RUN_LOGS": str(tmp_path)})
     looks = [first_look]
     if first_look:
         agent.took_first_look = lambda: looks.pop() if looks else None
@@ -327,7 +327,7 @@ async def a_long_task(tmp_path, first, first_look=None, tokens=90_000, then=("pr
 
 @pytest.mark.parametrize("error, note", [("ComputerUseError: no such element", ""), (QUIT, restart.RESTART_NOTE), (UNREAD, id_ledger.UNREAD_READ)],
                          ids=["no note", "restarted", "read again"])
-async def test_a_reply_loses_its_trees_and_keeps_its_error_and_what_openskydive_added(error, note, tmp_path):
+async def test_a_reply_loses_its_trees_and_keeps_its_error_and_what_muekwa_added(error, note, tmp_path):
     said, *_ = await a_long_task(tmp_path, [FACTS, tree("Old"), RECEIPT, error])
     given, left = said[1][0], said[-1][0]
     assert [text for text in (FACTS, RECEIPT, error, note) if text not in given or text not in left] == []

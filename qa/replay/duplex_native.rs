@@ -22,7 +22,7 @@ static ENDED: AtomicBool = AtomicBool::new(false);
 /// The number of each packet played: in a long scripted reply every sample of a packet is its number.
 static PLAYED: Mutex<Vec<i16>> = Mutex::new(Vec::new());
 /// The first reply lasts this many seconds and is spoken over in its last one (default: one second in one burst).
-const LONG_REPLY_S: &str = "OPENSKYDIVE_QA_LONG_REPLY_S";
+const LONG_REPLY_S: &str = "MUEKWA_QA_LONG_REPLY_S";
 
 fn synthetic(
     sink: FrameSink,
@@ -32,7 +32,7 @@ fn synthetic(
     overflow: &AtomicBool,
 ) -> Result<(), Said> {
     let load = |name| {
-        if std::env::var_os("OPENSKYDIVE_QA_QWEN_SCRIPT").is_some() {
+        if std::env::var_os("MUEKWA_QA_QWEN_SCRIPT").is_some() {
             return (0..24)
                 .map(|n| Frame {
                     samples: vec![if n < 8 { 0.0 } else { 0.25 }; 320],
@@ -129,7 +129,7 @@ fn check_long_reply() {
 }
 
 #[test]
-#[ignore = "paid live voice unless OPENSKYDIVE_QA_QWEN_SCRIPT is set"]
+#[ignore = "paid live voice unless MUEKWA_QA_QWEN_SCRIPT is set"]
 fn duplex_native_replay() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let (tx, rx) = mpsc::channel();

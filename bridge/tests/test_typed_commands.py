@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qa" / "linux-remot
 import typed_commands  # noqa: E402
 
 APP, BROWSER, OTHER, TERMINAL, BAR = 77, "11", "12", "13", "14"
-TITLES = {OTHER: "Other - Google Chrome", TERMINAL: "a terminal", BAR: "openSkydive"}
+TITLES = {OTHER: "Other - Google Chrome", TERMINAL: "a terminal", BAR: "MueKwa"}
 EVERY_CASE = typed_commands.CASES + typed_commands.IN_SAFE_MODE
 
 class Desktop:
@@ -191,12 +191,12 @@ def test_the_app_gets_the_stand_in_and_no_key_of_the_person(monkeypatch, tmp_pat
     started = []
     monkeypatch.setattr(typed_commands.subprocess, "Popen", lambda command, **given: started.append((command, given["env"])))
     monkeypatch.setenv("OPENAI_API_KEY", "the person's")
-    model = SimpleNamespace(env={"OPENSKYDIVE_API_BASE": "http://127.0.0.1:1/v1"})
+    model = SimpleNamespace(env={"MUEKWA_API_BASE": "http://127.0.0.1:1/v1"})
     typed_commands.start_app("app", model, tmp_path, tmp_path, safe)
     (command, env), settings = started[0], json.loads((tmp_path / "settings.json").read_text())
     assert settings["confirmRisky"] is safe
-    assert settings["mcpEnabled"] and env["OPENSKYDIVE_MCP_FILE"] == str(tmp_path / "mcp.json")
-    assert command == ["app"] and "OPENAI_API_KEY" not in env and env["OPENSKYDIVE_HOME"] == str(tmp_path)
+    assert settings["mcpEnabled"] and env["MUEKWA_MCP_FILE"] == str(tmp_path / "mcp.json")
+    assert command == ["app"] and "OPENAI_API_KEY" not in env and env["MUEKWA_HOME"] == str(tmp_path)
     assert settings["customAddress"] == "http://127.0.0.1:1/v1" and settings["setupSeen"] and not settings["micOn"] and not settings["checkUpdates"]
 
 @pytest.mark.parametrize("wrong, ended, code, told", (((), None, 0, 9), ((0, 5), None, 1, 7), ((8,), None, 1, 8), ((), 1, 1, 7)))

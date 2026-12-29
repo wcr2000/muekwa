@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import ANSWER_SLOW_ZH, LOST_AT_QUESTION_ZH, LOST_KEPT, SAY_AGAIN_ZH
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import ANSWER_SLOW_ZH, LOST_AT_QUESTION_ZH, LOST_KEPT, SAY_AGAIN_ZH
 
 from .test_live_voice import ear as intent
 from .test_live_voice_answer import asking, ear, until

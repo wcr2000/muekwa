@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge import real_desktop
+from muekwa_bridge import real_desktop
 
 OFF = "COMPUTER_USE_EXPERIENCE_DISABLED"
 
@@ -11,7 +11,7 @@ OFF = "COMPUTER_USE_EXPERIENCE_DISABLED"
 @pytest.mark.parametrize("agent", ["RealAgent", "JiuwenAgent"])
 def test_both_agents_launch_the_driver_without_saved_methods_whatever_the_environment_says(agent, value):
     pytest.importorskip("computer_use_agent")
-    from openskydive_bridge import jiuwen_agent, real_agent
+    from muekwa_bridge import jiuwen_agent, real_agent
 
     cls = getattr(real_agent if agent == "RealAgent" else jiuwen_agent, agent)
     assert cls({} if value is None else {OFF: value})._config().mcp_config().env.get(OFF) == "1"
@@ -31,7 +31,7 @@ def test_the_bridges_own_driver_connection_has_none_either(monkeypatch):
 
 def test_the_guide_for_other_agents_does_not_offer_them():
     instructions = pytest.importorskip("computer_use_mcp.instructions")
-    from openskydive_bridge.mcp_server import _sdk_guide
+    from muekwa_bridge.mcp_server import _sdk_guide
 
     assert instructions.EXPERIENCE_HINT in instructions.DESCRIPTION
     guide = _sdk_guide()

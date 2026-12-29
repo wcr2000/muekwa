@@ -54,7 +54,7 @@ impl Job {
     pub fn end(&self) {
         // SAFETY: a live job.
         if unsafe { TerminateJobObject(self.0.as_raw_handle(), 1) } == 0 {
-            eprintln!("openSkydive: could not end a helper's programs: {}", io::Error::last_os_error());
+            eprintln!("MueKwa: could not end a helper's programs: {}", io::Error::last_os_error());
         }
     }
 }

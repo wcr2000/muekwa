@@ -13,6 +13,6 @@ cd src-tauri
 # Give only the installed test app an older version. The target uses the real package version.
 TAURI_CONFIG='{"version":"0.0.0","plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}' \
   cargo build --release --features update-test,tauri/custom-protocol
-program=target/release/openskydive
+program=target/release/muekwa
 [ "$RUNNER_OS" != Windows ] || program="$program.exe"
-grep -aq OPENSKYDIVE_TEST_UPDATE "$program"
+grep -aq MUEKWA_TEST_UPDATE "$program"

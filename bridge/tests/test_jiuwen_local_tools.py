@@ -2,8 +2,8 @@ import pytest
 
 pytest.importorskip("openjiuwen", reason="the openJiuwen wrapper needs openJiuwen; CI installs only .[dev,mcp]")
 
-from openskydive_bridge.jiuwen_local_tools import LocateTool  # noqa: E402
-from openskydive_bridge.locate import Locate  # noqa: E402
+from muekwa_bridge.jiuwen_local_tools import LocateTool  # noqa: E402
+from muekwa_bridge.locate import Locate  # noqa: E402
 from tests.test_locate import Frames, Model, frame  # noqa: E402
 
 

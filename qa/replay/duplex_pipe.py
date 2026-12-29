@@ -6,14 +6,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "bridge"))
 from duplex_stream import Rows
-from openskydive_bridge import realtime_backend, local_words, speech_detect
-from openskydive_bridge.live_voice import LiveVoice
-from openskydive_bridge.protocol import encode_event
-from openskydive_bridge.redact import Redactor
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.server import serve
-from openskydive_bridge.session import Session
-from openskydive_bridge.stdio import claim_stdout, stdin_reader
+from muekwa_bridge import realtime_backend, local_words, speech_detect
+from muekwa_bridge.live_voice import LiveVoice
+from muekwa_bridge.protocol import encode_event
+from muekwa_bridge.redact import Redactor
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.server import serve
+from muekwa_bridge.session import Session
+from muekwa_bridge.stdio import claim_stdout, stdin_reader
 
 
 async def run():
@@ -24,12 +24,12 @@ async def run():
         print(encode_event(event, scrub), file=events, flush=True)
 
     def build(hands, em):
-        language = os.environ.get("OPENSKYDIVE_QA_QWEN_SCRIPT")
-        provider = os.environ.get("OPENSKYDIVE_LIVE_BACKEND", "gemini")
+        language = os.environ.get("MUEKWA_QA_QWEN_SCRIPT")
+        provider = os.environ.get("MUEKWA_LIVE_BACKEND", "gemini")
         if language:
             from qwen_script import ScriptedQwen
             provider = "qwen"
-            long_reply_s = float(os.environ.get("OPENSKYDIVE_QA_LONG_REPLY_S", "0"))
+            long_reply_s = float(os.environ.get("MUEKWA_QA_LONG_REPLY_S", "0"))
             factory = lambda: ScriptedQwen(language, "ack", native=True, long_reply_s=long_reply_s)
             live = LiveVoice(factory, hands, em)
         else:

@@ -8,14 +8,14 @@ digit or a second equals was no longer refused. The element's words still go to 
 
 from types import SimpleNamespace
 
-from openskydive_bridge.arbiter import Arbiter
-from openskydive_bridge.authorizer import Authorizer
-from openskydive_bridge.confirmation import Confirmations
-from openskydive_bridge.gate import Gate
-from openskydive_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
-from openskydive_bridge.run import Run
-from openskydive_bridge.scope import EveryApp
-from openskydive_bridge.task_outcome import TaskOutcome
+from muekwa_bridge.arbiter import Arbiter
+from muekwa_bridge.authorizer import Authorizer
+from muekwa_bridge.confirmation import Confirmations
+from muekwa_bridge.gate import Gate
+from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
+from muekwa_bridge.run import Run
+from muekwa_bridge.scope import EveryApp
+from muekwa_bridge.task_outcome import TaskOutcome
 
 from .driver_delivery import element_read, element_reply
 

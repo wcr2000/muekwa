@@ -330,7 +330,7 @@ export interface OverlayState {
   taskModel: TaskModel | null;
   /** True while the Demo model is selected in Settings, so the panel can surface a quick switch to a real model. */
   demo: boolean;
-  /** True when the app was started with forced Demo (`OPENSKYDIVE_FAKE=1` / `--demo`), overriding any saved model. */
+  /** True when the app was started with forced Demo (`MUEKWA_FAKE=1` / `--demo`), overriding any saved model. */
   demoForced: boolean;
   /** Whether touching the mouse or keyboard pauses the agent (Settings → Privacy and safety). */
   pauseOnInput: boolean;
@@ -344,7 +344,7 @@ export interface OverlayState {
   uiLocale: UiLocale;
 }
 
-/** True whenever the scripted Demo agent runs, either because Demo is saved or forced via `--demo` / `OPENSKYDIVE_FAKE=1`. */
+/** True whenever the scripted Demo agent runs, either because Demo is saved or forced via `--demo` / `MUEKWA_FAKE=1`. */
 export const isDemoActive = (state: Pick<OverlayState, "demo" | "demoForced">): boolean => state.demo || state.demoForced;
 
 export interface TaskModel {

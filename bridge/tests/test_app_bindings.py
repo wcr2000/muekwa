@@ -156,7 +156,7 @@ async def test_a_call_that_was_not_run_binds_nothing(kind, monkeypatch):
 # ---- the resolver alone: forms the code checks may refuse before it is reached ---------------------------------
 
 def test_the_resolver_follows_every_form_in_order():
-    from openskydive_bridge.app_bindings import App, Element, resolve
+    from muekwa_bridge.app_bindings import App, Element, resolve
 
     def found(code, names=None):
         return [(e.app, e.number, e.options) for e in resolve(code, names).elements]

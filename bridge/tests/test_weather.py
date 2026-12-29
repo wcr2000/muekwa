@@ -5,10 +5,10 @@ from email.utils import format_datetime
 import httpx
 import pytest
 
-from openskydive_bridge import weather
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.protocol import Command
-from openskydive_bridge.scope import OneApp
+from muekwa_bridge import weather
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.protocol import Command
+from muekwa_bridge.scope import OneApp
 from tests.test_instant import FailIfCalledPlanner, FakeDesktop, _wait_for
 from tests.test_instant_voice import Commands
 from tests.test_live_voice import call
@@ -16,7 +16,7 @@ from tests.test_live_voice_sound import said, until
 from tests.test_local_answers import Told
 
 NOW = datetime(2026, 12, 27, 8, 35, tzinfo=timezone.utc)
-ENABLED = {"OPENSKYDIVE_WEATHER": "met.no"}
+ENABLED = {"MUEKWA_WEATHER": "met.no"}
 TOKYO = "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=35.68&lon=139.69"
 
 
@@ -56,11 +56,11 @@ async def test_weather_only_sends_known_coordinates(requests: list[httpx.Request
     assert not app.planner.queries and not app.desktop.calls
     request, = requests
     assert request.method == "GET" and str(request.url) == TOKYO
-    assert "ThinkFlowLab/openSkydive" in request.headers["user-agent"] and not request.content
+    assert "wcr2000/muekwa" in request.headers["user-agent"] and not request.content
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("env", [{}, {"OPENSKYDIVE_WEATHER": "0"}, {"OPENSKYDIVE_WEATHER": "yes"}])
+@pytest.mark.parametrize("env", [{}, {"MUEKWA_WEATHER": "0"}, {"MUEKWA_WEATHER": "yes"}])
 async def test_default_and_unrecognized_settings_send_nothing(env: dict[str, str], requests: list[httpx.Request]) -> None:
     app = Told()
     app.session.use_weather(weather.configured(env, lambda: NOW))

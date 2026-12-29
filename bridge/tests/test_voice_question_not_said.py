@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from openskydive_bridge.live_voice import CLARIFY_EN, CLARIFY_ZH
-from openskydive_bridge.one_session import OneSession
+from muekwa_bridge.live_voice import CLARIFY_EN, CLARIFY_ZH
+from muekwa_bridge.one_session import OneSession
 
 from .fake_gemini_live import Call, Say, gemini, speech
 from .test_live_gemini import AUDIO, DONE

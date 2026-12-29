@@ -2,7 +2,7 @@
 or not). One that was played counts whole: its text does not say when each word is spoken."""
 import pytest
 
-from openskydive_bridge.live_voice import APP_SAID_KEPT
+from muekwa_bridge.live_voice import APP_SAID_KEPT
 
 from .test_live_voice import App, LiveEvent
 from .test_live_voice_answer import asking

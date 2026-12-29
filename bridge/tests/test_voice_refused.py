@@ -8,14 +8,14 @@ import websockets
 from websockets.datastructures import Headers
 from websockets.http11 import Response
 
-from openskydive_bridge import live_gemini, live_qwen, one_session, voice_refusal
-from openskydive_bridge.live_gemini import GeminiLive
-from openskydive_bridge.live_openai_realtime import OpenAIRealtime, Reply
-from openskydive_bridge.live_openrouter import OpenRouterRealtime, Words
-from openskydive_bridge.live_port import LiveEvent, SetupRefused
-from openskydive_bridge.live_qwen import QwenLive
-from openskydive_bridge.live_voice import NOT_CAUGHT, UNREPORTED_REPLY_USD, Ledger
-from openskydive_bridge.voice_refusal import failed_reply
+from muekwa_bridge import live_gemini, live_qwen, one_session, voice_refusal
+from muekwa_bridge.live_gemini import GeminiLive
+from muekwa_bridge.live_openai_realtime import OpenAIRealtime, Reply
+from muekwa_bridge.live_openrouter import OpenRouterRealtime, Words
+from muekwa_bridge.live_port import LiveEvent, SetupRefused
+from muekwa_bridge.live_qwen import QwenLive
+from muekwa_bridge.live_voice import NOT_CAUGHT, UNREPORTED_REPLY_USD, Ledger
+from muekwa_bridge.voice_refusal import failed_reply
 
 from .test_live_voice import SLOW, App, FakeBackend, Steerable, ear
 
@@ -398,7 +398,7 @@ async def test_a_connection_that_is_refused_is_told_and_logged_by_its_kind(statu
         monkeypatch.setattr(live_qwen, "address", lambda env: url)
         app = App(backend=lambda: QwenLive({"DASHSCOPE_API_KEY": KEY, "DASHSCOPE_REGION": "cn-beijing"}))
         app.live.providers = {"qwen": app.live._factory}
-        with caplog.at_level(logging.INFO, "openskydive_bridge"):
+        with caplog.at_level(logging.INFO, "muekwa_bridge"):
             await app.voice_on(voice_provider="qwen")
             await app.live._connect()
         assert told in app.of("live_voice")[-1].fields["reason"]

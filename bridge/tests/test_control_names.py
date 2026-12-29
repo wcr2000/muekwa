@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.controls import controls, is_whole, named, plain, scoped_tree
+from muekwa_bridge.controls import controls, is_whole, named, plain, scoped_tree
 
 TREES = {path.stem: path.read_text(encoding="utf-8") for path in (Path(__file__).parent / "fixtures" / "controls").glob("*.txt")}
 HEAD = 'Window 0: "Shop", App: "Shop"; computer.app(\'instance:A:1\').read(window=0).\nTree: full\n0 standard window Shop\n'

@@ -23,7 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "bridge")]
-from openskydive_bridge.foreground import WindowsShow, shortcut_window  # noqa: E402
+from muekwa_bridge.foreground import WindowsShow, shortcut_window  # noqa: E402
 from win_clipboard import NOT_KEPT, TEXT, Clipboard, held_key, of_windows, text  # noqa: E402
 
 PROGRAMS = {"chrome": r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -283,7 +283,7 @@ def commands(browser: str, folder: Path) -> tuple[list[str], list[str]]:
 
 
 def run(browser: str) -> int:
-    first, second = commands(browser, Path(tempfile.mkdtemp(prefix=f"openskydive-{browser}-")))
+    first, second = commands(browser, Path(tempfile.mkdtemp(prefix=f"muekwa-{browser}-")))
     opened = []
     computer = import_module("computer_use").Computer()
     try:

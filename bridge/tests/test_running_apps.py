@@ -1,4 +1,4 @@
-from openskydive_bridge.running_apps import running_names
+from muekwa_bridge.running_apps import running_names
 
 
 def app(name, running=True):

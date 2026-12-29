@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from openskydive_bridge.app_switch import lookup, resolve
-from openskydive_bridge.computer_media import settled
-from openskydive_bridge.foreground import MacForeground
-from openskydive_bridge.protocol import Command
+from muekwa_bridge.app_switch import lookup, resolve
+from muekwa_bridge.computer_media import settled
+from muekwa_bridge.foreground import MacForeground
+from muekwa_bridge.protocol import Command
 from tests.live_desktop import hosted
 from tests.test_local_answers import Told
 

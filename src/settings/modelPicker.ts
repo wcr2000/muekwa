@@ -332,7 +332,7 @@ class ModelPicker {
 
   private addressPlaceholder(inShell: boolean): string {
     if (this.provider.address !== null) return this.provider.address;
-    return inShell ? fill(this.copy.addressSet, { variable: "OPENSKYDIVE_API_BASE" }) : "https://your-server/v1";
+    return inShell ? fill(this.copy.addressSet, { variable: "MUEKWA_API_BASE" }) : "https://your-server/v1";
   }
 
   /** Takes what the boxes show as stored: text typed after it differs from `defaultValue`. A key is never put there. */

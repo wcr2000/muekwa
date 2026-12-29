@@ -2,7 +2,7 @@
 
 import pytest
 
-from openskydive_bridge.gate import needs_confirmation, risky_element, risky_words
+from muekwa_bridge.gate import needs_confirmation, risky_element, risky_words
 
 CLICK = 'computer.app("Files").element(5).click()'
 

@@ -9,7 +9,7 @@ import zlib
 
 import pytest
 
-from openskydive_bridge.pointer import RULERS, Pointer, desktop_bounds, display_boxes, image_size, point_in, png_size, screen_size
+from muekwa_bridge.pointer import RULERS, Pointer, desktop_bounds, display_boxes, image_size, point_in, png_size, screen_size
 
 
 def png(width: int, height: int) -> str:

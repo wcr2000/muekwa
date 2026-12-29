@@ -5,8 +5,8 @@ import asyncio
 
 import pytest
 
-from openskydive_bridge.live_port import LiveEvent
-from openskydive_bridge.live_voice import CLARIFY_HELD, NO_REPLY_EN, NO_REPLY_ZH
+from muekwa_bridge.live_port import LiveEvent
+from muekwa_bridge.live_voice import CLARIFY_HELD, NO_REPLY_EN, NO_REPLY_ZH
 
 from .test_live_voice import SLOW, App, FakeBackend, Steerable, ear
 from .test_voice_line_drops import CHANGE, HUM, HeardHere, answered, say, until

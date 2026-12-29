@@ -4,7 +4,7 @@ from collections.abc import Mapping
 
 import pytest
 
-from openskydive_bridge.instant import appearance, lock_request, wants_screenshot
+from muekwa_bridge.instant import appearance, lock_request, wants_screenshot
 from tests.live_desktop import hosted, prompts
 
 

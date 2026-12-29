@@ -16,15 +16,15 @@ from socksio.exceptions import ProtocolError  # noqa: E402
 from openjiuwen.core.foundation.llm import (AssistantMessage, BaseMessage, Model, SystemMessage, ToolCall, ToolMessage,  # noqa: E402
                                            UserMessage)
 
-from openskydive_bridge import __main__ as bridge_main  # noqa: E402
-from openskydive_bridge import chatgpt_client, model_config  # noqa: E402
-from openskydive_bridge.failure import _KNOWN, reason_for  # noqa: E402
-from openskydive_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
-from openskydive_bridge.messages import _SENTENCES  # noqa: E402
-from openskydive_bridge.plan_access import PlanAccess  # noqa: E402
-from openskydive_bridge.plan_steps import TOOL_SCHEMA, InvalidStep, read_plan  # noqa: E402
-from openskydive_bridge.protocol import Command, Event  # noqa: E402
-from openskydive_bridge.real_agent import RealAgent  # noqa: E402
+from muekwa_bridge import __main__ as bridge_main  # noqa: E402
+from muekwa_bridge import chatgpt_client, model_config  # noqa: E402
+from muekwa_bridge.failure import _KNOWN, reason_for  # noqa: E402
+from muekwa_bridge.jiuwen_agent import JiuwenAgent  # noqa: E402
+from muekwa_bridge.messages import _SENTENCES  # noqa: E402
+from muekwa_bridge.plan_access import PlanAccess  # noqa: E402
+from muekwa_bridge.plan_steps import TOOL_SCHEMA, InvalidStep, read_plan  # noqa: E402
+from muekwa_bridge.protocol import Command, Event  # noqa: E402
+from muekwa_bridge.real_agent import RealAgent  # noqa: E402
 
 NOW = 1_790_000_000
 PICTURE = "data:image/png;base64,iVBORw0KGgo="
@@ -34,8 +34,8 @@ TOOLS = [{"type": "function", "function": {"name": "computer_use", "description"
 # OpenAI's list for this route (preview-limitations, read 2026-12-26).
 REFUSED_FIELDS = {"background", "conversation", "max_output_tokens", "max_tool_calls", "metadata", "moderation", "multi_agent", "prompt",
                   "prompt_cache_retention", "safety_identifier", "temperature", "top_logprobs", "top_p", "truncation", "user", "previous_response_id"}
-ENV = {"OPENSKYDIVE_PROVIDER": "chatgpt", "OPENSKYDIVE_MODEL": "gpt-6.1-terra", "OPENAI_API_KEY": "sk-billed-by-the-call-0001",
-       "OPENSKYDIVE_GATEWAY_URL": "https://gateway.example/v1", "OPENSKYDIVE_SERVER_URL": "https://server.example/v1"}
+ENV = {"MUEKWA_PROVIDER": "chatgpt", "MUEKWA_MODEL": "gpt-6.1-terra", "OPENAI_API_KEY": "sk-billed-by-the-call-0001",
+       "MUEKWA_GATEWAY_URL": "https://gateway.example/v1", "MUEKWA_SERVER_URL": "https://server.example/v1"}
 Json = dict[str, object]
 
 
@@ -169,7 +169,7 @@ async def test_both_agents_ask_openai_with_the_plans_token_and_never_with_a_key(
 
 async def test_the_reasoning_effort_can_be_chosen_or_left_to_the_model(plan):
     for effort, sent in (("high", {"effort": "high"}), ("default", None)):
-        model, openai, _ = plan(answered(DONE), OPENSKYDIVE_REASONING=effort)
+        model, openai, _ = plan(answered(DONE), MUEKWA_REASONING=effort)
         await ask(model)
         assert openai.sent[0].get("reasoning") == sent
 
@@ -331,9 +331,9 @@ def test_the_bridge_gives_its_agent_the_apps_token(monkeypatch):
 
 
 def test_another_provider_works_when_openjiuwen_moves_what_only_the_plan_uses(monkeypatch):
-    monkeypatch.delitem(sys.modules, "openskydive_bridge.chatgpt_client")
+    monkeypatch.delitem(sys.modules, "muekwa_bridge.chatgpt_client")
     monkeypatch.delattr("openjiuwen.core.foundation.llm.utils.responses_transport.OpenAIAccountResponsesTransport")
-    env = {**ENV, "OPENSKYDIVE_PROVIDER": "openai"}
+    env = {**ENV, "MUEKWA_PROVIDER": "openai"}
     assert RealAgent(env)._model(model_config.from_env(env)) is not None
 
 

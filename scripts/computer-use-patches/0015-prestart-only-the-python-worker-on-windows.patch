@@ -10,7 +10,7 @@ What: with COMPUTER_USE_PRESTART_WORKER=worker set by the host, computer_use_res
   call. Reset and close end it like any other worker.
   On one Windows Server 2025 machine, the first listing of applications after a reset went from 1.56 to 0.79 s
   (median of 10 each).
-Default behaviour changed: no, unless the host sets COMPUTER_USE_PRESTART_WORKER (openSkydive's bridge sets "worker" on
+Default behaviour changed: no, unless the host sets COMPUTER_USE_PRESTART_WORKER (MueKwa's bridge sets "worker" on
   Windows). With it on, one idle Python worker stays between tasks. A driver with patch 0008 only ignores "worker".
   On Windows the value 1 now starts the Python worker only. On macOS and Linux the value 1 does what it did.
 Systems: the MCP session (interface_adapter/mcp), on all three. The bridge uses "worker" on Windows only.
@@ -343,7 +343,7 @@ index 0000000..46aa242
 +def test_the_native_driver_of_a_call_starts_after_its_input_guard(monkeypatch):
 +    """The worker side of a call on Windows: main() runs it under the guard provider, prestarted or not."""
 +    if not hasattr(connection, "start_windows_driver"):
-+        pytest.skip("this driver commit has no worker input guards (openSkydive's Linux pin)")
++        pytest.skip("this driver commit has no worker input guards (MueKwa's Linux pin)")
 +    from computer_use import windows_guard
 +    from computer_use_mcp import windows_input
 +

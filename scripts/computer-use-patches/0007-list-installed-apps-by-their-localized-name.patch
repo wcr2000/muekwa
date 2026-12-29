@@ -1,7 +1,7 @@
 What: on macOS an app that is not running is listed, and found by computer.app(), under the name the user sees
   (计算器), not only under its English bundle name (Calculator). The driver read another bundle's Info name in its
   own process's language, and the driver bundle is English-only, so on a Chinese system computer.app("计算器") on a
-  closed Calculator failed with "no unique match" while the same name worked once Calculator ran. In openSkydive
+  closed Calculator failed with "no unique match" while the same name worked once Calculator ran. In MueKwa
   every task that opened a closed Calculator by that name failed once and spent one more model call (about 1.2 s;
   8 of 8 Mac runs). The fix reads the bundle's own InfoPlist name for the user's preferred languages (its
   InfoPlist.strings or .loctable, in the best-matching language that declares a name; this builds with SDKs older

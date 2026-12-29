@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from openskydive_bridge import live_brain, restart
-from openskydive_bridge.id_ledger import RENUMBERED_SAID
-from openskydive_bridge.live_brain import GIVEN, KEPT_BACK, NOT_SCROLLED, REDRAWN, REFUSED_LAST, TICKED_ONCE, GaveUp
+from muekwa_bridge import live_brain, restart
+from muekwa_bridge.id_ledger import RENUMBERED_SAID
+from muekwa_bridge.live_brain import GIVEN, KEPT_BACK, NOT_SCROLLED, REDRAWN, REFUSED_LAST, TICKED_ONCE, GaveUp
 
 from .test_live_brain import SCOPE, SYSTEM, FakeWire, act, ask, gemini, painted, pictures, png, preamble_act, result, sent, unanswered
 
@@ -92,14 +92,14 @@ KEYPAD = "10 button 1\n11 button Add\n12 button Subtract\n13 button Equals"
 
 @pytest.mark.parametrize(("title", "element"), [("Plus Operation", 11), ("Press +", 11), ("Click minus", 12), ("Equals Operation", 13)])
 def test_an_operator_key_is_the_control_its_title_names(title, element):
-    from openskydive_bridge.live_brain import _as_titled
+    from muekwa_bridge.live_brain import _as_titled
 
     assert _as_titled({"title": title, "at": [600, 550]}, KEYPAD) == {"title": title, "element": element}
     assert _as_titled({"title": title, "element": 10}, KEYPAD)["element"] == element
 
 
 def test_words_like_add_mean_nothing_special_outside_a_calculator():
-    from openskydive_bridge.live_brain import _as_titled
+    from muekwa_bridge.live_brain import _as_titled
 
     args = {"title": "Add the second row", "element": 4}
     assert _as_titled(args, "4 checkbox Row 2\n11 button Add") == args
@@ -149,7 +149,7 @@ def test_archive_waits_for_a_scroll_only_where_the_window_scrolls():
 
 
 def test_a_task_of_usual_length_stays_on_one_connection():
-    from openskydive_bridge.one_session import SessionBrain
+    from muekwa_bridge.one_session import SessionBrain
 
     assert SessionBrain.reopen_at >= 90_000  # a recorded mail task reached 45,000
 
@@ -207,14 +207,14 @@ INBOX = ('App: "Mail".\nTree: full\n0 window Mail\n\t34 button Newsletters 3, Va
     ({"title": "Star", "at": [10, 10]}, None),
     ({"title": "Draw a point", "at": [10, 10]}, None)])
 def test_a_click_goes_to_the_control_its_title_names(args, element):
-    from openskydive_bridge.live_brain import _as_titled
+    from muekwa_bridge.live_brain import _as_titled
 
     assert _as_titled(args, INBOX).get("element") == element
 
 
 # ---- a click that changed nothing, a control drawn anew, watch_and_click in one session ------------------------------
 def test_done_right_after_a_click_that_changed_nothing_is_sent_back_once():
-    from openskydive_bridge.live_brain import MISSED
+    from muekwa_bridge.live_brain import MISSED
 
     same = png(100, 100)
     b = gemini([[act(1, "look", app=1)], [act(2, "click", app=1, title="Tap here", at=[500, 500])],
@@ -310,7 +310,7 @@ def test_what_an_earlier_task_tried_does_not_hold_back_the_next():
 
 
 def test_a_name_is_found_without_the_marks_that_the_list_has():
-    from openskydive_bridge.live_brain import _as_titled, _pressable
+    from muekwa_bridge.live_brain import _as_titled, _pressable
 
     rows = ('Tree: diff\n~\t177 [ ] Tick box "Select Newsletter: five tools we tried this week", Minimum: 0\n'
             '~\t186 [ ] Tick box "Select Newsletter: winter routes and a new start time", Minimum: 0')
@@ -640,8 +640,8 @@ def files(*replies):
     ({"element": 4, "double": True}, 'app.element(4).click(ClickOption(button="right"))')])
 @pytest.mark.parametrize("title", ["Right click on Report", "Open the menu of Report", "Click Notes"])
 def test_a_right_click_is_made_with_the_right_button_where_the_model_asked_for_it(target, code, title):
-    from openskydive_bridge import live_brain
-    from openskydive_bridge.gate import needs_confirmation
+    from muekwa_bridge import live_brain
+    from muekwa_bridge.gate import needs_confirmation
 
     b, history = files([act(2, "click", app=1, title=title, right=True, **target)])
     call = ask(b, history).calls[0]["args"]
@@ -654,7 +654,7 @@ def test_a_right_click_is_made_with_the_right_button_where_the_model_asked_for_i
 @pytest.mark.parametrize("target", [{"element": 4}, {"at": [500, 500]}, {}])
 @pytest.mark.parametrize("right", [{}, {"right": False}])
 def test_a_right_click_only_in_words_is_not_made_with_the_left_button_and_the_model_hears_how(title, target, right):
-    from openskydive_bridge.live_brain import SET_RIGHT
+    from muekwa_bridge.live_brain import SET_RIGHT
 
     b, history = files([act(2, "click", app=1, title=title, **target, **right)], [act(3, "wait", app=1, seconds=1)])
     assert ask(b, history).calls[0]["id"] == "c3" and ("output", "c2", SET_RIGHT) in sent()
@@ -672,7 +672,7 @@ def test_other_titles_with_these_words_are_left_clicks_as_before(title):
 @pytest.mark.parametrize("item", [dict(element=41, title="Click 41"), dict(element=41, title="Choose it"), dict(at=[300, 300],
     title="Delete the file"), dict(at=[300, 300], title="Click Delete")])
 def test_a_menu_item_that_deletes_is_never_run_with_the_right_click_and_goes_to_the_gate_as_risky(item):
-    from openskydive_bridge.gate import needs_confirmation
+    from muekwa_bridge.gate import needs_confirmation
 
     b, history = files([act(2, "click", app=1, title="Right click on Report", element=4, right=True), act(3, "click", app=1,
         **item)], [act(4, "click", app=1, **item)])
@@ -685,7 +685,7 @@ def test_a_menu_item_that_deletes_is_never_run_with_the_right_click_and_goes_to_
 
 
 def test_the_model_is_offered_the_right_button_in_click_and_in_steps():
-    from openskydive_bridge.live_brain import BRAIN_TOOLS
+    from muekwa_bridge.live_brain import BRAIN_TOOLS
 
     fields = {t["name"]: t["parameters"]["properties"] for t in BRAIN_TOOLS}
     for offered in (fields["click"]["right"], fields["steps"]["actions"]["items"]["properties"]["right"]):
@@ -708,7 +708,7 @@ def test_a_right_click_on_a_control_drawn_anew_is_made_again_with_the_right_butt
 
 @pytest.mark.parametrize("title", ["Click Confirm", "Right click on Confirm", "Right-click Confirm", "右键点击Confirm"])
 def test_a_right_click_at_a_point_on_a_control_the_person_is_asked_about_carries_its_label(title):
-    from openskydive_bridge.gate import needs_confirmation
+    from muekwa_bridge.gate import needs_confirmation
 
     b, history = files([act(2, "click", app=1, title="Open it", element=4)], [act(3, "click", app=1, title=title, at=[500, 500], right=True)])
     history += result(ask(b, history).calls[0]["id"], OPENED + "\n+43 menu item Confirm", png(1000, 499))
@@ -720,7 +720,7 @@ def test_a_right_click_at_a_point_on_a_control_the_person_is_asked_about_carries
 @pytest.mark.parametrize("value, made", [(True, "right"), ("true", "right"), ("True", "right"), (1, "right"), (False, "left"),
     ("false", "left"), (0, "left"), (None, "left"), ("yes", None), (2, None), ([], "left")])
 def test_what_the_model_writes_for_right_is_taken_as_right_left_or_refused(value, made):
-    from openskydive_bridge.live_brain import RIGHT_IS
+    from muekwa_bridge.live_brain import RIGHT_IS
 
     b, history = files([act(2, "click", app=1, title="Open the menu of Report", element=4, right=value)], [act(3, "wait", app=1, seconds=1)])
     call = ask(b, history).calls[0]
@@ -729,7 +729,7 @@ def test_what_the_model_writes_for_right_is_taken_as_right_left_or_refused(value
 
 
 def test_a_right_click_whose_menu_is_not_in_the_picture_is_not_said_to_have_changed_nothing():
-    from openskydive_bridge.live_brain import MISSED, NO_EFFECT
+    from muekwa_bridge.live_brain import MISSED, NO_EFFECT
 
     b, history = files([act(2, "click", app=1, title="Right click on the page", at=[500, 500], right=True)], [act(3, "finish",
         answer="Opened")], [act(4, "finish", answer="Opened")])
@@ -798,7 +798,7 @@ def test_an_item_of_the_menu_that_a_right_click_opened_does_not_wait_for_a_scrol
 
 
 def test_an_item_that_deletes_is_still_asked_about_in_an_open_menu():
-    from openskydive_bridge.gate import needs_confirmation
+    from muekwa_bridge.gate import needs_confirmation
 
     b, history = picked([MENU_OF_REPORT], [act(5, "click", app=1, element=41, title="Choose it")])
     call, held = after(b, history, OPENED)

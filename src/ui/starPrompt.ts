@@ -3,7 +3,7 @@ import { reasonOf } from "../core/said";
 import { textIn, type UiLocale } from "../i18n";
 import { el } from "./dom";
 
-const KEY = "openskydive.starPrompt";
+const KEY = "muekwa.starPrompt";
 const AFTER = 3;
 
 function save(value: string): boolean {
