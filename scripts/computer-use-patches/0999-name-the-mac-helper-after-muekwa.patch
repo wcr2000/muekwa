@@ -1,6 +1,6 @@
 Name the Mac helper after MueKwa
 
-macOS keeps Accessibility and Screen Recording for a bundle identifier. openSkydive and other apps that use this driver
+macOS keeps Accessibility and Screen Recording for a bundle identifier. Other apps that use this driver
 ship their helper as "Jiuwen CUA" (com.openjiuwen.cua) too, so on one Mac the apps took the permissions from each other.
 MueKwa's helper is "MueKwa Helper" (com.muekwa.helper). Ours only, not for upstream.
 
