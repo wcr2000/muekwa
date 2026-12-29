@@ -22,8 +22,6 @@ on:
       - scripts/linux-packages.txt
       - scripts/computer-use-patches/**
       - scripts/setup-agent.*
-  schedule:
-    - cron: "41 4 * * *"
   workflow_dispatch:
     inputs:
       brave:

@@ -1,0 +1,13 @@
+MueKwa
+Copyright 2026 wcr2000 and the MueKwa contributors
+
+MueKwa is based on openSkydive, https://github.com/ThinkFlowLab/openSkydive
+Copyright 2026 the openSkydive authors (ThinkFlow Lab and contributors)
+Licensed under the Apache License, Version 2.0. The full text is in LICENSE.
+
+Changes: the files taken from openSkydive were modified. upstream/rebrand.py renames the product, its packages, settings,
+addresses and file names throughout, and the icons, logo and mascot were replaced with original MueKwa artwork. The Git
+history lists every other change.
+
+MueKwa is not affiliated with, or endorsed by, ThinkFlow Lab or OpenAI. openSkydive and Skydive are names of their owners
+and are used here only to say where the code comes from.

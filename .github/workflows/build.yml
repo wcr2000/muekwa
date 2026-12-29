@@ -3,10 +3,8 @@
 # GitHub Release, under the names the README's download buttons use. A maintainer publishes it from the Releases page.
 name: Build installers
 
-# Runs nightly on main, on v* tags, and by hand. To build a PR branch: gh workflow run build.yml --ref <branch>
+# Runs on v* tags and by hand. To build a PR branch: gh workflow run build.yml --ref <branch>
 on:
-  schedule:
-    - cron: "0 3 * * *"
   workflow_dispatch:
   push:
     tags: ["v*"]

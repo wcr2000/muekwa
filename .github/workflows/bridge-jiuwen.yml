@@ -8,8 +8,6 @@ name: bridge-jiuwen
 on:
   workflow_call:
   workflow_dispatch:
-  schedule:
-    - cron: "17 5 * * *"
 
 permissions:
   contents: read

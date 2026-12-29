@@ -1,5 +1,15 @@
 [
   {
+    "name": "openSkydive",
+    "source": "https://github.com/ThinkFlowLab/openSkydive",
+    "license": "Apache-2.0",
+    "copyright": "Copyright 2026 the openSkydive authors (ThinkFlow Lab and contributors)",
+    "files": [
+      "NOTICE"
+    ],
+    "what": "the project MueKwa is based on; NOTICE says what was changed"
+  },
+  {
     "name": "GUI-Actor",
     "source": "https://github.com/microsoft/GUI-Actor",
     "license": "MIT",

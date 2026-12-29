@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "MueKwa is based on openSkydive. Please cite the original work."
+type: software
+title: "MueKwa"
+authors:
+  - name: "MueKwa contributors"
+license: Apache-2.0
+repository-code: "https://github.com/wcr2000/muekwa"
+references:
+  - type: software
+    title: "openSkydive: An Open-Source Desktop Overlay for Computer-Use Agents"
+    authors:
+      - {given-names: Kai, family-names: Yuan}
+      - {given-names: Hongxing, family-names: Wang}
+      - {given-names: Zherui, family-names: Chang}
+      - {given-names: Zakhar, family-names: Tsvirka}
+      - {given-names: Shashank, family-names: Singh}
+      - {given-names: Aleh, family-names: Sirata}
+    license: Apache-2.0
+    repository-code: "https://github.com/ThinkFlowLab/openSkydive"
