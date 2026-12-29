@@ -27,3 +27,10 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   measurement.
 - **Merging, releases and repository settings stay with the maintainers.** A loop run opens the pull request and
   leaves it.
+- **Docs must not write the old upstream project name in prose.** `scripts/tests/test_upstream.py::test_the_old_name_is_nowhere_else`
+  sweeps every tracked file; only the `KEEP` links (`.../issues|pull|actions/runs|discussions/<n>`, `commit/<sha>`), the
+  files in `NAMES_UPSTREAM` (`README.md`, `NOTICE`, `UPSTREAM.md`, `CITATION.cff`, `scripts/adapted-code.json`, the test
+  itself) and `upstream/` may hold the name. Point at `UPSTREAM.md` instead.
+- **A `docs/`-only PR runs no CI job, but a push to `main` runs all of them.** A docs change merged from a skipped PR
+  can still turn `main` red: PR #3 (RSI docs) left `core` and `core-windows` failing on `ace123d`. Before merging docs,
+  run the tests that read the repository (`python3 -m unittest discover -s scripts/tests -p test_upstream.py`).

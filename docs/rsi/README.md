@@ -4,18 +4,19 @@
 
 Status: adopted 2026-12-29. Applies to every engineering loop working from this repository.
 
-MueKwa already has one loop: it follows [openSkydive](../../UPSTREAM.md). `upstream/watch.py` opens an issue when
-upstream fixes a bug and `upstream/sync.py` pulls a new upstream release into the `vendor` branch. That loop answers
-"what did upstream change".
+MueKwa already has one loop: it follows the upstream project named in [UPSTREAM.md](../../UPSTREAM.md).
+`upstream/watch.py` opens an issue when upstream fixes a bug and `upstream/sync.py` pulls a new upstream release into
+the `vendor` branch. That loop answers "what did upstream change".
 
 This document adds the second loop, Recursive Self-Improvement (RSI): "where is MueKwa itself still weak". It is a
 process, not a feature: every iteration measures, changes one thing, and keeps the change only if a measurement moved.
 
 Two things to be honest about, because they shape the loop:
 
-- **MueKwa is a downstream fork, not a clean-room rewrite.** Code and behaviour come from openSkydive under Apache-2.0,
-  renamed by `upstream/rebrand.py`, with `LICENSE` and `NOTICE` kept. Do not describe MueKwa as an "independent" or
-  "clean-room" reimplementation; say "a fork of openSkydive that tracks upstream releases".
+- **MueKwa is a downstream fork, not a clean-room rewrite.** Code and behaviour come from the upstream project named in
+  [UPSTREAM.md](../../UPSTREAM.md) under Apache-2.0, renamed by `upstream/rebrand.py`, with `LICENSE` and `NOTICE`
+  kept. Do not describe MueKwa as an "independent" or "clean-room" reimplementation; say "a fork of its upstream
+  project that tracks upstream releases".
 - **The upstream loop and the RSI loop share every gate.** One work unit per run is either an upstream sync / watched
   bug, or one RSI candidate. Not both.
 

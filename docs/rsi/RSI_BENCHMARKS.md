@@ -52,6 +52,12 @@ GitHub-side metrics need the API with the maintainer's token (never committed):
 `main` head commit for `main_head_jobs_green`. `benchmark_rows_filled` is read from `docs/benchmarks.md` by hand until
 a script exists (B05).
 
+## History
+
+| Iteration | Commit | Metric moved | Before | After |
+|---|---|---|---|---|
+| RSI-001 | the merge commit of RSI-001 on `main` | `main_head_jobs_green` | `ace123d`: 17 success, 4 failure, 1 cancelled of 22 check runs | `python3 -m unittest discover -s scripts/tests -p test_upstream.py`: 1 failure → 7 tests OK; `main` head check-runs read after the merge |
+
 ## Behaviour and speed numbers
 
 Desktop numbers (clicks a minute, task success, timing) follow `docs/benchmarks.md`: every number is bound to the
