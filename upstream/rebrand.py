@@ -45,6 +45,9 @@ RULES: tuple[tuple[re.Pattern[str], str], ...] = tuple((re.compile(find), put) f
     (r"\bGlide\b", "Kwa"),
     (r"\bglide-(?=\$|happy|hop|laptop|left|peek|sitting|sleepy)", "kwa-"),
 ))
+# The driver's Mac helper. The driver's own source gets the same names from computer-use-patches/0999-*.patch, so the
+# other patches must keep the names that they find there.
+HELPER = ((re.compile(r"Jiuwen CUA"), "MueKwa Helper"), (re.compile(r"com\.openjiuwen\.cua"), "com.muekwa.helper"))
 COPYRIGHT = re.compile(r"copyright (?:\(c\)|©|\d{4})", re.IGNORECASE)
 
 
@@ -52,7 +55,7 @@ def under(path: str, names: tuple[str, ...]) -> bool:
     return any(path.startswith(name) if name.endswith("/") else path == name for name in names)
 
 
-def rename(text: str) -> str:
+def rename(text: str, rules: tuple[tuple[re.Pattern[str], str], ...] = RULES + HELPER) -> str:
     kept: list[str] = []
 
     def hide(found: re.Match[str]) -> str:
@@ -63,7 +66,7 @@ def rename(text: str) -> str:
     for line in text.split("\n"):
         if not COPYRIGHT.search(line):
             line = KEEP.sub(hide, line)
-            for find, put in RULES:
+            for find, put in rules:
                 line = find.sub(put, line)
         lines.append(line)
     return re.sub("\0(\\d+)\0", lambda found: kept[int(found.group(1))], "\n".join(lines))
@@ -103,7 +106,7 @@ def convert(root: Path) -> int:
             except UnicodeDecodeError:
                 text = None
             if text is not None:
-                new = rename(text)
+                new = rename(text, RULES if name.endswith(".patch") else RULES + HELPER)
                 if name.endswith("Cargo.lock") and new != text:
                     new = sort_cargo_lock(new)
                 if new != text:

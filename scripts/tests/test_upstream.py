@@ -22,6 +22,7 @@ class Rename(unittest.TestCase):
             ("openSkydive", "MueKwa"), ("OpenSkydiveScreenStream", "MueKwaScreenStream"),
             ("from openskydive_bridge.run import x", "from muekwa_bridge.run import x"),
             ("OPENSKYDIVE_API_KEY", "MUEKWA_API_KEY"), ("dev.thinkflowlab.openskydive.capture", "com.muekwa.desktop.capture"),
+            ("Jiuwen CUA (com.openjiuwen.cua)", "MueKwa Helper (com.muekwa.helper)"),
             ("an openSkydive window", "a MueKwa window"),
             ("https://github.com/ThinkFlowLab/openSkydive/discussions/categories/q-a",
              "https://github.com/wcr2000/muekwa/discussions/categories/q-a"),

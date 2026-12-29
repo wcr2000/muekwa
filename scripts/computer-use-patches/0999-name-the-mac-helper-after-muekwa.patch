@@ -1,0 +1,334 @@
+Name the Mac helper after MueKwa
+
+macOS keeps Accessibility and Screen Recording for a bundle identifier. openSkydive and other apps that use this driver
+ship their helper as "Jiuwen CUA" (com.openjiuwen.cua) too, so on one Mac the apps took the permissions from each other.
+MueKwa's helper is "MueKwa Helper" (com.muekwa.helper). Ours only, not for upstream.
+
+To make it again for another commit: apply the other patches, commit, replace both names in every file but *.md, and
+keep this note above the output of git diff.
+
+Not for: 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a (the Linux pin; Linux has no such helper)
+
+diff --git a/computer_use_engine/native/connection.py b/computer_use_engine/native/connection.py
+index 3fa002e..eac335c 100644
+--- a/computer_use_engine/native/connection.py
++++ b/computer_use_engine/native/connection.py
+@@ -255,7 +255,7 @@ class Connection:
+                         default_path.parents[2], lifetime_fd=lifetime, picker_windows=picker_windows,
+                     )
+             except TimeoutError as error:
+-                raise local_failure("Jiuwen CUA launch timed out", "execution_failed", "connection") from error
++                raise local_failure("MueKwa Helper launch timed out", "execution_failed", "connection") from error
+             self._child_uses_eof = True
+             self._track_child(self._child, command, provenance)
+             return
+@@ -360,7 +360,7 @@ class Connection:
+                     driver, preview=preview is not None, picker_windows=picker_windows
+                 )
+         except TimeoutError as error:
+-            raise local_failure("Jiuwen CUA launch timed out", "execution_failed", "connection") from error
++            raise local_failure("MueKwa Helper launch timed out", "execution_failed", "connection") from error
+         if child is None:
+             self._picker_windows = picker_windows  # nothing was started: the worker starts it, with the same windows
+             return False
+diff --git a/computer_use_engine/native/macos_app.py b/computer_use_engine/native/macos_app.py
+index c46c735..dea62f2 100644
+--- a/computer_use_engine/native/macos_app.py
++++ b/computer_use_engine/native/macos_app.py
+@@ -56,10 +56,10 @@ def read_permissions(bundle, *, timeout):
+             check=False,
+         )
+         if result.returncode or not output.is_file():
+-            raise RuntimeError(result.stderr.strip() or f"Jiuwen CUA permission check failed ({result.returncode}).")
++            raise RuntimeError(result.stderr.strip() or f"MueKwa Helper permission check failed ({result.returncode}).")
+         status = loads(output.read_bytes())
+         if not isinstance(status, dict):
+-            raise TypeError("Invalid Jiuwen CUA permission response")
++            raise TypeError("Invalid MueKwa Helper permission response")
+         return status
+ 
+ 
+@@ -73,7 +73,7 @@ def open_permission_guide(bundle, *, timeout):
+         check=False,
+     )
+     if result.returncode:
+-        detail = result.stderr.strip() or f"Jiuwen CUA permission guide failed to open ({result.returncode})."
++        detail = result.stderr.strip() or f"MueKwa Helper permission guide failed to open ({result.returncode})."
+         raise RuntimeError(detail)
+ 
+ 
+@@ -179,11 +179,11 @@ async def launch_app(bundle, *, lifetime_fd, picker_windows=None):
+             if not accepted.done():
+                 launch_log.seek(0)
+                 detail = launch_log.read().decode(errors="replace").strip()
+-                raise RuntimeError(detail or "Jiuwen CUA exited before connecting to the SDK.")
++                raise RuntimeError(detail or "MueKwa Helper exited before connecting to the SDK.")
+             peer, _ = accepted.result()
+             pid = peer.getsockopt(_SOL_LOCAL, _LOCAL_PEERPID)
+             if pid <= 1:
+-                raise RuntimeError("Jiuwen CUA connected without a process identity.")
++                raise RuntimeError("MueKwa Helper connected without a process identity.")
+             files = [input_read.fileno(), output_write.fileno(), error_write.fileno()]
+             if lifetime_fd >= 0:
+                 files.append(lifetime_fd)
+diff --git a/computer_use_engine/paths.py b/computer_use_engine/paths.py
+index a8df3cd..dfce121 100644
+--- a/computer_use_engine/paths.py
++++ b/computer_use_engine/paths.py
+@@ -18,7 +18,7 @@ from .native.desktop_probe import DESKTOP_UNAVAILABLE
+ _LOG = logging.getLogger(__name__)
+ 
+ LINUX_RUNTIME = Path("os_adapter/linux/.build/runtime")
+-_MACOS_DRIVER = Path("os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver")
++_MACOS_DRIVER = Path("os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver")
+ MACOS_PARENT_DRIVER = Path("os_adapter/macos/.build/parent/computer-use-driver")
+ _WINDOWS_BUILD = Path("os_adapter/windows/.build")
+ _WINDOWS_DRIVER = "computer-use-driver.exe"
+diff --git a/os_adapter/macos/Sources/Control/Input.swift b/os_adapter/macos/Sources/Control/Input.swift
+index 84a3966..d6284a5 100644
+--- a/os_adapter/macos/Sources/Control/Input.swift
++++ b/os_adapter/macos/Sources/Control/Input.swift
+@@ -174,7 +174,7 @@ import Carbon
+     static func source() throws -> CGEventSource {
+         guard CGPreflightPostEventAccess() else {
+             throw DriverError(
+-                "accessibility permission denied; enable Jiuwen CUA in System Settings > Privacy & Security",
++                "accessibility permission denied; enable MueKwa Helper in System Settings > Privacy & Security",
+                 code: .desktopUnavailable)
+         }
+         guard let source = CGEventSource(stateID: .privateState) else {
+diff --git a/os_adapter/macos/Sources/Runtime/PermissionGuide.swift b/os_adapter/macos/Sources/Runtime/PermissionGuide.swift
+index 5c96ef0..4b6e6bb 100644
+--- a/os_adapter/macos/Sources/Runtime/PermissionGuide.swift
++++ b/os_adapter/macos/Sources/Runtime/PermissionGuide.swift
+@@ -136,7 +136,7 @@ struct PermissionGuideOrder {
+         let width = ceil(layout.fittingSize.width) + 20
+         let panel = PermissionGuidePanel(contentRect: NSRect(x: 0, y: 0, width: width, height: 46),
+                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+-        panel.title = "Jiuwen CUA"
++        panel.title = "MueKwa Helper"
+         panel.delegate = self
+         panel.isOpaque = false
+         panel.backgroundColor = .clear
+diff --git a/scripts/backend_artifacts.py b/scripts/backend_artifacts.py
+index 9c987e3..55b7610 100644
+--- a/scripts/backend_artifacts.py
++++ b/scripts/backend_artifacts.py
+@@ -90,7 +90,7 @@ def artifact_name(root, target):
+     return f"backend-{target}-{fingerprint(root, target)}"
+ 
+ 
+-MAC_BUNDLE = "os_adapter/macos/.build/Jiuwen CUA.app"
++MAC_BUNDLE = "os_adapter/macos/.build/MueKwa Helper.app"
+ MAC_DRIVER = f"{MAC_BUNDLE}/Contents/MacOS/computer-use-driver"
+ MAC_INFO = f"{MAC_BUNDLE}/Contents/Info.plist"
+ WINDOWS_REQUIRED = {
+diff --git a/scripts/cloud_build/backend_artifact.py b/scripts/cloud_build/backend_artifact.py
+index b72a35f..58e0aab 100644
+--- a/scripts/cloud_build/backend_artifact.py
++++ b/scripts/cloud_build/backend_artifact.py
+@@ -20,7 +20,7 @@ TARGETS = tuple(WHEEL_PLATFORMS)
+ PLATFORMS = dict(zip((("darwin", "arm64"), ("win32", "x86_64"), ("linux", "x86_64")), TARGETS))
+ FORMAT = 1
+ 
+-MAC_BUNDLE = "os_adapter/macos/.build/Jiuwen CUA.app"
++MAC_BUNDLE = "os_adapter/macos/.build/MueKwa Helper.app"
+ MAC_DRIVER = f"{MAC_BUNDLE}/Contents/MacOS/computer-use-driver"
+ WINDOWS_FILES = {
+     f"os_adapter/windows/.build/{name}"
+diff --git a/scripts/macos_signing.py b/scripts/macos_signing.py
+index f5e6171..102a778 100644
+--- a/scripts/macos_signing.py
++++ b/scripts/macos_signing.py
+@@ -27,7 +27,7 @@ def release_requirement(team):
+     if not re.fullmatch("[A-Z0-9]{10}", team):
+         raise ValueError("Supply the 10-character Apple Developer Team ID for the official release.")
+     return (
+-        '=identifier "com.openjiuwen.cua" and anchor apple generic '
++        '=identifier "com.muekwa.helper" and anchor apple generic '
+         'and certificate 1[field.1.2.840.113635.100.6.2.6] exists '
+         'and certificate leaf[field.1.2.840.113635.100.6.1.13] exists '
+         f'and certificate leaf[subject.OU] = "{team}"'
+@@ -45,7 +45,7 @@ def sign_bundle(bundle):
+             raise ValueError("Official builds require an explicit Developer ID Application in CUA_MACOS_SIGN_IDENTITY.")
+         options = ["--options", "runtime", "--timestamp"]
+     subprocess.run(
+-        ["/usr/bin/codesign", "--force", "--sign", identity, "--identifier", "com.openjiuwen.cua", *options, bundle],
++        ["/usr/bin/codesign", "--force", "--sign", identity, "--identifier", "com.muekwa.helper", *options, bundle],
+         check=True,
+     )
+     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", *verify, bundle], check=True)
+@@ -57,7 +57,7 @@ def verify_release_wheel(wheel, team):
+     requirement = release_requirement(team)
+     with TemporaryDirectory(prefix="cua-verify-wheel-") as temporary:
+         subprocess.run(["/usr/bin/ditto", "-x", "-k", wheel, temporary], check=True)
+-        bundle = Path(temporary) / "computer_use/_resources/os_adapter/macos/.build/Jiuwen CUA.app"
++        bundle = Path(temporary) / "computer_use/_resources/os_adapter/macos/.build/MueKwa Helper.app"
+         subprocess.run(["/usr/bin/codesign", "--verify", "--strict", "-R", requirement, bundle], check=True)
+ 
+ 
+diff --git a/scripts/native.py b/scripts/native.py
+index fe0716b..2da0c88 100644
+--- a/scripts/native.py
++++ b/scripts/native.py
+@@ -75,7 +75,7 @@ def _bundle_macos_driver(root, binary):
+     from .macos_signing import sign_bundle
+ 
+     native = root / "os_adapter/macos"
+-    bundle = native / ".build/Jiuwen CUA.app"
++    bundle = native / ".build/MueKwa Helper.app"
+     bundle.parent.mkdir(parents=True, exist_ok=True)
+     with TemporaryDirectory(dir=bundle.parent, prefix=".sign-") as temporary:
+         staged = Path(temporary) / bundle.name
+@@ -83,7 +83,7 @@ def _bundle_macos_driver(root, binary):
+         try:
+             sign_bundle(staged)
+         except (ValueError, OSError, subprocess.CalledProcessError) as error:
+-            raise MacOSSigningError(f"Could not sign Jiuwen CUA.app: {error}") from error
++            raise MacOSSigningError(f"Could not sign MueKwa Helper.app: {error}") from error
+         # Launch Services also observes the bundle's timestamp on in-place upgrades.
+         staged.touch()
+         try:
+@@ -110,9 +110,9 @@ def _write_macos_bundle(bundle, native, binary):
+         """<?xml version="1.0" encoding="UTF-8"?>
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0"><dict>
+-<key>CFBundleIdentifier</key><string>com.openjiuwen.cua</string>
+-<key>CFBundleName</key><string>Jiuwen CUA</string>
+-<key>CFBundleDisplayName</key><string>Jiuwen CUA</string>
++<key>CFBundleIdentifier</key><string>com.muekwa.helper</string>
++<key>CFBundleName</key><string>MueKwa Helper</string>
++<key>CFBundleDisplayName</key><string>MueKwa Helper</string>
+ <key>CFBundleExecutable</key><string>computer-use-driver</string>
+ <key>CFBundleIconFile</key><string>AppIcon.icns</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+@@ -121,7 +121,7 @@ def _write_macos_bundle(bundle, native, binary):
+ <key>LSMinimumSystemVersion</key><string>14.0</string>
+ <key>LSUIElement</key><true/>
+ <key>NSScreenCaptureUsageDescription</key>
+-<string>Jiuwen CUA uses screen recording to show windows and the desktop to your agent.</string>
++<string>MueKwa Helper uses screen recording to show windows and the desktop to your agent.</string>
+ </dict></plist>
+ """,
+         encoding="utf-8",
+@@ -464,7 +464,7 @@ def read_permissions(request=False, root=None, timeout=None, *, protocol_version
+         from computer_use.native.macos_app import read_permissions as read_mac_permissions
+ 
+         if not executable.is_file():
+-            raise RuntimeError("Jiuwen CUA 尚未构建，请先运行 computer-use-build。")
++            raise RuntimeError("MueKwa Helper 尚未构建，请先运行 computer-use-build。")
+         bundle = executable.parents[2]
+         status = read_mac_permissions(bundle, timeout=timeout)
+         if request and not permission_state(status, "darwin")[0]:
+@@ -552,13 +552,13 @@ def permissions(argv=None):
+             _LOG.warning("请从已获%s权限的终端或开发宿主启动。", "、".join(groups))
+             return 1
+         message = (
+-            "请在打开的系统设置中为 Jiuwen CUA 授权。"
++            "请在打开的系统设置中为 MueKwa Helper 授权。"
+             if args.request
+             else "运行 computer-use-permissions --request 打开授权引导。"
+         )
+-        _LOG.warning("Jiuwen CUA 缺少%s权限。%s", "、".join(groups), message)
++        _LOG.warning("MueKwa Helper 缺少%s权限。%s", "、".join(groups), message)
+         bundle = executable.parents[2]
+-        _LOG.warning("列表里如果没有 Jiuwen CUA，请拖入应用，或点＋后按 ⇧⌘G 粘贴此路径。\n%s", bundle)
++        _LOG.warning("列表里如果没有 MueKwa Helper，请拖入应用，或点＋后按 ⇧⌘G 粘贴此路径。\n%s", bundle)
+         return 1
+     return 0
+ 
+diff --git a/tests/regression/background/test_background_backend_packaging.py b/tests/regression/background/test_background_backend_packaging.py
+index 70a7a69..4f4f3c6 100644
+--- a/tests/regression/background/test_background_backend_packaging.py
++++ b/tests/regression/background/test_background_backend_packaging.py
+@@ -14,7 +14,7 @@ import setuptools
+ from computer_use import paths
+ from computer_use_native_tools import native
+ 
+-MAC_DRIVER = "os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver"
++MAC_DRIVER = "os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver"
+ MAC_PARENT_DRIVER = "os_adapter/macos/.build/parent/computer-use-driver"
+ MAC_TAG = "macosx_14_0_arm64"
+ 
+diff --git a/tests/regression/test_installed_backend.py b/tests/regression/test_installed_backend.py
+index cd28805..35663a6 100644
+--- a/tests/regression/test_installed_backend.py
++++ b/tests/regression/test_installed_backend.py
+@@ -13,7 +13,7 @@ from computer_use import paths
+ from computer_use.interaction.read.accessibility import _native as read_engine
+ from computer_use_native_tools import native
+ 
+-MAC_DRIVER = "os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver"
++MAC_DRIVER = "os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver"
+ WINDOWS_DRIVER = "os_adapter/windows/.build/computer-use-driver.exe"
+ LINUX_WHEEL = "os_adapter/linux/.build/openjiuwen_computeruse_linux-0.0.1-py3-none-any.whl"
+ LINUX_LOCK = "os_adapter/linux/requirements.lock"
+diff --git a/tests/unit_tests/test_bundled_backend.py b/tests/unit_tests/test_bundled_backend.py
+index 6285ed7..5048e6d 100644
+--- a/tests/unit_tests/test_bundled_backend.py
++++ b/tests/unit_tests/test_bundled_backend.py
+@@ -22,7 +22,7 @@ from computer_use.native import desktop_probe
+ from computer_use.native.connection import Connection
+ from computer_use_native_tools import native
+ 
+-MAC_DRIVER = "os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver"
++MAC_DRIVER = "os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver"
+ MAC_TAG = "macosx_14_0_arm64"
+ WINDOWS_DRIVER = "os_adapter/windows/.build/computer-use-driver.exe"
+ LINUX_WHEEL = "os_adapter/linux/.build/openjiuwen_computeruse_linux-0.0.1-py3-none-any.whl"
+@@ -47,7 +47,7 @@ def test_macos_bundle_embeds_the_pointer_icon(tmp_path):
+     assert bundle.stat().st_mtime > 1
+     metadata = plistlib.loads((contents / "Info.plist").read_bytes())
+     icon = contents / "Resources" / metadata["CFBundleIconFile"]
+-    assert metadata["CFBundleIdentifier"] == "com.openjiuwen.cua"
++    assert metadata["CFBundleIdentifier"] == "com.muekwa.helper"
+     assert icon.read_bytes() == (ROOT / asset).read_bytes()
+ 
+ 
+diff --git a/tests/unit_tests/test_helper_broker.py b/tests/unit_tests/test_helper_broker.py
+index 34f292c..d9f6ab4 100644
+--- a/tests/unit_tests/test_helper_broker.py
++++ b/tests/unit_tests/test_helper_broker.py
+@@ -273,9 +273,9 @@ def test_an_execution_session_starts_the_worker_helper_outside_the_worker(monkey
+ def test_the_session_starts_the_app_bundle_and_hands_its_pipes_to_the_worker(monkeypatch, tmp_path):
+     from computer_use.native import macos_app
+ 
+-    # Launch Services stands in: the "launcher" is the app, which connects back as Jiuwen CUA does.
++    # Launch Services stands in: the "launcher" is the app, which connects back as MueKwa Helper does.
+     monkeypatch.setattr(macos_app, "_launch", lambda bundle: [sys.executable, FIXTURE, "app"])
+-    driver = {"command": str(tmp_path / "Jiuwen CUA.app/Contents/MacOS/computer-use-driver"), "args": []}
++    driver = {"command": str(tmp_path / "MueKwa Helper.app/Contents/MacOS/computer-use-driver"), "args": []}
+ 
+     async def run():
+         life_read, life_write = os.pipe()
+@@ -327,7 +327,7 @@ def test_an_app_start_that_runs_out_of_descriptors_leaves_no_pipe_open(monkeypat
+         monkeypatch.setattr(macos_app.os, "dup", out_of_descriptors)
+         try:
+             with pytest.raises(OSError, match="Too many open files"):
+-                await macos_app.launch_app(tmp_path / "Jiuwen CUA.app", lifetime_fd=life_write)
++                await macos_app.launch_app(tmp_path / "MueKwa Helper.app", lifetime_fd=life_write)
+         finally:
+             monkeypatch.setattr(macos_app.os, "dup", dup)
+         assert copied
+@@ -355,7 +355,7 @@ def _picker_connection(monkeypatch, tmp_path, modes):
+     launches = iter(modes)
+     monkeypatch.setattr(macos_app, "_launch", lambda bundle: [sys.executable, FIXTURE, next(launches), str(report)])
+     monkeypatch.setattr(connection, "startup_provenance", lambda command: None)
+-    driver = {"command": str(tmp_path / "Jiuwen CUA.app/Contents/MacOS/computer-use-driver"), "args": []}
++    driver = {"command": str(tmp_path / "MueKwa Helper.app/Contents/MacOS/computer-use-driver"), "args": []}
+     session_end, worker_end = socket.socketpair()
+     broker = HelperBroker(session_end, env=os.environ, driver=driver).start()
+     monkeypatch.setattr(helper_broker, "_BROKER", worker_end)
+diff --git a/tests/unit_tests/test_read_engine_packaging.py b/tests/unit_tests/test_read_engine_packaging.py
+index 9f37e63..94d6ddd 100644
+--- a/tests/unit_tests/test_read_engine_packaging.py
++++ b/tests/unit_tests/test_read_engine_packaging.py
+@@ -92,7 +92,7 @@ def test_editable_install_leaves_rust_to_explicit_build(capture_wheel, monkeypat
+ 
+ 
+ @pytest.mark.parametrize(("target", "member", "platform_tag"), [
+-    ("macos-x86_64", "os_adapter/macos/.build/Jiuwen CUA.app/Contents/MacOS/computer-use-driver", "macosx_14_0_x86_64"),
++    ("macos-x86_64", "os_adapter/macos/.build/MueKwa Helper.app/Contents/MacOS/computer-use-driver", "macosx_14_0_x86_64"),
+     ("linux-x86_64", "os_adapter/linux/.build/driver-0.0.1-py3-none-any.whl", "linux_x86_64"),
+     ("windows-x86_64", "os_adapter/windows/.build/computer-use-driver.exe", "win_amd64"),
+ ])

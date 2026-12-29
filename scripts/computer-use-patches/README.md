@@ -273,3 +273,6 @@ its own.
    and captions as text (`point_check.parse`, `window_frames`, `app_selector`). Run the live tests
    (`scripts/test-live.sh`) on each system.
 4. Run the tests above; CI's `driver-patches` job checks the result against the new commit.
+- `0999-name-the-mac-helper-after-muekwa.patch`: ours, not upstream's. The Mac helper is "MueKwa Helper"
+  (`com.muekwa.helper`), so that MueKwa and openSkydive do not take the macOS permissions from each other. Its note says
+  how to make it again. Not for the Linux driver commit.
