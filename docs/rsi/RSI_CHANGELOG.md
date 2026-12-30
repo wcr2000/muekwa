@@ -50,3 +50,34 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   `bridge-windows`, `bridge-linux-stream` and `pr-text` all `success`; `bridge-macos` waits for a macOS runner.
 - Decision: accepted; PR #13.
 - Next: B10 — decide whether a `docs/`-only PR should run `scripts/tests` — then B03.
+
+## RSI-004 — 2026-12-30 — one command for the Evaluate metrics, and `py_loc` counted like its definition says (PR #15)
+
+- Problem: filling the `RSI_BENCHMARKS.md` block took 11 local shell commands, `git rev-parse` and 4 GitHub API reads
+  (16 hand steps per run, so the numbers could drift), and one of the commands was wrong: `git ls-files '*.py' | xargs
+  wc -l | tail -1` printed 36325 on this Windows host because xargs split 715 files into 2 batches and `tail -1` kept
+  the last one, while the tracked `*.py` files hold 209968 lines. The recorded baseline `py_loc` 37283 is the same
+  artifact. `benchmark_rows_filled` was "read by hand until a script exists".
+- Change: `scripts/rsi_metrics.py` prints the block for the current commit: the 11 local metrics from `git ls-files`
+  (lines counted in Python as newlines, like `wc -l`; matching lines like `grep -c`), `benchmark_rows_filled` from the
+  first table of `docs/benchmarks.md`, and `open_issues`, `open_prs`, `releases_published`, `main_head_jobs_green` from
+  the GitHub API through the repository's `upstream/github_api.py` (token from the environment, never committed;
+  `--offline` skips the network, a failed call prints its reason instead of a number).
+  `scripts/tests/test_rsi_metrics.py` (9 tests, no network) runs every metric on a small tracked tree, tests a file
+  without a final newline against `wc -l`, feeds `github_metrics` fake answers (pull requests skipped, a draft not
+  published, a running job named by status, a second page), and fails when the baseline table names a metric the
+  script does not print. `RSI_BENCHMARKS.md` now leads with the one command, keeps the per-metric commands in the
+  portable `xargs cat | wc -l` form, and notes the `py_loc` fix.
+- Metric: `manual_steps_per_evaluate` 16 hand steps → 1 command (`python3 scripts/rsi_metrics.py`); the named defect
+  (the recorded `py_loc` command) is removed. On `e7cd10d` the script printed ts_loc 39724, rs_loc 28576, py_loc 209968,
+  vitest 86 files / 1904 cases, pytest 384 / 7602, rust_test_fns 855, tracked_files 1299, docs_md 30,
+  protocol_fixture_lines 121, benchmark_rows_filled 6 rows (3 "not run yet" cells), open_issues 6, open_prs 1,
+  releases_published 1 (and 1 draft), main_head_jobs_green 20 of 22 (`bridge-macos`, `overlay-macos` cancelled) — every
+  local number equals the hand command except `py_loc`, which was the defect. `python3 -m unittest
+  scripts/tests/test_rsi_metrics.py` → 9 tests OK; `python3 -m unittest discover -s scripts/tests` → 225 tests OK
+  (skipped=45) in 49 s on Windows 11, Python 3.14.
+- Decision: accepted; PR #15 (built on `main`; RSI-003 / PR #14 is still open for the maintainer, so the two branches
+  carry rows in the same `docs/rsi/` tables and one of them will need a small rebase).
+- Lesson: a reproduce command that pipes through `xargs` can quietly measure one batch, not the tree; count in Python
+  and let a test tie the table to the script.
+- Next: B03 — the first-release checklist the release workflows expect (`v0.3.6` is published); then B07.
