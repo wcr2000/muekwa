@@ -135,3 +135,26 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   the job list, not the badge; and a percentage-only rule flags a 3 s job at +67%, so the flag needs a seconds
   floor too.
 - Next: B02 — verify upstream bug 803 (issue #1) on Windows; B10 is carried by PR #14, which waits for a maintainer.
+
+## RSI-007 — 2026-12-31 — start the bridge when Windows cannot read a certificate store (PR #18)
+
+- Problem: upstream issue 803 (our issue #1). On Windows 10, `ssl.create_default_context()` raises `OSError` winerror
+  -2146881269 (`CRYPT_E_ASN1_BADTAG`) when Python reads a certificate store holding a certificate Windows cannot decode;
+  the reporter saw Check setup say the agent runtime was not in place and every task end with 0 steps and that error.
+  Simulated on this Windows host by making `ssl.enum_certificates` raise: `doctor --ping`, `muekwa_bridge.main`,
+  `voice_check` and the ChatGPT account client all failed before doing anything. Upstream's fix PR for the same bug was
+  closed unmerged on 2026-12-27, so no upstream fix has landed.
+- Change: `bridge/muekwa_bridge/windows_certificates.py` (`windows_certificates()`, a context manager that wraps
+  `ssl.SSLContext._load_windows_store_certs` for the lifetime of an entry point and loads the `certifi` roots only when
+  the read fails with that winerror for `Purpose.SERVER_AUTH`; the loader is restored on exit); the decorator or `with`
+  around the four entry points (`__main__.py`, `doctor.py`, `voice_check.py`, `chatgpt_account.py`);
+  `Probe.bundled_certificates` in the doctor JSON (present only when the fallback was used);
+  `bridge/tests/test_windows_certificates.py` (8 tests). State files travel in the same PR.
+- Metric: named defect removed (no benchmark metric moved). `python3 -m pytest bridge/tests/test_windows_certificates.py -q`
+  on the branch: `8 passed`; the same file in a worktree of `origin/main` `066f7a7`: `5 failed, 3 passed`. Related suites
+  `test_doctor.py`, `test_doctor_codes.py`, `test_voice_check.py`, `test_chatgpt_account.py`: `181 passed, 12 skipped`.
+  `python3 -m unittest discover -s scripts/tests`: `Ran 253 tests in 47.658s`, `OK (skipped=45)`.
+  `scripts/check_pr_text.py` on the PR text: follows the template. CI on the branch head is the remaining gate.
+- Decision: accepted once CI is green — the test that failed before passes, verification (`CERT_REQUIRED`,
+  `check_hostname`, the `certifi` roots) stays on, and `gate.py`, `arbiter.py`, `hands_off.py`, `scope.py` are untouched.
+- Next: B06 — spec-to-test check for `docs/benchmarks.md` and `protocol/fixtures.jsonl`; B10 is carried by PR #14.
