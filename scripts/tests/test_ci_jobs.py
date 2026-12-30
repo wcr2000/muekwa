@@ -13,11 +13,12 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "ci_jobs.py"
 EVERY_JOB = {"actionlint", "overlay", "overlay-macos", "overlay-windows", "core", "core-windows", "bridge",
              "bridge-jiuwen", "bridge-macos", "bridge-linux-stream", "bridge-windows", "linux-remote-start", "qa-demo",
-             "ui-linux-smoke", "driver-patches", "demo-replay"}
+             "ui-linux-smoke", "driver-patches", "demo-replay", "docs-tests"}
 OVERLAY = {"overlay", "overlay-macos", "overlay-windows"}
 APP = {"linux-remote-start", "ui-linux-smoke"}
 BRIDGE = {"bridge", "bridge-jiuwen", "bridge-macos", "bridge-linux-stream", "bridge-windows"}
 CORE = {"core", "core-windows"}
+DOCS = {"docs-tests"}
 
 
 class CiJobsTest(unittest.TestCase):
@@ -63,7 +64,8 @@ class CiJobsTest(unittest.TestCase):
     def test_a_change_runs_the_jobs_that_read_it(self) -> None:
         bridge_code = BRIDGE | APP | CORE | {"driver-patches", "demo-replay"}
         cases = {
-            "docs/using.md": set(),
+            "docs/using.md": DOCS,
+            "docs/diagram.svg": DOCS,
             "qa/update/macos.sh": set(),
             "qa/linux-remote-start/typed_commands.py": {"linux-remote-start", "bridge"},
             "qa/isolated_x11.py": {"linux-remote-start", "bridge", "demo-replay"},
@@ -112,7 +114,7 @@ class CiJobsTest(unittest.TestCase):
 
     def test_several_files_run_the_jobs_of_each(self) -> None:
         self.assertEqual(self.jobs_for("docs/using.md", "tests/view.test.ts", "scripts/run-times.py"),
-                         OVERLAY | CORE)
+                         OVERLAY | CORE | DOCS)
 
     def test_a_file_no_rule_names_or_the_workflow_itself_runs_every_job(self) -> None:
         for path in ("new-folder/tool.py", "docs2/a.txt", "qa/new/check.py", ".github/workflows/tests.yml",

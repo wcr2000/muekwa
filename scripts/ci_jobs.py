@@ -1,7 +1,8 @@
 """Prints the tests.yml jobs a pull request can skip, as a step output: skip=["core", ...].
 
 A job is skipped only when no changed file is one it reads. A file no rule names runs every job, and so does a push, a
-manual run or a diff that cannot be read in full. A draft skips every job.
+manual run or a diff that cannot be read in full. A draft skips every job. A docs change runs the one job that reads
+every tracked file (`docs-tests`): docs used to run nothing, and a docs-only pull request still turned main red.
 """
 
 from __future__ import annotations
@@ -14,8 +15,13 @@ from pathlib import Path
 
 # A name ending in / is a folder; any other is one file.
 EVERY_JOB_READS = (".github/workflows/tests.yml", "scripts/ci_jobs.py")
-NO_JOB_READS = ("docs/", "assets/", "qa/local-model/", "qa/screen_probe/", "qa/update/", ".github/ISSUE_TEMPLATE/",
+NO_JOB_READS = ("assets/", "qa/local-model/", "qa/screen_probe/", "qa/update/", ".github/ISSUE_TEMPLATE/",
                 ".github/CODEOWNERS", ".github/dependabot.yml", "LICENSE", "CITATION.cff", ".gitignore")
+# A docs change skips every suite but still runs `docs-tests`, the build scripts' tests in scripts/tests that read the
+# whole tracked tree: test_upstream.py sweeps it for the old upstream name and test_third_party_licenses.py reads the
+# licence lists. A docs-only pull request runs nothing else (PR #3 was docs-only and turned main red on `core`).
+DOCS = "docs/"
+DOCS_JOB = "docs-tests"
 
 PAGE = ("src/", "public/", "brand/", "index.html", "package.json", "package-lock.json", "tsconfig.json",
         "vite.config.ts", "bridge/muekwa_bridge/providers.json", "bridge/muekwa_bridge/messages.json")
@@ -38,6 +44,9 @@ SIGN_MAC = ("scripts/helper_hashes.py", "scripts/sign-mac.sh", "scripts/sign-mac
 
 READS = {
     "actionlint": (".github/workflows/",),
+    # docs paths map to this job in jobs_for below: a .md file is read only when its exact path is named, and a docs
+    # change runs docs-tests alone.
+    "docs-tests": (DOCS,),
     "overlay": OVERLAY,
     "overlay-macos": OVERLAY,
     "overlay-windows": OVERLAY,
@@ -74,6 +83,8 @@ def reads(names: tuple[str, ...], path: str) -> bool:
 
 
 def jobs_for(path: str) -> set[str]:
+    if path.startswith(DOCS):
+        return {DOCS_JOB}
     jobs = {job for job, names in READS.items() if reads(names, path)}
     known = jobs or path.endswith((".md", ".rst")) or reads(NO_JOB_READS, path)
     return jobs if known and not reads(EVERY_JOB_READS, path) else set(READS)
