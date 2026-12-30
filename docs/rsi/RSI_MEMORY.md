@@ -63,3 +63,11 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **A fake API test must anchor its query string.** `"page=1" in path` is also true for `per_page=100&page=1`, so
   the paging test answered page 1 twice and the second page never loaded; match `path.endswith("&page=1")` or parse
   the query.
+- **Windows certificate stores can fail CPython's default TLS setup; fall back per purpose.** One certificate in a
+  Windows store that Windows cannot decode raises `OSError` winerror -2146881269 (`CRYPT_E_ASN1_BADTAG`) from
+  `ssl.enum_certificates` inside `SSLContext.load_default_certs`, and every client built afterwards fails — even for a
+  local model. CPython 3.11–3.14 reads the stores through `ssl.SSLContext._load_windows_store_certs(storename, purpose)`,
+  so wrapping that method for the lifetime of an entry point and loading the `certifi` roots only on that winerror and
+  only for `Purpose.SERVER_AUTH` keeps verification on and lets other errors raise; restore the loader in a `finally`.
+  Simulate it in tests, including on Linux CI, by patching `ssl.sys` to `platform="win32"` and `ssl.enum_certificates`
+  to raise.
