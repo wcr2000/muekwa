@@ -31,6 +31,11 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   sweeps every tracked file; only the `KEEP` links (`.../issues|pull|actions/runs|discussions/<n>`, `commit/<sha>`), the
   files in `NAMES_UPSTREAM` (`README.md`, `NOTICE`, `UPSTREAM.md`, `CITATION.cff`, `scripts/adapted-code.json`, the test
   itself) and `upstream/` may hold the name. Point at `UPSTREAM.md` instead.
+- **A test that launches a browser gets the app's own start limit and keeps the browser's stderr.** The 10 s wait for
+  a cold headless Chrome in `bridge/tests/test_release_observer.py` flaked once on `bridge-tests (3)`
+  (`assert 0 > 0` on the first of four parameters) and said nothing about why. Use the 60 s `START_LIMIT` that
+  `qa/release/installed.py` gives the same browser, check `browser.poll()` inside the wait so an early exit fails at
+  once with its exit code, and write stderr to `tmp_path` so the failure can show its tail.
 - **A `docs/`-only PR runs no CI job, but a push to `main` runs all of them.** A docs change merged from a skipped PR
   can still turn `main` red: PR #3 (RSI docs) left `core` and `core-windows` failing on `ace123d`. Before merging docs,
   run the tests that read the repository (`python3 -m unittest discover -s scripts/tests -p test_upstream.py`).

@@ -57,6 +57,7 @@ a script exists (B05).
 | Iteration | Commit | Metric moved | Before | After |
 |---|---|---|---|---|
 | RSI-001 | the merge commit of RSI-001 on `main` | `main_head_jobs_green` | `ace123d`: 17 success, 4 failure, 1 cancelled of 22 check runs | `python3 -m unittest discover -s scripts/tests -p test_upstream.py`: 1 failure → 7 tests OK; `main` head check-runs read after the merge |
+| RSI-002 | the merge commit of RSI-002 on `main` | named defect removed (no metric moved) | `ace123d` run 52557988129 job `bridge-tests (3)`: `1 failed, 7457 passed` — `test_browser_reports_form_activity` got no heartbeat in the fixed 10 s deadline on its first (cold) Chrome launch | `bridge/tests/test_release_observer.py` on Windows 11 with Chrome headless: 7 passed; branch head `fad8d2f`: `bridge-tests (0)`–`(3)` success (the flaky test runs in part 3); cold-start limit now 60 s, the same as `qa/release/installed.py` `START_LIMIT` |
 
 ## Behaviour and speed numbers
 
