@@ -39,3 +39,8 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **A `docs/`-only PR runs no CI job, but a push to `main` runs all of them.** A docs change merged from a skipped PR
   can still turn `main` red: PR #3 (RSI docs) left `core` and `core-windows` failing on `ace123d`. Before merging docs,
   run the tests that read the repository (`python3 -m unittest discover -s scripts/tests -p test_upstream.py`).
+- **A docs-only change runs one job, not none.** `scripts/ci_jobs.py` maps every path under `docs/` to `docs-tests`
+  (`.github/workflows/tests.yml`), which runs `python3 -m unittest discover -s scripts/tests` — the suite that sweeps
+  every tracked file (`test_upstream.py`, `test_third_party_licenses.py`). Before that, a docs-only PR ran nothing and a
+  docs change could turn `main` red; keep the mapping when a new job starts reading docs, and do not map the other
+  `NO_JOB_READS` folders — no test reads them.

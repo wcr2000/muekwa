@@ -58,6 +58,7 @@ a script exists (B05).
 |---|---|---|---|---|
 | RSI-001 | the merge commit of RSI-001 on `main` | `main_head_jobs_green` | `ace123d`: 17 success, 4 failure, 1 cancelled of 22 check runs | `python3 -m unittest discover -s scripts/tests -p test_upstream.py`: 1 failure → 7 tests OK; `main` head check-runs read after the merge |
 | RSI-002 | the merge commit of RSI-002 on `main` | named defect removed (no metric moved) | `ace123d` run 52557988129 job `bridge-tests (3)`: `1 failed, 7457 passed` — `test_browser_reports_form_activity` got no heartbeat in the fixed 10 s deadline on its first (cold) Chrome launch | `bridge/tests/test_release_observer.py` on Windows 11 with Chrome headless: 7 passed; branch head `fad8d2f`: `bridge-tests (0)`–`(3)` success (the flaky test runs in part 3); cold-start limit now 60 s, the same as `qa/release/installed.py` `START_LIMIT` |
+| RSI-003 | branch `ci/docs-only-runs-repo-tests`, PR #14 (not merged by the loop) | named defect removed: a docs-only pull request ran no job | `scripts/ci_jobs.py` on `e7cd10d`: `docs/using.md` → `set()` (all 16 jobs skipped), yet a docs-only merge turned `main` red on `core` | `docs/using.md`, `docs/diagram.svg` → `docs-tests` only; `python3 -m unittest scripts/tests/test_ci_jobs.py` 7 tests OK (42 subtest failures on `e7cd10d`), `python3 -m unittest discover -s scripts/tests` OK (skipped=45) in 47 s on Windows 11, Python 3.14 |
 
 ## Behaviour and speed numbers
 
