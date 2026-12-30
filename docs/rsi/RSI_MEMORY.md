@@ -52,3 +52,14 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   conclusion `failure`, which is what `release-installed.yml` waits for, so it is skipped too. `docs/release-checklist.md`
   holds the list; `scripts/tests/test_release_checklist.py` parses the three workflow files, so a new secret, variable
   or environment cannot go unlisted.
+- **A workflow run reads `failure` when one job is `cancelled`, even with every other job `success`.** Run
+  `52767066157` (`5edb0cb`) on `main`: 21 of 22 jobs `success`, `overlay-macos` `cancelled` at 901 s, run conclusion
+  `failure`. Read the job list before calling `main` red; `overlay-macos` and `bridge-macos` end `cancelled` at
+  901–927 s in 6 of the 10 most recent runs (their `timeout-minutes` is 10, so the 15-minute mark is something else,
+  not established yet).
+- **A percentage-only slowdown rule flags noise.** `bridge` 3 s → 5 s is +67% and not a regression; a flag needs a
+  seconds floor as well (`scripts/ci_times.py`: over 20% **and** at least 30 s above the median). The same run's
+  real flag was `bridge-tests (3)` 181 s → 277 s (+53%).
+- **A fake API test must anchor its query string.** `"page=1" in path` is also true for `per_page=100&page=1`, so
+  the paging test answered page 1 twice and the second page never loaded; match `path.endswith("&page=1")` or parse
+  the query.
