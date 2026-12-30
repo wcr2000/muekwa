@@ -50,3 +50,26 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   `bridge-windows`, `bridge-linux-stream` and `pr-text` all `success`; `bridge-macos` waits for a macOS runner.
 - Decision: accepted; PR #13.
 - Next: B10 — decide whether a `docs/`-only PR should run `scripts/tests` — then B03.
+
+## RSI-003 — 2026-12-30 — a docs-only pull request runs the repository tests (PR #14, open for the maintainer)
+
+- Problem: a `docs/`-only pull request skipped every job (`scripts/ci_jobs.py`: `docs/` was in `NO_JOB_READS` and a
+  `.md` path is read only when its exact path is named), so a docs change was never checked before it landed. PR #3
+  merged that way and left `core` and `core-windows` red on `ace123d`, both on
+  `scripts/tests/test_upstream.py::test_the_old_name_is_nowhere_else`. `scripts/tests` reads the whole tracked tree
+  (`test_upstream.py`, `test_third_party_licenses.py`) and only `core` ran it.
+- Decision: yes, a docs-only PR should run `scripts/tests`. The suite needs only `python3` and the stdlib (47 s on this
+  Windows host), so a dedicated `docs-tests` job costs one ubuntu-latest job of about a minute instead of the 25-minute
+  `core` job.
+- Change: `scripts/ci_jobs.py` maps any path under `docs/` to `docs-tests` and registers the job in `READS`;
+  `.github/workflows/tests.yml` adds the `docs-tests` job (`python3 -m unittest discover -s scripts/tests`);
+  `scripts/tests/test_ci_jobs.py` expects `{"docs-tests"}` for `docs/using.md` and `docs/diagram.svg` and keeps
+  `bridge/tests/fixtures/driver/README.md` at no job; `CONTRIBUTING.md` documents the job.
+- Metric: the named defect is removed; no metric in `RSI_BENCHMARKS.md` moved. `python3 -m unittest
+  scripts/tests/test_ci_jobs.py` with the new expectations on `e7cd10d` → 7 tests, 42 subtest failures; after the
+  change → `Ran 7 tests in 10.362s` — `OK`. `python3 -m unittest discover -s scripts/tests` → `OK (skipped=45)`, 47 s.
+  Docs-only diff: 0 jobs before → `docs-tests` only after.
+- Decision: accepted on the local evidence; the PR stays open because the diff touches `.github/workflows/tests.yml`,
+  which this loop never merges.
+- Lesson: when a gate skips a whole class of change, look for the tests that read that class anyway.
+- Next: B03 — the first-release checklist the release workflows expect; then B05 (`scripts/rsi_metrics.py`).

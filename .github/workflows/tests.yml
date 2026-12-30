@@ -47,6 +47,18 @@ jobs:
           tar xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
           ./actionlint -shellcheck= .github/workflows/*.yml
 
+  # A docs-only pull request runs no other job, but a docs change can still turn main red: scripts/tests sweeps every
+  # tracked file (test_upstream.py looks for the old upstream name, test_third_party_licenses.py reads the licence
+  # lists). This runs the build scripts' tests on their own, the same command core runs.
+  docs-tests:
+    needs: changes
+    if: ${{ !cancelled() && !contains(needs.changes.outputs.skip, '"docs-tests"') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m unittest discover -s scripts/tests
+
   overlay:
     needs: changes
     if: ${{ !cancelled() && !contains(needs.changes.outputs.skip, '"overlay"') }}

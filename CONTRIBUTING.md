@@ -64,6 +64,7 @@ pass or be skipped before a pull request can merge:
 | `bridge-jiuwen` | The bridge tests' files that need the computer-use driver or openjiuwen, which `bridge` does not have. A file that asks for one with `pytest.importorskip` is run here by itself (`scripts/ci_driver_tests.py`) | `bridge/.venv/bin/python -m pytest bridge/tests/test_jiuwen_agent.py -q` |
 | `demo-replay` | Five recorded jiuwen demos on Linux Xvfb for code changes, with no paid calls | `bridge/.venv/bin/python qa/demo/selftest_cassette.py` ([Linux replay](qa/demo/README.md#replay-on-linux-x11)) |
 | `actionlint` | the workflow files in `.github/workflows` | CI only |
+| `docs-tests` | the build scripts' tests in `scripts/tests`, which read every tracked file (`test_upstream.py` sweeps it for the old upstream name, `test_third_party_licenses.py` reads the licence lists); the only job a `docs/`-only change runs | `python3 -m unittest discover -s scripts/tests -p test_upstream.py` |
 
 `linux-remote-start` also exercises [takeover, typing interruption, payment consent and Esc Esc](qa/live/README.md#linux-safety-checks)
 in isolated Xvfb sessions. These checks use scripted replies.
@@ -77,7 +78,8 @@ commit, on Ubuntu and Windows (see that folder's README.md).
 
 A pull request runs only the jobs that read a file it changes; a push to `main` runs all of them. The list is in
 `scripts/ci_jobs.py`. When a job starts to read another file or folder, add it there. A file the list does not name
-runs every job.
+runs every job. A `docs/`-only change runs `docs-tests` alone: it used to run no job at all, and a docs pull request
+turned `main` red once because `scripts/tests` reads the whole tracked tree.
 
 CI does not run the suites on draft pull requests. Mark yours ready for review when you want the checks. Until your first
 pull request is merged, the checks on a pull request from a fork start after a maintainer approves the run.
