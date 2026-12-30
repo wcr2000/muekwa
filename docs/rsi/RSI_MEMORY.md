@@ -39,3 +39,9 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **A `docs/`-only PR runs no CI job, but a push to `main` runs all of them.** A docs change merged from a skipped PR
   can still turn `main` red: PR #3 (RSI docs) left `core` and `core-windows` failing on `ace123d`. Before merging docs,
   run the tests that read the repository (`python3 -m unittest discover -s scripts/tests -p test_upstream.py`).
+- **One command, not eleven: `python3 scripts/rsi_metrics.py`.** It prints the `RSI_BENCHMARKS.md` block for the
+  current commit — tracked-tree numbers from `git ls-files`, the GitHub rows when a token is there (`--offline` skips
+  them). Its test fails when the baseline table names a metric the script does not print, so the two cannot drift.
+- **`git ls-files '*.py' | xargs wc -l | tail -1` is host-dependent.** When xargs splits the list into more than one
+  batch, `tail -1` keeps only the last batch: `py_loc` read 37283 at `753604f` and 36325 at `e7cd10d` for 209968
+  tracked lines. `xargs cat | wc -l` sums every file, and counting in Python matches it.

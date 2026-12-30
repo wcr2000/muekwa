@@ -30,13 +30,30 @@ on the recorded commit, and never cherry-pick a run.
 | `ci_median_seconds` | not recorded | per workflow job; the target of B07 |
 | `median_iterations_per_unit` | not recorded | loop runs per merged unit; the target of B08 |
 
+Note on `py_loc` (RSI-004): the command recorded at the baseline, `git ls-files '*.py' | xargs wc -l | tail -1`,
+keeps only the last xargs batch on a host where the file list splits into two, so `753604f` recorded 37283 and
+`e7cd10d` reads 36325 where the tracked `*.py` files hold 209968 lines. The definition (every tracked line) is
+unchanged; `scripts/rsi_metrics.py` counts it that way and the reproduce block below sums every file.
+`manual_steps_per_evaluate` is 1 since RSI-004 (the baseline 9 counted the shell blocks by hand).
+
 ## Reproduce (run from the repository root, on the bound commit)
+
+One command prints the block (RSI-004); `--offline` skips the GitHub rows:
+
+```sh
+python3 scripts/rsi_metrics.py
+python3 scripts/rsi_metrics.py --offline
+```
+
+`scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
+when the baseline table names a metric the script does not print. The commands the script computes each local row
+from, for anyone who wants to check a number by hand (the `cat | wc -l` form sums every file on every host):
 
 ```sh
 git rev-parse --short HEAD
-git ls-files '*.ts' | xargs wc -l | tail -1                                   # ts_loc
-git ls-files '*.rs' | xargs wc -l | tail -1                                   # rs_loc
-git ls-files '*.py' | xargs wc -l | tail -1                                   # py_loc
+git ls-files '*.ts' | xargs cat | wc -l                                      # ts_loc
+git ls-files '*.rs' | xargs cat | wc -l                                      # rs_loc
+git ls-files '*.py' | xargs cat | wc -l                                      # py_loc
 git ls-files 'tests/*.test.ts' | wc -l                                        # vitest_files
 git ls-files 'tests/*.test.ts' | xargs grep -hcE '^\s*(it|test)(\.each\(.*\))?\(' | awk '{s+=$1} END{print s}'   # vitest_cases
 git ls-files 'bridge/tests/*.py' | wc -l                                      # pytest_files
@@ -47,10 +64,12 @@ git ls-files 'docs/*.md' 'docs/**/*.md' | wc -l                                #
 wc -l protocol/fixtures.jsonl                                                 # protocol_fixture_lines
 ```
 
-GitHub-side metrics need the API with the maintainer's token (never committed):
-`GET /repos/wcr2000/muekwa/issues?state=open`, `GET /pulls?state=open`, `GET /releases`, and the check-runs on the
-`main` head commit for `main_head_jobs_green`. `benchmark_rows_filled` is read from `docs/benchmarks.md` by hand until
-a script exists (B05).
+`benchmark_rows_filled` is read from the first table of `docs/benchmarks.md`: its rows, and how many cells still say
+"not run yet". The GitHub rows come from the API: `/repos/wcr2000/muekwa/issues?state=open` (a pull request is not
+counted as an issue), `/pulls?state=open`, `/releases` (a draft is not published), and the check-runs on the `main`
+head commit for `main_head_jobs_green` (success and skipped are green; every other name is printed with its
+conclusion). The token is never committed: `upstream/github_api.py` finds it the way `upstream/sync.py` does, and a
+failed call prints its reason in place of the GitHub rows instead of a number.
 
 ## History
 
@@ -58,6 +77,7 @@ a script exists (B05).
 |---|---|---|---|---|
 | RSI-001 | the merge commit of RSI-001 on `main` | `main_head_jobs_green` | `ace123d`: 17 success, 4 failure, 1 cancelled of 22 check runs | `python3 -m unittest discover -s scripts/tests -p test_upstream.py`: 1 failure → 7 tests OK; `main` head check-runs read after the merge |
 | RSI-002 | the merge commit of RSI-002 on `main` | named defect removed (no metric moved) | `ace123d` run 52557988129 job `bridge-tests (3)`: `1 failed, 7457 passed` — `test_browser_reports_form_activity` got no heartbeat in the fixed 10 s deadline on its first (cold) Chrome launch | `bridge/tests/test_release_observer.py` on Windows 11 with Chrome headless: 7 passed; branch head `fad8d2f`: `bridge-tests (0)`–`(3)` success (the flaky test runs in part 3); cold-start limit now 60 s, the same as `qa/release/installed.py` `START_LIMIT` |
+| RSI-004 | branch `feat/rsi-metrics`, PR #15 | `manual_steps_per_evaluate` (and the named defect: a recorded command miscounted `py_loc`) | 9 recorded at the baseline; 16 hand steps on `e7cd10d` (11 metric commands, `git rev-parse`, 4 API reads); `py_loc` 36325 from `xargs wc -l \| tail -1` for 209968 tracked lines | 1 command: `python3 scripts/rsi_metrics.py` (0.4 s `--offline`, 3.2 s with GitHub) prints the same numbers with `py_loc` 209968 at `e7cd10d`; `python3 -m unittest scripts/tests/test_rsi_metrics.py` → 9 tests OK; `discover -s scripts/tests` → 225 tests OK (skipped=45) in 49 s |
 
 ## Behaviour and speed numbers
 
