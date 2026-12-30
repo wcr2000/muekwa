@@ -29,6 +29,7 @@ New here? Start with the [quick start](../README.md#quick-start).
 ## Build and measure
 
 - [Build the installers](building.md)
+- [Release checklist](release-checklist.md)
 - [Benchmarks](benchmarks.md)
 - [How MueKwa improves itself — the RSI loop](rsi/README.md)
 - [Contributing](../CONTRIBUTING.md)

@@ -45,3 +45,10 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **`git ls-files '*.py' | xargs wc -l | tail -1` is host-dependent.** When xargs splits the list into more than one
   batch, `tail -1` keeps only the last batch: `py_loc` read 37283 at `753604f` and 36325 at `e7cd10d` for 209968
   tracked lines. `xargs cat | wc -l` sums every file, and counting in Python matches it.
+- **A release workflow that reads `releases/latest` cannot pass on the first release.** `build.yml`'s `update-linux`,
+  `update-macos` and `update-windows` download the previous package from `releases/latest/download/...`, and
+  `release-check.yml`'s `versions` job runs `gh release view` with no tag, so before the first published release they
+  get a 404 (`curl` exit 22) and `release not found`. A red `update-*` job also makes the Build installers run's
+  conclusion `failure`, which is what `release-installed.yml` waits for, so it is skipped too. `docs/release-checklist.md`
+  holds the list; `scripts/tests/test_release_checklist.py` parses the three workflow files, so a new secret, variable
+  or environment cannot go unlisted.

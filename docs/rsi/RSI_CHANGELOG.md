@@ -81,3 +81,29 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
 - Lesson: a reproduce command that pipes through `xargs` can quietly measure one batch, not the tree; count in Python
   and let a test tie the table to the script.
 - Next: B03 — the first-release checklist the release workflows expect (`v0.3.6` is published); then B07.
+
+## RSI-005 — 2026-12-30 — the release checklist the three release workflows expect (PR #16)
+
+- Problem: `v0.3.6` was published on 2026-12-29T10:51:42Z and `releases_published` is 1, but no file said what a
+  release needs — the two environments (`release`, `release-check`), the five secrets and one variable the jobs
+  read, the steps — nor why that release's Build installers run was red: run 52494018670 had 14 of 17 jobs
+  `success` and `update-linux`, `update-macos`, `update-windows` `failure` at `curl .../releases/latest/download/...`
+  (the `update-linux` log: `curl: (22) The requested URL returned error: 404`), `release-check` run 52494023612
+  failed in `versions` with `release not found` (exit 1), and `release-installed` run 52502193461 was `skipped`
+  because the build run's conclusion was `failure`. All three came from one fact: no release had been published
+  yet at 09:45Z. `docs/building.md` "Before publishing a draft release" names no environment, secret or tag.
+- Change: `docs/release-checklist.md` (which workflow starts when, the settings each job reads, the steps from tag
+  to published release, the `v0.3.6` record and the stale `v0.3.5` draft and `release/v0.3.5` branch),
+  `docs/README.md` links it, and `scripts/tests/test_release_checklist.py` (6 tests, no network) reads the three
+  workflow files and fails when the checklist omits a `secrets.*`, `vars.*`, `environment:` or workflow name,
+  when the first-release record loses a fact, or when the guides index stops linking the page.
+- Metric: no benchmark metric moved; a named defect was removed (the release requirements were in no file). The
+  new test fails on `origin/main` `a176182` (worktree without the page: `FAILED (failures=2, errors=4)`) and passes
+  on the branch (`Ran 6 tests in 0.002s`, OK); `python3 -m unittest discover -s scripts/tests` → 231 tests OK
+  (skipped=45) in 48 s, 225 before; `discover -p test_upstream.py` → 7 tests OK.
+- Decision: accepted; PR #16 (the file is under `scripts/`, so `core` and `core-windows` run; the other jobs are
+  skipped by path and `pr-text` passes).
+- Lesson: a release workflow that reads `releases/latest` cannot pass on the first release, and a red `update-*`
+  job makes the build run's conclusion `failure`, which skips `release-installed` too; tie a checklist to the
+  workflow files with a test that parses them.
+- Next: B07 (`ci_median_seconds`).
