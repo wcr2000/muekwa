@@ -107,3 +107,31 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   job makes the build run's conclusion `failure`, which skips `release-installed` too; tie a checklist to the
   workflow files with a test that parses them.
 - Next: B07 (`ci_median_seconds`).
+
+## RSI-006 — 2026-12-31 — record per-job CI times and flag a run over 20% slower (PR #17)
+
+- Problem: `ci_median_seconds` in `RSI_BENCHMARKS.md` read "not recorded" and no file or command said how long a job
+  of the `tests` workflow takes, so a job getting 50% slower could only be noticed by reading two run pages by hand
+  (B07). The run list also showed what the badge hides: the newest `tests` run on `main` (`52767066157`, `5edb0cb`)
+  reads `failure` with 21 of 22 jobs `success` and only `overlay-macos` `cancelled` (901 s); `overlay-macos` and
+  `bridge-macos` end `cancelled` at 901–927 s in 6 of the 10 most recent completed runs.
+- Change: `scripts/ci_times.py` reads the completed `tests` runs of `main` through `upstream/github_api.py` (the
+  same token path as `scripts/rsi_metrics.py`), takes the newest run as "now" and the older runs of a 10-run window
+  as each job's median, and prints one markdown table (median, runs, latest, change, flag) plus a `Flagged:` line;
+  flags need over 20% **and** at least 30 s above the median, skipped and cancelled jobs are not timed, a job only
+  the newest run has shows as `new`. `docs/rsi/CI_JOB_TIMES.md` holds the recorded baseline — the 10 runs with
+  commits and non-`success` jobs, the 22-job table, how to read it, the reproduce commands.
+  `scripts/tests/test_ci_times.py` (22 tests, no network) covers wall time, exclusions, odd and even medians, the
+  newest run kept out of its own baseline, the two-part flag, `new`/`not timed`, the report text, workflow
+  filtering and job paging, and that the page still names the command, the rule and one clean row per job.
+- Metric: `ci_median_seconds` not recorded → recorded (22 jobs, medians 3–470 s over the 9 baseline runs; slowest
+  `linux-remote-start` 470 s, `driver-patches (windows-latest)` 451 s, `bridge-jiuwen` 379 s); newest run flags
+  `bridge-tests (3)` 277 s vs 181 s median (+53%). Before: the same test file in a worktree of `origin/main`
+  `5edb0cb` → `FileNotFoundError: ... scripts\ci_times.py`; after: `Ran 22 tests in 0.002s`, OK, and
+  `discover -s scripts/tests` → 253 tests OK (skipped=45) in 47 s (231 before).
+- Decision: accepted; PR #17 (files under `scripts/` and `docs/`, so `core` and `core-windows` run plus `pr-text`;
+  the other jobs are skipped by path).
+- Lesson: a workflow run reads `failure` when a macOS job is cancelled even with every other job `success` — read
+  the job list, not the badge; and a percentage-only rule flags a 3 s job at +67%, so the flag needs a seconds
+  floor too.
+- Next: B02 — verify upstream bug 803 (issue #1) on Windows; B10 is carried by PR #14, which waits for a maintainer.

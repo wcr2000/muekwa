@@ -35,6 +35,9 @@ keeps only the last xargs batch on a host where the file list splits into two, s
 `e7cd10d` reads 36325 where the tracked `*.py` files hold 209968 lines. The definition (every tracked line) is
 unchanged; `scripts/rsi_metrics.py` counts it that way and the reproduce block below sums every file.
 `manual_steps_per_evaluate` is 1 since RSI-004 (the baseline 9 counted the shell blocks by hand).
+`ci_median_seconds` is recorded since RSI-006: the table is [CI_JOB_TIMES.md](CI_JOB_TIMES.md) — 22 jobs of `tests`
+on `main`, medians 3–470 s over the 9 baseline runs of the window, newest run `52767066157` (`5edb0cb`) flags
+`bridge-tests (3)` at 277 s against 181 s median (+53%).
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -43,6 +46,7 @@ One command prints the block (RSI-004); `--offline` skips the GitHub rows:
 ```sh
 python3 scripts/rsi_metrics.py
 python3 scripts/rsi_metrics.py --offline
+python3 scripts/ci_times.py          # ci_median_seconds: per-job medians and the 20% flag, ~17 s, needs the token
 ```
 
 `scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
@@ -79,6 +83,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-002 | the merge commit of RSI-002 on `main` | named defect removed (no metric moved) | `ace123d` run 52557988129 job `bridge-tests (3)`: `1 failed, 7457 passed` — `test_browser_reports_form_activity` got no heartbeat in the fixed 10 s deadline on its first (cold) Chrome launch | `bridge/tests/test_release_observer.py` on Windows 11 with Chrome headless: 7 passed; branch head `fad8d2f`: `bridge-tests (0)`–`(3)` success (the flaky test runs in part 3); cold-start limit now 60 s, the same as `qa/release/installed.py` `START_LIMIT` |
 | RSI-004 | branch `feat/rsi-metrics`, PR #15 | `manual_steps_per_evaluate` (and the named defect: a recorded command miscounted `py_loc`) | 9 recorded at the baseline; 16 hand steps on `e7cd10d` (11 metric commands, `git rev-parse`, 4 API reads); `py_loc` 36325 from `xargs wc -l \| tail -1` for 209968 tracked lines | 1 command: `python3 scripts/rsi_metrics.py` (0.4 s `--offline`, 3.2 s with GitHub) prints the same numbers with `py_loc` 209968 at `e7cd10d`; `python3 -m unittest scripts/tests/test_rsi_metrics.py` → 9 tests OK; `discover -s scripts/tests` → 225 tests OK (skipped=45) in 49 s |
 | RSI-005 | branch `docs/release-checklist`, PR #16 | named defect removed (no benchmark metric moved) | no `docs/release-checklist.md`: the release environments, secrets and steps were in no file, and the red `v0.3.6` Build installers run (three `update-*` failures from `releases/latest`, `versions` `release not found`, `release-installed` skipped) was unexplained | `docs/release-checklist.md` + `scripts/tests/test_release_checklist.py`: 6 tests OK on the branch, `FAILED (failures=2, errors=4)` on `a176182`; `discover -s scripts/tests` → 231 tests OK (skipped=45) in 48 s |
+| RSI-006 | branch `feat/ci-job-times`, PR #17 | `ci_median_seconds` | not recorded; no script, no doc, nothing flagged a slow job | `docs/rsi/CI_JOB_TIMES.md` + `scripts/ci_times.py`: 22 jobs timed over the 9 baseline runs of the window (medians 3–470 s), newest run `52767066157` flags `bridge-tests (3)` 277 s vs 181 s median (+53%); `scripts/tests/test_ci_times.py` → 22 tests OK (`FileNotFoundError` on `5edb0cb` before); `discover -s scripts/tests` → 253 tests OK (skipped=45) in 47 s |
 
 ## Behaviour and speed numbers
 
