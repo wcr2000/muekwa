@@ -30,3 +30,23 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   headless test, recorded as B09).
 - Decision: accepted (docs-only; `scripts/ci_jobs.py` skips every job for a `docs/` diff, a push to `main` runs them).
 - Next: B09 — the flaky `tests/test_release_observer.py::test_browser_reports_form_activity` Chrome headless test, then B03.
+
+## RSI-002 — 2026-12-30 — the flaky headless Chrome test waits like the app does and says why it failed (PR #13)
+
+- Problem: on `main` `ace123d` (run 52557988129, job `bridge-tests (3)`)
+  `tests/test_release_observer.py::test_browser_reports_form_activity[document.querySelector('#name').click()-True]`
+  failed with `assert 0 > 0` at line 35: no heartbeat in the fixed 10 s the test waited for the browser it had just
+  launched. Parameters 2-4 of the same test passed seconds later in the same shard, and the file is green on
+  `5b76c93`; the first launch is the cold one (empty profile, Chrome started for the first time on that runner), and
+  10 s is tighter than the 60 s `START_LIMIT` the installed QA gives the same browser (`qa/release/installed.py`).
+  Chrome's stderr went to `DEVNULL`, so a browser that died looked the same as a slow one.
+- Change: `bridge/tests/test_release_observer.py` — `CHROME_START_LIMIT = 60`, `wait_for_page` (fails at once,
+  naming the exit code and the stderr tail, when the browser exits; names the limit and the tail on timeout), Chrome's
+  stderr written to `tmp_path/chrome.log`, `stop_browser` kills a browser that ignores `terminate()`. The three
+  assertions and the four parameters are unchanged. Three new no-Chrome tests of `wait_for_page`.
+- Metric: the named defect is removed; no metric in `RSI_BENCHMARKS.md` moved. Local check in `bridge`:
+  `python3 -m pytest -q tests/test_release_observer.py` on Windows 11 with Chrome headless → `7 passed`; without
+  Chrome → `4 skipped`. Branch head `fad8d2f`: `bridge-tests (0)`–`(3)`, `bridge`, `bridge-jiuwen`,
+  `bridge-windows`, `bridge-linux-stream` and `pr-text` all `success`; `bridge-macos` waits for a macOS runner.
+- Decision: accepted; PR #13.
+- Next: B10 — decide whether a `docs/`-only PR should run `scripts/tests` — then B03.

@@ -8,9 +8,9 @@ Last updated: 2026-12-30 | Protocol: [docs/rsi/README.md](README.md)
 
 | | |
 |---|---|
-| Current iteration | RSI-001 — the RSI docs stop writing the old upstream project name in prose; `core` and `core-windows` return to green |
-| Last accepted change | RSI-001 (this PR): `docs/rsi/README.md` and `docs/rsi/RSI_STATE.md` name the upstream project only through `UPSTREAM.md` |
-| Next iteration | top-ranked item in [RSI_BACKLOG.md](RSI_BACKLOG.md) (B09, then B03) |
+| Current iteration | RSI-002 — B09: the headless Chrome in `bridge/tests/test_release_observer.py` gets the 60 s start limit the installed QA gives it, and names the exit code and stderr tail when the page never loads |
+| Last accepted change | RSI-002 (PR #13): the flaky `test_browser_reports_form_activity` wait names why it failed and no longer fails on a cold Chrome start |
+| Next iteration | top-ranked item in [RSI_BACKLOG.md](RSI_BACKLOG.md) (B10, then B03) |
 | Budget | one unit per run, one iteration cap per run |
 
 ## System snapshot (commit `753604f`, 2026-12-29)
