@@ -29,6 +29,7 @@ on the recorded commit, and never cherry-pick a run.
 | `manual_steps_per_evaluate` | 9 | shell blocks below; the target of B05 |
 | `ci_median_seconds` | not recorded | per workflow job; the target of B07 |
 | `median_iterations_per_unit` | not recorded | loop runs per merged unit; the target of B08 |
+| `contract_entries_with_a_ci_test` | not recorded | contract entries (event types in `protocol/fixtures.jsonl`, test rows in `docs/benchmarks.md`) with a CI-run test or a recorded reason; the target of B06 |
 
 Note on `py_loc` (RSI-004): the command recorded at the baseline, `git ls-files '*.py' | xargs wc -l | tail -1`,
 keeps only the last xargs batch on a host where the file list splits into two, so `753604f` recorded 37283 and
@@ -38,6 +39,11 @@ unchanged; `scripts/rsi_metrics.py` counts it that way and the reproduce block b
 `ci_median_seconds` is recorded since RSI-006: the table is [CI_JOB_TIMES.md](CI_JOB_TIMES.md) — 22 jobs of `tests`
 on `main`, medians 3–470 s over the 9 baseline runs of the window, newest run `52767066157` (`5edb0cb`) flags
 `bridge-tests (3)` at 277 s against 181 s median (+53%).
+`contract_entries_with_a_ci_test` is printed since RSI-008: `python3 scripts/contract_coverage.py` prints
+`34 of 37` at `87439af` — 31 event types covered by `bridge/tests/test_protocol.py` and `tests/protocol.test.ts`,
+3 benchmarks covered (`Spoken tasks` by `bridge/tests/test_spoken_benchmark.py`, `Comparison demo` by
+`node qa/demo/selftest.mjs` in `tests.yml`, `Replay bench` by `bridge/tests/test_replay_bench.py`), and 3 with a
+recorded reason no CI job can run them (the click benchmark, the local-model checks, the live tasks).
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -47,6 +53,7 @@ One command prints the block (RSI-004); `--offline` skips the GitHub rows:
 python3 scripts/rsi_metrics.py
 python3 scripts/rsi_metrics.py --offline
 python3 scripts/ci_times.py          # ci_median_seconds: per-job medians and the 20% flag, ~17 s, needs the token
+python3 scripts/contract_coverage.py # contract_entries_with_a_ci_test: one row per spec entry, exits 1 on a gap
 ```
 
 `scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
@@ -86,6 +93,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-006 | branch `feat/ci-job-times`, PR #17 | `ci_median_seconds` | not recorded; no script, no doc, nothing flagged a slow job | `docs/rsi/CI_JOB_TIMES.md` + `scripts/ci_times.py`: 22 jobs timed over the 9 baseline runs of the window (medians 3–470 s), newest run `52767066157` flags `bridge-tests (3)` 277 s vs 181 s median (+53%); `scripts/tests/test_ci_times.py` → 22 tests OK (`FileNotFoundError` on `5edb0cb` before); `discover -s scripts/tests` → 253 tests OK (skipped=45) in 47 s |
 
 | RSI-007 | branch `fix/windows-certificate-store-fallback`, PR #18 | named defect removed (no benchmark metric moved) | with a simulated Windows certificate-store read raising `OSError` winerror -2146881269 (`ssl.enum_certificates`), `doctor --ping`, `muekwa_bridge.main`, `voice_check` and the ChatGPT account client all raised before doing anything (upstream issue 803) | `bridge/tests/test_windows_certificates.py` on the branch: `8 passed`; the same file in a worktree of `origin/main` `066f7a7`: `5 failed, 3 passed`; related suites (`test_doctor.py`, `test_doctor_codes.py`, `test_voice_check.py`, `test_chatgpt_account.py`): `181 passed, 12 skipped`; `discover -s scripts/tests` → 253 tests OK (skipped=45) in 47.7 s; the four entry points fall back to the `certifi` roots, keep `CERT_REQUIRED` and `check_hostname`, and restore the loader |
+| RSI-008 | branch `feat/contract-coverage`, PR #19 | `contract_entries_with_a_ci_test` (and the named defect: no file tied the contract to the CI suite) | not recorded; no script, no test; 6 benchmark rows with no file saying which CI runs and only the two fixture readers covering the 31 event types | `scripts/contract_coverage.py` + `scripts/tests/test_contract_coverage.py`: 34 of 37 at `87439af` (31 event types, 3 benchmarks covered, 3 with a recorded reason), exit 0; 15 tests OK on the branch, `FileNotFoundError` on `87439af` before |
 
 ## Behaviour and speed numbers
 

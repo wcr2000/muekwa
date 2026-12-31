@@ -8,10 +8,10 @@ Last updated: 2026-12-31 | Protocol: [docs/rsi/README.md](README.md)
 
 | | |
 |---|---|
-| Current iteration | RSI-007 — B02: verify upstream bug 803 on Windows and fix it in the bridge — `windows_certificates()` trusts the bundled `certifi` roots when a Windows certificate-store read raises `OSError` winerror -2146881269 (`CRYPT_E_ASN1_BADTAG`), in the four entry points that build HTTPS clients |
-| Last accepted change | RSI-007 (PR #18): `bridge/muekwa_bridge/windows_certificates.py`, hooks in `__main__.py`, `doctor.py`, `voice_check.py`, `chatgpt_account.py`, `bridge/tests/test_windows_certificates.py` (named defect removed: a failing Windows certificate-store read no longer aborts Check setup or the first task step) |
-| Open pull request | #18 (RSI-007) and #14 (RSI-003, touches `.github/workflows/tests.yml`, open for the maintainer) |
-| Next iteration | B06 in [RSI_BACKLOG.md](RSI_BACKLOG.md) (spec-to-test check for `docs/benchmarks.md` and `protocol/fixtures.jsonl`); B10 is carried by PR #14 which only the maintainer can merge |
+| Current iteration | RSI-008 — B06: `scripts/contract_coverage.py` checks every contract entry (event types in `protocol/fixtures.jsonl`, test rows in `docs/benchmarks.md`) has a CI-run test or a recorded reason |
+| Last accepted change | RSI-008 (PR #19): `scripts/contract_coverage.py`, `scripts/tests/test_contract_coverage.py`, state files; `contract_entries_with_a_ci_test` 34 of 37 |
+| Open pull request | #19 (RSI-008) and #14 (RSI-003, touches `.github/workflows/tests.yml`, open for the maintainer) |
+| Next iteration | B08 in [RSI_BACKLOG.md](RSI_BACKLOG.md) (loop cost per unit); B04 needs real desktops; B10 is carried by PR #14 which only the maintainer can merge |
 | Budget | one unit per run, one iteration cap per run |
 
 ## System snapshot (commit `753604f`, 2026-12-29)
@@ -19,10 +19,10 @@ Last updated: 2026-12-31 | Protocol: [docs/rsi/README.md](README.md)
 - Upstream: `v0.3.4` (named in [UPSTREAM.md](../../UPSTREAM.md)), pulled into `vendor` and renamed
 - Release: none published yet (`releases_published` = 0)
 - Open: 1 issue (#1, opened by `watch.py` for upstream bug 803 — Windows ASN1 bad tag before the first task), 0 PRs
-- Now (2026-12-31, `066f7a7`): 6 open `upstream` issues (#1, #7–#11), 1 release published (`v0.3.6`, 2026-12-29) and a
-  draft `v0.3.5`, open PR #14 (maintainer-only) and #18 (RSI-007); #15 merged at `a176182`, #16 at `5edb0cb`, #17 at
-  `066f7a7`; check-runs on `5edb0cb` 21 of 22 green (`overlay-macos` cancelled — run `52767066157` reads `failure` for
-  that one reason)
+- Now (2026-12-31, `87439af`): 6 open `upstream` issues (#1, #7–#11, all but #1 labelled `upstream-fixed`), 1 release
+  published (`v0.3.6`, 2026-12-29) and a draft `v0.3.5`, open PR #14 (maintainer-only) and #19 (RSI-008); #15 merged
+  at `a176182`, #16 at `5edb0cb`, #17 at `066f7a7`, #18 at `87439af`; check-runs on `5edb0cb` 21 of 22 green
+  (`overlay-macos` cancelled — run `52767066157` reads `failure` for that one reason)
 - CI on `753604f`: `overlay`, `core`, `bridge`, `bridge-jiuwen`, `demo-replay`, `driver-patches` (both OS),
   `linux-remote-start` pass; `overlay-macos` cancelled
 - CI time baseline (RSI-006): medians 3–470 s over 22 jobs of `tests`; slowest `linux-remote-start` 470 s,

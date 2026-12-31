@@ -158,3 +158,30 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
 - Decision: accepted once CI is green — the test that failed before passes, verification (`CERT_REQUIRED`,
   `check_hostname`, the `certifi` roots) stays on, and `gate.py`, `arbiter.py`, `hands_off.py`, `scope.py` are untouched.
 - Next: B06 — spec-to-test check for `docs/benchmarks.md` and `protocol/fixtures.jsonl`; B10 is carried by PR #14.
+
+## RSI-008 — 2026-12-31 — check that every contract entry has a CI test or a recorded reason (PR #19)
+
+- Problem: nothing tied the spec to the CI suite. `protocol/fixtures.jsonl` is the contract (AGENTS.md) and
+  `docs/benchmarks.md` lists 6 tests, but no file said which of them CI runs; a new fixture event type or a new
+  benchmark row could sit with no test that runs and no one would be told. The event fixtures stay covered only
+  while `bridge/tests/test_protocol.py` (`parametrize("fixture", EVENTS`) and `tests/protocol.test.ts`
+  (`it.each(events)`) keep looping over every fixture line.
+- Change: `scripts/contract_coverage.py` — reads every event type from `protocol/fixtures.jsonl` and every row of
+  the first table in `docs/benchmarks.md`; requires each event reader to exist, read the fixtures, keep its
+  loop-over-all-fixtures idiom and be run by a CI job (`scripts/ci_jobs.py jobs_for`); requires each benchmark row
+  to name a CI-run test that mentions its harness, a `- run:` command of `tests.yml`, or a recorded reason no CI
+  job can run it; exits 1 when an entry has neither. `scripts/tests/test_contract_coverage.py` (15 tests: fake
+  trees for every failure mode plus the repository tree). `scripts/tests/test_rsi_metrics.py` `NOT_COMPUTED` gains
+  the metric; state files travel in the same PR.
+- Metric: `contract_entries_with_a_ci_test` not recorded → `34 of 37`: 31 event types covered by the two reader
+  tests; of the 6 benchmark rows, `Spoken tasks` (`bridge/tests/test_spoken_benchmark.py`), `Comparison demo`
+  (`node qa/demo/selftest.mjs` in `tests.yml`) and `Replay bench` (`bridge/tests/test_replay_bench.py`) covered, and
+  the click benchmark, the local-model checks and the live tasks carry a recorded reason (desktop, macOS weights,
+  cloud model). Before: no script, no test.
+- Decision: accepted — `python3 scripts/contract_coverage.py` exits 0 with 34 of 37 on the branch,
+  `python3 -m unittest scripts/tests/test_contract_coverage.py` → 15 tests OK, and the same test file in a worktree
+  of `origin/main` `87439af` fails with `FileNotFoundError` (no script); no safety module, workflow or fixture
+  changed; PR #19 (files under `scripts/` and `docs/`, so `core`, `core-windows` and `pr-text` run).
+- Lesson: a contract file only stays tested while the test that loops over it keeps looping — name the looping
+  idiom in the check, so deleting the loop is a failure and not just a missing mention.
+- Next: B08 — loop cost per unit; B04 needs real desktops and B10 is carried by PR #14.

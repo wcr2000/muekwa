@@ -71,3 +71,10 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   only for `Purpose.SERVER_AUTH` keeps verification on and lets other errors raise; restore the loader in a `finally`.
   Simulate it in tests, including on Linux CI, by patching `ssl.sys` to `platform="win32"` and `ssl.enum_certificates`
   to raise.
+- **A contract file is only tested while the test loops over it — check the loop, not the file name.** Both event
+  readers (`bridge/tests/test_protocol.py`, `tests/protocol.test.ts`) cover all 31 fixture types because each
+  parametrizes over the whole fixture list; a reader that only mentions `fixtures.jsonl` can cover one type and
+  leave the rest untested. `scripts/contract_coverage.py` looks for the looping idiom itself
+  (`parametrize("fixture", EVENTS`, `it.each(events)`) and runs `ci_jobs.jobs_for()` on the reader, so deleting
+  the loop or moving the file out of a CI job fails. Match a `tests.yml` command by its exact `- run:` line, not
+  as a substring: `node qa/demo/selftest.mjs --other` would still contain the shorter command.
