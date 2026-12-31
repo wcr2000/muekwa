@@ -25,7 +25,8 @@ rsi_metrics = load_script()
 
 # Rows of the RSI_BENCHMARKS.md baseline table that this script does not print: the hand-counted baseline,
 # ci_median_seconds (scripts/ci_times.py, recorded in docs/rsi/CI_JOB_TIMES.md) and the loop's own target.
-NOT_COMPUTED = {"manual_steps_per_evaluate", "ci_median_seconds", "median_iterations_per_unit"}
+NOT_COMPUTED = {"manual_steps_per_evaluate", "ci_median_seconds", "median_iterations_per_unit",
+                "contract_entries_with_a_ci_test"}
 REPOSITORY = "wcr2000/muekwa"
 
 
