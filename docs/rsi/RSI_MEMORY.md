@@ -78,3 +78,11 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   (`parametrize("fixture", EVENTS`, `it.each(events)`) and runs `ci_jobs.jobs_for()` on the reader, so deleting
   the loop or moving the file out of a CI job fails. Match a `tests.yml` command by its exact `- run:` line, not
   as a substring: `node qa/demo/selftest.mjs --other` would still contain the shorter command.
+- **A `with sqlite3.connect(...)` block does not close the connection.** It commits or rolls back on exit and
+  keeps the file handle open; on Windows the next delete or temp-dir cleanup fails with WinError 32 against the
+  database file. Open the store read-only (`file:...?mode=ro`, `uri=True`) and close it with `contextlib.closing`
+  so a measurement script cannot write and does not hold the lock.
+- **Hermes keeps one `sessions` row per cron run; the cost of a run is in that row.** `source = 'cron'`, the title
+  is `<job> · <finish time>` once the run ends (a run in progress has no title yet), and `tool_call_count`,
+  `api_call_count`, `output_tokens`, `started_at`/`ended_at` give iterations, calls, tokens and minutes without
+  parsing transcripts. Read it from `$LOCALAPPDATA%/hermes/state.db` (or `--db`); never print the session id.
