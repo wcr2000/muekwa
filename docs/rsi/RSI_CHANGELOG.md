@@ -185,3 +185,32 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
 - Lesson: a contract file only stays tested while the test that loops over it keeps looping — name the looping
   idiom in the check, so deleting the loop is a failure and not just a missing mention.
 - Next: B08 — loop cost per unit; B04 needs real desktops and B10 is carried by PR #14.
+
+## RSI-009 — 2027-01-01 — what one loop run costs, recorded from the session store (PR #20)
+
+- Problem: nothing recorded what the engineering loop spends per run. Each `muekwa-loop` run spends tool
+  iterations, API calls and tokens against a 100-iteration cap, and the only trace was the local Hermes session
+  store (`state.db`, table `sessions`), which the PR and the state files never read — a run that burned the cap
+  or a change that made the loop cheaper could not be seen, and `median_iterations_per_unit` read "not recorded".
+- Change: `scripts/loop_cost.py` — reads the completed cron runs whose title starts `<job> · ` (a run still in
+  progress has no title; a run with no `ended_at` is excluded and counted), read-only on the store
+  (`?mode=ro`), and prints one row per run (started local, minutes, iterations, API calls, messages, output
+  tokens, `cap` flag at 100 or more) plus the summary lines, with `--db`, `--job`, `--cap`, `--json`.
+  `docs/rsi/LOOP_COST.md` holds the recorded table and how to read it; `scripts/tests/test_loop_cost.py` (19
+  tests: throwaway SQLite store shaped like the Hermes table, the title filter, unfinished runs, median odd/even, cap at
+  and over, short runs, JSON, missing store returns 2, empty store returns 1, the store stays byte-identical and
+  a DELETE raises, and the recorded page row by row). State files travel in the same PR.
+- Metric: `median_iterations_per_unit` not recorded → `76` over 11 completed runs (mean 61.4, min 6, max 93,
+  0 runs at the cap 100, 3 short runs under 20 iterations; median run 22.1 minutes, 66 API calls, 35 195 output
+  tokens). Baseline row meaning sharpened from "loop runs per merged unit" to "tool iterations of one completed
+  loop run (one run = one unit)" because the old wording named no command that could measure it; noted in
+  `RSI_BENCHMARKS.md`.
+- Decision: accepted — `python3 scripts/loop_cost.py` prints the table above on this host,
+  `python3 -m unittest scripts/tests/test_loop_cost.py` → 19 tests OK, and the same test file in a worktree of
+  `origin/main` `82f321a` fails with `FileNotFoundError` (no script); no safety module, workflow or fixture
+  changed; PR #20 (files under `scripts/` and `docs/`, so `core`, `core-windows` and `pr-text` run).
+- Lesson: a session store opened for reading must be closed explicitly on Windows — `with sqlite3.connect(...)`
+  commits or rolls back but never closes, so the connection holds the file lock and the next delete or rmtree
+  fails with WinError 32; wrap the connection in `contextlib.closing`.
+- Next: B11 — name which steps repeat in a working run (65–93 iterations against the 100 cap) before cutting any;
+  B04 needs real desktops and B10 is carried by PR #14.
