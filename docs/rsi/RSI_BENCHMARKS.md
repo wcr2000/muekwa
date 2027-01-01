@@ -68,6 +68,13 @@ median 81 iterations.
 `f85ec0c`; a fresh read on `59b3ffe`, 2027-01-01: 16 completed runs, 13 working, `ci_wait` in 10 of 13, median 2,
 max 10, 42 iterations). The after-change value is taken with `python3 scripts/loop_steps.py` over the runs
 started after the merge; a `ci_wait.py` call is counted in `ci_wait` (the `CI_WAIT` rule).
+`scripts/loop_checks.py` (RSI-013) runs the changed `scripts/tests` files, `test_upstream.py` and optionally
+`check_pr_text.py` in one call; it is recorded in [LOOP_CHECKS.md](LOOP_CHECKS.md) with the baseline it replaces
+(a fresh read on `1dd75f4`, 2027-01-02: 17 completed runs, 14 working, median 76.5 iterations, `verify` in 13 of
+14 working runs, median 10.5, max 14, 134 iterations — 13.1% of the working iterations; the read on `f85ec0c`
+was `verify` in 9 of 9 working runs, median 10, 89 iterations). The after-change value is taken with
+`python3 scripts/loop_steps.py` over the runs started after the merge; a `loop_checks.py` call is counted in
+`verify` (the `LOOP_CHECKS` rule).
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -81,6 +88,7 @@ python3 scripts/contract_coverage.py # contract_entries_with_a_ci_test: one row 
 python3 scripts/loop_cost.py         # median_iterations_per_unit: one row per completed muekwa-loop run, local store only
 python3 scripts/loop_steps.py        # orientation_iterations_per_working_run and iterations_before_first_edit: step breakdown, local store only
 python3 scripts/ci_wait.py <sha> --timeout 0   # settled check state of one commit in one call (exit 0 green, 1 red, 3 still running)
+python3 scripts/loop_checks.py       # the changed scripts/tests files, test_upstream.py and --pr-event in one call
 ```
 
 `scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
@@ -125,6 +133,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-011 | branch `feat/loop-brief`, PR #24 | named defect removed (no benchmark metric moved yet; `orientation_iterations_per_working_run` and `iterations_before_first_edit` are measured on the runs after the merge) | orientation median 23 (9–34) and before first edit median 26.5 (2–33) over 15 completed runs (12 working) on `f85ec0c`; nothing printed queue-vs-ledger, the state rows, the open PRs and the check state in one call | `scripts/loop_brief.py` + `docs/rsi/LOOP_BRIEF.md` + `scripts/tests/test_loop_brief.py` (31 tests): one call prints repo, queue (0 unprocessed of 7 keys, issue verdicts 1 of 2), the four state rows, 2 open PRs with `mergeable_state` and their check-runs, and main `22 of 22 green` in ~5 s; the same tests on `f85ec0c` fail with `ModuleNotFoundError` |
 | RSI-012 | branch `feat/ci-wait`, PR #25 | named defect removed: each poll of the check-runs was its own tool call (`ci_wait` median 4, max 10 over 9 working runs on `f85ec0c`; median 2, max 10 over 13 working on `59b3ffe`; the after-change value is measured on the runs after the merge) | no wait script; 9 of 9 working runs waited with `sleep` + check-runs reads, 41 iterations over 12 runs | `scripts/ci_wait.py` + `docs/rsi/CI_WAIT.md` + `scripts/tests/test_ci_wait.py` (46 tests): one call polls every 30 s up to 540 s and prints `checks: 22 of 22 green [green]`, `settled, green`, exit 0 on `59b3ffe` in 1 s; the same tests on `59b3ffe` fail with `ModuleNotFoundError` |
 | RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded; the named defect: nothing named which steps a working run repeats) | not recorded; no script, no doc; 65–93 iterations per working run with no breakdown | `scripts/loop_steps.py` + `scripts/tests/test_loop_steps.py` + `docs/rsi/LOOP_STEPS.md`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (min 17, max 34), before first edit median 27 (min 11, max 33), `state_docs` median 9; 31 tests OK on the branch, `ModuleNotFoundError` on the base commit before |
+| RSI-013 | branch `feat/loop-checks`, PR #26 | named defect removed: each test file, `test_upstream.py`, the discovery and `check_pr_text.py` was its own tool call (`verify` in 13 of 14 working runs, median 10.5, max 14, 134 iterations on `1dd75f4`; the after-change value is measured on the runs after the merge) | no verify script; 13 of 14 working runs verify one file per call | `scripts/loop_checks.py` + `docs/rsi/LOOP_CHECKS.md` + `scripts/tests/test_loop_checks.py` (55 tests): one call runs the changed tests and `test_upstream.py` — `test_loop_checks.py: ok — 55 tests in 2.4 s`, `test_loop_steps.py: ok — 34 tests in 0.3 s`, `test_upstream.py: ok — 7 tests in 0.7 s`, `checks: 3 of 3 passed in 3.7 s`, exit 0; the same tests on `1dd75f4` fail with `ModuleNotFoundError` |
 
 ## Behaviour and speed numbers
 
