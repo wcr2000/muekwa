@@ -30,6 +30,8 @@ on the recorded commit, and never cherry-pick a run.
 | `ci_median_seconds` | not recorded | per workflow job; the target of B07 |
 | `median_iterations_per_unit` | 76 | tool iterations of one completed loop run (one run = one unit); the target of B08 |
 | `contract_entries_with_a_ci_test` | not recorded | contract entries (event types in `protocol/fixtures.jsonl`, test rows in `docs/benchmarks.md`) with a CI-run test or a recorded reason; the target of B06 |
+| `orientation_iterations_per_working_run` | 23 | median tool iterations a working loop run spends on the inputs that are the same every run (`queue_ledger + state_docs + repo_orient + github_read`); the target of B11 |
+| `iterations_before_first_edit` | 27 | median tool iterations a working loop run makes before its first edit or write call; the target of B11 |
 
 Note on `py_loc` (RSI-004): the command recorded at the baseline, `git ls-files '*.py' | xargs wc -l | tail -1`,
 keeps only the last xargs batch on a host where the file list splits into two, so `753604f` recorded 37283 and
@@ -50,6 +52,12 @@ one run is one unit of work per `docs/rsi/README.md`, so the baseline row's "per
 the baseline row used to read "loop runs per merged unit", which no command could measure; the recorded value is
 tool iterations of a completed run). The table is [LOOP_COST.md](LOOP_COST.md): max 93, 0 runs at the 100 cap,
 3 short runs under 20 iterations, median run 22.1 minutes and 35 195 output tokens.
+`orientation_iterations_per_working_run` and `iterations_before_first_edit` are recorded since RSI-010:
+`python3 scripts/loop_steps.py` classifies every tool call of each completed `muekwa-loop` run into one step and
+prints `23 (min 17, max 34)` and `27 (min 11, max 33)` over the 9 working runs (>= 20 iterations) of 12
+completed runs on 2027-01-01; the table is [LOOP_STEPS.md](LOOP_STEPS.md). Nine of the thirteen steps are in
+every working run; `edit` 22.2%, `code_read` 14.1% and `verify` 12.3% are the task, orientation is 23 of a
+median 81 iterations.
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -61,6 +69,7 @@ python3 scripts/rsi_metrics.py --offline
 python3 scripts/ci_times.py          # ci_median_seconds: per-job medians and the 20% flag, ~17 s, needs the token
 python3 scripts/contract_coverage.py # contract_entries_with_a_ci_test: one row per spec entry, exits 1 on a gap
 python3 scripts/loop_cost.py         # median_iterations_per_unit: one row per completed muekwa-loop run, local store only
+python3 scripts/loop_steps.py        # orientation_iterations_per_working_run and iterations_before_first_edit: step breakdown, local store only
 ```
 
 `scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
@@ -102,6 +111,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-007 | branch `fix/windows-certificate-store-fallback`, PR #18 | named defect removed (no benchmark metric moved) | with a simulated Windows certificate-store read raising `OSError` winerror -2146881269 (`ssl.enum_certificates`), `doctor --ping`, `muekwa_bridge.main`, `voice_check` and the ChatGPT account client all raised before doing anything (upstream issue 803) | `bridge/tests/test_windows_certificates.py` on the branch: `8 passed`; the same file in a worktree of `origin/main` `066f7a7`: `5 failed, 3 passed`; related suites (`test_doctor.py`, `test_doctor_codes.py`, `test_voice_check.py`, `test_chatgpt_account.py`): `181 passed, 12 skipped`; `discover -s scripts/tests` → 253 tests OK (skipped=45) in 47.7 s; the four entry points fall back to the `certifi` roots, keep `CERT_REQUIRED` and `check_hostname`, and restore the loader |
 | RSI-008 | branch `feat/contract-coverage`, PR #19 | `contract_entries_with_a_ci_test` (and the named defect: no file tied the contract to the CI suite) | not recorded; no script, no test; 6 benchmark rows with no file saying which CI runs and only the two fixture readers covering the 31 event types | `scripts/contract_coverage.py` + `scripts/tests/test_contract_coverage.py`: 34 of 37 at `87439af` (31 event types, 3 benchmarks covered, 3 with a recorded reason), exit 0; 15 tests OK on the branch, `FileNotFoundError` on `87439af` before |
 | RSI-009 | branch `feat/loop-cost`, PR #20 | `median_iterations_per_unit` (and the named defect: nothing recorded what a loop run costs) | not recorded; no script, no doc; no run could be shown cheaper or costlier | `scripts/loop_cost.py` + `scripts/tests/test_loop_cost.py` + `docs/rsi/LOOP_COST.md`: 11 completed runs, median 76 tool iterations (mean 61.4, min 6, max 93), 0 at the cap 100, 3 short runs, median run 22.1 min / 66 API calls / 35 195 output tokens; 19 tests OK on the branch, `FileNotFoundError` on `82f321a` before |
+| RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded; the named defect: nothing named which steps a working run repeats) | not recorded; no script, no doc; 65–93 iterations per working run with no breakdown | `scripts/loop_steps.py` + `scripts/tests/test_loop_steps.py` + `docs/rsi/LOOP_STEPS.md`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (min 17, max 34), before first edit median 27 (min 11, max 33), `state_docs` median 9; 31 tests OK on the branch, `ModuleNotFoundError` on the base commit before |
 
 ## Behaviour and speed numbers
 
