@@ -24,9 +24,11 @@ def load_script():
 rsi_metrics = load_script()
 
 # Rows of the RSI_BENCHMARKS.md baseline table that this script does not print: the hand-counted baseline,
-# ci_median_seconds (scripts/ci_times.py, recorded in docs/rsi/CI_JOB_TIMES.md) and the loop's own target.
+# ci_median_seconds (scripts/ci_times.py, recorded in docs/rsi/CI_JOB_TIMES.md), contract_entries_with_a_ci_test
+# (scripts/contract_coverage.py), the loop's own targets (scripts/loop_cost.py, scripts/loop_steps.py).
 NOT_COMPUTED = {"manual_steps_per_evaluate", "ci_median_seconds", "median_iterations_per_unit",
-                "contract_entries_with_a_ci_test"}
+                "contract_entries_with_a_ci_test", "orientation_iterations_per_working_run",
+                "iterations_before_first_edit"}
 REPOSITORY = "wcr2000/muekwa"
 
 

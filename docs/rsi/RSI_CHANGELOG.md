@@ -214,3 +214,43 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   fails with WinError 32; wrap the connection in `contextlib.closing`.
 - Next: B11 — name which steps repeat in a working run (65–93 iterations against the 100 cap) before cutting any;
   B04 needs real desktops and B10 is carried by PR #14.
+
+## RSI-010 — 2027-01-01 — the steps a working loop run repeats, named from the session store (PR #21)
+
+- Problem: RSI-009 recorded that a working loop run sits at 65–93 tool iterations (median 81 over the 12
+  completed runs) against the 100-iteration cap, but not what those iterations are. Nothing named the steps that
+  repeat in every run, so no change could be aimed at cutting one and none could be shown to have cut it.
+- Change: `scripts/loop_steps.py` classifies every tool call of each completed `muekwa-loop` run into one of 13
+  steps (`queue_ledger`, `state_docs`, `repo_orient`, `github_read`, `github_write`, `code_read`, `edit`,
+  `verify`, `pr_text`, `commit_push`, `ci_wait`, `merge`, `other`) and prints the step table (iterations,
+  working runs, median per run, share), one row per run and the summary lines `orientation_iterations_per_working_run`
+  and `iterations_before_first_edit`; `--db`, `--job`, `--min-iterations`, `--json`; read-only on the session
+  store (`?mode=ro`, closed with `contextlib.closing`), inactive copies of compacted messages filtered out
+  (`active = 1`), session id never printed and left out of `--json`. `docs/rsi/LOOP_STEPS.md` holds the step
+  rules in their order and the recorded baseline; `scripts/tests/test_loop_steps.py` (31 tests: every
+  classification rule, a `write_file` whose content mentions `pull_request`, the duplicate filter, completed vs
+  unfinished runs, working vs short runs, medians, the first-edit index, JSON without the session id, missing
+  store returns 2, empty store returns 1, the store stays byte-identical and a DELETE raises, the recorded page
+  row by row). `scripts/tests/test_rsi_metrics.py`: the two new benchmark rows are added to `NOT_COMPUTED` (they
+  come from the local session store, like `median_iterations_per_unit`); the assertion itself is unchanged.
+  State files travel in the same PR.
+- Metric: `orientation_iterations_per_working_run` not recorded → `23` (min 17, max 34) and
+  `iterations_before_first_edit` not recorded → `27` (min 11, max 33), over the 9 working runs (at least 20
+  iterations) of the 12 completed runs. Nine of the 13 steps are in every working run; `edit` 160 iterations
+  (median 20, 22.2%), `code_read` 102 (11, 14.1%), `state_docs` 92 (9, 12.7%), `verify` 89 (10, 12.3%),
+  `github_read` 79 (7, 10.9%), `commit_push` 41 (5), `ci_wait` 41 (4, max 10), `repo_orient` 38 (4), `pr_text` 38
+  (4), `queue_ledger` 15 (2), `merge` 15 (2), `other` 7, `github_write` 5.
+- Decision: accepted — `python3 scripts/loop_steps.py` prints the tables above on this host,
+  `python3 -m unittest scripts/tests/test_loop_steps.py` → 31 tests OK, and the same test file in a worktree of
+  `origin/main` `b9f332d` fails with `ModuleNotFoundError: No module named 'loop_steps'`; no safety module,
+  workflow or fixture changed; PR #21 (files under `scripts/` and `docs/`, so `core`, `core-windows` and
+  `pr-text` run).
+- Lesson: classify a `patch` / `write_file` by its path, never by its content — the first run of this script
+  matched the word `pull_request` inside the prose written to `scripts/rsi_metrics.py` and counted two edits as
+  PR text.
+- Lesson: a compacted Hermes session keeps a second (`active = 0`) copy of its earlier messages; read
+  `messages` with `active = 1` or one run counts twice (76 → 192 calls on the Dec 31 06:14 run).
+- Next: B12 — one brief command (`scripts/loop_brief.py`: queue keys not yet in the ledger, the `RSI_STATE.md`
+  row, the open PRs and the check state) to cut orientation 23 → 8 or less and before first edit 27 → 12 or
+  less; then B13 (`scripts/ci_wait.py`, `ci_wait` median 4 → 1); B04 needs real desktops and B10 is carried by
+  PR #14.

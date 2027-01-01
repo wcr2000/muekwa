@@ -86,3 +86,13 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   is `<job> · <finish time>` once the run ends (a run in progress has no title yet), and `tool_call_count`,
   `api_call_count`, `output_tokens`, `started_at`/`ended_at` give iterations, calls, tokens and minutes without
   parsing transcripts. Read it from `$LOCALAPPDATA%/hermes/state.db` (or `--db`); never print the session id.
+- **A compacted run keeps every earlier message twice in `messages`.** Read `messages` with `active = 1` (and
+  `role = 'assistant'`, `tool_calls IS NOT NULL`) or one run counts double (76 → 192 tool calls on the
+  Dec 31 06:14 run). Tool names come from `tool_calls` JSON: `item['function']['name']` / `['arguments']`.
+- **Classify a tool call by its path, not by the text it carries.** A `patch`/`write_file` arg holds the whole
+  new file content, so a regex over all arguments matched the word `pull_request` inside prose and counted two
+  edits as PR text; the path (`pr_body`, `docs/rsi/`, …) is the only reliable signal for edits and writes.
+- **A working loop run is about a third orientation.** Over 12 completed runs (9 working, median 81 iterations):
+  orientation (queue/ledger + state docs + git orientation + GitHub reads) median 23, first edit after median 27
+  calls, five `docs/rsi/` state files read in every working run (`LOOP_STEPS.md`). Cut candidates: B12 one brief
+  command, B13 one CI wait command.
