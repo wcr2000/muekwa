@@ -90,17 +90,29 @@ This page describes what MueKwa sends, to whom, and what it keeps on your comput
   code field is sent, nor of a later step that uses such a step's code, and what was typed there is taken out of later
   titles, code, screen text, questions and logs while the task runs; it is kept in memory only. A password that
   MueKwa recognizes in your words ("the password is ...") is taken out of them before they are sent for this
-  check; one said in another way ("X is my password") may not be recognized. In Private mode none of this is sent. The
-  steps of a task that another agent drives through MCP are sent in the same way, without what that agent said of the
-  task, and only in Act and Background: in Private mode none is, and turning it on during such a task ends the sending
-  for the rest of that task and takes back a question that waits for its answer. Nothing is sent when no such model is
-  set up.
-- **A password that you give in a request** is part of your words. MueKwa types it for you only
-  after you agreed, in both modes ([more](using.md#normal-and-safe-mode)). Said with Cloud voice on, it goes as sound to the voice
-  provider. Said or typed, it goes to the task model's provider, with your request, with the code of the step that
-  types it, and again with later requests in the same conversation. On your computer it stays in plain text in the
-  history, unless that is off or the task ran in Private mode, and in the computer-use driver's own log, in Private
-  mode too. Both are described below. To keep it out of all of these, do not give it: type it yourself.
+  check; one said in another way ("X is my password") may not be recognized. Before it types a password that you gave,
+  MueKwa asks the same provider two questions, in two separate requests. One has your words for the task without
+  that password, and nothing of the window. The other has nothing of your words: it has the names of the app, its
+  window or website and the field, and what the buttons, texts and links of that one window say, with their
+  descriptions; for a web page that MueKwa can tell from the browser around it, only those of the page. A
+  name or text that has a whole web address in a common form is left out, but an address in a rare form may not be
+  recognised and is then sent. A name or text of a link is also left out if it has the name of a website or is a path
+  alone, but not for a path written inside a sentence of the link. What an image is
+  described as and all that is in a list or a menu are left out too: such elements are only counted. What a text
+  field holds is left out, and so is that password where the window shows it. A text that the window itself shows,
+  such as a message or your account name, is among them. In Private mode none of this is sent, and you type the
+  password. The steps of a task that another agent drives through MCP are sent in the same way, without what that
+  agent said of the task, and only in Act and Background: in Private mode none is, and turning it on during such a
+  task ends the sending for the rest of that task and takes back a question that waits for its answer. Nothing is sent
+  when no such model is set up.
+- **A password that you give in a request** is part of your words. In Normal mode MueKwa may type it for you
+  ([when](using.md#normal-and-safe-mode)). Said with Cloud voice on, it goes as sound to the voice provider. Said or
+  typed, it goes to the task model's provider, with your request, with the code of the step that types it, and again
+  with later requests in the same conversation. On your computer it stays in plain text in the history, unless that is
+  off or the task ran in Private mode, and in the computer-use driver's own log, in Private mode too. Both are
+  described below. In what the bridge prints while it runs (its standard error), a password that MueKwa
+  recognises in your words is replaced by `[redacted]`, and for this it is kept in memory until the bridge ends. To
+  keep it out of all of these, do not give it: type it yourself.
 - **My language**, when you pick one in Settings → Appearance, goes only to providers you already use: its name with
   each request to the task model's provider (and to the Qwen brain), and a language hint to GPT Realtime, OpenRouter
   or Gemini when you turn Cloud voice on. On Automatic nothing is sent. A task another agent starts through MCP goes
@@ -112,7 +124,9 @@ This page describes what MueKwa sends, to whom, and what it keeps on your comput
   too and whichever voice you use. A key you paste there is kept in the system keychain. A bridge run on its own (QA) is
   turned on by `MUEKWA_BRAIN=gemini-live` instead. The session that Cloud voice opens with Google then also chooses
   the desktop actions. When a task starts, Google gets the list of running apps. For each action it gets the request, the window tree of the task's app as text and a screenshot of that window, beside your speech. The two
-  picture switches of Cloud voice do not limit these screenshots. A typed task opens the session too, without microphone
+  picture switches of Cloud voice do not limit these screenshots. A long task goes on in a new session, which is given a record
+  of this conversation again: your requests, the steps with the text they typed, the start of each result, the last window with its picture and
+  the controls of other windows it has read. A typed task opens the session too, without microphone
   audio. Only your own speech can start, change, stop or approve a task: the bridge refuses these calls when they come
   from a turn about the screen. The actions stop at `MUEKWA_BRAIN_CAP_USD`, and the voice has the hourly limit
   described below. If Google returns no transcript of a sentence that asks for something, nothing starts and
@@ -121,6 +135,12 @@ This page describes what MueKwa sends, to whom, and what it keeps on your comput
   bridge is started with `MUEKWA_BRAIN=qwen4-local`. It sends the request, window text and screenshots to the
   model server at `MUEKWA_API_BASE`, and only an address on this computer is accepted. Cloud voice, when it is on,
   still sends what you say to its provider.
+- **MiniCPM-o 5.5 on this computer** (experimental) is off by default, and there is no switch for it in the app: a bridge
+  is started with `MUEKWA_BRAIN=minicpm-live`. It sends the request, window text and screenshots to the model server
+  at `MUEKWA_MINICPM_URL` (`ws://127.0.0.1:8066/v1/realtime` when unset). Only an address on this computer is
+  accepted, no key is sent and no proxy is used. With this model, the bridge's local voice
+  (`voice_provider` `asr-chat`) sends what you say to the same server, sound and words, in place of the chat server.
+  Every other cloud voice, when it is on, still sends what you say to its provider.
 - **A long window with Streaming, the Qwen brain or local Qwen4**: an element list over 12,000 characters goes in parts.
   The model gets the first part, and any later part when it asks for it, each with a new screenshot of the window. So text
   far down a long window can reach the same provider too.
@@ -161,8 +181,9 @@ This page describes what MueKwa sends, to whom, and what it keeps on your comput
   these checks. They use the addresses in `MUEKWA_GATEWAY_URL` and `MUEKWA_GEMINI_URL` where those are set.
   Connection tests are disabled in Private mode and Demo.
 - **Test connection** in **Settings → Voice** connects to the provider of the voice in use, with its key, when you click it
-  and sends the standing instructions Cloud voice begins with, and no sound, picture or task, and then
-  closes the connection. It does not run in Private mode.
+  and closes the connection. For Local ASR + Chat it sends the configured model name and the fixed message
+  “Hi” to the chat server. This may incur a charge. Other voices send the standing
+  instructions Cloud voice begins with. The test sends no sound, picture or task and cannot run in Private mode.
 - **The speech models for Cloud voice** are downloaded from `github.com` (which redirects to GitHub's file servers) when
   you click **Download**, and at no other time. The request has no key and nothing about you or your tasks. The files are
   kept in `~/.cache/muekwa/voice`, with an empty `download.lock` that keeps two downloads apart.
@@ -173,18 +194,25 @@ This page describes what MueKwa sends, to whom, and what it keeps on your comput
   with every request, and no other notes are sent. **Settings → Notes for one app → Never send notes**
   stops all of them.
 
-## Switching apps on macOS
+## Switching and hiding apps on macOS
 
 In Act mode, the local command reads the list of running apps from Launch Services. It checks the name, bundle path,
 bundle identifier and process ID before switching. macOS can reopen a window when it brings an app forward.
+To hide an app, MueKwa passes the process ID, bundle identifier and path to its bundled Mac helper.
+The helper checks the identifiers again and asks AppKit to hide the windows. It checks visibility without taking a screenshot. Other people
+can see the identifiers in the helper's command line if they can inspect local processes.
 
 ## Screen lock
 
 The local lock command asks Windows or Linux to lock the current session. It reads the session's lock status. The command sends no session information to a model.
 
+## Wi-Fi and Bluetooth
+
+The local commands for Wi-Fi and Bluetooth read whether the radio is on and send nothing. On Windows, MueKwa asks for access to the radios directly before it switches one, after your yes when it turns one off. Windows can show its own question the first time. An answer that takes longer than about a second switches nothing: answer it, then say the command again.
+
 ## Screenshots by request
 
-A local screenshot includes all displays. Windows saves the PNG in your Screenshots folder. Linux uses Screenshots inside your Pictures folder. Your folder settings may sync the image to another device or service. The command reports the filename and the last folder name. It sends no image to a model.
+On macOS, the screen helper uses existing Screen Recording permission to save the main display to your Desktop. If access or the helper is missing, the request goes to the model. On Windows and Linux with X11, a local screenshot includes all displays. Windows saves the PNG in your Screenshots folder. Linux uses Screenshots inside your Pictures folder. Your folder settings may sync the image to another device or service. The command reports the filename and the last folder name. It sends no image to a model.
 
 ## Desktop appearance
 
@@ -202,6 +230,29 @@ may contact its streaming service. The command does not send song names to a mod
 On macOS and Linux, a local folder command checks the location of a standard directory under your home folder.
 In Act mode it sends the directory path to Finder or the Linux file manager. The file manager may record the folder in its history.
 Opening a folder does not list the files inside it.
+
+In Act mode, the local folder creation command writes one new directory under Downloads.
+It displays the requested name and leaves existing files and folders untouched. Guide and Dry run skip the write.
+
+On Windows, the ZIP command reads the selected file in Downloads. It checks the active Explorer window
+and selection again before saving the ZIP beside the original. The archive contains the file name and contents.
+Guide and Dry run leave the selection unread. A service that syncs Downloads can copy the ZIP elsewhere.
+
+On Windows, an explicit request such as “Use Notepad to create Desktop/demo.txt containing hello world”
+asks first to check that single file locally. Declining stops the task. In Act mode outside Private mode,
+the check requires the standard Desktop under your home folder. It stops before the editor runs if the
+file already exists or the location cannot be checked. Afterward it checks the new file, looking once more
+if needed. Only a request specifying literal text asks to read and compare it (UTF-8, with or without BOM).
+The check does not list the folder, log or upload the bytes it reads, or retry Save. The original request
+and editor window are still subject to the usual model settings. Guide and Dry run skip this check.
+
+On Windows, a request naming several Desktop files and a new Desktop folder can run locally. After confirmation,
+MueKwa checks the named files, creates the folder, moves the files without overwriting and checks their identities.
+It does not read their contents. If interrupted, files already moved stay in the new folder. Desktop sync can copy the changes.
+
+On Windows, the rename command reads the active Explorer selection twice. It opens the selected
+download to verify its identity and requests permission to rename it. Guide and Dry run skip these checks.
+The selection can change after the last check. Sync services can copy the new name to other devices.
 
 In Act mode, “show my latest download” reads names, file types and modification times directly inside Downloads.
 It sends the selected path to Finder, Windows Explorer or the Linux file manager. The file manager may remember the selection.
@@ -234,6 +285,9 @@ Forecasts come from the Norwegian Meteorological Institute (MET Norway) under
 - **Accessibility and Screen Recording on macOS** go to **MueKwa Helper** (`com.muekwa.helper`), the computer-use helper
   that the agent works through. Accessibility lets it read the text and controls of your apps, and click and type in
   them. Screen Recording lets it take pictures of windows and of the screen.
+- **Automation on macOS** lets MueKwa change the appearance through System Events and control playback
+  in Music or Spotify. Each app has a separate permission. If macOS denies access,
+  the selected model receives the request. Declining MueKwa’s preliminary question cancels the request.
 - **Screen Recording for the screen stream on macOS** is a second, separate permission. macOS lists it as
   `MueKwaScreenStream`. It is asked for only when the area mode of `watch_and_click` first needs it
   ([the screen stream](local-model.md#the-screen-stream-macos)).
@@ -260,7 +314,7 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
 
 | File | What it has |
 | --- | --- |
-| `settings.json` | Your choices in Settings, the mode you last picked, where you left the Cloud voice switch and the picture boxes ticked for each provider, the models you connected, the addresses you entered for Ollama, LM Studio and a custom server, the region and ID of your Qwen workspace and the name of the app Private mode shares, whether setup was shown and the version that last started. No keys. |
+| `settings.json` | Your choices in Settings, the mode you last picked, where you left the Cloud voice switch and the picture boxes ticked for each provider, the models you connected, the addresses you entered for Ollama, LM Studio and a custom server, the address and model of your Local ASR + Chat server, the region and ID of your Qwen workspace and the name of the app Private mode shares, whether setup was shown and the version that last started. No keys. |
 | `settings-unreadable.json` | Only after `settings.json` could not be read in full: a copy of that file, or of the one you put in its place by hand, with the same access rights. A later copy takes its place. MueKwa never reads or deletes it. |
 | `bar-spot.json` | Where you dragged the bar to, and the display scaling of that screen. |
 | `mascot-spot.json` | Where you dragged the mascot to, and the display scaling of that screen. |
@@ -276,6 +330,9 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
 | `chatgpt.mark` | A random text that each ChatGPT sign-in and sign-out replaces, so that another running copy of MueKwa reads the keychain again. It is written as `chatgpt.mark.new` first. It has nothing of your account. |
 | `runs` | The run logs, described below. |
 
+- The alarm window uses Tauri's `core:event:allow-listen` permission to receive settings updates and a signal
+  when reminders change. The signal has no reminder text. The desktop checks the window label before returning
+  reminders or applying a button press.
 - **History** stays on your computer and keeps no screenshots. It is on by default. For each finished task it keeps your
   request in full, the mode, how the task ended, the agent's summary, the number of steps, the time and the duration.
   The desktop skips reminder requests and timer lists in English and Chinese. It also skips retries and follow-ups
@@ -309,7 +366,7 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
   that only the movement of the mouse is left out of the pause. It cannot learn here which key it was. It keeps none of the
   answers, and logs and sends none. The same setting turns it off.
 - **Run logs** of the agent stay on your computer: one JSONL file per task, kept 7 days (at most 2000), in the `runs` folder of
-  MueKwa's application data (`~/Library/Application Support/com.muekwa.desktop/runs` on macOS). They hold timings, step kinds, what paused or resumed the task (your mouse or keyboard, a button, your voice), the kind of a failed step's error (one of a few fixed words, not its text), the model's id, token counts, generation ids and how many installed apps were found, but not the names of those apps, your task, window titles, trees or code; typed
+  MueKwa's application data (`~/Library/Application Support/com.muekwa.desktop/runs` on macOS). They hold timings, step kinds, what paused or resumed the task (your mouse or keyboard, a button, your voice), the kind of a failed step's error (one of a few fixed words, not its text), how a step that would close a window and was not run is written and why its question could not name the one window (fixed words, no title and no app), the model's id, token counts, generation ids and how many installed apps were found, but not the names of those apps, your task, window titles, trees or code; typed
   text only by its length. `MUEKWA_RUN_LOGS=off` turns them off, and a folder name there moves them.
 - **The driver's own log** is a second log, kept apart from the run logs, and it also stays on your computer. The
   computer-use driver writes one JSONL file per session to `.computer-use/logs` in your user folder
@@ -320,7 +377,8 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
   chose Private mode or paused by then. A task given in that time gets one too.
   On Windows it gets the same entry when you open the bar and no task runs, with voice on or off; that one also holds that list of the running apps, without window titles. Text
   the agent types is part of that code and is kept in plain text, a password or a private message included. It
-  also holds the titles and text the agent read from your windows, the names and window titles of other apps that newly showed a window on Windows, and the names of the apps it listed (on macOS and
+  also holds the titles and text the agent read from your windows, up to two window titles of each running app when Cloud voice calls an order for an app or a window vague
+  (they are compared with your words on your computer, and this look sends them nowhere; not in Private mode, and not on Linux), the names and window titles of other apps that newly showed a window on Windows, and the names of the apps it listed (on macOS and
   Linux the installed ones too; on Windows, of the installed ones, those found when it looked up an app that a spoken request names). It holds no pictures. Private mode does not
   turn it off, and MueKwa has no setting for it. On macOS and Linux other users of the computer cannot read
   the files: the driver creates the folder with mode `0700` and each file with mode `0600`. On Windows they have
@@ -338,6 +396,16 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
   - In memory it keeps at most 50 fields of your last request, with the old and the new text, the field's name, the app and the window
     title, and the titles of the other steps. It forgets a text once it is put back, and all of it when you make the next request that may act (a command that needs no model, such as “next tab”, does not count), when you turn Private mode on
     or off, when you quit, and 10 minutes after the request ended (an undo that is still going on then finishes first).
+- **What you copied before a paste, on Linux with X11:** to paste, MueKwa reads your copy into memory and then puts
+  its own text on the clipboard. Once a program has taken that text, your copy is put back. If no program takes it, or you
+  stop the task between the paste key and that moment, your copy is lost. With a clipboard manager, MueKwa hands your
+  copy back to it, and some managers keep what you copy on disk. Without one, as on Ubuntu with GNOME, a small process keeps
+  your copy in memory, up to 32 MB, also after you quit MueKwa. It ends when you copy something else, when the
+  clipboard is emptied, or when you log out. Pasting does not end it, and after another paste by MueKwa a new process
+  keeps the same copy. A copy that a password manager marked as a password is not read, and the paste is refused. A password
+  without that mark is read like any other text. MueKwa itself does not write the copy to disk, log it or send it. If a
+  slow program pastes your copy instead of MueKwa's text, the agent can read it in that window like any other text
+  there. When a paste is refused, the model can be told the name of the copy's format, such as `image/png`.
 - **What the driver keeps in memory:** on macOS and Windows the driver keeps running after a task that ended as usual, so
   that the next task starts at once. It holds the numbers it gave to apps, windows and elements, with what it read about
   them, and MueKwa keeps what these showed. What the task's code stored and the pictures it took are dropped. The rest
@@ -375,12 +443,26 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
   sends synthetic tasks to OpenRouter and writes model replies and request fingerprints under
   `qa/demo/cassettes/`. These replies may quote screen text. Review them before sharing.
   Replay uses a local server and does not call a model service.
+- **The benchmark tasks from user reports** ([what they are](benchmarks.md#tasks-from-user-reports)) are for developers. The app never starts them.
+  - They write a made-up document and workbook to a temporary folder and three made-up files to your Desktop. If OneDrive keeps your
+    Desktop, it uploads those three to your account. The files are removed after the run, also after Ctrl+C or an error. They stay when the
+    runner is killed, when Word or Excel does not close, or when the agent changed them or put them elsewhere.
+  - They start Word, Excel or the LibreOffice that you name, which may add the file to its list of recent files. On Windows they also start
+    PowerShell, `tasklist` and `reg`, to see whether Office is open, to close it and to close the Explorer windows opened during the run.
+    The agent's copying replaces what is on your clipboard.
+  - What the agent sees on the screen goes to the model provider, as in any task. With the `move-files` items that includes the names on
+    your Desktop, unless MueKwa makes the move itself, which calls no model.
+  - The records stay in `qa/demo/results` until you delete them. They hold the steps, the questions, the agent's words, times and, for the
+    `move-files` items, the names of what appeared on or disappeared from your Desktop during the run. No picture of the screen is among
+    them. Read them before you share them.
 - **The manual Brave test** runs on GitHub's Linux machines. They download a package signing key and Brave
   from `brave-browser-apt-release.s3.brave.com`. The app never starts this test.
 - **The release check** (`.github/workflows/release-check.yml`) is for maintainers and runs on GitHub's machines. It sends the
   demo pages' made-up contents to OpenRouter with the maintainers' key. The app never starts it.
-  GitHub Actions caches `.release-baseline/warm.json` with the commit, OS, model, task names, warm outcomes,
-  validity flags, elapsed seconds and model call counts. Anyone who can read the cache can read these measurements.
+  Its artifact has each run's task name, result, times, model call counts, step titles, kinds of action, questions, final
+  answer and what the demo page recorded. It also has the files of the scripted Background mode check: the bridge's log
+  and events, the driver's answers to each step, and the names of the running apps on GitHub's machine. Anyone who can
+  read the repository's Actions can download it for 14 days.
 - `release-installed` installs the tagged build on GitHub runners. It sends Calculator and a local test form to
   OpenRouter through the installed app. It uses a temporary settings folder with the microphone and task history off.
   The Mac runner grants the installed helper Accessibility and Screen Recording for the test. The app log and local
@@ -524,8 +606,8 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
     buttons do. Nothing is stored. A conflicting local transcript blocks approval. A mishearing that the transcript
     shares is not guarded against: a misheard "可以" allows the step.
   - *Where:* By default, Google's Gemini Live API, over one WebSocket to `generativelanguage.googleapis.com`, with your
-    `GEMINI_API_KEY` in the request header only. It is billed to that key. Only `gemini-4-live`, whose prices the
-    bridge knows, is used. Gemini gets what Qwen gets: the task state (idle, running, paused, a question on screen)
+    `GEMINI_API_KEY` in the request header only. It is billed to that key. The model is `gemini-4-live`, or `gemini-live-1`
+    when `MUEKWA_LIVE_MODEL` names it. With both, Google keeps a part of a session in its cache. Gemini gets what Qwen gets: the task state (idle, running, paused, a question on screen)
     with the rules and tools for it (`contextUpdate`, sent again before a sentence when it changed), with
     `voice_screen` on the same progress line, with Approve confirmations by voice on the question's words and the
     answer kind of `intent`, and the pictures below. The connection stays open while Cloud voice is on: with nothing said, the
@@ -545,10 +627,11 @@ MueKwa's own files are in its application data, a folder named `com.muekwa.deskt
     reply, the bridge asks OpenAI to cancel it. The connection stays open while Cloud voice is on: with nothing said,
     the bridge sends the current rules again every 120 s (no audio, nothing the model answers) and replaces the
     connection after 50 minutes (OpenAI ends one at 60).
-  - *Where:* Local ASR + Chat (`voice_provider` `asr-chat`), only when `MUEKWA_LIVE_BACKEND=asr-chat` and
-    `MUEKWA_LIVE_CHAT_API_BASE` are set: the chat server you name there, at `/chat/completions`, over HTTPS, or
-    over HTTP for a server on this computer, which is never reached through a proxy. `MUEKWA_LIVE_CHAT_API_KEY`
-    goes in the Authorization header only. The sound of your voice stays on your computer, where the local speech
+  - *Where:* Local ASR + Chat (`voice_provider` `asr-chat`) sends requests to the saved chat server at
+    `/chat/completions`. The system keychain holds a separate voice key for each address. With no saved address,
+    `MUEKWA_LIVE_BACKEND=asr-chat` uses `MUEKWA_LIVE_CHAT_API_BASE` and its
+    `MUEKWA_LIVE_CHAT_API_KEY` from the environment. The key goes in the Authorization header only.
+    Remote servers require HTTPS. A loopback server can use HTTP and is never reached through a proxy. The sound of your voice stays on your computer, where the local speech
     model writes it down. Each request has the text of what you said, the task state with the rules and tools for it,
     up to 16 earlier messages of the same connection (your sentences, the model's replies and calls, the answers to
     those calls, status lines), and, when the connection opens, the task's state and what you said earlier. With

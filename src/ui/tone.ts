@@ -1,12 +1,32 @@
 const CHIRPS = 30; // two seconds apart: one minute
 const BEEPS = [0, 0.25]; // when each beep of a chirp begins, in seconds
 
+// A webview can leave resume pending until a user gesture that the alarm window never receives.
+async function resume(audio: AudioContext): Promise<void> {
+  let timer: number | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("Alarm playback did not start")), 2000);
+  });
+  try {
+    await Promise.race([audio.resume(), deadline]);
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export class Tone {
   private audio: AudioContext | null = null;
 
   private repeatUntil = 0;
+  private repeatRequested = false;
+
+  finishRepeats(): void {
+    this.repeatRequested = false;
+    if (this.repeatUntil) this.stop();
+  }
 
   repeating(): boolean {
+    if (this.audio && this.repeatRequested && !this.repeatUntil) return true;
     return this.audio?.state === "running" && this.audio.currentTime < this.repeatUntil;
   }
 
@@ -17,14 +37,15 @@ export class Tone {
     this.stop();
     const audio = this.open();
     this.audio = audio;
+    this.repeatRequested = repeats;
     try {
-      if (audio.state === "suspended") await audio.resume();
+      if (audio.state === "suspended") await resume(audio);
       if (audio !== this.audio) return;
       const begin = audio.currentTime + 0.05;
-      for (let chirp = 0; chirp < (repeats ? CHIRPS : 1); chirp++) {
+      for (let chirp = 0; chirp < (this.repeatRequested ? CHIRPS : 1); chirp++) {
         for (const beep of BEEPS) {
           const end = this.beep(audio, begin + chirp * 2 + beep);
-          if (repeats) this.repeatUntil = end;
+          if (this.repeatRequested) this.repeatUntil = end;
         }
       }
     } catch (error) {

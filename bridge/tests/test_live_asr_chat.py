@@ -31,6 +31,9 @@ FAKE_JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF" + b"\x00" * 32
 FAKE_PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
 
 
+LOCAL_CHAT = {API_BASE_VARIABLE: "http://127.0.0.1:8000/v1", CHAT_MODEL_VARIABLE: "local-vlm"}
+
+
 class ScriptedAsr:
     def __init__(self, transcripts: list[str]) -> None:
         self._items = list(transcripts)
@@ -94,7 +97,7 @@ def test_available_and_explicit_configuration_never_fall_back_to_agent_vars():
     assert not available({"MUEKWA_API_BASE": "https://api.deepseek.com", "MUEKWA_API_KEY": "k-agent"})
     assert not available({API_BASE_VARIABLE: "https://api.deepseek.com"})  # remote requires dedicated key
     assert available({API_BASE_VARIABLE: "https://api.deepseek.com", KEY_VARIABLE: "k-live"})
-    assert available({API_BASE_VARIABLE: "http://127.0.0.1:11434/v1"})  # loopback needs no key
+    assert available({API_BASE_VARIABLE: "http://127.0.0.1:11434/v1", CHAT_MODEL_VARIABLE: "local-vlm"})  # loopback needs no key
 
 
 def test_explicit_backend_selection_in_factory_and_bridge_main(monkeypatch, tmp_path):
@@ -186,7 +189,7 @@ async def test_frame_rechecks_may_show_at_send_time_for_private_mode_and_task_en
     asr = ScriptedAsr(["帮我看看这个界面"])
     allowed = True
     backend = AsrChatLive(
-        {API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"},
+        LOCAL_CHAT.copy(),
         asr_factory=lambda: asr,
         transport=_mock_transport(responses, captured),
     )
@@ -302,6 +305,12 @@ def _intent(kind: str, evidence: str) -> dict:
             "function": {"name": "intent", "arguments": json.dumps({"kind": kind, "evidence": evidence})}}
 
 
+def _with_reply(kind: str, words: str, text: object, *, complete: bool = True) -> dict:
+    call = _intent(kind, words)
+    call["function"]["arguments"] = json.dumps({"kind": kind, "evidence": words, "complete": complete, "reply_text": text})
+    return call
+
+
 def _voice(backend: AsrChatLive, events: list, **hands) -> LiveVoice:
     async def steer(_text: str) -> bool:
         return False
@@ -335,7 +344,7 @@ async def _until(ready) -> None:
 async def test_the_model_is_given_only_the_intent_tool_and_rules_that_name_it():
     captured: list[dict] = []
     events: list = []
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"},
+    backend = AsrChatLive(LOCAL_CHAT.copy(),
                           asr_factory=lambda: ScriptedAsr(["帮我打开计算器"]),
                           transport=_mock_transport([_chat_response(calls=[_intent("request", "帮我打开计算器")])], captured))
     live = _voice(backend, events)
@@ -351,7 +360,7 @@ async def test_the_model_is_given_only_the_intent_tool_and_rules_that_name_it():
 
 async def test_an_amount_only_this_computer_heard_is_read_back_before_anything_starts():
     events: list = []
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["pay 1500"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["pay 1500"]),
                           transport=_mock_transport([_chat_response(calls=[_intent("request", "pay 1500")])], []))
     live = _voice(backend, events)
     await _say(live)
@@ -364,7 +373,7 @@ async def test_an_amount_only_this_computer_heard_is_read_back_before_anything_s
 async def test_every_transcript_says_it_was_heard_once():
     heard: list[LiveEvent] = []
     done = asyncio.Event()
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["pay 1500"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["pay 1500"]),
                           transport=_mock_transport([_chat_response("ok")], []))
 
     async def on_event(event: LiveEvent) -> None:
@@ -409,7 +418,7 @@ async def _one_turn(transport: httpx.AsyncBaseTransport | None, words: str, *, b
         if event.kind in ("closed", "turn_done"):
             done.set()
 
-    backend = AsrChatLive({API_BASE_VARIABLE: base, KEY_VARIABLE: "k", **(env or {})},
+    backend = AsrChatLive({API_BASE_VARIABLE: base, CHAT_MODEL_VARIABLE: DEFAULT_CHAT_MODEL, KEY_VARIABLE: "k", **(env or {})},
                           asr_factory=lambda: ScriptedAsr([words]), transport=transport)
     backend.bind_may_show(lambda: False, lambda: True)
     await backend.open(INSTRUCTIONS, (INTENT_TOOL,), on_event)
@@ -423,7 +432,7 @@ async def _one_turn(transport: httpx.AsyncBaseTransport | None, words: str, *, b
 
 async def test_a_failed_request_closes_the_connection_it_used():
     transport = ClosingTransport(httpx.Response(500))
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["hello"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["hello"]),
                           transport=transport)
     live = _voice(backend, [])
     await _say(live)
@@ -446,7 +455,7 @@ async def test_a_new_connection_waits_for_the_old_ones_decode():
             order.append("decoded")
 
     asr = SlowAsr([])
-    env = {API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}
+    env = LOCAL_CHAT.copy()
 
     async def ignore(_event: LiveEvent) -> None:
         return None
@@ -473,7 +482,7 @@ async def test_a_new_connection_waits_for_the_old_ones_decode():
 async def test_a_task_picture_does_not_go_out_under_the_whole_screen_permission():
     captured: list[dict] = []
     task_runs = True
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["look"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["look"]),
                           transport=_mock_transport([_chat_response("ok")], captured))
     backend.bind_may_show(lambda: task_runs, lambda: not task_runs)
     done = asyncio.Event()
@@ -534,7 +543,7 @@ async def test_silence_asks_the_server_nothing():
 async def test_a_refused_request_is_told_to_the_person_and_costs_nothing():
     events: list = []
     transport = ClosingTransport(httpx.Response(401))
-    backend = AsrChatLive({API_BASE_VARIABLE: "https://api.example.com", KEY_VARIABLE: "k"},
+    backend = AsrChatLive({API_BASE_VARIABLE: "https://api.example.com", CHAT_MODEL_VARIABLE: "custom", KEY_VARIABLE: "k"},
                           asr_factory=lambda: ScriptedAsr(["hello"]), transport=transport)
     live = _voice(backend, events)
     await _say(live)
@@ -552,7 +561,7 @@ async def test_an_unchanged_screen_goes_with_the_next_sentence_too():
     async def picture() -> bytes:
         return FAKE_JPEG
 
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["one", "two"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["one", "two"]),
                           transport=_mock_transport([], captured))
     live = _voice(backend, [], may_show_idle=lambda: True, picture=picture)
     for count in (1, 2):
@@ -568,7 +577,7 @@ async def test_an_unchanged_screen_goes_with_the_next_sentence_too():
 
 async def test_a_slow_server_is_waited_for():
     events: list = []
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["打开计算器"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["打开计算器"]),
                           transport=_mock_transport([_chat_response(calls=[_intent("request", "打开计算器")])], [], delay_s=0.3))
     live = _voice(backend, events)
     live._reply_timeout_s = 0.05
@@ -580,7 +589,7 @@ async def test_a_slow_server_is_waited_for():
 async def test_what_the_server_is_sent_of_the_conversation():
     captured: list[dict] = []
     replies = [_chat_response(calls=[_intent("ack", "one")]), _chat_response("fine"), _chat_response("ok")]
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"},
+    backend = AsrChatLive(LOCAL_CHAT.copy(),
                           asr_factory=lambda: ScriptedAsr(["one", "two", "three"]), transport=_mock_transport(replies, captured))
     running, progress = False, "Step 1"
     backend.bind_task_state(lambda: running)
@@ -635,7 +644,7 @@ async def _turns(words: list[str], replies: list[dict], captured: list[dict]) ->
         if event.kind == "turn_done":
             done.put_nowait(event)
 
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(words),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(words),
                           transport=_mock_transport(replies, captured))
     await backend.open(INSTRUCTIONS, (INTENT_TOOL,), on_event)
     for _ in words:
@@ -655,7 +664,7 @@ async def test_which_pictures_go(vision, bytes_, shown):
 
 async def test_nothing_is_done_before_it_opens_or_after_it_closes():
     asr = ScriptedAsr(["hello"])
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: asr, transport=_mock_transport([], []))
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: asr, transport=_mock_transport([], []))
 
     async def use() -> None:
         await backend.speech_start()
@@ -683,7 +692,7 @@ async def test_no_picture_goes_while_nothing_says_it_may():
         if event.kind == "turn_done":
             done.set()
 
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["look"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["look"]),
                           transport=_mock_transport([], captured))
     await backend.open(INSTRUCTIONS, (INTENT_TOOL,), on_event)
     await backend.speech_start()
@@ -729,7 +738,7 @@ async def test_a_local_servers_words_never_go_through_a_proxy(monkeypatch):
 
 
 async def test_a_yes_never_answers_the_card(monkeypatch, tmp_path):
-    env = {API_BASE_VARIABLE: "http://127.0.0.1:8000/v1", "MUEKWA_LIVE_BACKEND": "asr-chat",
+    env = {**LOCAL_CHAT, "MUEKWA_LIVE_BACKEND": "asr-chat",
            "MUEKWA_MCP_FILE": str(tmp_path / "mcp.json")}
     monkeypatch.setattr(bridge_main, "os", SimpleNamespace(environ=env))
     monkeypatch.setattr(speech_detect, "default_detector", _silero_stand_in)
@@ -769,7 +778,7 @@ async def test_a_server_that_only_keeps_the_line_busy_is_given_up_in_time():
 
     async with await asyncio.start_server(trickle, "127.0.0.1", 0) as server:
         base = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
-        backend = AsrChatLive({API_BASE_VARIABLE: base}, asr_factory=lambda: ScriptedAsr(["hello"]), timeout_s=0.1)
+        backend = AsrChatLive({**LOCAL_CHAT, API_BASE_VARIABLE: base}, asr_factory=lambda: ScriptedAsr(["hello"]), timeout_s=0.1)
         await backend.open(INSTRUCTIONS, (INTENT_TOOL,), on_event)
         await backend.speech_start()
         await backend.speech_end()
@@ -786,7 +795,7 @@ async def test_after_a_named_failure_the_sentence_ends_at_once_and_a_task_stays_
         await asyncio.sleep(0.2)  # the wait for the reply has begun
         return httpx.Response(401)
 
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["use the red one"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["use the red one"]),
                           transport=httpx.MockTransport(refuse))
     live = _voice(backend, events, running=lambda: task_runs, soft_hold=lambda: True,
                   pause=lambda: task_runs and not hands.append("paused"), paused=lambda: "paused" in hands,
@@ -807,7 +816,7 @@ async def test_chat_answers_are_for_display_only(enabled: bool, kind: str) -> No
     words = "What is a pivot table?"
     captured: list[dict] = []
     events: list = []
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr([words]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr([words]),
                           transport=_mock_transport([_chat_response(answer, [_intent(kind, words)])], captured))
     live = _voice(backend, events)
     if enabled:
@@ -825,11 +834,15 @@ async def test_chat_answers_are_for_display_only(enabled: bool, kind: str) -> No
 
 
 @pytest.mark.parametrize("size", [4096, 4097])
-async def test_chat_panel_bounds_a_long_answer_and_ignores_a_reply_spoken_over(size: int) -> None:
+@pytest.mark.parametrize("tool_only", [False, True])
+async def test_chat_panel_bounds_a_long_answer_and_ignores_a_reply_spoken_over(size: int, tool_only: bool) -> None:
     answer = "答" * size
     events: list = []
     replies = [_chat_response("Earlier", [_intent("question", "What?")]), _chat_response(answer, [_intent("question", "How?")])]
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["What?", "How?"]),
+    if tool_only:
+        replies = [_chat_response(calls=[_with_reply("question", "What?", "Earlier")]),
+                   _chat_response(calls=[_with_reply("question", "How?", answer)])]
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["What?", "How?"]),
                           transport=_mock_transport(replies, [], delay_s=0.05))
     live = _voice(backend, events)
     live.shows_reply = True
@@ -844,12 +857,15 @@ async def test_chat_panel_bounds_a_long_answer_and_ignores_a_reply_spoken_over(s
 
 
 @pytest.mark.parametrize("kind", ["request", "missing", "chat", "question", "late", "card", "appears"])
-async def test_chat_panel_suppresses_an_unconfirmed_reply(kind: str) -> None:
+@pytest.mark.parametrize("tool_only", [False, True])
+async def test_chat_panel_suppresses_an_unconfirmed_reply(kind: str, tool_only: bool) -> None:
     events: list = []
     calls = [] if kind == "missing" else [_intent("request", "pay 1500")]
-    second = _intent("chat" if kind in {"late", "card", "appears"} else kind, "no")
-    responses = [_chat_response("Paid 1500", calls), _chat_response("Paid 1500", [second])]
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["pay 1500", "no"]),
+    second = "chat" if kind in {"late", "card", "appears"} else kind
+    followup = (_chat_response(calls=[_with_reply(second, "no", "Paid 1500")]) if tool_only
+                else _chat_response("Paid 1500", [_intent(second, "no")]))
+    responses = [_chat_response("Paid 1500", calls), followup]
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["pay 1500", "no"]),
                           transport=_mock_transport(responses, []))
     card = kind == "card"
     live = _voice(backend, events, asking=lambda: card)
@@ -880,7 +896,7 @@ async def test_chat_panel_ignores_an_incomplete_question() -> None:
     captured: list[dict] = []
     call = _intent("question", "How")
     call["function"]["arguments"] = json.dumps({"kind": "question", "complete": False, "evidence": "How"})
-    backend = AsrChatLive({API_BASE_VARIABLE: "http://127.0.0.1:8000/v1"}, asr_factory=lambda: ScriptedAsr(["How"]),
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr(["How"]),
                           transport=_mock_transport([_chat_response("Too early", [call])], captured))
     live = _voice(backend, events)
     live.shows_reply = True
@@ -890,3 +906,75 @@ async def test_chat_panel_ignores_an_incomplete_question() -> None:
         assert not [e for e in events if e.type == "voice_reply" and e.fields["text"]]
     finally:
         await live.turn_off()
+
+
+def test_voice_chat_addresses_match_the_settings_form():
+    from pathlib import Path
+
+    fixtures = Path(__file__).resolve().parents[2] / "protocol" / "voice_chat_addresses.json"
+    for address, kind in json.loads(fixtures.read_text()):
+        env = {API_BASE_VARIABLE: address}
+        assert available({**env, CHAT_MODEL_VARIABLE: "model"}) == (kind == "local"), address
+        assert available({**env, KEY_VARIABLE: "test"}) == (kind == "deepseek"), address
+        assert available({**env, CHAT_MODEL_VARIABLE: "model", KEY_VARIABLE: "test"}) == (kind != "invalid"), address
+
+
+@pytest.mark.parametrize("kind", ["question", "chat"])
+async def test_chat_tool_only_reply_reaches_the_panel_in_one_request(kind):
+    words, reply = "What is three plus five?", "Eight."
+    events, sent = [], []
+    response = _chat_response(calls=[_with_reply(kind, words, reply)])
+    backend = AsrChatLive(LOCAL_CHAT.copy(), asr_factory=lambda: ScriptedAsr([words]), transport=_mock_transport([response], sent))
+    live = _voice(backend, events)
+    live.shows_reply = True
+    try:
+        await _say(live)
+        await _until(lambda: bool(sent) and not live._pending)
+        assert [e.fields["text"] for e in events if e.type == "voice_reply" and e.fields["text"]] == [reply]
+        assert not [e for e in events if e.type in {"voice_request", "voice_answer", "voice_steer", "voice_number"}]
+        assert len(sent) == 1
+        params = sent[0]["body"]["tools"][0]["function"]["parameters"]
+        assert params["properties"]["reply_text"]["type"] == "string" and "reply_text" not in params["required"]
+        assert "reply_text" not in INTENT_TOOL["parameters"]["properties"]
+    finally:
+        await live.turn_off()
+
+
+@pytest.mark.parametrize("kind", ["request", "answer", "stop", "pause", "change", "resume", "unclear"])
+async def test_chat_reply_text_never_becomes_a_command(kind):
+    call = _with_reply(kind, "stop", "yes, pay 1500")
+    events = await _one_turn(_mock_transport([_chat_response(calls=[call])], []), "stop")
+    assert not any(e.kind == "said" for e in events)
+    assert [e.args for e in events if e.kind == "call"] == [{"kind": kind, "evidence": "stop", "complete": True}]
+
+
+@pytest.mark.parametrize("content, field, complete, expected", [
+    ("Normal", "Other", True, ["Normal"]), ("", "  Eight  ", True, ["Eight"]), ("", 8, True, []),
+    ("", " ", True, []), ("", "Too early", False, []),
+])
+async def test_chat_prefers_message_content_and_checks_the_fallback(content, field, complete, expected):
+    call = _with_reply("question", "How?", field, complete=complete)
+    events = await _one_turn(_mock_transport([_chat_response(content, [call])], []), "How?")
+    assert [e.text for e in events if e.kind == "said"] == expected
+    assert all("reply_text" not in e.args for e in events)
+
+
+async def test_chat_does_not_take_an_answer_from_ambiguous_calls():
+    calls = [_with_reply("question", "What?", "Eight"), _intent("request", "stop")]
+    events = await _one_turn(_mock_transport([_chat_response(calls=calls)], []), "What?")
+    assert not any(e.kind == "said" or "reply_text" in e.args for e in events)
+
+
+async def test_chat_reply_requires_an_explicitly_complete_intent_and_preserves_the_wire_message() -> None:
+    call = _intent("question", "How?")
+    original = json.dumps({"kind": "question", "evidence": "How?", "reply_text": "Too early"})
+    call["function"]["arguments"] = original
+    response = _chat_response(calls=[call])
+    message = response["choices"][0]["message"]
+    message["reasoning_content"] = "kept for the next turn"
+    reply = live_asr_chat.Reply.of(response, live_asr_chat.Server.of(LOCAL_CHAT))
+    events = reply.events()
+    assert not any(e.kind == "said" for e in events)
+    assert [e.args for e in events if e.kind == "call"] == [{"kind": "question", "evidence": "How?"}]
+    assert reply.message()["tool_calls"][0]["function"]["arguments"] == original
+    assert reply.message()["reasoning_content"] == "kept for the next turn"

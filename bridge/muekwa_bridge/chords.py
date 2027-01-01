@@ -55,6 +55,11 @@ _ORDER = ("super", "ctrl", "alt", "shift")
 # Terminal shortcuts such as Ctrl+C have separate checks in runs_commands.py.
 _NAVIGATION = ("left", "right", "up", "down", "home", "end", "pageup", "pagedown")
 KEY_ALIASES = frozenset((*_MODIFIERS, *_NAVIGATION, *_KEY_NAMES, *_KEY_NAMES.values()))
+# The driver's refusal (patch 0088) of a shortcut that the person did not approve. It names only the menu as another way.
+_NOT_APPROVED = "cannot receive the shortcut as one unit"
+SHORTCUT_ALONE = ("(MueKwa can ask the user to allow a shortcut only when it stands alone. Do not go through menus for it: "
+                  "give the shortcut and the predictable steps around it as steps of one run_plan, or press it in a "
+                  "computer_use call that does nothing else, with its window number written as a number. Lines before the shortcut may have run.)")
 # Not asked about, but what follows needs a check first.
 MAY_OPEN = frozenset({"ctrl+n", "ctrl+shift+n", "ctrl+t", "ctrl+s", "ctrl+l"})
 SAFE_CHORDS = frozenset(
@@ -185,7 +190,7 @@ def _app_call(node: ast.expr) -> bool:
     return False
 
 
-def _single_call(code: str) -> ast.Call | None:
+def _single_call(code: str, methods: tuple[str, ...] = ("press_key",)) -> ast.Call | None:
     try:
         body = ast.parse(code).body
     except (SyntaxError, ValueError):
@@ -198,7 +203,7 @@ def _single_call(code: str) -> ast.Call | None:
         case _:
             return None
     match call:
-        case ast.Call(func=ast.Attribute(attr="press_key", value=receiver)) if _shortcut_receiver(receiver, bound):
+        case ast.Call(func=ast.Attribute(attr=method, value=receiver)) if method in methods and _shortcut_receiver(receiver, bound):
             return call
     return None
 
@@ -220,6 +225,30 @@ def app_shortcut(code: str) -> str | None:
     if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
         return None
     return key.value if _within_window(key.value) else None
+
+
+def refused_with_other_code(code: str, said: str) -> str | None:
+    """What the model is told when the driver refused a shortcut that could be asked about, had it stood alone."""
+    if _NOT_APPROVED not in said or app_shortcut(code):
+        return None
+    nodes = list(ast.walk(ast.parse(code)))
+    elements = {name for name, values in _given(nodes).items() if any(map(_names_an_element, values))}
+    return SHORTCUT_ALONE if any(_shortcut_to_an_app(node, elements) for node in nodes) else None
+
+
+def _names_an_element(value: ast.expr) -> bool:
+    return any(isinstance(node, ast.Attribute) and node.attr == "element" for node in ast.walk(value))
+
+
+def _shortcut_to_an_app(node: ast.AST, elements: set[str]) -> bool:
+    """Whether this call could be asked about alone, once its window is a number; an element's press never is."""
+    match node:
+        case ast.Call(func=ast.Attribute(value=ast.Name(id=name))) if name in elements:
+            return False
+        case ast.Call(func=func, args=args, keywords=keywords):
+            bare = ast.Call(func, args, [given for given in keywords if given.arg != "window"])
+            return app_shortcut(ast.unparse(bare)) is not None
+    return False
 
 
 def _within_window(text: str) -> bool:
@@ -270,3 +299,30 @@ def _texts(value: ast.expr | None, names: dict[str, list[ast.expr]]) -> set[str]
 def shown_chord(name: str, platform: str) -> str:
     names = {"super": {"darwin": "Cmd", "win32": "Win"}.get(platform, "Super"), "return": "Enter", "escape": "Esc"}
     return "+".join(names.get(part, part.capitalize()) for part in name.split("+"))
+
+
+def windows_input(code: str, progress: dict) -> tuple[str, str, str] | None:
+    """Only attribute an error to one isolated app input. A read may quote arbitrary receipt text."""
+    call = _single_call(code, ("press_key", "type_text"))
+    if call is None or any(isinstance(node, ast.Call) and not _app_call(node) for node in ast.walk(call) if node is not call):
+        return None
+    intent = "key" if call.func.attr == "press_key" else "insert"
+    receipts = progress.get("receipts") or []
+    failure = progress.get("failure") or {}
+    dispatch = "unknown"
+    if progress.get("completion") == "finished":
+        if not receipts and failure.get("effect") == "none" and not failure.get("receipt"):
+            dispatch = "refused"
+        elif len(receipts) == 1 and receipts[0].get("intent") == intent:
+            status = receipts[0].get("status")
+            if status in ("verified", "dispatched"):
+                dispatch = status
+    if dispatch == "verified":
+        return intent, dispatch, ""
+    if dispatch == "refused":
+        advice = ("Respect any denial. If allowed, look for the equivalent menu command or button." if intent == "key" else
+                  "Check that the document is editable and the caret is in the body.")
+    else:
+        check = "the command took effect" if intent == "key" else "the requested text appeared at the caret"
+        advice = f"Read the window to verify that {check} before continuing. Do not repeat blindly."
+    return intent, dispatch, f"Windows {intent} dispatch: {dispatch}. {advice} If blocked, report the incomplete step."

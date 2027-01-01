@@ -134,15 +134,17 @@ Every change to cloud voice is checked against this rule.
   task ends only on an exit said while it is paused (the ear's stop, your words quoted), or the overlay's button.
 - **Closing something is not a stop.** "把计算器关掉" or "quit Notepad" closes that window at once, whether a task runs, is
   paused or none is there, and neither ends nor queues anything. It does so only when the ear says closing is all you
-  asked, your whole sentence is such an order, and exactly one open window of one running app has that name; every other
+  asked, your whole sentence is such an order, and one running app with an open window has that name. When the app has several
+  windows, the one used last is closed and you hear how many are left; "把记事本都关了" goes to the task's model. Every other
   sentence goes the usual way ("别关计算器" closes nothing, "把计算器关了，然后别做了" pauses the task). The computer looks the name up
   itself: no list of apps is sent. The name may be in the other language ("close the calculator" where the app is called
-  计算器): when no app has the word you said, the ear's English or Chinese name for it counts, for an app with one window. On Windows "关闭下载文件夹" or "close the Downloads window" closes that folder the same way,
+  计算器): when no app has the word you said, the ear's English or Chinese name for it counts. On Windows "关闭下载文件夹" or "close the Downloads window" closes that folder the same way,
   when exactly one File Explorer window shows it and no app has the name; a window with more tabs goes to the task's model.
   A running task waits meanwhile, its step under way gets 1.5 seconds to end, its model is told that you closed a window (not which), and it goes on by itself; a paused one stays paused. Where the app may
   be asking whether to save, the task stays paused and the answer is yours. Pause, Stop, Private mode, or speaking again
-  before the window is asked to close calls it off. With Ask before every action on, or outside Act mode, the task's
-  model gets the request instead. Not on Linux. On macOS "quit" goes to the model too: closing a window does not quit an app.
+  before the window is asked to close calls it off. In Safe mode, or outside Act mode, the task's
+  model gets the request instead, and in Safe mode it asks before the close. Not on Linux. "Quit" goes to the model too on
+  macOS, and for an app with several windows: closing one window does not quit it.
 - **Going on and answering a card are the ear's.** "继续" (or "好了，没问题了，你继续做吧") goes on only by the ear's resume
   with your words quoted, and only from a pause voice made. With Approve confirmations by voice on, "批准粘贴", "同意粘贴",
   "嗯，可以" answer the card yes and "跳过" no: the ear's answer, quoting your whole sentence, which is not a question. A
@@ -187,7 +189,11 @@ Every change to cloud voice is checked against this rule.
 - **Anything else unclear takes one default.** A sentence the ear made no call for, one whose quoted words you did not
   say, a question, chat: a running task stays paused and the bar says so ("没听清，任务已暂停，请再说一遍"). Only the ear's
   ack ("嗯", "好的") or the ear's word of no speech lets it go on. A vague change ("点它", the ear's `needs_which`) is
-  asked about. A pause your mouse or keyboard made goes on by the ear's resume with your words, as a spoken pause does
+  asked about. The ear sees no window, so an order to close, open or switch to an app or a window that it calls vague is
+  first compared here with the names of this computer's apps and up to two window titles of each: where your own words
+  name one ("把记事本里叫苹果的那个窗口关掉"), the sentence goes to the task's model, which finds the window or asks. Which
+  thing in an app is meant ("把那张照片删了") is still asked about. Not in Private mode or on Linux: it is asked about
+  there. A pause your mouse or keyboard made goes on by the ear's resume with your words, as a spoken pause does
   (the user's decision, 2026-12-21: no wait after the touch; touch again to pause again). The pause button or a
   question on screen is never let go by voice. Clicks
   still ask first.
@@ -338,9 +344,16 @@ answers without a gap can still confuse playback.
    | **GPT Realtime** | `OPENAI_API_KEY` |
    | **OpenRouter** | `OPENROUTER_API_KEY` ([OpenRouter](https://openrouter.ai/keys)) |
    | **Qwen** | `DASHSCOPE_API_KEY`, a region and a workspace ID (Alibaba Cloud Model Studio). A region and ID saved in Settings are used before `DASHSCOPE_REGION` and `DASHSCOPE_WORKSPACE_ID` |
+   | **Local ASR + Chat** | A chat server address, a model name (optional for api.deepseek.com) and a key for a remote server |
 
-   **Test connection** then opens a session with the ear and closes it. It says when the key was refused, the account has
-   no credit, or the provider does not answer. No sound is sent.
+   For **Local ASR + Chat**, enter the base address, including any path such as `/v1`, in **Settings → Voice**.
+   Choose **Edit server** to change it. Leave the key blank to keep the key saved for that address.
+   **Use environment settings** clears the saved address and model and leaves the keys in the system keychain.
+   With **Listen when the bar opens** on, the picked voice starts each time the bar opens.
+
+   **Test connection** sends “Hi” to the configured chat model. The server may charge for the request and its
+   short reply. For the other voices with a test, it opens a session and closes it.
+   No test sends sound, a picture or a task.
 
    On macOS, an app opened from the Dock or Finder does not see variables you set in a terminal. Start it with them,
    for example `open -n /Applications/MueKwa.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`. From source,
@@ -439,15 +452,18 @@ desktop agent still uses its own model and sharing settings.
   everything the bridge sends or logs.
 - The `live` extra: `pip install -e "bridge[live]"` (`websockets`, `httpx`, and `python-socks` for a SOCKS proxy). Gemini, Qwen and
   OpenAI Realtime connect through the proxy set on the computer, SOCKS first, then HTTPS.
-- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in): requires `MUEKWA_LIVE_BACKEND=asr-chat`,
-  `MUEKWA_LIVE_CHAT_API_BASE` (`https://` for remote servers, or `http://` for loopback hosts like Ollama/vLLM),
-  `MUEKWA_LIVE_CHAT_API_KEY` (required for remote servers; scrubbed from logs), and optionally
-  `MUEKWA_LIVE_CHAT_MODEL` (default `deepseek-flash`) and `MUEKWA_LIVE_CHAT_VISION=0` to disable frames
-  (for a model that takes no pictures).
+- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in) uses the saved chat address and model.
+  The system keychain keeps a separate chat key for each address. Changing servers never copies a key.
+  With no saved address, set `MUEKWA_LIVE_BACKEND=asr-chat`, `MUEKWA_LIVE_CHAT_API_BASE`,
+  `MUEKWA_LIVE_CHAT_MODEL` and, for a remote server, `MUEKWA_LIVE_CHAT_API_KEY` before launch.
+  Only `api.deepseek.com` has a default model (`deepseek-flash`). Use HTTPS for remote servers.
+  HTTP also works on loopback. Set `MUEKWA_LIVE_CHAT_VISION=0` to disable frames.
   Audio stays on this machine via the X-ASR model already required below; the transcript goes to
   `/chat/completions`, with what [privacy.md](privacy.md) lists. It is picked in **Settings → Voice** and turned on
   with the microphone. If you leave it on, it starts with the bar. The panel displays the latest answer as plain text under
-  Local ASR + Chat. The server must include the answer with a question or chat intent in the same reply. Replies over 4,096 characters end with an ellipsis. The reply clears when you start
+  Local ASR + Chat. The server can give the answer in the message text or, if that is empty,
+  in the optional `reply_text` field of a single question or chat intent. The app makes no second request.
+  Replies over 4,096 characters end with an ellipsis. The reply clears when you start
   speaking again, close the panel, turn voice off or switch to Private mode. Only a click can approve a step.
   The same recognizer transcribes speech and checks the words locally. It can miss a mistake in "continue"
   or "yes" to a number read back. A reply may take 20 s.
@@ -496,16 +512,20 @@ desktop agent still uses its own model and sharing settings.
   What it does not fix: four of the five synthetic Chinese voices are heard as "嗯哼" or "嗯嗯" on GPT Realtime with
   中文 picked (as kana on Automatic), and one voice still gets "繼續" on OpenRouter. The script is right more often,
   but a word can still be wrong. Gemini and Qwen made none of these mistakes, with or without a language.
-- `MUEKWA_LIVE_MODEL` picks the model; the default is `gemini-4-live`, and the only one with known prices: another
-  model is refused, since its spend could not be held to the cap.
+- `MUEKWA_LIVE_MODEL` picks the model: `gemini-4-live`, the default, or `gemini-live-1` (tried with a real key
+  on one short made-up task, not with a voice).
+  Google lists the same prices for both, and takes 95% off input that `gemini-live-1` reads from its cache. Any other model is
+  refused, since its spend could not be held to the cap. The variable counts only when the app itself (or a bridge you run
+  on its own) is started with it.
 - `MUEKWA_GEMINI_URL` names another server that speaks the Gemini Live protocol, such as a gateway of yours:
   `wss://`, or `ws://` on this computer. It is given the key. Unset, Google's own server is used.
   The app does not look this variable up in your login shell, as it does the key: it counts only when the app itself (or a
   bridge you run on its own) is started with it. **Test connection** and the connection tests in **Check setup** use it too, but do not say which server answered.
-- `MUEKWA_LIVE_REOPEN_AT` (20000 to 100000, default 100000; a value that is no number is the default) counts only when
+- `MUEKWA_LIVE_REOPEN_AT` (20000 to 100000, default 50000; a value that is no number is the default) counts only when
   the app is started with it, too. It is the context in tokens past which a streaming task goes
-  on in a new conversation, from a record of its steps, with earlier results only in short. Each reply is billed for the whole
-  conversation, but each new one adds a note and the record: a value too low for the windows of a task costs more, not less.
+  on in a new conversation, from a record of its steps, with earlier results only in short. One that begins long goes on for
+  15000 tokens more, up to 100000. Each reply is billed for the whole conversation, but each new one begins with the
+  record: a value too low for the windows of a task costs more, not less.
 - Required in the app, for short commands on this machine: the `local-words` extra (`sherpa-onnx`, `numpy`) and the X-ASR
   160 ms Chinese and English streaming model (open weights, Apache-2.0) in
   `~/.cache/muekwa/voice/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05/`, or a
@@ -575,6 +595,8 @@ desktop agent still uses its own model and sharing settings.
   ("say it again"). With Gemini, a sentence that you spoke over before its reply began is lost. The bar names it, and the
   request, "continue" or answer after it does not run: say all of it again. With Qwen, one that you spoke over before
   its reply was complete is lost, and the bar names it. "确定", "删除吧", "删吧" answer a question yes.
+- **The run log says whether the ear called a sentence vague** (`live_intent` field `needs_which`, true or false) and, then,
+  whether it is an order for an app or a window that this computer has (`live_which_checked`: `named`, `looked`, `ms`). No name, no title.
 - **The run log says why an intent was not done** (`live_intent` field `why`: no_words, not_grounded, not_taken,
   no_task, no_question, question_changed, stopped_after, ...). Never the words. For `numbers_conflict` and `read_back`, `numbers` says
   which check failed (`hearings` or `quote`), `why` (count, digits, sign, operation, kind), `at` which number and how

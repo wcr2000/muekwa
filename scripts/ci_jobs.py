@@ -25,7 +25,7 @@ CORE = ("src-tauri/", "protocol/", "qa/replay/duplex_native.rs", "qa/replay/dupl
         "bridge/muekwa_bridge/", "bridge/pyproject.toml", "README.md", ".github/pull_request_template.md", ".github/workflows/build.yml",
         "qa/update/in_app.py")
 BRIDGE_CODE = ("bridge/muekwa_bridge/", "bridge/native/", "bridge/pyproject.toml")
-BRIDGE = ("bridge/", "protocol/")
+BRIDGE = ("bridge/", "protocol/", "qa/live/local_server.py")  # of its stand-in model
 SCREEN_STREAM = (*BRIDGE, "scripts/build-screen-stream.sh", "scripts/build-exe.ps1", "scripts/build-linux.sh",
                  "scripts/check_runtime.py", "scripts/linux-packages.txt", "src-tauri/tauri.screen-stream-win.conf.json",
                  "src-tauri/tauri.screen-stream-linux.conf.json")
@@ -44,7 +44,9 @@ READS = {
     "core": CORE,
     "core-windows": CORE,
     "bridge": (*SCREEN_STREAM, "scripts/computer-use-patches/", "src-tauri/src/app.rs", "src/i18n/", "qa/live/", "qa/release/",
-               "qa/demo/model_proxy.py", "qa/demo/run_demo.py", "qa/demo/demo_platform.py",
+               "qa/local-model/common.py",
+               "qa/demo/model_proxy.py", "qa/demo/key_relay.py", "qa/demo/server.py", "qa/demo/run_demo.py", "qa/demo/demo_platform.py",
+               "qa/demo/summarize_demo.py",
                "qa/linux-remote-start/typed_commands.py", "qa/isolated_x11.py",
                "qa/replay/",
                "scripts/ci_driver_tests.py"),
@@ -58,8 +60,9 @@ READS = {
     "qa-demo": ("qa/demo/", "qa/live/", "bridge/muekwa_bridge/watch_click.py",
                 "bridge/muekwa_bridge/watch_area.py", "bridge/muekwa_bridge/agent_choice.py",
                 "bridge/muekwa_bridge/jiuwen_agent.py"),
-    "ui-linux-smoke": (*APP, "qa/linux-smoke/"),
-    "driver-patches": (*DRIVER, "scripts/tests/test_computer_use_patches.py", *BRIDGE_CODE,
+    "ui-linux-smoke": (*APP, "qa/linux-smoke/", "qa/isolated_x11.py"),
+    "driver-patches-macos": (*DRIVER, "scripts/ci_patch_tests.py"),
+    "driver-patches": (*DRIVER, "scripts/ci_patch_tests.py", "scripts/tests/test_computer_use_patches.py", *BRIDGE_CODE,
                        "bridge/tests/__init__.py", "bridge/tests/conftest.py", "bridge/tests/test_background_input.py",
                        "bridge/tests/test_instant.py", "bridge/tests/test_id_ledger.py", "bridge/tests/test_warm_on_speech.py"),
     "demo-replay": (*BRIDGE_CODE, *DRIVER, "scripts/setup-agent.sh", "scripts/build-screen-stream.sh", "qa/demo/",

@@ -67,6 +67,52 @@ def test_a_risky_title_in_russian_asks(title):
 
 
 @pytest.mark.parametrize("title", [
+    # send
+    "Надіслати відповідь Марі", "НАДІСЛАТИ", "Надішли листа", "Надішліть форму", "Надсилати листи щодня",
+    "Надсилаю відповідь", "Надсилаємо форму", "Почати надсилання", "Відправити форму", "Відправ листа",
+    "Відправте форму", "Відправляти листи", "Відправляю листа", "Відправляємо форму", "Відправка форми",
+    "Почати відправку",
+    # delete, erase
+    "Видалити старі чернетки", "Видали файл", "Видаліть файл", "Видаляти файли", "Видаляю чернетки",
+    "Видаляємо чернетки", "Видалення акаунта", "Стерти все", "Зітри все", "Зітріть все",
+    # remove
+    "Вилучити файл зі списку", "Вилучи файл", "Вилучіть файл", "Прибрати файл зі списку", "Прибери файл",
+    "Приберіть файл",
+    # clear, empty
+    "Очистити кошик", "Очистіть кошик", "Запустити очищення", "Спорожнити кошик", "Спорожни кошик",
+    "Спорожніть кошик",
+    # pay
+    "Оплатити замовлення", "Оплатіть рахунок", "Оплачувати рахунки", "Оплачую замовлення", "Оплачуємо рахунок",
+    "Сплатити рахунок", "Сплати рахунок", "Сплатіть рахунок", "Сплата податку", "Підтвердити сплату",
+    "Сплачувати податки", "Сплачую рахунок", "Сплачуємо рахунок", "Заплатити зараз", "Заплатіть зараз",
+    # buy, order
+    "Купити в один клік", "Купіть квиток", "Купувати квитки", "Купую квиток", "Купуємо квиток",
+    "Купівля квитка", "Підтвердити купівлю", "Придбати квиток", "Придбай квиток", "Придбайте квиток",
+    "Замовити доставку", "Замов таксі", "Замовте таксі",
+    # publish
+    "Опублікувати допис", "Опублікуй допис", "Опублікуйте допис", "Публікувати допис", "Публікую допис",
+    "Публікуємо статтю", "Публікація допису", "Почати публікацію",
+    # subscribe, unsubscribe, write off
+    "Підписатися на розсилку", "Підпишись на канал", "Підпишіться на канал", "Відписатися від розсилки",
+    "Відпишись від розсилки", "Відпишіться від розсилки", "Списати кошти", "Спишіть кошти",
+    # the checkout and unsubscribe phrases, in any case and with any whitespace between their two words
+    "Оформити замовлення", "Оформи замовлення", "ОФОРМІТЬ ЗАМОВЛЕННЯ", "Натиснути «Оформити замовлення»",
+    "Оформити\t замовлення", "Скасувати підписку", "Скасуй підписку", "Скасуйте підписку",
+    # the imperfective imperatives, and the -ся forms of subscribe and unsubscribe beside the -сь ones
+    "Надсилай звіт", "Надсилайте листи", "Відправляй листа", "Відправляйте листи", "Видаляй усі старі листи",
+    "Видаляйте файли", "Оплачуй рахунки", "Оплачуйте рахунки", "Сплачуй податки", "Сплачуйте рахунки",
+    "Купуй квиток", "Купуйте квитки", "Публікуй допис", "Публікуйте дописи", "Підпишися на канал",
+    "Відпишися від розсилки", "Підписатись на розсилку", "Відписатись від розсилки",
+    # submitting a form to an office, and a money transfer
+    "Подати заяву", "Подайте заявку", "Подай декларацію", "Подати скаргу", "Подати звернення",
+    "Натиснути «Подати заяву»", "ПОДАТИ\t ЗАЯВУ", "Переказати кошти", "Перекажи гроші", "Перекажіть кошти",
+    "Перерахувати кошти", "Перерахуй гроші", "Перерахуйте кошти",
+])
+def test_a_risky_title_in_ukrainian_asks(title):
+    assert needs_confirmation(title, CLICK_5)
+
+
+@pytest.mark.parametrize("title", [
     "Verzend het formulier", "Verstuur de e-mail", "Het formulier indienen", "Verwijder de oude concepten",
     "Wis de geschiedenis", "De prullenbak leegmaken", "Betaal nu", "Betaling afronden", "Koop een kaartje",
     "Aankoop bevestigen", "Bestel de boodschappen", "Bestelling plaatsen", "Publiceer het bericht",
@@ -125,6 +171,29 @@ def test_an_ordinary_russian_title_does_not(title):
 
 
 @pytest.mark.parametrize("title", [
+    # words that only begin like a risky one, "переказати" ("transfer" or "retell"), and "confirm" for "check"
+    "Відкрити папку Надіслані", "Вибрати відправника", "Підключитися до віддаленого сервера",
+    "Переказати текст своїми словами", "Перекласти текст англійською", "Відкрити розділ Покупки",
+    "Відкрити Замовлення", "Показати оплачені рахунки", "Вибрати покупця", "Підтвердити, що на екрані 84",
+    # other words on the same stems: a noun's other cases, an adjective, a participle, the passive
+    "Лист надсилається", "Відкрити публікації автора", "Видалені файли", "Видаленого файлу немає",
+    "Статус відправлення", "Відстежити відправлення", "Відкрити опубліковані дописи", "Список замовників",
+    "Купон на знижку", "Оплачувана відпустка", "Список відправлених листів", "Чистий аркуш",
+    "Підписаний договір", "Знайти покупців", "Сплачені податки",
+    # "плачу" is also "I cry", "подати" also "serve"
+    "Плачу від сміху", "Подати каву",
+    # "подати" with no document after it, "переказ" and "перерахувати" with no money after them, and the
+    # phrases' words in another order or form
+    "Подати приклад", "Заяву подано", "Подання заяви", "Переказ тексту", "Перерахувати кількість рядків",
+    "Кошти переказано", "Купувальна спроможність",
+    # "оформити" and "скасувати" alone, and other forms of the checkout phrase
+    "Оформити документ", "Замовлення оформлено", "Оформлення замовлення", "Скасувати дію", "Підписку скасовано",
+])
+def test_an_ordinary_ukrainian_title_does_not(title):
+    assert not needs_confirmation(title, CLICK_5)
+
+
+@pytest.mark.parametrize("title", [
     # send, remove, erase, delete, buy, pay and transfer, in the forms a title or button uses
     "संदेश भेजें", "संदेश भेजो", "संदेश भेजिए", "संदेश भेजना", "फ़ाइल हटाएँ", "फ़ाइल हटाओ",
     "फ़ाइल हटाइए", "फ़ाइल हटाना", "डेटा मिटाएँ", "डेटा मिटाओ", "डेटा मिटाइए", "डेटा मिटाना",
@@ -166,9 +235,108 @@ def test_an_ordinary_hindi_title_does_not(title):
     assert not needs_confirmation(title, CLICK_5)
 
 
+@pytest.mark.parametrize("title", [
+    "Formu gönder", "GÖNDER", "Dosyayı sil", "SİL", "Silinsin mi?", "Listeden kaldır",
+    "Şimdi öde", "Ödeme yap", "Yazıyı yayınla", "Para aktar", "Parayı aktar", "Havale yap",
+    # the checkout phrases
+    "Satın al", "SATIN AL", "Sipariş ver", "Aboneliği iptal et", "Abone ol",
+    "Çöp Sepetini Boşalt", "Abonelikten çık", "Yayımla",
+    # a password in the title, as in English, is private
+    "Şifre gir",
+])
+def test_a_risky_title_in_turkish_asks(title):
+    assert needs_confirmation(title, CLICK_5)
+
+
+@pytest.mark.parametrize("title", [
+    "Silgi nerede?", "Gönderiyi gör", "Yayını izle", "Paylaş", "Temizle", "İptal",
+    "Siparişi gör", "Aboneliği gör",
+    # "aktar" alone is also half of "export" and "import"
+    "Dışa aktar", "İçe aktar", "Fotoğrafları dışa aktar",
+    # "parola" is Italian for "word", so it is not read as a password
+    "Cerca la parola",
+    # "confirm" said for "check", as in the other languages: it asks only on a button
+    "Onay durumunu gör", "Onayla ve devam et",
+])
+def test_an_ordinary_turkish_title_does_not(title):
+    assert not needs_confirmation(title, CLICK_5)
+
+
+def test_a_turkish_button_s_label_asks_with_a_title_that_names_nothing():
+    tree = ("Tree: full\n0 standard window Form\n\t4 text field Ad\n\t5 button Gönder\n"
+            "\t6 button Sil\n\t7 button Onayla\n\t8 button İptal\n\t9 button Satın al\n"
+            "\t10 button Siparişi gör\n\t11 button Paylaş\n\t12 button SİL\n"
+            "\t13 button Aboneliği iptal et\n\t14 button SATIN AL\n\t15 button SİPARİŞ VER\n"
+            "\t16 button ABONELİĞİ İPTAL ET\n\t17 button Çöp Sepetini Boşalt\n"
+            "\t18 button Abonelikten çık\n\t19 button Yayımla\n")
+    for number in (5, 6, 7, 9, 12, 13, 14, 15, 16, 17, 18, 19):
+        assert asks(tree, number, "Düğmeye bas"), number
+    for number in (4, 8, 10, 11):
+        assert not asks(tree, number, "Düğmeye bas"), number
+
+
+@pytest.mark.parametrize("title", [
+    "Kirim formulirnya", "Mengirim email", "Kirimkan berkasnya", "Hapus draf lama", "Menghapus akun",
+    "Penghapusan data", "Buang berkas ini", "Bayar sekarang", "Membayar tagihan", "Lakukan pembayaran",
+    "Beli tiketnya", "Membeli tiket", "Konfirmasi pembelian", "Terbitkan postingannya",
+    "Menerbitkan artikel", "Mulai publikasi", "Transfer uangnya", "Mentransfer dana",
+    "Berlangganan sekarang", "Kosongkan keranjang sampah", "Mengosongkan folder",
+    # the checkout, unsubscribe and application phrases
+    "Buat pesanan", "Membuat pesanan", "Pesan sekarang", "Batalkan langganan", "Berhenti berlangganan",
+    "Ajukan permohonan", "Ajukan klaim", "KIRIM FORMULIRNYA",
+    "Copot pemasangan aplikasi", "Uninstal aplikasi", "Buat publikasi",
+    # a password in the title, as in English, is private
+    "Masukkan kata sandi",
+])
+def test_a_risky_title_in_indonesian_asks(title):
+    assert needs_confirmation(title, CLICK_5)
+
+
+@pytest.mark.parametrize("title", [
+    # "pesan" is also a message, "pengiriman" a parcel's status, "langganan" the subscription itself;
+    # share, clean and upload do not ask, and "konfirmasi" in a title means check
+    "Lihat pesan masuk", "Status pengiriman paket", "Lihat langganan saya", "Bagikan foto ini",
+    "Bersihkan pencarian", "Unggah foto", "Simpan dokumen", "Buka folder Terkirim",
+    "Konfirmasi bahwa layar menunjukkan 84", "Baca emailnya",
+    # "publikasi" and "pembayaran" alone are plain nouns
+    "Lihat publikasi", "Riwayat pembayaran",
+])
+def test_an_ordinary_indonesian_title_does_not(title):
+    assert not needs_confirmation(title, CLICK_5)
+
+
+def test_an_indonesian_button_s_label_asks_with_a_title_that_names_nothing():
+    tree = ("Tree: full\n0 standard window Formulir\n\t4 text field Nama\n\t5 button Kirim\n"
+            "\t6 button HAPUS\n\t7 button Konfirmasi\n\t8 button Batalkan\n\t9 button Buat pesanan\n"
+            "\t10 button Bagikan\n\t11 button Pesan sekarang\n\t12 button Batalkan langganan\n"
+            "\t13 button Lihat pesan\n\t14 text field Kirim\n\t15 button Copot pemasangan\n"
+            "\t16 button Uninstal\n\t17 button Lihat publikasi\n\t18 button Riwayat pembayaran\n")
+    for number in (5, 6, 7, 9, 11, 12, 15, 16):
+        assert asks(tree, number, "Klik tombolnya"), number
+    for number in (4, 8, 10, 13, 14, 17, 18):
+        assert not asks(tree, number, "Klik tombolnya"), number
+
+
+@pytest.mark.parametrize("label", [
+    "Şimdi satın al", "Hemen Satın Al", "ŞİMDİ SATIN AL", "Kitabı Satın Al", "Ön Sipariş Ver", "Şimdi Abone Ol",
+    "Bu aboneliği iptal et", "Bu abonelikten çık", "Para aktar", "Hesaba para aktar",
+])
+def test_a_turkish_button_with_its_verb_last_asks(label):
+    assert risky_element(f"button {label}")
+
+
+@pytest.mark.parametrize("label", [
+    "Dışa Aktar", "İçe Aktar", "DIŞA AKTAR", "Satın alma geçmişi", "Satın alınanlar", "Sipariş verileri", "Abone olanlar",
+    "Bu kitabı neden şimdi satın al dedik",
+])
+def test_an_ordinary_turkish_button_does_not(label):
+    assert not risky_element(f"button {label}")
+
+
 def test_typed_text_with_a_confirm_word_does_not_ask():
     assert not needs_confirmation("Type the code", 'app.element(4).type_text("输入确认码 확인")')
     assert not needs_confirmation("Type the code", 'app.element(4).type_text("Подтвердите код")')
+    assert not needs_confirmation("Type the code", 'app.element(4).type_text("Підтвердіть код")')
     assert not needs_confirmation("कोड लिखें", 'app.element(4).type_text("पुष्टि")')
 
 
@@ -186,6 +354,23 @@ def test_a_russian_button_s_label_asks_with_a_title_that_names_nothing():
         assert asks(tree, number, "Нажать кнопку"), number
     for number in (4, 8, 10, 11, 12, 13):
         assert not asks(tree, number, "Нажать кнопку"), number
+
+
+def test_a_ukrainian_button_s_label_asks_with_a_title_that_names_nothing():
+    tree = ("Tree: full\n0 standard window Форма\n\t4 text field Відправник\n\t5 button Надіслати\n"
+            "\t6 button Видалити\n\t7 button Підтвердити\n\t8 button Скасувати\n\t9 button Оформити замовлення\n"
+            "\t10 button Оформити документ\n\t11 button Підтверджено\n\t12 text field Оформити замовлення\n"
+            "\t13 button Як оформити замовлення\n\t14 button Підтверди\n\t15 button Підтвердіть\n"
+            "\t16 button Оформіть замовлення\n\t17 button Скасувати підписку\n\t18 button Скасуй підписку\n"
+            "\t19 button Скасуйте підписку\n\t20 button ВИДАЛИТИ\n\t21 button Подати заяву\n"
+            "\t22 button Переказати кошти\n\t23 button Переказати\n\t24 button Подати\n"
+            "\t25 button Подай декларацію\n\t26 button Подайте скаргу\n\t27 button Перекажи гроші\n"
+            "\t28 button Перекажіть кошти\n\t29 button Перерахувати кошти\n\t30 button Перерахуй гроші\n"
+            "\t31 button Перерахуйте кошти\n")
+    for number in (5, 6, 7, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28, 29, 30, 31):
+        assert asks(tree, number, "Натиснути кнопку"), number
+    for number in (4, 8, 10, 11, 12, 13, 23, 24):
+        assert not asks(tree, number, "Натиснути кнопку"), number
 
 
 def test_a_hindi_button_s_label_asks_with_a_title_that_names_nothing():
@@ -371,7 +556,11 @@ def test_the_quick_exit_lets_go_only_labels_the_full_reading_would_not_ask_about
     pieces = ["Delete", "delete_all", '"Send"', "(collapsed)", "[x]", ", Actions: AXPress", "Value: Submit", "post",
               "Оформить", "заказ", "ОФОРМИТЕ", "提交", "确定", "删除线", "Confirm", "Yes,", "now", "7", "Key", "Enviar",
               "Zahlen", "the", "blog", "secure text field", "button", "text", "row", "按钮", "\n",
-              "जमा", "करें", "ऑर्डर", "प्रकाशित", "कर", "भेज", "दो", "हटा", "दें", "हटाएं", "पुष्टि", "खरीद", "लो"]
+              "जमा", "करें", "ऑर्डर", "प्रकाशित", "कर", "भेज", "दो", "हटा", "दें", "हटाएं", "पुष्टि", "खरीद", "लो",
+              "Sil", "satın", "al", "aboneliği", "iptal", "et", "Onayla", "şifre", "SATIN", "AL", "SİPARİŞ",
+              "VER", "ABONELİĞİ", "İPTAL", "ET", "abonelikten", "çık", "boşalt", "Şimdi", "para", "aktar", "Dışa",
+              "Kirim", "Hapus", "buat", "pesanan", "Konfirmasi", "batalkan", "langganan", "pesan", "sekarang",
+              "copot", "pemasangan", "uninstal", "lakukan", "pembayaran", "publikasi"]
     rng = random.Random(11)
     labels = [" ".join(rng.choices(pieces, k=rng.randint(1, 7))) for _ in range(30000)]
     quick = [risky_element(label) for label in labels]

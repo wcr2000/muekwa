@@ -9,9 +9,9 @@ from dataclasses import replace
 
 import pytest
 
-from muekwa_bridge import authorizer, driver_patches
+from muekwa_bridge import authorizer, driver_patches, foreground
 from muekwa_bridge.arbiter import pause_button, resume_button
-from muekwa_bridge.authorizer import NAME_THE_FIELD, NOT_RUN, REPEAT_ENDED, THEIRS_UNLESS_ASKED, WRITE_THE_KEY
+from muekwa_bridge.authorizer import NAME_THE_FIELD, NOT_RUN, REPEAT_ENDED, THEIRS_TO_TYPE, WRITE_THE_KEY
 from muekwa_bridge.chords import DELETE_FOR_GOOD, IN_FINDER, RISKY_CHORDS
 from muekwa_bridge.element_check import ElementCheck
 from muekwa_bridge.gate import Gate
@@ -125,9 +125,10 @@ async def closing(monkeypatch, code, answer, *, safe=False, before=()):
 
 @pytest.mark.parametrize("answer", ["might", None])
 @pytest.mark.parametrize("code", CLOSES)
-async def test_normal_mode_closes_windows_without_a_question_whatever_the_model_that_judges_says(monkeypatch, code, answer):
+async def test_normal_mode_closes_without_a_question_or_the_judge(monkeypatch, code, answer):
     asked, agent, judged = await closing(monkeypatch, code, answer)
-    assert asked == 0 and agent.note is None and len(agent.ran) == 1
+    # The last one goes through every window of the app, and nobody asked for all: the model is told so.
+    assert asked == 0 and len(agent.ran) == (code != CLOSES[-1])
     assert not any("next step" in question for question in judged)
 
 
@@ -188,7 +189,8 @@ async def test_normal_mode_asks_about_a_shortcut_only_where_it_deletes_for_good(
     monkeypatch.setattr(authorizer.sys, "platform", "darwin")  # Windows also asks for the keyboard: test_foreground_shortcut.py
     run = steps()
     code = f'computer.app("Notes").press_key("{chord}")'
-    assert await ran(run, "Go on", code)
+    every = chord == "super+alt+w"  # closes all windows of the app, which nobody asked for: the model is told, not the person asked
+    assert await ran(run, "Go on", code) is not every
     assert len(run.questions) == (chord in DELETE_FOR_GOOD) == await run.authorize.asks("Go on", code)
 
 
@@ -353,14 +355,14 @@ async def test_a_word_of_harmless_does_not_quiet_the_gate():
 async def test_normal_mode_leaves_a_password_or_a_code_to_the_user(field, code):
     run = steps(element=field)
     await run.step("Read", 'computer.app("Chat").element(7).read()')
-    assert await run.step("Fill in the form", f'computer.app("Chat").element(7){code}') == THEIRS_UNLESS_ASKED
+    assert await run.step("Fill in the form", f'computer.app("Chat").element(7){code}') == THEIRS_TO_TYPE
     assert run.questions == []
 
 
 async def test_a_password_typed_to_the_focus_is_left_to_the_user_too():
     tree = 'app=1 window=1 "Chat"\nTree: full\n\t3 text field Name\n\t4 secure text field Protected: true\n'
     typed = ("Type", 'computer.app("Chat").type_text("x1")')
-    for before, note in ((None, NAME_THE_FIELD), (3, None), (4, THEIRS_UNLESS_ASKED)):
+    for before, note in ((None, NAME_THE_FIELD), (3, None), (4, THEIRS_TO_TYPE)):
         authorize = steps().authorize
         authorize.saw(tree)
         if before is not None:
@@ -376,9 +378,9 @@ CODE_PAGE = LOGIN.replace("secure text field Protected: true", "text field éªŒè¯
 APP = 'app = computer.app("Chat")\n'
 
 
-def on(page: str) -> Steps:
+def on(page: str, apps=CHAT) -> Steps:
     """The model's calls in an app that shows this page, which it has read."""
-    run = steps()
+    run = steps(apps=apps)
 
     async def look(code):
         return Reply(True, page)
@@ -406,12 +408,13 @@ def on(page: str) -> Steps:
     pytest.param(['app.element(4).press_key("cmd+v")'], id="the paste shortcut on Mac"),
     pytest.param(['app.element(4).click()', 'app.press_key("ctrl+v")'], id="the paste shortcut to the focus"),
 ])
-async def test_no_way_to_type_reaches_a_field_for_a_password_or_a_code(page, calls):
+async def test_no_way_to_type_reaches_a_field_for_a_password_or_a_code(page, calls, monkeypatch):
+    monkeypatch.setattr(foreground, "shortcut_window", lambda: ("Chat", "1:2"))
     run = on(page)
     *before, last = calls
     for code in before:
         await run.step("Go on", APP + code)
-    assert await run.step("Go on", ("" if last.startswith("f.") else APP) + last) in (THEIRS_UNLESS_ASKED, NAME_THE_FIELD)
+    assert await run.step("Go on", ("" if last.startswith("f.") else APP) + last) in (THEIRS_TO_TYPE, NAME_THE_FIELD)
     assert run.questions == []
 
 
@@ -427,7 +430,7 @@ async def test_a_later_read_does_not_forget_the_password_field_that_was_clicked(
     authorize.saw(LOGIN)
     assert await authorize("Click the field", APP + "app.element(4).click()") is None
     authorize.saw(read)
-    assert await authorize("Type", APP + 'app.type_text("x1")') in (THEIRS_UNLESS_ASKED, NAME_THE_FIELD)
+    assert await authorize("Type", APP + 'app.type_text("x1")') in (THEIRS_TO_TYPE, NAME_THE_FIELD)
 
 
 NEW_FIELD = 'Window 0, App: "Chat"\nTree: {}\n+\t9 {}\n'
@@ -521,7 +524,7 @@ async def test_text_with_a_tab_is_typed_where_no_password_field_shows():
     'app.element(4).press_key("numpad1")',
 ])
 async def test_a_password_spelled_key_by_key_is_left_to_the_user(keys):
-    assert await on(LOGIN).step("Fill in the form", APP + keys) == THEIRS_UNLESS_ASKED
+    assert await on(LOGIN).step("Fill in the form", APP + keys) == THEIRS_TO_TYPE
 
 
 @pytest.mark.parametrize("calls", [

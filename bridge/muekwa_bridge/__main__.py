@@ -13,13 +13,21 @@ from . import instant, weather
 from .agent_choice import BRAIN_VARIABLE
 from .agent_port import AgentPort
 from .area_stream import own_app_pid
+from .app_hide import for_platform as app_hide_for
 from .app_switch import for_platform as app_switch_for
+from .window_pair import for_platform as window_pair_for
+from .window_size import for_platform as window_size_for
 from .computer_appearance import appearance_control
+from .computer_brightness import for_platform as dimmer_for
 from .computer_browser import page_opener
 from .computer_capture import capture_for
-from .computer_folders import download_revealer, folder_opener
+from .computer_folders import download_revealer, folder_creator, folder_opener
 from .computer_lock import lock_for
 from .computer_media import computer_media
+from .computer_output import for_platform as outputs_for
+from .do_not_disturb import for_platform as do_not_disturb_for
+from .computer_radios import for_platform as radios_for
+from .computer_sleep import for_platform as sleep_for
 from .computer_sound import output_for
 from .desk_input import desk_pointer, desk_presses, own_devices
 from .driver import Desktop, Driving
@@ -36,6 +44,8 @@ from .redact import Redactor, scrub_stderr
 from .runs_commands import ReadAhead, command_apps_reader
 from .scope import EveryApp, OneApp, Scope
 from .server import CLOSE_SECONDS, LET_GO_SECONDS, NOT_LET_GO, end_within, let_go_within, serve
+from .selected_rename import for_platform as rename_for
+from .selected_zip import for_platform as zip_for
 from .session import Session
 from .stdio import claim_stdout, stdin_reader
 
@@ -75,16 +85,20 @@ class Refused:
 
 
 def _one_session(args):
-    """The Gemini Live session the voice and the brain share, with MUEKWA_BRAIN=gemini-live and a key; else None."""
+    """The session the voice and the brain share: MiniCPM's on this computer, or Gemini Live's with a key; else None."""
     from . import live_brain, live_gemini
     from .agent_choice import chosen
 
     env = _agent_env(args)
     try:
-        shared = not args.fake and chosen(env) and live_brain.chosen(env) == live_brain.GEMINI_LIVE
-    except ValueError:  # a misspelt choice: each task says so
+        brain = live_brain.chosen(env) if not args.fake and chosen(env) else None
+        if brain == live_brain.MINICPM_LIVE:
+            from .minicpm_voice import SharedMiniCpm
+
+            return SharedMiniCpm(env)
+    except ValueError:  # a misspelt choice or a refused address: each task says so
         return None
-    if not shared or not live_gemini.available(env):
+    if brain != live_brain.GEMINI_LIVE or not live_gemini.available(env):
         return None
     from .one_session import OneSession
 
@@ -149,7 +163,7 @@ def _voices(session):
 
     providers = {}
     if live_gemini.available(os.environ):
-        providers["gemini"] = session.voice if session else lambda: live_gemini.GeminiLive(os.environ)
+        providers["gemini"] = lambda: live_gemini.GeminiLive(os.environ)
     if os.environ.get("DASHSCOPE_API_KEY"):
         try:
             live_qwen.endpoint(os.environ)
@@ -166,6 +180,8 @@ def _voices(session):
 
         if live_asr_chat.available(os.environ):
             providers["asr-chat"] = lambda: realtime_backend.create_backend(os.environ, provider="asr-chat")
+    if session is not None:
+        providers[session.voice_provider] = session.voice
     return providers
 
 
@@ -200,7 +216,8 @@ def _live_voice(args, session):
                          spotter=default_spotter, detector_factory=lambda: speech_detect.default_detector(),
                          require_local=True)
         live.providers = providers.copy()
-        live.keep_open = frozenset({"qwen", "gemini", "openai", "openrouter"})  # while voice is on, the connection stays open, idle or not
+        shared = {session.voice_provider} if session is not None else set()
+        live.keep_open = frozenset({"qwen", "gemini", "openai", "openrouter"} | shared)  # while voice is on, the connection stays open, idle or not
         if openai:
             # Negotiate a video track only if at least one picture permission was granted for this session.
             live.providers["gpt-live"] = lambda: realtime_backend.create_backend(
@@ -225,8 +242,8 @@ def _hands_off(args) -> HandsOff | None:
 
 
 def _timers(session: Session, env: Mapping[str, str]) -> None:
-    if timer_path := env.get("MUEKWA_TIMERS_FILE"):
-        session.use_timers(Path(timer_path))
+    if (timer_path := env.get("MUEKWA_TIMERS_FILE")) is not None:
+        session.use_timers(Path(timer_path) if timer_path else None)
 
 
 def _run_log_folder():
@@ -282,6 +299,7 @@ async def _run(args, redactor: Redactor) -> None:
         task_model=_task_model(args, _agent_env(args)),
         bar=os.environ.get(BAR_VARIABLE) == "1",
         instant=not args.fake and not isinstance(agent, Refused) and instant.enabled(os.environ),
+        verify_saved_text=sys.platform == "win32" and not args.fake and not isinstance(agent, Refused),
         instant_target=None if args.fake else instant.desktop_target_reader(foreground=foreground),
         instant_focus=desktop_focus(),
         run_log_folder=None if args.fake else _run_log_folder(),
@@ -290,14 +308,23 @@ async def _run(args, redactor: Redactor) -> None:
     session.use_output(output_for(sys.platform))
     _timers(session, os.environ)
     session.use_browser(page_opener(sys.platform))
+    session.use_hide(app_hide_for(sys.platform))
     session.use_switch(app_switch_for(sys.platform))
+    session.use_window_size(sizes := window_size_for(sys.platform))
+    session.use_window_pair(window_pair_for(sys.platform, sizes))
     session.use_weather(weather.configured(os.environ, lambda: datetime.now(timezone.utc)))
     session.use_media(computer_media(sys.platform))
+    session.use_mac_music(sys.platform)
     session.use_folders(folder_opener(sys.platform))
+    session.use_rename(rename_for(sys.platform))
+    session.use_zip(zip_for(sys.platform))
+    session.use_create_folder(folder_creator(sys.platform))
     session.use_downloads(download_revealer(sys.platform))
     session.use_lock(lock_for(sys.platform, os.environ))
     session.use_capture(capture_for(sys.platform, os.environ))
     session.use_appearance(appearance_control(sys.platform, os.environ))
+    session.use_settings(outputs_for(sys.platform) | do_not_disturb_for(sys.platform, os.environ) | sleep_for(sys.platform) | radios_for(sys.platform))
+    session.use_dimmer(dimmer_for(sys.platform))
     if live_voice is not None:
         # A new bridge starts with cloud voice off: the overlay's switch shows what this one says, not the last one.
         write(Event("live_voice", {"on": False, "connected": False, "spent_usd": 0.0, "reason": ""}))

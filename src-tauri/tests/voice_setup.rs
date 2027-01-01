@@ -51,16 +51,18 @@ fn only_the_picked_voices_variables_reach_the_bridge() {
 }
 
 #[test]
-fn a_chat_server_set_up_in_the_shell_is_ready_with_its_optional_values_or_without() {
+fn a_local_chat_server_needs_a_model_but_no_key() {
     let local = |name: &str| match name {
         "MUEKWA_LIVE_BACKEND" => Some("asr-chat".into()),
         "MUEKWA_LIVE_CHAT_API_BASE" => Some("http://localhost:11434/v1".into()),
         _ => None,
     };
     let settings = picked(VoiceSource::AsrChat);
+    assert_eq!(state(VoiceSource::AsrChat, &settings, &local), (KeyState::Missing, vec!["MUEKWA_LIVE_CHAT_MODEL"]));
+    let local = |name: &str| local(name).or_else(|| (name == "MUEKWA_LIVE_CHAT_MODEL").then(|| "local".into()));
     assert_eq!(state(VoiceSource::AsrChat, &settings, &local).0, KeyState::Ready);
-    assert_eq!(credentials(&settings, &local, &Vault(&[])).len(), 2);
-    let names: Vec<_> = credentials(&settings, &everything, &Vault(&[])).into_iter().map(|(name, _)| name).collect();
+    assert_eq!(credentials(&settings, &local, &Vault(&[])).len(), 3);
+    let names: Vec<_> = credentials(&settings, &|name| local(name).or_else(|| everything(name)), &Vault(&[])).into_iter().map(|(name, _)| name).collect();
     assert!(names.contains(&"MUEKWA_LIVE_CHAT_API_KEY".to_string()) && names.contains(&"MUEKWA_LIVE_CHAT_MODEL".to_string()));
     assert_eq!(state(VoiceSource::AsrChat, &settings, &nothing).0, KeyState::Missing);
 }
@@ -71,7 +73,7 @@ fn gpt_live_uses_openais_key_and_never_starts_with_the_bar() {
     assert_eq!(credentials(&settings, &everything, &Vault(&[])), [("OPENAI_API_KEY".to_string(), "set".to_string())]);
     let models = || Ok(Models { missing_bytes: 0, problem: None });
     assert_eq!(on_open(|| settings.clone(), &everything, &Vault(&[]), models), Ok(None));
-    let chat = Settings { voice_on: Some(true), ..picked(VoiceSource::AsrChat) };
+    let chat = Settings { voice_on: Some(true), voice_chat_address: Some("http://localhost".into()), voice_chat_model: Some("local".into()), ..picked(VoiceSource::AsrChat) };
     assert_eq!(on_open(|| chat.clone(), &everything, &Vault(&[]), models), Ok(Some(VoiceSource::AsrChat)));
 }
 
@@ -295,4 +297,25 @@ fn a_voice_picked_while_the_models_are_looked_for_wins() {
         Ok(Models { missing_bytes: 0, problem: None })
     });
     assert_eq!(starts, Ok(None));
+}
+
+#[cfg(unix)]
+#[test]
+fn only_a_ready_chat_voice_can_send_a_connection_test() {
+    let dir = runtime("voice_check asr-chat", r#"{"problem":null}"#, 0);
+    let check = |settings: &Settings| {
+        check_connection(dir.path(), VoiceSource::AsrChat, settings, &nothing, &Vault(&[]))
+            .map_err(|why| why.code().map(String::from))
+    };
+    let mut settings = Settings {
+        voice_chat_address: Some("http://localhost:8080/v1".into()),
+        voice_chat_model: Some("local".into()),
+        ..picked(VoiceSource::AsrChat)
+    };
+    assert_eq!(check(&settings), Ok(()));
+    let refused = Err(Some("core.voice.setUpFirst".to_string()));
+    assert_eq!(check(&Settings { private_mode: true, ..settings.clone() }), refused);
+    assert_eq!(check(&Settings { voice_source: Some(VoiceSource::Gemini), ..settings.clone() }), refused);
+    settings.voice_chat_address = Some("https://remote.example/v1".into());
+    assert_eq!(check(&settings), refused);
 }

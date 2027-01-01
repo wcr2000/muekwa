@@ -6,10 +6,12 @@
 It opens real windows and sends real input: hands off the mouse and keyboard while it runs. See README.md.
 """
 import argparse
+import faulthandler
 import io
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +31,8 @@ from bridge_task import ENDINGS, Bridge
 from form_page import DryPage
 from muekwa_bridge.confirmation import TAKE_OVER_ALLOW
 from muekwa_bridge.foreground import desktop_foreground, front_reader
+from muekwa_bridge.plan_steps import tree_words
+from muekwa_bridge.undo_log import may_be_secret
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "demo"), str(HERE.parents[1] / "bridge")]
@@ -115,13 +119,15 @@ def browser_command(browser: str, profile: Path, url: str) -> list[str]:
             "--disable-features=Translate,TranslateUI", "--lang=en-US", *flags]
 
 
-def find_target(page: TargetPage) -> tuple[str, tuple[int, int]]:
+def find_target(page: TargetPage) -> tuple[str, tuple[int, int]] | None:
     """The driver's name of the page's app, and the star's place in its window's image."""
     with redirect_stdout(io.StringIO()), Computer() as computer:  # the driver prints what it reads
         def titled() -> list:
             return [app for app in computer.list_apps() if TITLE in app.window_titles]
         if not wait_for(titled, 15) or not wait_for(lambda: page.geometry, 5):
-            raise RuntimeError(f"the driver lists no app with a window titled {TITLE!r}, or the page did not load")
+            if page.geometry:
+                raise RuntimeError(f"the driver lists no app with a window titled {TITLE!r}")
+            return None
         [app] = titled()
         window = computer.app(app.id)
         window.read()  # window 0 is only known once the app was read
@@ -138,11 +144,20 @@ def desk(case: str, browser: str, front_app: Callable[[], int | None]) -> Iterat
     page = TargetPage().start()
     opened: list[subprocess.Popen] = []
     try:
-        target = subprocess.Popen(browser_command(browser, scratch, page.url), env=env,
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        opened.append(target)
-        target_seen = wait_for(lambda: front_app() == target.pid, 60)  # a browser's first start on a machine is slow
-        app, star = find_target(page)
+        for attempt in "12":
+            page.geometry = {}
+            target = subprocess.Popen(browser_command(browser, scratch / attempt, page.url), env=env,
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            opened.append(target)
+            target_seen = wait_for(lambda: front_app() == target.pid, 60)  # a browser's first start on a machine is slow
+            if found := find_target(page):
+                break
+            print("::warning::The browser did not load the page", flush=True)
+            target.terminate()
+            target.wait(timeout=10)
+        else:
+            raise RuntimeError("the browser did not load the page twice")
+        app, star = found
         window = subprocess.Popen([sys.executable, str(HERE / "background_front.py"), FRONT_AT.get(case, FRONT_BESIDE)],
                                   stdout=subprocess.PIPE, text=True)
         opened.append(window)
@@ -267,12 +282,29 @@ def step_replies(requests: list[dict]) -> list[str]:
             if message["role"] == "tool"]
 
 
+def type_name(app: str, request: dict) -> dict:
+    """The form includes a password. Use the Name field number from this bridge session's latest read."""
+    results = step_replies([request])
+    fields = tree_words(results[-1]) if results else {}
+    names = [n for n, label in fields.items()
+             if re.match(r"^text field(?: [(][^)]*[)])? Name(?:,|$)", label) and not may_be_secret([label])]
+    if len(names) != 1:
+        return text_reply("Cannot identify the Name field.")
+    code = f'computer.app({json.dumps(app)}).element({names[0]}).type_text("Ada")'
+    return tool_reply(("computer_use", {"title": "Type the name", "code": code}))
+
+
 def through_bridge(place: Desk, case: str, brain: str, timeout: float, out: Path, label: str) -> Outcome:
     model = None
     if brain == "scripted":
         steps = [("List the running apps", "print(computer.list_apps())"),  # Act brings a window forward by its listed title
                  *scripted_code(place.app, place.star, sys.platform)]
-        model = ScriptedModel([*(tool_reply(("computer_use", {"title": t, "code": c})) for t, c in steps), text_reply("Done.")])
+        replies = [tool_reply(("computer_use", {"title": t, "code": c})) for t, c in steps]
+        if sys.platform == "darwin":
+            read = f"computer.app({json.dumps(place.app)}).read(full=True)"
+            replies[1:2] = [tool_reply(("computer_use", {"title": "Read the form", "code": read})),
+                            lambda request: type_name(place.app, request)]
+        model = ScriptedModel([*replies, text_reply("Done.")])
         os.environ.update(model.env)
     bridge = Bridge(out, label, private_app=place.app if brain == "live" else None)  # it refuses the list
     command = {"type": "start", "task": label, "text": TASK, "mode": "act", **({} if case == "act" else {"background": True})}
@@ -294,10 +326,17 @@ def spoken(place: Desk, args: argparse.Namespace, label: str) -> Outcome:
     return Outcome(*by_voice((place.app, front_name), label, args.timeout, args.out))
 
 
+def front_app_reader() -> Callable[[], int | None]:
+    """The window manager may still be starting."""
+    for _ in range(50):
+        if (reader := front_reader()) is not None:
+            return reader
+        time.sleep(0.2)
+    raise SystemExit("the app in front cannot be read here (on Linux: X11 with a window manager is needed)")
+
+
 def run_case(case: str, args: argparse.Namespace, label: str) -> Evidence:
-    front_app = front_reader()
-    if front_app is None:
-        raise SystemExit("the app in front cannot be read here (on Linux: X11 with a window manager is needed)")
+    front_app = front_app_reader()
     with desk(case, args.browser, front_app) as place:
         watch = Watch(front_app, place.front.pid, case == "typing")
         with watch.running():
@@ -344,6 +383,7 @@ def judged(case: str, args: argparse.Namespace, run: int) -> Verdict:
 
 
 def main() -> int:
+    faulthandler.enable()
     args = options()
     skipped = {**({} if sys.platform in ACT_SHOWS else {"act": "Act mode brings no app forward on this system"}),
                **({} if sys.platform in ALONE else {"driver": "the driver alone asks nobody before it takes the mouse here"})}

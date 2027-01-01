@@ -13,6 +13,7 @@ machine and the model. A number not measured is not given. Raw results and recor
 | Live tasks (calculator, form) | [`qa/live/`](../qa/live/README.md) | small real tasks against a baseline recorded with v1 | yes | no | no |
 | Spoken tasks | [`qa/live/spoken.py`](../qa/live/spoken.py) | nine spoken sentences through cloud voice: tasks done, and nothing started that was not asked for | not run yet | no | no |
 | Comparison demo | [`qa/demo/`](../qa/demo/README.md) | everyday tasks on v1, v2 and v2 with the local model | yes | yes | yes |
+| Tasks from user reports | [`qa/live/file_tasks.py`](../qa/live/file_tasks.py), run by the comparison demo | Word, Excel's filter menu and moving files on the Desktop, judged by the files on the disk | not run yet | yes | not run yet |
 | Replay bench | [`qa/replay/`](../qa/replay/README.md) | the area loop on replayed screens, and how fast a pause from a voice stops it; draws each run's clock row. No desktop, driver or cloud model | yes | not run yet | not run yet |
 
 All of them except the replay bench take the mouse and the front window while they run: keep your hands off the desk. Each one has a
@@ -25,7 +26,7 @@ when they were written, and v2 `jiuwen`; `jiuwen+local` is v2 with the local mod
 
 ## Results at a glance
 
-Cloud model in both tables here: Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) through OpenRouter. The
+The click test and everyday tasks below used Claude Haiku 5.5 (`anthropic/claude-haiku-5.5`) through OpenRouter. The
 [spoken round](#spoken-round-22-december-2026) used other models. A cell with three runs
 or fewer is a direction, not a measurement. Details, machines and limits are in each test's section below.
 
@@ -53,6 +54,100 @@ these tasks, so its runs are not listed apart):
 On Windows only the inbox task gave a valid comparison: the server has no Calculator, the form task names Google
 Chrome while the Windows harness opens the page in Edge, and the export runs were void (see
 [Windows](#windows-once-each-informal)).
+
+## macOS desktop tasks
+
+On 28–29 December 2026, the [desktop test harness](../qa/demo/README.md#on-the-desktop) ran two sets of
+tasks on one Mac with [bridge `b3c9a5a`](https://github.com/ThinkFlowLab/openSkydive/commit/b3c9a5a097179c1ba8047eb43e63be070ce28462)
+and `qwen/qwen4-35b-a3b` through OpenRouter. The harness approved confirmation prompts automatically.
+Both sets used seed 12. The totals exclude the warm-up run (run 0) for each task in each block.
+The three-task set had four blocks with three counted runs per task. The four-task set had five blocks
+with two counted runs per task.
+
+| Task set | Export | Inbox | Whiteboard | Form | Total |
+| --- | --- | --- | --- | --- | --- |
+| Three tasks, 12 runs each | 12/12 | 12/12 | 11/12 | Omitted | 35/36 |
+| Four tasks, 10 runs each | 10/10 | 10/10 | 9/10 | 10/10 | 39/40 |
+
+## SkyBench
+
+The [28 December release check](https://github.com/ThinkFlowLab/openSkydive/actions/runs/52224362823)
+tested MueKwa 0.3.4 with `qwen/qwen4-35b-a3b` through OpenRouter. The grader required all 15 fields
+to match on each job application. The table shows correct fields for each test case.
+
+| System | Seed 2 | Seed 4 | Seed 5 | Applications passed |
+| --- | --- | --- | --- | --- |
+| Linux | 15/15 | 15/15 | 15/15 | 3/3 |
+| macOS | 0/15 | 15/15 | 15/15 | 2/3 |
+| Windows | Ungraded | Ungraded | Ungraded | No score |
+
+All three Windows attempts ended with `NetworkConnectionError` before grading.
+See [how to test an installed release](building.md#test-an-installed-release).
+
+## Realtime-Bench
+
+On 28 December 2026, MueKwa 0.3.4 passed **1 of 15** tasks on macOS with `qwen/qwen4-35b-a3b`
+through OpenRouter. The launcher ran each task once. The results export identifies the test as version 2.0.
+This pilot is self-reported and has no leaderboard review.
+
+| Category | Passed | Attempted |
+| --- | ---: | ---: |
+| Web | 1 | 10 |
+| Games | 0 | 5 |
+
+[Realtime-Bench](https://realtimeagents.org/test/) scores ten timed web tasks and five games in one browser tab.
+The organizers receive a silent tab recording, clicks, keystrokes and scores. Anyone with the results link can
+view them. Use a separate account on the Mac with no personal information. The agent uses the mouse and keyboard.
+Allow up to 90 minutes. Keep the results link and the launcher address private.
+
+### Run from the browser
+
+1. Open the test site in a Chrome Guest window. Enter `MueKwa`, the app version and model, and a contact email.
+2. Share only the test tab. Copy the site's instructions for an agent without a command. Choose **Go to the first task**.
+3. In MueKwa, select the browser in [Private mode](private-mode.md). Paste the instructions in Act mode and start
+   the task. Leave the browser in front. Press Esc twice to stop MueKwa.
+
+This route needs no terminal command. The agent reads each instruction from the page. Report this method
+separately from runs where the launcher starts a fresh agent for each task.
+
+### Repeat the macOS pilot with the launcher
+
+The pilot used the [official launcher](https://github.com/RealtimeAgents/Realtime-Bench/tree/f64f5c94c0e22057759877922cde26333168e59c/examples/desktop_agents)
+and the [Nullius adapter](https://github.com/ThinkFlowLab/nullius/tree/10d182c7796f1314e5642f69a8246734f4b1687d/app/nullius/catalogue/benchmarks/realtimebench)
+from [closed Nullius PR #1344](https://github.com/ThinkFlowLab/nullius/pull/1344). The launcher's example `mue-kwa.toml` targets a different app.
+The adapter starts MueKwa 0.3.4 with temporary settings for each task. It restricts Private mode to
+Google Chrome for Testing. OpenRouter receives browser observations and bills model calls to your account.
+
+1. Extract the [launcher repository](https://github.com/RealtimeAgents/Realtime-Bench/archive/f64f5c94c0e22057759877922cde26333168e59c.zip)
+   and [adapter repository](https://github.com/ThinkFlowLab/nullius/archive/10d182c7796f1314e5642f69a8246734f4b1687d.zip)
+   into sibling folders named `Realtime-Bench` and `nullius`. Open their parent
+   directory in zsh. Use Python 3.12 as `python3` and set `OPENROUTER_API_KEY` in your environment.
+2. Install MueKwa 0.3.4 in `/Applications`. Grant MueKwa Helper Accessibility, Input Monitoring and Screen Recording.
+   Quit MueKwa. Open the test site in a single Google Chrome for Testing Guest window.
+   Enter the agent details and contact email. Share only the test tab.
+3. Copy just the quoted URL ending in `#watch=…` from the site's command, without the quotes. Choose **Go to the first task**.
+   Run the block below, paste the URL at the prompt and press Return. The launcher brings the browser forward.
+   Other local users may see the URL in the launcher's command arguments.
+
+```zsh
+(
+  umask 077
+  : "${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY first}"
+  export REALTIME_OSD_APP=/Applications/MueKwa.app
+  export REALTIME_MODEL=qwen/qwen4-35b-a3b
+  export PYTHONPATH="$PWD/nullius/app"
+  export NULLIUS_HOME="$PWD/local"
+  read -rs 'run_url?Private launcher URL: ' || exit 1
+  python3 Realtime-Bench/examples/desktop_agents/launch.py "$run_url" \
+    --agent "$PYTHONPATH/nullius/catalogue/benchmarks/realtimebench/muekwa.toml" \
+    --runs "$PWD/runs"
+)
+```
+
+Ctrl-C in the terminal stops the launcher. If MueKwa asks for confirmation, the adapter ends that task's
+session. The site clock continues. Use **Download JSON** on the results page for the pass count and task outcomes.
+The `runs` directory contains prompts, model call logs and cost estimates. Keep these private. Leaderboard review
+requires a separate submission.
 
 ## Blue-square click benchmark
 
@@ -223,6 +318,81 @@ changed edge cases. End-to-end now also waits at least 1.2 s after each picture,
   such difference.
 - A real microphone, Windows, Linux and other brain models were not tested.
 
+## Tasks from user reports
+
+**What it measures.** Three tasks that failed or took minutes on Windows 11 in reports about MueKwa 0.3.4, one of them in two
+wordings. Each item makes its own files, and a check reads the result from the disk. What the agent says does not count.
+
+| Item | Report | The agent is asked to | Right when | In the report |
+|---|---|---|---|---|
+| `word` | [#1086](https://github.com/ThinkFlowLab/openSkydive/issues/1086) | give the first of four paragraphs the Title style and center it, add a Chinese sentence as the last paragraph, save | the saved .docx has that style, that alignment and that sentence, and the other three paragraphs have their text, style, alignment, font size, color and emphasis as before | sentence missing, about 208 s, 19 steps |
+| `excel-filter` | [#1089](https://github.com/ThinkFlowLab/openSkydive/issues/1089) | filter 40 rows by a region with the filter menu, copy the rows to a second sheet, save with the filter on | in the saved .xlsx a filter on that column alone, set in any way of its menu, shows that region's rows, and the second sheet holds its seven rows and no other | nothing filtered or copied |
+| `move-files` | [#1092](https://github.com/ThinkFlowLab/openSkydive/issues/1092) | create a folder on the Desktop and move three files with Chinese names into it, in the report's words | the folder holds exactly those three files, unchanged, and none is left on the Desktop | right, about 324 s, 18 steps |
+| `move-files-model` | the same | the same, with "named" and "from the Desktop" added | the same | not in the report |
+
+The numbers in the last column are the reporter's, with another model and other files. One run of each item on 2026-12-30 (Windows 11, Office in
+Russian, `db29fdba`, `qwen/qwen4-35b-a3b`), Word and Excel with their window in front. One run does not say how often an item is right:
+
+| Item | Result | Time | Model calls |
+|---|---|---|---|
+| `word` | wrong: no Title style, not centered, sentence not saved | 170 s, stopped at the step limit | 41 |
+| `excel-filter` | right | 179 s | 38 |
+| `move-files` | right | 0.04 s | 0 |
+| `move-files-model` | right | 68 s | 19 |
+
+In the `word` run the agent sent the sentence to Word's window four times, twice as typing and twice as a paste, and the document did not
+change, as in #1086. The fifth try went through the real keyboard and put the sentence in, before the last full stop of the text. Four
+earlier runs of `word` and two of `excel-filter`, with the window behind the terminal, were all wrong.
+
+**Why two items move files.** Since [#1121](https://github.com/ThinkFlowLab/openSkydive/pull/1121) MueKwa on Windows recognizes the
+report's words, asks once, and moves the files itself. `move-files` shows what that person gets: a version before #1121 does it
+with the model, a later one without a model call, a driver step or a run profile. `move-files-model` has words that MueKwa does
+not recognize, so in every version it measures how the model moves several files. On macOS and Linux both go to the model.
+
+**What `excel-filter` cannot show.** In #1089 MueKwa's own question took the focus, and that closed the filter menu. This runner
+starts only the bridge. No question window opens, and Allow is sent as a message. So the item measures whether the agent can
+use the filter menu, copy the rows and save. A version with the fault of #1089 can pass it, and a fix of the question window does not
+change its result. That fault needs the app itself: open a workbook with a filter, give MueKwa the same task, and click Allow
+while the filter menu is open.
+
+**What it needs.** `word` and `excel-filter` need Microsoft Word and Excel on Windows. Without them the item is skipped and the report
+says why. `DEMO_OFFICE=<path of soffice>` runs both in LibreOffice instead; each run records the app under `oracle`. Do not
+compare those runs with Word's and Excel's: a stand-in cannot show a fault of theirs. An item is also skipped while its Office app is
+open or has a recovered file waiting, when nobody clicks its window (below), and when a file of the `move-files` items is already on the Desktop.
+
+**It works beside your own files.** These items run only when `--items` names them; the default list and the presets leave them out.
+Every question is answered Allow unless you give `--confirm skip`, so nothing stops an agent that takes a wrong file. Do not use
+`--confirm off` with `move-files`: MueKwa asks before its own move in that mode too, and no answer comes until the time limit.
+
+- `move-files` and `move-files-model` put three files on your real Desktop. After the run it removes those files, copies of them made during the run, and
+  the folder of the task when the run made it and it is empty. It looks on the Desktop and one folder down. Everything else stays.
+  It then compares names and prints and records as `oracle.left`: names that are new on the Desktop or gone from it, and the task's own
+  files that it did not find or that were changed. It does not see a change inside your own files, or inside your folders.
+- `word` and `excel-filter` need one click from you before each run. Windows opens Word and Excel behind the terminal, where shortcuts are
+  refused and Excel's filter menu hangs. In use, your document is in front. The runner beeps and asks you to click the window; let go of
+  the mouse then. Without the click in 60 s it closes the app and skips the run, with no model call.
+- An app that the agent opens itself, such as Notepad, stays open.
+- It also closes every Explorer window that was opened during the run, yours too.
+- `word` and `excel-filter` close the task's file without saving and quit the app. The app stays open while any other file is open in it,
+  and the run says so. An Excel with only your saved personal macro workbook (`PERSONAL.XLSB`) is quit.
+
+**When a run is cut short.** Ctrl+C, an error and the time limit stop the agent and put things back in the same way. After Ctrl+C the runner
+says so at once. Wait for it: it can take about three minutes, and pressing Ctrl+C again changes nothing. If the runner itself is killed, or its terminal window is closed, this stays: the three files, and
+perhaps the folder `演示归档_20261229`, on the Desktop; Word or Excel with the task's file; a folder `qa-demo-…` in the temporary folder.
+Quit Word or Excel without saving, look into the folder, and delete these. The next run is skipped until then and names what is in the way.
+
+**How to run it.** It takes the mouse and calls a cloud model through OpenRouter. In PowerShell, in a signed-in Windows session with
+the browsers closed and `OPENROUTER_API_KEY` set (`$python` is the full path of the bridge's `python.exe`):
+
+```powershell
+$env:PYTHONUTF8 = "1"
+& $python qa\demo\run_demo.py --agents jiuwen --items word,excel-filter,move-files,move-files-model --runs 3 --seeds 12 `
+  --model qwen/qwen4-35b-a3b --pin= --bridge-python $python --src jiuwen=<commit>
+```
+
+The results go to a new folder in `qa/demo/results`. Draw two such folders with the [speed profile](#run-profiles). No scheduled
+workflow runs these tasks: the nightly checks have no model key, and GitHub's runners have no Microsoft Office.
+
 ## Run profiles
 
 The live tasks, the spoken tasks and the comparison demo write a `.profile.svg` beside each run of v2, and its totals
@@ -232,6 +402,16 @@ end of the sentence, or the moment a typed task was sent. "Hearing" is the time 
 "Between steps" is time after it in which neither the model nor a tool call runs, or a tool call that had not ended
 when the run did.
 `python qa/live/run_profile.py DIR` collects a folder's profiles on one page.
+In `runs.jsonl`, a run's `profile` has `model_calls`, each call's start and length, and the run has `driver_calls`, for the live tasks
+and the comparison demo: what each call to the driver did, such as an accessibility read, a screenshot or a click, and how long
+each action took. Both hold times and fixed words only. They are read from the run log and from the driver's own log
+(`~/.computer-use/logs`, or where `COMPUTER_USE_LOG_DIR` says). That log also holds the code and text of the screen, so it is not
+copied to the results. `driver_calls` is `null` when it could not be read. Close other copies of MueKwa first:
+their calls during a run would be counted too.
+To compare versions, draw their speed profile:
+`bridge/.venv/bin/python qa/release/speed_profile.py --out profile.html main=DIR fix=DIR2`. The first version is the one that
+the others are compared with, and folders of one name are counted together. A folder may have
+runs of one agent only. The release check makes the same page.
 The run logs behind them are in the results folder (`<label>.logs`, or `logs/<sentence>` for the spoken tasks), or where `MUEKWA_RUN_LOGS` says;
 `scripts/run-times.py` takes that folder as its argument.
 
