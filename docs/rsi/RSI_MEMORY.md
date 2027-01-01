@@ -117,3 +117,13 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   `len(batch) < per_page`.
 - **A shell wait for CI is `sleep` + a check-runs read per poll.** Keep the default `--timeout` under the 600 s
   terminal foreground limit (540 s) so one call never times out at the tool layer.
+- **A verify round is the same list of commands: run the changed tests in one call.** `scripts/loop_checks.py`
+  (RSI-013) lists the changed `scripts/tests/test_*.py` (`git diff --name-only <base>` plus untracked
+  `git ls-files --others --exclude-standard` — a new file is untracked and the diff does not show it), the
+  `scripts/tests/test_<name>.py` of each changed `scripts/<name>.py`, and `test_upstream.py`, runs each as one
+  `python3 -m unittest <file>`, and prints `checks: N of M passed`; `--pr-event FILE` adds `check_pr_text.py`,
+  `--all` the whole discovery. A failed check prints its last lines under its row, so no second call is needed
+  to read the failure. `scripts/loop_steps.py` counts a `loop_checks.py` call in `verify` (the `LOOP_CHECKS` rule).
+- **A `unittest` check passes only when the output carries `Ran N tests`.** A zero exit with a usage message or a
+  skipped import must read as a failed check (`loop_checks.py`), the same way `ci_wait.py` refuses to print a
+  verdict when the check-runs could not be read.

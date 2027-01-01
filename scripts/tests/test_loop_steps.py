@@ -182,6 +182,16 @@ class ClassifyTest(unittest.TestCase):
                                                              "scripts/tests/test_ci_wait.py"}), "verify")
         self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/ci_wait.py"}), "edit")
 
+    def test_a_call_of_loop_checks_is_counted_as_verify_and_its_tests_too(self) -> None:
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_checks.py"}), "verify")
+        self.assertEqual(ls.classify("execute_code",
+                                     {"code": "subprocess.run(['python3', 'scripts/loop_checks.py', '--all'])"}), "verify")
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_checks.py "
+                                                             "--pr-event C:/tmp/event.json"}), "verify")
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 -m unittest "
+                                                             "scripts/tests/test_loop_checks.py"}), "verify")
+        self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/loop_checks.py"}), "edit")
+
     def test_queue_state_and_source_inspection(self) -> None:
         self.assertEqual(ls.classify("terminal", {"command": "cat /c/Users/x/cache/muekwa-upstream/queue.jsonl"}),
                          "queue_ledger")

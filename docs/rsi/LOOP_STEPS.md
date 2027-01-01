@@ -43,6 +43,8 @@ change is measured against.
 | ... with `-X POST .../pulls`, `check_pr_text` or `pr_body` | `pr_text` |
 | ... with `git add`, `git commit` or `git push` | `commit_push` |
 | ... with `loop_brief.py` (not `test_loop_brief.py`, which is a `verify` run) | `queue_ledger`: the brief takes the place of the queue, state-row, git and GitHub reads |
+| ... with `ci_wait.py` (not `test_ci_wait.py`) | `ci_wait`: the wait takes the place of the `sleep` + check-runs poll sequence |
+| ... with `loop_checks.py` (not `test_loop_checks.py`, which is a `verify` run) | `verify`: the command runs the changed tests and `check_pr_text.py` in one call |
 | ... with a test or check command (`unittest`, `pytest`, `vitest`, `cargo test/clippy/check`, `scripts/test.sh`, `rsi_metrics.py`, `contract_coverage.py`, `ci_times.py`, `loop_cost.py`, `loop_steps.py`, `npm test/run`, `check_left_out`, `--check`) and no GitHub URL | `verify` |
 | ... with `sleep <n>` or `time.sleep(` | `ci_wait` |
 | ... naming the queue files | `queue_ledger` |

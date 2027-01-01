@@ -84,6 +84,10 @@ BRIEF = re.compile(r"(?<!test_)loop_brief\.py")
 #: A call of the one-shot CI wait (RSI-012) replaces the `sleep <n>` + check-runs poll sequence, so it is counted
 #: in `ci_wait`. Not test_ci_wait.py: running that file is a `verify` call.
 CI_WAIT = re.compile(r"(?<!test_)ci_wait\.py")
+#: A call of the one-shot verify command (RSI-013) replaces several unittest / check_pr_text calls, so it is
+#: counted in `verify`. Not test_loop_checks.py: running that file is a `verify` call too, and the lookbehind
+#: keeps its name from being read as the command.
+LOOP_CHECKS = re.compile(r"(?<!test_)loop_checks\.py")
 MERGE_CALL = re.compile(r"-X\s*PUT[^\n]*/merge|/pulls/\d+/merge|push origin --delete")
 PR_CREATE = re.compile(r"-X\s*POST[^\n]*/pulls\b|check_pr_text|pr_body")
 PR_BODY_PATH = re.compile(r"pr[_-]?body", re.IGNORECASE)
@@ -232,6 +236,8 @@ def classify(tool_name: str, args: object) -> str:
             return "queue_ledger"
         if CI_WAIT.search(text):
             return "ci_wait"
+        if LOOP_CHECKS.search(text):
+            return "verify"
         if VERIFY.search(text) and not GITHUB.search(text):
             return "verify"
         if SLEEP.search(text):

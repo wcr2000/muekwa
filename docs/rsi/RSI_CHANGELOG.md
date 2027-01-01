@@ -316,3 +316,37 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   first version of the loop through all 20 pages re-reading the same answer (a test caught it).
 - Next: B14 — one verify command (`scripts/loop_checks.py`, `verify` median 10 → 4); then the first measurements of
   RSI-011 and RSI-012 on the runs after their merges; B04 needs real desktops and B10 is carried by PR #14.
+
+## RSI-013 — 2027-01-02 — one verify command (PR #26)
+
+- Problem: every test file, `test_upstream.py`, the whole `scripts/tests` discovery and `check_pr_text.py` was its
+  own tool call: a fresh read of the local session store on `1dd75f4` (2027-01-02, 17 completed runs, 14 working,
+  median 76.5 iterations) puts `verify` in 13 of 14 working runs, 134 iterations, median 10.5 calls per working run
+  (max 14, 13.1% of the working iterations); the read on `f85ec0c` (12 completed, 9 working) had `verify` in 9 of
+  9, median 10, 89 iterations.
+- Hypothesis (E-013): one command that runs the changed tests and `test_upstream.py` in one call brings `verify`
+  to 4 or fewer calls per working run.
+- Change: `scripts/loop_checks.py` (picks the changed `scripts/tests/test_*.py` from the diff against `origin/main`
+  plus untracked files and the `scripts/tests/test_<name>.py` of each changed `scripts/<name>.py`, always adds
+  `test_upstream.py`, runs each as one `python3 -m unittest <file>` check; `--all` for the discovery, `--only` to
+  name files, `--pr-event FILE` for `check_pr_text.py`, `--list`, `--json`, `--timeout` 240 s per check; one line
+  per check, the last 12 lines of a failed check under its row, `checks: N of M passed`; exit 0 all pass, 1 any
+  failed, 2 the changed files could not be listed or a named `--only` file is missing),
+  `scripts/tests/test_loop_checks.py` (55 tests), `docs/rsi/LOOP_CHECKS.md`, the `LOOP_CHECKS` rule in
+  `scripts/loop_steps.py` (a `loop_checks.py` call counts in `verify`; `scripts/tests/test_loop_steps.py` gains
+  the test), and the two rule rows added to `docs/rsi/LOOP_STEPS.md`.
+- Metric: named defect removed; `verify` per working run is measured with `python3 scripts/loop_steps.py` over
+  the completed runs started after the merge.
+- Decision: accepted — `python3 scripts/loop_checks.py` prints `test_loop_checks.py: ok — 55 tests in 2.4 s`,
+  `test_loop_steps.py: ok — 34 tests in 0.3 s`, `test_upstream.py: ok — 7 tests in 0.7 s`,
+  `checks: 3 of 3 passed in 3.7 s`, exit 0; a bad `--pr-event` gives `pr-text: FAILED — exit 1` with the six
+  template problems and `checks: 1 of 2 passed in 0.9 s`, exit 1; `python3 -m unittest scripts/tests/test_loop_checks.py`
+  → `Ran 55 tests in 3.046s`, OK; `discover -s scripts/tests` → `Ran 453 tests in 55.321s`, `OK (skipped=45)`; the
+  same test file in a worktree of `origin/main` `1dd75f4` → `ModuleNotFoundError: No module named 'loop_checks'`;
+  no safety module, workflow, fixture or existing test expectation changed.
+- Lesson: a verify round is a list of the same commands — gather the changed test files and run them in one
+  call, and print the failing lines under the failed row so the fix needs no second call.
+- Lesson: the changed-file list needs both `git diff --name-only <base>` (committed, staged, unstaged) and
+  `git ls-files --others --exclude-standard`: a new script or test file is untracked and invisible to the diff.
+- Next: B15 — measure RSI-011, RSI-012 and RSI-013 on the completed runs started after their merges with
+  `python3 scripts/loop_steps.py` and record the after values; B04 needs real desktops and B10 is carried by PR #14.
