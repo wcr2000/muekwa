@@ -42,6 +42,7 @@ change is measured against.
 | `terminal` / `execute_code` with `-X PUT .../merge`, `/pulls/<n>/merge` or `git push origin --delete` | `merge` |
 | ... with `-X POST .../pulls`, `check_pr_text` or `pr_body` | `pr_text` |
 | ... with `git add`, `git commit` or `git push` | `commit_push` |
+| ... with `loop_brief.py` (not `test_loop_brief.py`, which is a `verify` run) | `queue_ledger`: the brief takes the place of the queue, state-row, git and GitHub reads |
 | ... with a test or check command (`unittest`, `pytest`, `vitest`, `cargo test/clippy/check`, `scripts/test.sh`, `rsi_metrics.py`, `contract_coverage.py`, `ci_times.py`, `loop_cost.py`, `loop_steps.py`, `npm test/run`, `check_left_out`, `--check`) and no GitHub URL | `verify` |
 | ... with `sleep <n>` or `time.sleep(` | `ci_wait` |
 | ... naming the queue files | `queue_ledger` |

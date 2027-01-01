@@ -77,6 +77,10 @@ STEP_MEANINGS = {
 
 QUEUE_FILE = re.compile(r"queue\.jsonl|triage\.jsonl|delta_state\.json")
 SLEEP = re.compile(r"\bsleep\s+\d|time\.sleep\(")
+#: A call of the one-shot orientation brief (RSI-011) reads the queue, the state row and GitHub: it takes the
+#: place of those calls, so it is counted in `queue_ledger` (the first of the four orientation steps). Not
+#: test_loop_brief.py: running that file is a `verify` call.
+BRIEF = re.compile(r"(?<!test_)loop_brief\.py")
 MERGE_CALL = re.compile(r"-X\s*PUT[^\n]*/merge|/pulls/\d+/merge|push origin --delete")
 PR_CREATE = re.compile(r"-X\s*POST[^\n]*/pulls\b|check_pr_text|pr_body")
 PR_BODY_PATH = re.compile(r"pr[_-]?body", re.IGNORECASE)
@@ -221,6 +225,8 @@ def classify(tool_name: str, args: object) -> str:
             return "pr_text"
         if GIT_SHIP.search(text):
             return "commit_push"
+        if BRIEF.search(text):
+            return "queue_ledger"
         if VERIFY.search(text) and not GITHUB.search(text):
             return "verify"
         if SLEEP.search(text):

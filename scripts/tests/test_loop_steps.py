@@ -162,6 +162,17 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(ls.classify("terminal", {"command": "sleep 45"}), "ci_wait")
         self.assertEqual(ls.classify("execute_code", {"code": "import time\ntime.sleep(30)\nprint(1)"}), "ci_wait")
 
+    def test_a_call_of_loop_brief_is_counted_as_queue_ledger_and_its_tests_as_verify(self) -> None:
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_brief.py"}),
+                         "queue_ledger")
+        self.assertEqual(ls.classify("execute_code", {"code": "subprocess.run(['python3', 'scripts/loop_brief.py'])"}),
+                         "queue_ledger")
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 -m unittest "
+                                                             "scripts/tests/test_loop_brief.py"}), "verify")
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && git add scripts/loop_brief.py"}),
+                         "commit_push")
+        self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/loop_brief.py"}), "edit")
+
     def test_queue_state_and_source_inspection(self) -> None:
         self.assertEqual(ls.classify("terminal", {"command": "cat /c/Users/x/cache/muekwa-upstream/queue.jsonl"}),
                          "queue_ledger")
