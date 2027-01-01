@@ -92,6 +92,18 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **Classify a tool call by its path, not by the text it carries.** A `patch`/`write_file` arg holds the whole
   new file content, so a regex over all arguments matched the word `pull_request` inside prose and counted two
   edits as PR text; the path (`pr_body`, `docs/rsi/`, …) is the only reliable signal for edits and writes.
+- **The orientation inputs are the same every run; print them once.** `scripts/loop_brief.py` (RSI-011) prints the
+  repo state, the queue keys not settled in the ledger, the `Iteration status` rows, every open PR with its
+  `mergeable_state` and check-runs, and the `main` head checks in one call; when the store was re-read after
+  three more runs the medians had not moved (orientation 23, before first edit 26.5), so the cut has to come from
+  a command, not from a run being careful.
+- **A metric's own helper call belongs in the step it replaces, or the metric lies by leaving it out.** A
+  `loop_brief.py` call reads the queue, the state row and GitHub; `scripts/loop_steps.py` has a `BRIEF` rule that
+  counts it in `queue_ledger` (the first orientation step) and still leaves `test_loop_brief.py` in `verify` —
+  the lookbehind `(?<!test_)` is what keeps a unittest run of the file out of the orientation total.
+- **A JSON-lines reader that finds a missing or bad file names it, never raises.** The brief notes
+  `queue.jsonl not found` / `1 unreadable line(s)` and still prints the rest, the way `rsi_metrics.py` prints
+  `GitHub metrics not measured: ...` instead of a number.
 - **A working loop run is about a third orientation.** Over 12 completed runs (9 working, median 81 iterations):
   orientation (queue/ledger + state docs + git orientation + GitHub reads) median 23, first edit after median 27
   calls, five `docs/rsi/` state files read in every working run (`LOOP_STEPS.md`). Cut candidates: B12 one brief

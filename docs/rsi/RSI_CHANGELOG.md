@@ -254,3 +254,36 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   row, the open PRs and the check state) to cut orientation 23 → 8 or less and before first edit 27 → 12 or
   less; then B13 (`scripts/ci_wait.py`, `ci_wait` median 4 → 1); B04 needs real desktops and B10 is carried by
   PR #14.
+
+## RSI-011 — 2027-01-01 — one brief command for the loop orientation steps (PR #24)
+
+- Problem: a working `muekwa-loop` run read the same inputs at the start of every run — the upstream queue and
+  ledger, `RSI_STATE.md`, `git fetch`/`log`, the open PRs and the check-runs — as separate tool calls:
+  `orientation_iterations_per_working_run` median 23 (min 9, max 34) of a median 77 iterations, and the first
+  edit after median 26.5 calls (min 2, max 33) over the 15 completed runs (12 working) now in the store on
+  `f85ec0c` (`docs/rsi/LOOP_STEPS.md`; the numbers had not moved since RSI-010's 23 and 27 over 12 runs).
+- Hypothesis (E-011): one command that prints those inputs drops orientation to 8 or less and before first edit
+  to 12 or less on the runs started after it lands.
+- Change: `scripts/loop_brief.py` (repo state with `git fetch origin --prune`, queue keys not settled in
+  `triage.jsonl` plus deferred keys and the 7-day `issue` count against the cap of 2, the four `Iteration
+  status` rows of `RSI_STATE.md`, every open PR with its `mergeable_state` and the check-runs on its head, and
+  the `main` head check-runs; `--offline`, `--no-fetch`, `--json`, `--root`, `--cache-dir`, `--today`),
+  `scripts/tests/test_loop_brief.py` (31 tests), `docs/rsi/LOOP_BRIEF.md`, and one `BRIEF` rule in
+  `scripts/loop_steps.py` so a `loop_brief.py` call is counted in `queue_ledger` while `test_loop_brief.py`
+  stays `verify` (`scripts/tests/test_loop_steps.py` gains the matching test).
+- Metric: named defect removed; `orientation_iterations_per_working_run` and `iterations_before_first_edit` are
+  measured with `python3 scripts/loop_steps.py` over the completed runs started after the merge. Baseline on
+  `f85ec0c`: 23 (9–34) and 26.5 (2–33).
+- Decision: accepted — `python3 scripts/loop_brief.py --no-fetch` on the branch prints the queue (0 unprocessed
+  of 7 keys, issue verdicts 1 of 2), the four state rows, the 2 open PRs with `mergeable_state` and their
+  check-runs, and `main: 22 of 22 green` in about 5 s; `python3 -m unittest discover -s scripts/tests` → `Ran
+  350 tests in 51.850s`, `OK (skipped=45)`; the same `test_loop_brief.py` in a worktree of `origin/main`
+  `f85ec0c` fails with `ModuleNotFoundError: No module named 'loop_brief'`; no safety module, workflow,
+  fixture or existing test expectation changed.
+- Lesson: the orientation inputs are the same every run — print them from one command; re-reading the store
+  showed the medians had not moved on their own.
+- Lesson: write the upstream project's name in the RSI docs only in the `KEEP` link forms — a state row that
+  named the upstream project in the sync PR's title turned `test_upstream.py::test_the_old_name_is_nowhere_else`
+  red on the branch; the row now says "sync upstream v0.4.0".
+- Next: B13 — `scripts/ci_wait.py <sha>` (`ci_wait` median 4, max 10 → 1); then the first measurement of
+  RSI-011 on the runs after PR #24 merges; B04 needs real desktops and B10 is carried by PR #14.
