@@ -19,7 +19,7 @@ from muekwa_bridge.failure import reason_for
 from muekwa_bridge.messages import Message, sentence_of, with_says
 from muekwa_bridge.model_config import (ANTHROPIC_CLIENT, CHATGPT_CLIENT, CHATGPT_TOKEN_VARIABLE, CUSTOM_BASE_VARIABLE, PROVIDER_VARIABLE,
                                               ConfigError, MissingKey, ModelSettings, from_env, for_provider)
-from muekwa_bridge.model_proxy import direct, socks_of
+from muekwa_bridge.model_proxy import check_proxy, direct
 from muekwa_bridge.openjiuwen_shapes import AgentFailed
 from muekwa_bridge.real_agent import OPENJIUWEN_LOGS
 from muekwa_bridge.redact import Redactor, scrub_tree
@@ -315,7 +315,7 @@ def _open(request: Request, timeout: float):
 
 
 def _post_through(proxy: str, request: Request, timeout: float) -> bytes:
-    """``send_request`` through a SOCKS proxy."""
+    """``send_request`` through a proxy urllib cannot use."""
     from muekwa_bridge.socks_post import post  # httpx: the build's checks import this module without it
 
     answer = post(request, proxy, timeout, follow_redirects=not getattr(request, "through_gateway", False))
@@ -331,7 +331,7 @@ def _refused(status: int, text: str) -> PingError:
 
 
 def send_request(request: Request, timeout: float) -> bytes:
-    if proxy := socks_of(request.full_url):
+    if proxy := check_proxy(request.full_url):
         return _post_through(proxy, request, timeout)
     try:
         with _open(request, timeout) as response:

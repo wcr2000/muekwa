@@ -1,3 +1,4 @@
+import asyncio
 import shutil
 import subprocess
 import time
@@ -88,7 +89,7 @@ def test_browser_reports_form_activity(tmp_path: Path, script: str, expected: bo
                 [CHROME, "--headless", "--no-first-run", f"--user-data-dir={tmp_path}", page.url],
                 stdout=subprocess.DEVNULL, stderr=errors) as browser:
             try:
-                wait_for_page(page, browser, log, CHROME_START_LIMIT)
+                asyncio.run(installed.wait_for_form(page, browser))
                 assert bool(page.last_input) == expected
                 assert not page.ops
             finally:

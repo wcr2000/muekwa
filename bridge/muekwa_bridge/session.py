@@ -9,10 +9,12 @@ import logging
 import sys
 import time
 from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 from pathlib import Path
-from typing import Awaitable, Callable
+from typing import Awaitable, Callable, TypeVar
 from uuid import uuid4
 
 from .agent_port import AgentPort, OnEvent
@@ -20,37 +22,41 @@ from .arbiter import (VOICE, VOICE_HOLDS, VOICE_SOFT, Arbiter, new_instruction, 
                       voice_resume, voice_resume_after_hands, voice_soft_hold)
 from .app_notes import with_app_notes
 from .ask_first import EARLIER, AskFirst
-from . import app_switch, close_app, open_first
+from . import app_hide, app_switch, close_app, desktop_move, driver_patches, mac_player, named_here, open_first, saved_text, typed_close, window_pair, window_size
 from .authorizer import YOU_MOVED, Authorizer
 from .confirmation import PLAIN_ALLOW, Confirmations, question_for
 from .driver import NO_TASK, Driver, Driving
 from .driver_warm import CONNECT_S
 from .foreground import BringsWindows, Foreground, Shower, while_wanted
+from .given_password import kept_from_the_log, without_passwords
 from .gate import Decision, Gate
 from .languages import language as picked_language
 from .messages import Message
-from .password_fields import without_passwords
 from .page_focus import PageFocus
-from .preamble import with_preamble
+from .preamble import private_preamble, with_preamble
 from .hands import READY_TIMEOUT as HANDS_TIMEOUT
 from .keys import READY_TIMEOUT
-from .openjiuwen_shapes import AgentFailed
+from .openjiuwen_shapes import AgentFailed, NothingSent
 from .plan_access import PlanAccess
 from .protocol import Command, Event, StepAnswer
 from . import commands, instant as instant_mod, live_openai, voice_screen, weather
 from .instant import CachedWindowBinding, InstantStep, InstantTiming, Target, TargetReader
 from .aimed_agent import agent_for
 from .instant_agent import InstantAgent, LeftToTheAgent, Reobserve
-from .commands import timers
+from .commands import brightness, timers
+from .commands.again import asks_again
 from .commands.media import Media
 from .computer_appearance import Appearance
+from .computer_brightness import Dimmer
 from .computer_capture import Capture
 from .computer_lock import LockScreen
+from .commands.settings import Setting, requested as setting_requested
 from .commands.sound import Level, NoSound, Sound
 from .commands.websites import Page
-from .computer_folders import FolderOpener
-from .local_agent import BrowserAgent, CaptureAgent, CommandPreview, LocalAgent, LockAgent, MediaAgent, SoundAgent, ThemeAgent
-from .live_voice import ON_SCREEN, PRIVATE_REFUSAL, SAY_QUESTION, SAY_RESULT, LiveVoice, VoiceHands, now_said
+from .computer_folders import FolderOpener, portable_name
+from .local_agent import AskingAgent, BrowserAgent, CaptureAgent, CommandPreview, LocalAccess, LocalAgent, LockAgent, MacMusicAgent, MediaAgent, MusicDialog, PermissionAgent, SoundAgent, ThemeAgent
+from .live_voice import ON_SCREEN, PRIVATE_REFUSAL, SAY_QUESTION, SAY_RESULT, LiveVoice, VoiceHands, now_said, said_by_user
+from .redact import GIVEN
 from .run_log import RunLog
 from .timer_agent import TimerAgent
 from .undo_agent import UndoAgent
@@ -58,14 +64,17 @@ from .undo_log import KEEP_S, UndoLog
 from .undo_words import asks_undo
 from .scope import OneApp, Scope
 from .hands_off import POINTER_EVERY, HandsOff
-from .task_outcome import TaskOutcome
+from .task_outcome import TaskOutcome, reported_write_failure
 from .textedit_save import TextEditSave
 from .pointer import Box
 from .run import CALL_ENDED, NOTHING_CHANGED, Run
 from .runs_commands import Reader
 
 SOUND_READ_TIMEOUT_S = 2.0
-TARGET_READ_TIMEOUT_S = 0.3  # the most that an instant start waits for the active target window
+SETTING_READ_TIMEOUT_S = 5.0
+_Found = TypeVar("_Found")
+TARGET_READ_TIMEOUT_S = 2.0  # a busy Mac can take 0.6 s to name the window in front
+TARGET_READ_WITHOUT_ESC_S = 0.3  # the same wait while the app has let go of Esc, and Esc Esc cannot stop the task
 BRAIN_PRIVATE = Message("failed.privateMode")
 
 log = logging.getLogger(__name__)
@@ -118,9 +127,24 @@ def _recap(command: Command) -> str:
 UI_PICTURES = "confirm_picture"  # the overlay shows a question's picture, and allows nothing without it
 
 
+def _by_user(command: Command, last: str = "") -> list[str]:
+    """The words of this request that the user typed or said for it, by the core's word; none of another agent's, nor of the
+    ``last`` task, which a sentence said right after it starts with."""
+    said = said_by_user(command.text, last) if command.fields.get("by_user") is True else None
+    return [] if said is None else [said]
+
+
 def _shows_pictures(command: Command) -> bool:
     ui = command.fields.get("ui")
     return isinstance(ui, list) and UI_PICTURES in ui
+
+
+def _rename_page(name: str, chinese: bool) -> Page:
+    title = Message("step.renameSelected", name=name)
+    result = Message("done.renameSelected", name=name)
+    if chinese:
+        title, result = title.worded(f"将下载文件夹里选中的文件重命名为“{name}”"), result.worded(f"已重命名为“{name}”，保留原扩展名。")
+    return Page(name, title, result, chinese)
 
 
 def _recent_page(key: str, chinese: bool) -> Page:
@@ -206,6 +230,14 @@ class _Closing:
     let_go: bool = False  # the sentence ended meanwhile: the speaking hold goes once the window is gone
 
 
+async def _in_time(look: Callable[[], _Found]) -> _Found | None:
+    """What the system says of a setting. None: it did not say, so the request is the model's."""
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(look), SETTING_READ_TIMEOUT_S)
+    except TimeoutError:
+        return None
+
+
 class Session:
     def __init__(
         self,
@@ -232,6 +264,7 @@ class Session:
         task_model: tuple[str, bool] | None = None,
         bar: bool = False,
         instant: bool = False,
+        verify_saved_text: bool = False,
         instant_target: TargetReader | None = None,
         instant_focus: PageFocus | None = None,
         run_log_folder: Path | None = None,
@@ -239,6 +272,7 @@ class Session:
         plan_access: PlanAccess | None = None,
     ):
         self._agent = agent
+        self._verify_saved_text = verify_saved_text
         # What is done as a command is read, whatever is still at work: a model call waits for its token.
         self._as_read = {} if plan_access is None else {"model_access": plan_access.given}
         if plan_access is not None:
@@ -314,6 +348,8 @@ class Session:
         self._voice_screen = self._voice_screen_idle = False
         # The Settings switch "Approve confirmations by voice", given with the overlay's switch (on by default in Settings): off here until the overlay says it is on.
         self._voice_answers = False
+        self._privacy_changes = 0
+        self._desktop_start: int
         self._private = False  # Private mode chosen since this bridge started (its scope is still the one it started with)
         # The words of the last task, typed or said, once it ended by itself with its answer: a sentence said while it
         # ran may follow it (live_voice). "" after a stop, a failure, a driven task or a task that never began.
@@ -321,15 +357,27 @@ class Session:
         self._asked_in: tuple[str, list[str]] = "", []  # the conversation asked in last, and its newest requests
         self._requests: list[str] = [""]  # the words of the newest task and of every change it took, typed or said
         self._asked_for = ""  # the words of the task being begun
+        self._given: list[str] = []  # the same, where the core says that the user typed or said them
         self._first_task: str | None = None  # the task being begun, when it starts its conversation
         self._instant = instant and driving is not None and instant_target is not None
+        self._desktop_timers = False
         self._timer_path: Path | None = None
         self._answers = instant
         self._lock_screen: LockScreen | None = None
         self._capture: Capture | None = None
         self._appearance: Appearance | None = None
+        self._settings: Mapping[str, app_switch.Resolver] = {}
+        self._dimmer: Dimmer | None = None
+        self._mac_music = False
         self._player: Media | None = None
+        self._hide: app_switch.Resolver | None = None
+        self._size_window: app_switch.Resolver | None = None
+        self._window_kind: str | None = None  # what last sized a window: a command here, or perhaps the model
         self._switch: app_switch.Resolver | None = None
+        self._pair_windows: window_pair.Resolver | None = None
+        self._rename: FolderOpener | None = None
+        self._zip: FolderOpener | None = None
+        self._create_folder: FolderOpener | None = None
         self._open_folder: FolderOpener | None = None
         self._downloads: FolderOpener | None = None
         self._open_page: Callable[[str], bool] | None = None
@@ -346,6 +394,7 @@ class Session:
         self._unheard: dict[str, deque[str]] = {}
         self._last_without_model: str | None = None  # the task whose last turn ran without the model
         self._last_answered: str | None = None  # the task whose last turn was an answer of the bridge's own
+        self._repeatable: str | None = None  # the words of the last request, if "again" may say them once more
         self._came_with = ("", "")  # the last follow-up's task and the recap that came with it
         self._voice_steers: list[tuple[str, str, asyncio.Future]] = []  # spoken changes that voice waits for
         self._spoken_changes: list[tuple[str, str]] = []  # those handed to the app and not yet sent on, also after that wait
@@ -362,6 +411,9 @@ class Session:
 
         Only the task that runs now and that the command names is halted. The commands before this one do not undo it:
         a yes given before a pause is void as ever (Authorizer), and see ``_resume``, ``_step`` and ``_private_mode``."""
+        for name in ("text", "previous_request"):  # before anything can log them
+            if isinstance(words := command.fields.get(name), str):
+                GIVEN.add(kept_from_the_log(words))
         self._as_read.get(command.type, _nothing)(command)
         halts = command.type in ("stop", "pause") or (command.type == "private_mode" and command.on)
         if not halts:
@@ -372,8 +424,11 @@ class Session:
         try:
             if command.type == "private_mode":
                 self._private = True
-                if self._driver is not None and self._authorize is not None and self._authorize.ask_first is not None:
-                    self._authorize.ask_first.without_model()
+                self._stop_scrolling_for_privacy(True)
+                if self._authorize is not None and self._authorize.ask_first is not None:
+                    self._authorize.ask_first.private = True
+                    if self._driver is not None:
+                        self._authorize.ask_first.without_model()
                 if self._brain_must_stop():
                     self._arbiter.signal(stop())
             elif self._running() and self._run.task == command.task:
@@ -465,15 +520,35 @@ class Session:
         self._take_mode(command)
         self._conversations[command.task] = uuid4().hex
         self._first_task = command.task
-        if not await self._without_model(command):
+        if not await self._done_here(command):
             await self._ask(command, command.text)
+
+    async def _done_here(self, command: Command) -> bool:
+        """Whether the request runs without the model; "again" can then say its words once more, unless it took something back:
+        after that, "again" can mean either of the two."""
+        done = await self._without_model(command)
+        took_back = isinstance(self._instant_agent, UndoAgent) or window_size.requested(command.text) == "back"
+        self._repeatable = command.text if done and not took_back else None
+        return done
+
+    def _said_again(self, command: Command) -> Command:
+        if self._repeatable is None or self._follows_the_model(command) or not asks_again(command.text):
+            return command
+        return replace(command, fields={**command.fields, "text": self._repeatable})
+
+    def _with_words_before(self, command: Command) -> Command:
+        """With the words that an "again" before this request stood for, by which the recap tells what no model may hear."""
+        previous = command.fields.get("previous_request")
+        if not isinstance(previous, str) or not asks_again(previous):
+            return command
+        return replace(command, fields={**command.fields, "previous_request": self._repeatable or ""})
 
     async def _without_model(self, command: Command) -> bool:
         if await self._local_request(command):
             return True
         if self._brain_stopped or self._private or command.fields.get("early") is True:
             return False
-        for attempt in (self._answered, self._sound_changed, self._website, self._folder, self._playback, self._theme, self._screenshot, self._lock_requested, self._switch_app):
+        for attempt in (self._answered, self._sound_changed, self._website, self._folder, self._new_folder, self._move_files, self._zip_selected, self._rename_selected, self._playback, self._theme, self._screenshot, self._lock_requested, self._setting, self._brightness, self._window_size, self._window_pair, self._switch_app, self._typed_close):
             if await attempt(command):
                 return True
         if not self._instant:
@@ -489,12 +564,14 @@ class Session:
     async def _local_request(self, command: Command) -> bool:
         if await self._undone(command):
             return True
-        return self._timer_path is not None and await self._schedule(command, self._timer_path)
+        return self._desktop_timers and await self._schedule(command, self._timer_path)
 
-    def use_timers(self, path: Path) -> None:
+    def use_timers(self, path: Path | None) -> None:
+        """Reserve reminder requests locally even when the desktop has no usable schedule path."""
+        self._desktop_timers = True
         self._timer_path = path
 
-    async def _schedule(self, command: Command, path: Path) -> bool:
+    async def _schedule(self, command: Command, path: Path | None) -> bool:
         words = now_said(command.text.strip())
         request = timers.parse(words) if self._answers else None
         if request is None and not timers.reminder(words):
@@ -503,20 +580,22 @@ class Session:
             self._emit(Event("failed", {"task": command.task, "reason": Message("done.interrupted"), "detail": NOTHING_CHANGED}))
             return True
 
-        def epoch() -> int | None:
-            if self._instant_agent is agent and self._running() and self._arbiter.free:
-                return self._arbiter.epoch
-            return None
-
         chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
-        agent = TimerAgent(path, request, chinese, self._preview(), epoch, self._confirm_schedule)
+        agent = TimerAgent(path, request, chinese, self._preview(), lambda: self._timer_epoch(agent), self._confirm_schedule)
         self._last_without_model, self._last_answered = command.task, None
         await self._run_local(command, agent)
         return True
 
+    def _timer_epoch(self, agent: TimerAgent) -> int | None:
+        wanted = self._instant_agent is agent and self._running() and self._arbiter.free and not self._nobody_sees_it
+        return self._arbiter.epoch if wanted else None
+
     async def _confirm_schedule(self, title: Message) -> bool:
         if not self._confirm_all:
             return True
+        return await self._confirm_local(title)
+
+    async def _confirm_local(self, title: Message) -> bool:
         request_id, answer = self._confirmations.open()
         self._run.say("confirm", id=request_id, question=question_for(title), allow=PLAIN_ALLOW)
         return await answer
@@ -567,7 +646,7 @@ class Session:
             return False
         chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
         self._last_without_model, self._last_answered = command.task, None
-        await self._run_local(command, CaptureAgent(self._capture, self._desktop_epoch, self._preview(), chinese))
+        await self._run_local(command, CaptureAgent(self._capture, self._local_access(command), self._preview(), chinese))
         return True
 
     def use_appearance(self, change: Appearance | None) -> None:
@@ -581,25 +660,94 @@ class Session:
         if request is None:
             return False
         self._last_without_model, self._last_answered = command.task, None
-        await self._run_local(command, ThemeAgent(*request, self._appearance, self._desktop_epoch, self._preview()))
+        agent = ThemeAgent(*request, self._appearance, self._local_access(command), self._preview(),
+                           self._confirm_local, self._after_theme_dialog)
+        await self._run_local(command, agent)
         return True
+
+    def use_settings(self, settings: Mapping[str, app_switch.Resolver]) -> None:
+        if self._answers:
+            self._settings = settings
+
+    def _asked_setting(self, command: Command) -> Setting | None:
+        if not self._settings or not self._remote_request_allowed(command):
+            return None
+        setting = setting_requested((instant_mod.whole_command(command.text) or "").casefold())
+        return setting if setting is not None and setting.key in self._settings else None
+
+    async def _setting(self, command: Command) -> bool:
+        if (setting := self._asked_setting(command)) is None:
+            return False
+        change = await _in_time(partial(self._settings[setting.key], setting.key)) if self._mode == "act" else None
+        if change is None and self._mode == "act":
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        page = Page(setting.key, setting.title.spoken(chinese), setting.result.spoken(chinese), chinese)
+        make = partial(BrowserAgent, page)
+        if setting.question is not None:
+            make = partial(AskingAgent, setting.question.spoken(chinese), self._confirm_local, page)
+        return await self._send_through(make, command, lambda _, allowed: change is not None and change(allowed))
+
+    def use_dimmer(self, dimmer: Dimmer | None) -> None:
+        if self._answers:
+            self._dimmer = dimmer
+
+    async def _brightness(self, command: Command) -> bool:
+        if self._dimmer is None or not self._remote_request_allowed(command):
+            return False
+        wish = instant_mod.brightness_wish(command.text)
+        if wish is None:
+            return False
+        dimming = await _in_time(partial(self._dimmer, wish)) if self._mode == "act" else None
+        if dimming is None and self._mode == "act":
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        title = brightness.title(wish).spoken(chinese)
+        result = title if dimming is None else brightness.result(dimming.percent).spoken(chinese)
+        page = Page("brightness", title, result, chinese)
+        return await self._send_destination(command, page, lambda _, allowed: dimming is not None and dimming.change(allowed))
+
+    def _local_access(self, command: Command) -> LocalAccess:
+        return LocalAccess(self._desktop_epoch, partial(self._hand_over, command), getattr(self._agent, "steer", None),
+                           getattr(self._agent, "hold_changed", None))
+
+    def _bind_permission(self, agent: AgentPort) -> None:
+        if isinstance(agent, PermissionAgent):
+            agent.bind(self._desktop_start)
+
+    async def _after_theme_dialog(self, epoch: int) -> int:
+        # A click in the macOS prompt can pause Act. Resume covers just that one pause.
+        if self._arbiter.held_by_hands_alone and self._arbiter.epoch + self._privacy_changes == epoch + 1:
+            await self._arbiter.admit()
+            return epoch + 1
+        return epoch
 
     def use_media(self, player: Media | None) -> None:
         if self._answers:
             self._player = player
 
+    def use_mac_music(self, platform: str) -> None:
+        self._mac_music = self._answers and platform == "darwin"
+
     async def _playback(self, command: Command) -> bool:
-        if self._player is None or not self._local_change_allowed() or self._follows_the_model(command):
+        if not self._local_change_allowed() or self._follows_the_model(command):
             return False
         request = instant_mod.media_request(command.text, _language_name(command))
         if request is None:
             return False
+        if self._mac_music and mac_player.addresses_music(instant_mod.whole_command(command.text) or ""):
+            dialog = MusicDialog(self._confirm_local, self._after_theme_dialog)
+            agent = MacMusicAgent(request, self._local_access(command), self._preview(), dialog)
+        elif self._player is not None:
+            agent = MediaAgent(request, self._player, self._desktop_epoch, self._preview())
+        else:
+            return False
         self._last_without_model, self._last_answered = command.task, None
-        await self._run_local(command, MediaAgent(request, self._player, self._desktop_epoch, self._preview()))
+        await self._run_local(command, agent)
         return True
 
     def _desktop_epoch(self) -> int | None:
-        return self._arbiter.epoch if self._local_change_allowed() and self._arbiter.free else None
+        return self._arbiter.epoch + self._privacy_changes if self._local_change_allowed() and self._arbiter.free else None
 
     def use_browser(self, opener: Callable[[str], bool]) -> None:
         if self._answers:
@@ -646,34 +794,171 @@ class Session:
         await self._run_local(command, LocalAgent(deliver))
         return True
 
+    def use_hide(self, resolve: app_switch.Resolver | None) -> None:
+        if self._answers:
+            self._hide = resolve
+
+    def use_window_size(self, resolve: app_switch.Resolver | None) -> None:
+        if self._answers:
+            self._size_window = resolve
+
+    async def _may_show_a_video(self, command: Command) -> bool:
+        """A browser's window is full screen too while its video is, and the video stays over the page when only the window leaves."""
+        try:
+            target = await self._read_window(command)
+        except Exception:  # noqa: BLE001 - an unread window may be a browser
+            return True
+        return target is None or window_size.shows_web_pages(target.app, target.program)
+
+    async def _window_size(self, command: Command) -> bool:
+        if not self._size_window or not self._remote_request_allowed(command):
+            return False
+        kind = window_size.asked(command.text, self._window_kind)
+        if not kind or kind == "leaveFullScreen" and await self._may_show_a_video(command):
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        for page in window_size.pages(kind, chinese):
+            if await self._run_app_command(command, page, self._size_window):
+                self._window_kind = self._window_kind if kind == "next" else kind
+                return True
+        return False
+
+    def use_window_pair(self, resolve: window_pair.Resolver | None) -> None:
+        if self._answers:
+            self._pair_windows = resolve
+
+    async def _window_pair(self, command: Command) -> bool:
+        resolve = self._pair_windows
+        if resolve is None or not self._remote_request_allowed(command):
+            return False
+        pair = window_pair.requested(command.text)
+        if not pair:
+            return False
+        page = window_pair.page(pair, instant_mod.answer_in_chinese(command.text, _language_name(command)))
+        return await self._run_app_command(command, page, lambda _: resolve(pair))
+
     def use_switch(self, resolve: app_switch.Resolver | None) -> None:
         if self._answers:
             self._switch = resolve
 
-    async def _switch_app(self, command: Command) -> bool:
-        if self._switch is None or not self._remote_request_allowed(command):
+    def _close_epoch(self) -> int | None:
+        if self._mode != "act" or self._background:
+            return None
+        return self._desktop_epoch()
+
+    async def _typed_close(self, command: Command) -> bool:
+        if not self._answers or PLATFORM not in ("darwin", "win32") or self._driving is None:
             return False
-        name = app_switch.switch_name(command.text)
-        if not name:
+        name = typed_close.requested(command.text)
+        if not name or not self._remote_request_allowed(command) or instant_mod.match(command.text) is not None:
             return False
         chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
-        title = Message("step.switchApp", app=name)
-        result = Message("done.switchedApp", app=name)
-        if chinese:
-            title, result = title.worded(f"切换到“{name}”"), result.worded(f"已切换到“{name}”。")
-        destination = Page(name, title, result, chinese)
-        show = await asyncio.to_thread(self._switch, name) if self._mode == "act" else None
-        if show is None and self._mode == "act":
+        access = replace(self._local_access(command), epoch=self._close_epoch)
+        agent = typed_close.TypedClose(name, chinese, access, self._preview(), self._ask_driver,
+                                       self._gate_lets_close)
+        self._last_without_model, self._last_answered = command.task, None
+        await self._run_local(command, agent)
+        return True
+
+    async def _switch_app(self, command: Command) -> bool:
+        if not self._remote_request_allowed(command):
             return False
-        return await self._send_destination(command, destination, lambda _, allowed: show is not None and show(allowed))
+        if self._switch and (name := app_switch.switch_name(command.text)):
+            resolve = self._switch
+            title, result = Message("step.switchApp", app=name), Message("done.switchedApp", app=name)
+            heading, summary = f"切换到“{name}”", f"已切换到“{name}”。"
+        elif self._hide and (name := app_hide.requested(command.text)):
+            resolve = self._hide
+            title, result = Message("step.hideApp", app=name), Message("done.hiddenApp", app=name)
+            heading, summary = f"隐藏“{name}”", f"已隐藏“{name}”。"
+        else:
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        if chinese:
+            title, result = title.worded(heading), result.worded(summary)
+        return await self._run_app_command(command, Page(name, title, result, chinese), resolve)
+
+    async def _run_app_command(self, command: Command, destination: Page, resolve: app_switch.Resolver) -> bool:
+        apply = await asyncio.to_thread(resolve, destination.address) if self._mode == "act" else None
+        if apply is None and self._mode == "act":
+            return False
+        return await self._send_destination(command, destination, lambda _, allowed: apply is not None and apply(allowed))
 
     def use_folders(self, opener: FolderOpener | None) -> None:
         if self._answers:
             self._open_folder = opener
 
+    def use_rename(self, rename: FolderOpener | None) -> None:
+        if self._answers:
+            self._rename = rename
+
+    def use_zip(self, pack: FolderOpener | None) -> None:
+        if self._answers:
+            self._zip = pack
+
+    def use_create_folder(self, create: FolderOpener | None) -> None:
+        if self._answers:
+            self._create_folder = create
+
     def use_downloads(self, reveal: FolderOpener | None) -> None:
         if self._answers:
             self._downloads = reveal
+
+    async def _new_folder(self, command: Command) -> bool:
+        if self._create_folder is None or not self._remote_request_allowed(command):
+            return False
+        name = open_first.new_folder(command.text)
+        if not name or not portable_name(name):
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        title = Message("step.createFolder", name=name)
+        result = Message("done.folderCreated", name=name)
+        if chinese:
+            title, result = title.worded(f"在下载文件夹里新建“{name}”"), result.worded(f"已在下载文件夹里新建“{name}”。")
+        return await self._send_destination(command, Page(name, title, result, chinese), self._create_folder)
+
+    async def _move_files(self, command: Command) -> bool:
+        if PLATFORM != "win32" or not self._answers or not self._remote_request_allowed(command):
+            return False
+        if not (batch := desktop_move.parse(command.text)):
+            return False
+        folder, names = batch
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        title = Message("step.moveFiles", name=folder, files=", ".join(names))
+        result = Message("done.movedFiles", name=folder)
+        if chinese:
+            title = title.worded(f"在桌面新建文件夹“{folder}”并移入{'、'.join(names)}")
+            result = result.worded(f"文件已移入桌面文件夹“{folder}”。")
+        page = Page(folder, title, result, chinese)
+
+        async def confirm_move(question: Message) -> bool:
+            # Skipping this one step leaves the entire request undone, including for MCP callers.
+            if not await self._confirm_local(question):
+                raise NothingSent(Message("done.skipped", title=title))
+            if self._desktop_epoch() != self._desktop_start:
+                raise NothingSent(Message("done.interrupted"))
+            return True
+
+        make = partial(AskingAgent, title, confirm_move, page)
+        return await self._send_through(make, command, partial(desktop_move.move, names))
+
+    async def _rename_selected(self, command: Command) -> bool:
+        if self._rename is None or not self._remote_request_allowed(command):
+            return False
+        name = open_first.selected_name(command.text)
+        if not name or not portable_name(name):
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        return await self._send_destination(command, _rename_page(name, chinese), self._rename)
+
+    async def _zip_selected(self, command: Command) -> bool:
+        if self._zip is None or not self._remote_request_allowed(command) or not open_first.zip_selected(command.text):
+            return False
+        chinese = instant_mod.answer_in_chinese(command.text, _language_name(command))
+        title, result = Message("step.zipSelected"), Message("done.zipSelected")
+        if chinese:
+            title, result = title.worded("压缩下载文件夹里选中的文件"), result.worded("已在下载文件夹中创建 ZIP 文件。")
+        return await self._send_destination(command, Page("downloads", title, result, chinese), self._zip)
 
     async def _folder(self, command: Command) -> bool:
         if not self._remote_request_allowed(command):
@@ -696,14 +981,21 @@ class Session:
         return await self._send_destination(command, Page(key, title, result, chinese), opener)
 
     async def _send_destination(self, command: Command, destination: Page, opener: FolderOpener) -> bool:
+        return await self._send_through(partial(BrowserAgent, destination), command, opener)
+
+    async def _send_through(self, make: Callable[[Callable[[str], bool], Callable[[], bool], CommandPreview], BrowserAgent], command: Command,
+                            opener: FolderOpener) -> bool:
+        epoch: int | None = None
+
+        def grant() -> bool:
+            nonlocal epoch
+            epoch = self._desktop_epoch()
+            return epoch == self._desktop_start
+
         def allowed() -> bool:
-            return self._instant_agent is agent and self._running() and self._local_change_allowed() and self._arbiter.free
+            return self._instant_agent is agent and self._running() and self._desktop_epoch() == epoch
 
-        def dispatch(name: str) -> bool:
-            epoch = self._arbiter.epoch
-            return opener(name, lambda: allowed() and self._arbiter.epoch == epoch)
-
-        agent = BrowserAgent(destination, dispatch, allowed, self._preview())
+        agent = make(lambda name: opener(name, allowed), grant, self._preview())
         self._last_without_model, self._last_answered = command.task, None
         await self._run_local(command, agent)
         return True
@@ -713,7 +1005,7 @@ class Session:
             self._output = output
 
     def _local_change_allowed(self) -> bool:
-        return not (self._private or isinstance(self._scope, OneApp) or self._confirm_all)
+        return not (self._nobody_sees_it or self._private or isinstance(self._scope, OneApp) or self._confirm_all)
 
     def _output_epoch(self) -> int:
         if not self._local_change_allowed():
@@ -761,10 +1053,17 @@ class Session:
         """Whether the turn before this one was the model's, or cannot be told, as after a new start of the bridge."""
         return command.type == "follow_up" and self._last_without_model != command.task
 
+    def _means_the_window(self, text: str) -> bool:
+        """Whether "put it back" is about a window, because the request before it moved one."""
+        moved = window_size.moves(self._asked_for) or window_pair.requested(self._asked_for) is not None
+        return moved and window_size.requested(text) == "back"
+
     async def _undone(self, command: Command) -> bool:
         if self._driving is None or self._private or command.fields.get("early") is True:
             return False
         if self._mode != "act" or not self._undo.typed or not asks_undo(command.text):
+            return False
+        if self._means_the_window(command.text):
             return False
         self._asked_for = command.text
         self._clear_instant_cache()
@@ -776,7 +1075,9 @@ class Session:
     async def _ask(self, command: Command, text: str) -> None:
         """Runs a request; ``text``: its words, with what came before them when the agent has no memory of it."""
         self._clear_instant_cache()
+        self._window_kind = window_size.BY_THE_MODEL
         self._asked_for = command.text  # as typed or said: once done, a sentence said while it ran may follow it
+        self._given = _by_user(command, self._last_request)
         await self._begin(command.task, self._request(command, text), self._agent, pictures=_shows_pictures(command),
                           save=TextEditSave.requested(self._mode, command.text))
 
@@ -784,6 +1085,8 @@ class Session:
         """What the agent gets for ``text``: the mode, the notes for its apps and the scope around it."""
         request = with_preamble(self._mode, _with_notes(command, text, self._scope), command.text,
                                 language=_language_name(command))
+        if isinstance(self._scope, OneApp):
+            request = private_preamble(request)
         return self._scope.instructions(request)
 
     def _say_model(self) -> None:
@@ -808,16 +1111,27 @@ class Session:
             return None
         return read.for_request(command.x11_target)
 
+    async def _read_window(self, command: Command) -> Target | None:
+        without_esc = self._run is not None and self._run.keys.held
+        limit = TARGET_READ_WITHOUT_ESC_S if without_esc else TARGET_READ_TIMEOUT_S
+        return await asyncio.wait_for(asyncio.to_thread(self._requested_window, command), limit)
+
+    async def _window_to_start_in(self, command: Command) -> Target | None:
+        try:
+            target = await self._read_window(command)
+        except Exception as error:  # noqa: BLE001 - without a window the agent finds it
+            log.warning("The window in front was not read for an instant command: %s", type(error).__name__)
+            return None
+        if target is None:
+            log.warning("No window was found for an instant command")
+        return target
+
     async def _instant_step(self, command: Command) -> tuple[InstantStep, float, float] | None:
         """Match a finalized request and bind its concrete target window; None falls back to the planner."""
         if (intent := self._instant_intent(command)) is None:
             return None
         t_lookup = time.perf_counter()
-        try:
-            target = await asyncio.wait_for(asyncio.to_thread(self._requested_window, command), TARGET_READ_TIMEOUT_S)
-        except (TimeoutError, Exception):
-            target = None
-        target = instant_mod.target_of(intent.command, target)
+        target = instant_mod.target_of(intent.command, await self._window_to_start_in(command))
         lookup_ms = (time.perf_counter() - t_lookup) * 1000.0
         t_build = time.perf_counter()
         cached_binding: tuple[int, int] | None = None
@@ -852,6 +1166,9 @@ class Session:
             return None
         return (step, lookup_ms, build_ms)
 
+    def _scrolling(self) -> bool:
+        return isinstance(self._instant_agent, InstantAgent) and self._instant_agent.scrolling
+
     async def _ready_for(self, step: InstantStep, current: Target | None) -> str | None:
         """Why the step may not go to the window found just before it, or None once that window is in front of its small one."""
         changed = instant_mod.target_matches(step.target, current, self._scope)
@@ -861,6 +1178,11 @@ class Session:
             return self._changed_window(step, current, changed)
         if current.small_window is None:
             return None
+        return await self._covered_window(step, current)
+
+    async def _covered_window(self, step: InstantStep, current: Target) -> str | None:
+        if self._scrolling():
+            return Message("done.notInFront")
         if step.aim is not None:
             return LeftToTheAgent("done.notInFront")
         show, held = self._show, self._arbiter.epoch
@@ -878,6 +1200,28 @@ class Session:
         intent = instant_mod.Intent(commands.ALL[step.action], step.cjk)
         look = instant_mod.build_step(intent, target=current, scope=self._scope, platform=PLATFORM)
         return Reobserve(look) if look is not None else changed
+
+    async def _handoff_block(self) -> Message | None:
+        if self._arbiter.stopped:
+            return Message("done.interrupted")
+        await self._arbiter.admit()
+        if self._nobody_sees_it:
+            return Message("done.interrupted")
+        if self._brain_stopped:
+            raise AgentFailed(BRAIN_PRIVATE)
+        return Message("done.privateNow") if self._private else None
+
+    async def _hand_over(self, command: Command, conversation_id: str, on_event: OnEvent, authorize: Authorizer) -> str:
+        if blocked := await self._handoff_block():
+            return blocked
+        if self._mode == "act" and not self._background:
+            authorize.bring_forward_with(self._show)
+        self._say_model()
+        self._window_kind = window_size.BY_THE_MODEL
+        if authorize.ask_first is not None:
+            authorize.ask_first.begin()
+        authorize.undo = self._undo_for(self._agent)  # from here it is the agent's request
+        return await self._agent.run(self._request(command, self._with_recaps(command)), conversation_id, on_event, authorize)
 
     async def _run_instant(
         self,
@@ -898,7 +1242,7 @@ class Session:
             if self._instant_target is None:
                 return Message("done.windowUnread")
             try:
-                current = await asyncio.wait_for(asyncio.to_thread(self._requested_window, command), TARGET_READ_TIMEOUT_S)
+                current = await self._read_window(command)
             except TimeoutError:
                 return Message("done.lateCheck")
             except Exception:  # noqa: BLE001 - target lookup errors fail closed
@@ -933,20 +1277,6 @@ class Session:
                 match_title=not tab_switch,
             )
 
-        async def hand_over(conversation_id: str, on_event: OnEvent, authorize: Authorizer) -> str:
-            """The agent does the request in this same run, so a pause, a stop and the questions stay as they are."""
-            if self._brain_stopped:
-                raise AgentFailed(BRAIN_PRIVATE)
-            if self._private:
-                return Message("done.privateNow")
-            if self._mode == "act" and not self._background:
-                authorize.bring_forward_with(self._show)
-            self._say_model()
-            if authorize.ask_first is not None:
-                authorize.ask_first.begin()
-            authorize.undo = self._undo_for(self._agent)  # from here it is the agent's request
-            return await self._agent.run(self._request(command, self._with_recaps(command)), conversation_id, on_event, authorize)
-
         run_log = (
             RunLog.start(self._run_log_folder, clock=time.perf_counter)
             if self._run_log_folder is not None
@@ -968,7 +1298,7 @@ class Session:
             on_binding=save_binding,
             on_invalidate_binding=self._clear_instant_cache,
             holds_epoch=lambda: self._arbiter.epoch,
-            hand_over=hand_over,
+            hand_over=partial(self._hand_over, command),
             steer=getattr(self._agent, "steer", None),
             hold_changed=getattr(self._agent, "hold_changed", None),
         )
@@ -977,13 +1307,20 @@ class Session:
     def _steer(self, command: Command) -> bool:
         """A new instruction for the running task (a ``follow_up`` for it), typed or said: whether the agent took it.
         A question open now is withdrawn, answered no; the app hears ``steer`` taken or not_taken."""
-        if self._timer_path is not None and timers.reminder(now_said(command.text.strip())):
+        if self._desktop_timers and timers.reminder(now_said(command.text.strip())):
             self._run.say("steer", state="not_taken")
             return False
+        if self._scrolling():
+            taken = self._arbiter.signal(new_instruction(command.text))
+            if taken and not self._instant_agent.scroll_current():
+                self._confirmations.withdraw()
+            self._run.say("steer", state="taken" if taken else "not_taken")
+            return taken
         instruction = self._scope.instructions(_with_notes(command, command.text, self._scope))
         if self._arbiter.signal(new_instruction(instruction)):
             self._confirmations.withdraw()
             self._change_checks(command.text)
+            self._authorize.given += _by_user(command)
             self._requests.append(command.text)
             self._run.say("steer", state="taken")
             return True
@@ -993,10 +1330,9 @@ class Session:
     def _change_checks(self, words: str) -> None:
         """Check the result against the request and every change to it."""
         authorize = self._authorize
-        authorize.app_request, authorize.app_blocker = words, ""
-        authorize.app_question.heard(words)
+        authorize.new_app_request(words)
         if authorize.ask_first is not None:
-            authorize.ask_first.heard(without_passwords(words, self._requests))
+            authorize.ask_first.heard(without_passwords(words, [*self._requests, *authorize.given]))
         if authorize.outcome is None:  # on Linux, or not in Act mode: nothing is checked
             return
         authorize.outcome = authorize.outcome.after(words)
@@ -1027,13 +1363,13 @@ class Session:
         if command.task not in self._conversations:  # a bridge started since, for example after a model change
             self._conversations[command.task] = uuid4().hex
             self._unheard[command.task] = deque(maxlen=UNHEARD_MOST)
-        recap = _recap(command)
+        recap = _recap(self._with_words_before(command))
         came_with = command.task, recap
         again = came_with == self._came_with and not self._last_request  # Retry: the failed request, with the recap it had
         self._came_with = came_with
         if recap and not again and command.task in self._unheard:
             self._unheard[command.task].append(recap)
-        if await self._without_model(command):
+        if await self._done_here(self._said_again(command)):
             return
         await self._ask(command, self._with_recaps(command))
 
@@ -1100,6 +1436,7 @@ class Session:
         if "task" in command.fields and self._running() and self._run.task != command.task:
             return
         self._clear_instant_cache()
+        self._repeatable = None
         reason = command.said("reason")
         await self._end_run(Run.stopped if reason is None else lambda run: run.incomplete(reason))
         # With no task going too: what an earlier task's code left running in the driver's worker ends.
@@ -1110,6 +1447,8 @@ class Session:
                 await cleared
 
     async def _pause(self, command: Command) -> None:
+        if not self._running() or self._run.task != command.task:
+            return
         self._clear_instant_cache()
         self._pause_by_button()
 
@@ -1118,7 +1457,8 @@ class Session:
             self._authorize.paused(by_your_input=False)
 
     async def _resume(self, command: Command) -> None:
-        self._resume_run()
+        if self._running() and self._run.task == command.task:
+            self._resume_run()
 
     def _resume_run(self) -> None:
         if not self._arbiter.signal(resume_button(), running=self._running()):
@@ -1127,13 +1467,16 @@ class Session:
             self.live.resumed_by_button()
         if self._authorize is not None:
             self._authorize.resumed()
-        # A pause pressed after this Resume was read already: it holds again before any step could wake.
+        self._pause_ahead()
+
+    def _pause_ahead(self) -> bool:
         for ahead in self._ahead:
             if ahead.command.type == "pause" and ahead.command.task == self._run.task:
                 before = self._arbiter.epoch
                 self._pause_by_button()
                 ahead.holds += self._arbiter.epoch - before
-                break
+                return True
+        return False
 
     async def _answer(self, command: Command) -> None:
         if self._hands_off is not None:
@@ -1178,12 +1521,22 @@ class Session:
         if self.live is not None and self.live.on:
             await self.live.turn_off(device_failure(command.said("reason"), command.fields.get("denied")))
 
+    def _bind_dispatch_check(self, authorize: Authorizer) -> None:
+        current = self._instant_agent.scroll_current if isinstance(self._instant_agent, InstantAgent) else lambda: True
+        authorize.dispatch_allowed = lambda: not self._nobody_sees_it and current()
+
+    def _stop_scrolling_for_privacy(self, on: bool) -> None:
+        if on and isinstance(self._instant_agent, InstantAgent):
+            self._instant_agent.stop_scrolling()
+
     async def _private_mode(self, command: Command) -> None:
         """The app's core says Private mode was chosen or left while this bridge runs: cloud voice goes off at once,
         and so does a realtime brain. Its run ends now with why, and this bridge asks it nothing more (the core starts
         another bridge, without the brain, for the next task)."""
         self._clear_instant_cache()
         self._forget_typing()
+        self._privacy_changes += int(command.on)
+        self._stop_scrolling_for_privacy(command.on)
         self._private = command.on or any(ahead.command.type == "private_mode" for ahead in self._ahead)
         if command.on and self.live is not None and self.live.on:
             await self.live.turn_off(PRIVATE_REFUSAL)
@@ -1332,6 +1685,13 @@ class Session:
             except TimeoutError:
                 return False
 
+        def status_step() -> int | None:
+            # Local only. A step is announced before its action finishes.
+            if PLATFORM != "darwin" or not self._running():
+                return None
+            step = self._run.last_step
+            return step[0] if step else 0
+
         def progress() -> str:
             # Step titles are written from the screen: they go only with the task's picture switch (voice_screen).
             if not self._voice_screen or self.live.provider not in EARS:
@@ -1360,9 +1720,10 @@ class Session:
             may_show_idle=self._may_show_idle,
             find_window=self._find_window,
             close_window=self._close_window,
+            names_here=self._names_here,
             screen_enabled=self._screen_enabled,
             picture=self._voice_picture,
-            progress=progress,
+            progress=progress, status_step=status_step,
             question=self._open_question,
             question_words=self._question_words,
             answer=answer,
@@ -1401,11 +1762,12 @@ class Session:
                 and not self._nobody_sees_it and getattr(self._driving, "desktop", None) is not None)
 
     def _gate_lets_close(self, found: close_app.Found) -> bool:
-        """The gate as the settings are now, for exactly the call that would go out. Where it would ask, or this mode acts
+        """The gate as the settings are now, for exactly the call that would go out. Safe mode asks before every close,
+        Normal mode before none. Where it would ask, or this mode acts
         on nothing, the task's model is given the words instead, and its question comes as ever."""
         gate = Gate(self._mode, self._scope, self._confirm, self._confirm_all)
         code = close_app.close_code(found)
-        return self._mode == "act" and gate.check(close_app.CLOSE_TITLE, code) is Decision.ALLOW
+        return self._mode == "act" and gate.check(close_app.CLOSE_TITLE, code, risky=True) is Decision.ALLOW
 
     async def _find_window(self, words: str, meant: str) -> close_app.Found:
         """The one window that the user's sentence orders closed. ``SEVERAL`` also when the gate would
@@ -1422,9 +1784,23 @@ class Session:
             return close_app.Found(close_app.UNKNOWN)
         found = close_app.found_in(result)
         if found.what == close_app.ONE and (not self._gate_lets_close(found)
-                                            or sys.platform == "darwin" and close_app.quits(words)):
+                                            or close_app.quits(words) and (sys.platform == "darwin" or found.left)
+                                            or found.left and close_app.every(words)):
             return replace(found, what=close_app.SEVERAL)
         return found
+
+    async def _names_here(self, words: str, meant: named_here.Target) -> bool:
+        """Whether the user's words name an app or a window of this computer (named_here.py). False when it cannot be looked
+        for from here, one app being shared included, or no answer came."""
+        if not self._closes_here():
+            return False
+        if meant.place:
+            return True
+        if sys.platform != "darwin" and not driver_patches.offers_closed_apps():
+            meant = meant._replace(opens="")  # an app that does not run can be looked up only where the driver can tell
+        before = self._called_off
+        result = await self._ask_driver(named_here.TITLE, named_here.code(meant.opens), close_app.FIND_TIMEOUT_S, self._closes_here)
+        return result is not None and before == self._called_off and named_here.named(words, meant, result)
 
     def _close_window(self, found: close_app.Found, still: Callable[[], bool]) -> Awaitable[str]:
         """Holds the task from this call on, not from when the loop comes to it: the sentence may end in between, and that
@@ -1705,9 +2081,11 @@ class Session:
     async def _begin(self, task: str, request: str, agent: AgentPort, *, pictures: bool = False,
                      save: TextEditSave | None = None) -> None:
         """``pictures``: the overlay that sent the task shows a question's picture (it said so in ``ui``)."""
+        privacy = self._privacy_changes
         await self._make_way()
         asked_for, self._asked_for, self._last_request = ("" if isinstance(agent, Driver) else self._asked_for), "", ""
         spoken, request = _voice_and_task_text(agent, request, asked_for)
+        given, self._given = ([] if isinstance(agent, Driver) else self._given), []
         first_task, self._first_task = self._first_task == task, None
         if self.live is not None:
             self.live.forget()  # a reply to words said before this task never acts on it, also if the last one never ran
@@ -1752,9 +2130,11 @@ class Session:
         self._requests = [asked_for]
         self._asked_for = asked_for  # the user's own words: what is said about this task is in their language
         self._authorize = authorize
+        self._bind_dispatch_check(authorize)
         authorize.undo = self._undo_for(agent)
         if self._mode == "act":
             authorize.ask_first = self._ask_first(self._conversations[task], asked_for, authorize)
+        authorize.given = given
         authorize.asked_for = asked_for  # the words alone: the request below may gain a preamble and hints
         authorize.first_task = first_task
         said_before = self.live.held_at_start(spoken) if self.live is not None else None  # as said, no preamble
@@ -1762,8 +2142,7 @@ class Session:
             await self._end_at_start()
             return
         if self._mode == "act" and asked_for:
-            authorize.app_request = asked_for
-            authorize.app_question.heard(asked_for)
+            authorize.new_app_request(asked_for)
             authorize.outcome = self._outcome(asked_for)
             if authorize.outcome:
                 outcome = authorize.outcome
@@ -1781,12 +2160,24 @@ class Session:
         run.say("thinking")
         if self._driver is None and self._instant_agent is None:
             self._say_model()
-        if authorize.ask_first is not None and self._instant_agent is None:
-            authorize.ask_first.begin()  # beside the model's first call, so the first step need not wait for it
         if self._app_is_gone:
             return  # saying so found the app gone: no worker, no model call
         self._hold_at_start(said_before)  # after "thinking", so the panel shows the pause (review), before the first step
-        self._worker = asyncio.create_task(self._drive(agent, run, request, self._conversations[task], authorize))
+        self._desktop_start = self._arbiter.epoch + privacy
+        self._bind_permission(agent)
+        self._start_worker(agent, run, request, authorize)
+
+    def _start_worker(self, agent: AgentPort, run: Run, request: str, authorize: Authorizer) -> None:
+        if any(ahead.command.type == "stop" and ahead.command.task == run.task for ahead in self._ahead):
+            self._arbiter.signal(stop())
+        paused = self._pause_ahead()
+        self._worker = asyncio.create_task(self._drive(agent, run, request, self._conversations[run.task], authorize, paused))
+
+    async def _admit_start(self, authorize: Authorizer, paused: bool) -> None:
+        if paused or self._arbiter.stopped or self._pause_ahead():
+            await self._arbiter.admit()
+        if authorize.ask_first is not None and self._instant_agent is None:
+            authorize.ask_first.begin()
 
     def _ask_first(self, conversation: str, asked_for: str, authorize: Authorizer) -> AskFirst:
         """What judges this task's steps, told what the user asked for before it in the same conversation."""
@@ -1798,6 +2189,7 @@ class Session:
         judge = None if self._brain_stopped or unshared else getattr(self._agent, "judge", None)
         asked_for = without_passwords(asked_for)
         judges = AskFirst(judge, asked_for, earlier, lambda text: authorize.hides(authorize.scrub(text)))
+        judges.private = not self._every_app_shown()
         if asked_for:
             earlier.append(asked_for)
             del earlier[:-EARLIER]
@@ -1872,6 +2264,8 @@ class Session:
                 worker.add_done_callback(lambda _: let_go())
                 worker.cancel()
                 await asyncio.gather(worker, return_exceptions=True)
+                if self._driver is not None:
+                    self._driver.cancel_pending()
                 if self.live is not None:  # also when the worker was cancelled before it began: nothing queued starts
                     self.live.task_ended(False)
 
@@ -1886,7 +2280,7 @@ class Session:
             self.live.say(SAY_RESULT, _aloud(agent, answer, run.failure), run.asked_for)
 
     async def _drive(
-        self, agent: AgentPort, run: Run, query: str, conversation_id: str, authorize: Authorizer
+        self, agent: AgentPort, run: Run, query: str, conversation_id: str, authorize: Authorizer, paused: bool
     ) -> None:
         worker = asyncio.current_task()
 
@@ -1896,6 +2290,8 @@ class Session:
             run.heard(kind, data)
             if kind in CALL_ENDED:
                 authorize.step_ended(kind, data)
+                if not run.ended and (reason := authorize.desktop_blocker()):
+                    run.incomplete(reason)
             if was_live and run.ended:
                 worker.cancel()
 
@@ -1907,6 +2303,26 @@ class Session:
         stopped = finished = False
         result = ""  # of a task that ended by itself, for the voice to say
         try:
+            await self._admit_start(authorize, paused)
+            authorize.guard_windows = PLATFORM == "win32" and self._mode == "act" and agent is self._agent
+            if reason := authorize.desktop_blocker():
+                raise NothingSent(reason)
+            check = None
+            if self._verify_saved_text and agent is self._agent and self._mode == "act" and self._every_app_shown():
+                check = saved_text.requested(authorize.app_request)
+            if check:
+                privacy = self._privacy_changes
+
+                def allowed() -> bool:
+                    return (self._run is run and not run.ended and not self._nobody_sees_it and self._arbiter.free
+                            and self._mode == "act" and self._every_app_shown() and self._privacy_changes == privacy
+                            and self._requests == [run.asked_for])
+
+                if not await self._confirm_local(check.question()):
+                    raise NothingSent(Message("failed.unverifiedFile"))
+                baseline = await check.observe(True, allowed)
+                if baseline != "absent":
+                    raise NothingSent(Message(baseline))
             summary = await agent.run(query, conversation_id, heard, authorize)
         except asyncio.CancelledError:
             stopped = True
@@ -1915,11 +2331,17 @@ class Session:
             log.error("Agent failed: %s", type(error).__name__)
             stopped = self._halted_early(run)
             if not stopped:
-                run.failed(error)
+                if authorize.blocked and not run.ended:
+                    run.incomplete(authorize.blocked)
+                else:
+                    run.failed(error)
         else:
             if stopped := self._halted_early(run):
                 return
             ended_before = run.ended  # a failure the mapper already reported (a tool error): no answer, not finished
+            if not run.ended and (reason := authorize.desktop_blocker()):
+                run.incomplete(reason)
+                return
             if not run.ended and self._mode == "act" and authorize.app_blocker:
                 run.incomplete(authorize.app_blocker)
                 return
@@ -1932,6 +2354,17 @@ class Session:
             if not run.ended and self._mode == "act" and (reason := authorize.not_done()):
                 run.incomplete(reason)
                 return
+            if not run.ended and self._mode == "act" and reported_write_failure(authorize.app_request, summary):
+                run.incomplete(Message("done.and", summary=Message("failed.agentFailed"), note=summary))
+                return
+            if check and not run.ended:
+                verdict = await check.observe(False, allowed)
+                if stopped := self._halted_early(run):
+                    return
+                if verdict.startswith("failed."):
+                    run.incomplete(Message(verdict))
+                    return
+                summary = Message(verdict)
             run.done(summary)
             if not stopped and not ended_before and run.ended and self._run is run:
                 self._last_request = run.asked_for  # ended by itself, with its answer

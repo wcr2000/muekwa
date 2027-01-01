@@ -7,19 +7,19 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/slow-click.yml
-      - bridge/muekwa_bridge/live_brain.py
       - bridge/muekwa_bridge/late_answer.py
-      - bridge/muekwa_bridge/chat_wire.py
-      - bridge/muekwa_bridge/jiuwen_agent.py
-      - bridge/muekwa_bridge/real_agent.py
       - qa/demo/demo_platform.py
       - qa/live/bridge_task.py
       - qa/live/form_page.py
       - qa/live/instant_bench.py
+      - qa/live/local_server.py
+      - qa/live/screen_fit.py
       - qa/live/slow_click.*
       - scripts/computer-use*
       - scripts/computer-use-patches/**
       - scripts/setup-agent.*
+  schedule:
+    - cron: "31 2 * * *"  # main, once a night
   workflow_dispatch:
 
 permissions:

@@ -10,7 +10,7 @@ from PIL import Image
 from muekwa_bridge import authorizer as authorizer_module
 from muekwa_bridge import driver_options
 from muekwa_bridge.authorizer import BRIDGE_ONLY_NOTE, quick_element_click
-from muekwa_bridge.code_apps import Reading
+from muekwa_bridge.code_apps import CodeApps, Reading
 from muekwa_bridge.gate import Gate, takes_over_input
 from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
 from muekwa_bridge.plan_runner import PlanRun, PlanState, Reply
@@ -338,7 +338,7 @@ async def test_the_plans_word_is_kept_when_the_step_is_judged_again_after_a_wait
         looks.append(code)
         return Reading(code, [], {}, {}), found[len(looks) - 1]
 
-    authorizer._commands = SimpleNamespace(allowed=lambda *_: None, sends=lambda reading: False)
+    authorizer._commands = SimpleNamespace(allowed=lambda *_: None, sends=lambda reading: False, reading=CodeApps().read)
     authorizer._runs_command = runs_command
     assert await authorizer("Press Next", QUICK, quick=True) is None
     assert len(looks) == 4
