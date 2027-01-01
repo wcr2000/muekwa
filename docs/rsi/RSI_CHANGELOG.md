@@ -287,3 +287,32 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   red on the branch; the row now says "sync upstream v0.4.0".
 - Next: B13 — `scripts/ci_wait.py <sha>` (`ci_wait` median 4, max 10 → 1); then the first measurement of
   RSI-011 on the runs after PR #24 merges; B04 needs real desktops and B10 is carried by PR #14.
+
+
+## RSI-012 — 2027-01-01 — one CI wait command (PR #25)
+
+- Problem: every wait for CI was one tool call per poll (`sleep <n>` plus a check-runs read): `docs/rsi/LOOP_STEPS.md`
+  on `f85ec0c` records `ci_wait` in 9 of 9 working runs, median 4, max 10, 41 of 723 iterations (5.7%); a fresh read
+  of the same store on `59b3ffe` (16 completed runs, 13 working) gives `ci_wait` in 10 of 13, median 2, max 10,
+  42 iterations.
+- Hypothesis (E-012): one command that polls inside its own call brings `ci_wait` to 1 per run that waits.
+- Change: `scripts/ci_wait.py` (polls `/repos/wcr2000/muekwa/commits/<ref>/check-runs` every `--interval` 30 s up
+  to `--timeout` 540 s; exit 0 settled green, 1 not green with the names and conclusions, 3 still running at the
+  timeout, 2 unreadable; `--json`, `--root`, `--no-resolve`; short sha resolved with `git rev-parse --verify
+  <ref>^{commit}`), `scripts/tests/test_ci_wait.py` (46 tests), `docs/rsi/CI_WAIT.md`, the `CI_WAIT` rule in
+  `scripts/loop_steps.py` (a `ci_wait.py` call counts in `ci_wait`, `test_ci_wait.py` stays `verify`;
+  `scripts/tests/test_loop_steps.py` gains the test).
+- Metric: named defect removed; `ci_wait` per run that waits is measured with `python3 scripts/loop_steps.py` over
+  the completed runs started after the merge.
+- Decision: accepted — `python3 scripts/ci_wait.py 59b3ffe --timeout 0` prints `checks: 22 of 22 green [green]`,
+  `waited 1 s, 1 poll(s): settled, green`, exit 0; `python3 -m unittest scripts/tests/test_ci_wait.py` →
+  `Ran 46 tests in 0.137s`, OK; `discover -s scripts/tests` → `Ran 397 tests in 53.148s`, `OK (skipped=45)`;
+  `test_upstream.py` 7 tests OK; the same test file in a worktree of `origin/main` `59b3ffe` fails with
+  `ModuleNotFoundError: No module named 'ci_wait'`; no safety module, workflow, fixture or existing test expectation
+  changed.
+- Lesson: a poll loop is a tool-call loop — put the wait inside one command, the way the brief put the orientation
+  reads inside one call; and keep the default timeout under the 600 s terminal limit.
+- Lesson: a paged API read must end on a short page as well as on `total_count`; a wrong `total_count` sent the
+  first version of the loop through all 20 pages re-reading the same answer (a test caught it).
+- Next: B14 — one verify command (`scripts/loop_checks.py`, `verify` median 10 → 4); then the first measurements of
+  RSI-011 and RSI-012 on the runs after their merges; B04 needs real desktops and B10 is carried by PR #14.

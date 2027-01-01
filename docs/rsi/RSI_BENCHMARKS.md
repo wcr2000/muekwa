@@ -63,6 +63,11 @@ prints `23 (min 17, max 34)` and `27 (min 11, max 33)` over the 9 working runs (
 completed runs on 2027-01-01; the table is [LOOP_STEPS.md](LOOP_STEPS.md). Nine of the thirteen steps are in
 every working run; `edit` 22.2%, `code_read` 14.1% and `verify` 12.3% are the task, orientation is 23 of a
 median 81 iterations.
+`scripts/ci_wait.py` (RSI-012) waits for a commit's check-runs in one call; it is recorded in
+[CI_WAIT.md](CI_WAIT.md) with the baseline it replaces (`ci_wait` median 4 calls, max 10 over 9 working runs on
+`f85ec0c`; a fresh read on `59b3ffe`, 2027-01-01: 16 completed runs, 13 working, `ci_wait` in 10 of 13, median 2,
+max 10, 42 iterations). The after-change value is taken with `python3 scripts/loop_steps.py` over the runs
+started after the merge; a `ci_wait.py` call is counted in `ci_wait` (the `CI_WAIT` rule).
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -75,6 +80,7 @@ python3 scripts/ci_times.py          # ci_median_seconds: per-job medians and th
 python3 scripts/contract_coverage.py # contract_entries_with_a_ci_test: one row per spec entry, exits 1 on a gap
 python3 scripts/loop_cost.py         # median_iterations_per_unit: one row per completed muekwa-loop run, local store only
 python3 scripts/loop_steps.py        # orientation_iterations_per_working_run and iterations_before_first_edit: step breakdown, local store only
+python3 scripts/ci_wait.py <sha> --timeout 0   # settled check state of one commit in one call (exit 0 green, 1 red, 3 still running)
 ```
 
 `scripts/tests/test_rsi_metrics.py` runs it on a small tracked tree and on fake GitHub answers (no network) and fails
@@ -117,6 +123,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-008 | branch `feat/contract-coverage`, PR #19 | `contract_entries_with_a_ci_test` (and the named defect: no file tied the contract to the CI suite) | not recorded; no script, no test; 6 benchmark rows with no file saying which CI runs and only the two fixture readers covering the 31 event types | `scripts/contract_coverage.py` + `scripts/tests/test_contract_coverage.py`: 34 of 37 at `87439af` (31 event types, 3 benchmarks covered, 3 with a recorded reason), exit 0; 15 tests OK on the branch, `FileNotFoundError` on `87439af` before |
 | RSI-009 | branch `feat/loop-cost`, PR #20 | `median_iterations_per_unit` (and the named defect: nothing recorded what a loop run costs) | not recorded; no script, no doc; no run could be shown cheaper or costlier | `scripts/loop_cost.py` + `scripts/tests/test_loop_cost.py` + `docs/rsi/LOOP_COST.md`: 11 completed runs, median 76 tool iterations (mean 61.4, min 6, max 93), 0 at the cap 100, 3 short runs, median run 22.1 min / 66 API calls / 35 195 output tokens; 19 tests OK on the branch, `FileNotFoundError` on `82f321a` before |
 | RSI-011 | branch `feat/loop-brief`, PR #24 | named defect removed (no benchmark metric moved yet; `orientation_iterations_per_working_run` and `iterations_before_first_edit` are measured on the runs after the merge) | orientation median 23 (9–34) and before first edit median 26.5 (2–33) over 15 completed runs (12 working) on `f85ec0c`; nothing printed queue-vs-ledger, the state rows, the open PRs and the check state in one call | `scripts/loop_brief.py` + `docs/rsi/LOOP_BRIEF.md` + `scripts/tests/test_loop_brief.py` (31 tests): one call prints repo, queue (0 unprocessed of 7 keys, issue verdicts 1 of 2), the four state rows, 2 open PRs with `mergeable_state` and their check-runs, and main `22 of 22 green` in ~5 s; the same tests on `f85ec0c` fail with `ModuleNotFoundError` |
+| RSI-012 | branch `feat/ci-wait`, PR #25 | named defect removed: each poll of the check-runs was its own tool call (`ci_wait` median 4, max 10 over 9 working runs on `f85ec0c`; median 2, max 10 over 13 working on `59b3ffe`; the after-change value is measured on the runs after the merge) | no wait script; 9 of 9 working runs waited with `sleep` + check-runs reads, 41 iterations over 12 runs | `scripts/ci_wait.py` + `docs/rsi/CI_WAIT.md` + `scripts/tests/test_ci_wait.py` (46 tests): one call polls every 30 s up to 540 s and prints `checks: 22 of 22 green [green]`, `settled, green`, exit 0 on `59b3ffe` in 1 s; the same tests on `59b3ffe` fail with `ModuleNotFoundError` |
 | RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded; the named defect: nothing named which steps a working run repeats) | not recorded; no script, no doc; 65–93 iterations per working run with no breakdown | `scripts/loop_steps.py` + `scripts/tests/test_loop_steps.py` + `docs/rsi/LOOP_STEPS.md`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (min 17, max 34), before first edit median 27 (min 11, max 33), `state_docs` median 9; 31 tests OK on the branch, `ModuleNotFoundError` on the base commit before |
 
 ## Behaviour and speed numbers

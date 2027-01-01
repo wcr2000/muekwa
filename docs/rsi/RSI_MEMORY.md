@@ -108,3 +108,12 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   orientation (queue/ledger + state docs + git orientation + GitHub reads) median 23, first edit after median 27
   calls, five `docs/rsi/` state files read in every working run (`LOOP_STEPS.md`). Cut candidates: B12 one brief
   command, B13 one CI wait command.
+- **A wait loop is a tool-call loop: put the poll inside one command.** `scripts/ci_wait.py` (RSI-012) polls the
+  check-runs of a commit every 30 s up to 540 s in one call and exits 0 settled green / 1 not green (names printed) /
+  3 still running at the timeout / 2 unreadable; `--timeout 0` is one look. `scripts/loop_steps.py` counts a
+  `ci_wait.py` call in `ci_wait` (the `CI_WAIT` rule) while `test_ci_wait.py` stays `verify`.
+- **A paged GitHub read ends on a short page, not only on `total_count`.** A `total_count` larger than the pages
+  really hold sent the first `ci_wait.py` loop through all 20 pages re-reading the same answer; stop when
+  `len(batch) < per_page`.
+- **A shell wait for CI is `sleep` + a check-runs read per poll.** Keep the default `--timeout` under the 600 s
+  terminal foreground limit (540 s) so one call never times out at the tool layer.

@@ -173,6 +173,15 @@ class ClassifyTest(unittest.TestCase):
                          "commit_push")
         self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/loop_brief.py"}), "edit")
 
+    def test_a_call_of_ci_wait_is_counted_as_ci_wait_and_its_tests_as_verify(self) -> None:
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 scripts/ci_wait.py 59b3ffe"}),
+                         "ci_wait")
+        self.assertEqual(ls.classify("execute_code", {"code": "subprocess.run(['python3', 'scripts/ci_wait.py', 'abc'])"}),
+                         "ci_wait")
+        self.assertEqual(ls.classify("terminal", {"command": "cd /c/work/muekwa && python3 -m unittest "
+                                                             "scripts/tests/test_ci_wait.py"}), "verify")
+        self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/ci_wait.py"}), "edit")
+
     def test_queue_state_and_source_inspection(self) -> None:
         self.assertEqual(ls.classify("terminal", {"command": "cat /c/Users/x/cache/muekwa-upstream/queue.jsonl"}),
                          "queue_ledger")

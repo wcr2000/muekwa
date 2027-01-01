@@ -81,6 +81,9 @@ SLEEP = re.compile(r"\bsleep\s+\d|time\.sleep\(")
 #: place of those calls, so it is counted in `queue_ledger` (the first of the four orientation steps). Not
 #: test_loop_brief.py: running that file is a `verify` call.
 BRIEF = re.compile(r"(?<!test_)loop_brief\.py")
+#: A call of the one-shot CI wait (RSI-012) replaces the `sleep <n>` + check-runs poll sequence, so it is counted
+#: in `ci_wait`. Not test_ci_wait.py: running that file is a `verify` call.
+CI_WAIT = re.compile(r"(?<!test_)ci_wait\.py")
 MERGE_CALL = re.compile(r"-X\s*PUT[^\n]*/merge|/pulls/\d+/merge|push origin --delete")
 PR_CREATE = re.compile(r"-X\s*POST[^\n]*/pulls\b|check_pr_text|pr_body")
 PR_BODY_PATH = re.compile(r"pr[_-]?body", re.IGNORECASE)
@@ -227,6 +230,8 @@ def classify(tool_name: str, args: object) -> str:
             return "commit_push"
         if BRIEF.search(text):
             return "queue_ledger"
+        if CI_WAIT.search(text):
+            return "ci_wait"
         if VERIFY.search(text) and not GITHUB.search(text):
             return "verify"
         if SLEEP.search(text):
