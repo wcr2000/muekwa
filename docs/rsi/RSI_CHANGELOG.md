@@ -382,3 +382,42 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
 - Next: B16 — re-read the three windows once each holds 3 working runs and record the steady-state values plus
   the adoption count of `loop_brief.py` / `ci_wait.py` / `loop_checks.py`; B04 needs real desktops and B10 is
   carried by PR #14.
+
+## RSI-015 — 2027-01-02 — the after-merge value comes with the adoption of the command it measures
+
+- Problem: RSI-014 made the after-only window one command, but the window report said nothing about whether the runs in
+  it called `loop_brief.py`, `ci_wait.py` or `loop_checks.py`. A step count alone cannot tell an adopted command from a
+  skipped one, and the windows now hold 4 / 3 / 2 / 1 working runs (20 completed, 17 working on 2027-01-02 17:30) so the
+  steady-state after-change values of RSI-011 / RSI-012 / RSI-013 are readable — but only next to how many runs used
+  each command.
+- Hypothesis (E-015): `scripts/loop_steps.py` counts, per working run, the `terminal` / `execute_code` calls that name
+  each of the three loop scripts and prints a `loop_commands_used:` line (+ `summary.loop_command_adoption` in `--json`,
+  per-run `commands`); the three windows are recorded with their run counts, their adoption and what each run was.
+- Change: `scripts/loop_steps.py` (`LOOP_COMMANDS`, `COMMAND_TOOLS`, `commands` in `analyze_calls`,
+  `loop_command_adoption` in `summarize`, the `loop_commands_used:` line in `format_report`);
+  `scripts/tests/test_loop_steps.py` +7 tests (three analyze cases, two summarize cases, the report line, the recorded
+  page, and the JSON fields); `docs/rsi/LOOP_STEPS.md` steady-state table + history row; `LOOP_BRIEF.md`, `CI_WAIT.md`,
+  `LOOP_CHECKS.md` after-change readings; `RSI_STATE.md`, `RSI_BACKLOG.md` (B16 closed, B17 added), `RSI_EXPERIMENTS.md`,
+  `RSI_MEMORY.md`, `RSI_BENCHMARKS.md`.
+- Metric: named defect removed (the window report carried no per-command adoption); the values are recorded, not
+  claimed: window `--since "2027-01-01 19:46"` (4 working runs) orientation median 23 (14–38) = baseline 23, before
+  first edit 24.5 (5–32), iterations 77, `ci_wait` 1, `verify` 13.5; window `--since "2027-01-02 00:02"` (3 runs)
+  orientation 29, before first edit 28, `ci_wait` 1, `verify` 14; window `--since "2027-01-02 04:19"` (2 runs)
+  `verify` 13.5; window `--since "2027-01-02 08:37"` (1 run). Adoption on the 4-run window: `loop_brief.py` 3 of 4
+  (9 calls), `ci_wait.py` 4 of 4 (11 calls), `loop_checks.py` 3 of 4 (16 calls). Targets: `ci_wait` 4 → 1 met in every
+  window; orientation 23 → 8 not met; `verify` 10.5 → 4 not met.
+- Decision: accepted — `python3 scripts/loop_steps.py --since "2027-01-02 00:02"` prints `Runs: 3 completed ...;
+  loop_commands_used: loop_brief.py in 2 of 3 working runs (6 calls), ci_wait.py in 3 of 3 working runs (6 calls),
+  loop_checks.py in 2 of 3 working runs (15 calls)`; `python3 -m unittest scripts/tests/test_loop_steps.py` → `Ran 53
+  tests`, OK on the branch; the same file on `9be3022` → `Ran 53 tests ... FAILED (failures=3, errors=6)` (9 of them
+  fail on the base commit); no safety module, workflow, fixture or existing
+  test expectation changed; PR #PENDING.
+- Lesson: a window is only as good as what its runs were. Every run in the four windows is an implementation run or the
+  upstream sync extension (23:47 wrote `ci_wait.py`, 04:03 `loop_checks.py`, 08:21 the `--since` window, 12:37
+  extended PR #22 to v0.4.1 with 110 iterations and 17 GitHub reads) — so the 4-run orientation median 23 says nothing
+  yet about the brief, and the next plain run is the first steady-state sample.
+- Lesson: the brief cut the steps it replaces (`state_docs` 9 → 4, `github_read` 7 → 3) but orientation did not fall
+  because `repo_orient` rose 4 → 8 and a `loop_brief.py` call counts in `queue_ledger` (2 → 4.5); read the step rows,
+  not just the orientation total, before claiming a cut worked.
+- Next: B17 — plain steady-state runs after `9be3022`, then re-read the window and name the next cut (`repo_orient`
+  is the largest orientation step left); B04 needs real desktops and B10 is carried by PR #14.

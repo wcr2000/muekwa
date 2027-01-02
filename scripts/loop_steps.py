@@ -94,6 +94,16 @@ CI_WAIT = re.compile(r"(?<!test_)ci_wait\.py")
 #: counted in `verify`. Not test_loop_checks.py: running that file is a `verify` call too, and the lookbehind
 #: keeps its name from being read as the command.
 LOOP_CHECKS = re.compile(r"(?<!test_)loop_checks\.py")
+#: The one-shot commands the loop adds to cut a step, each with the rule that names a call of it (RSI-015):
+#: `loop_brief.py` (RSI-011), `ci_wait.py` (RSI-012), `loop_checks.py` (RSI-013). A run uses a command when one of
+#: its `terminal` / `execute_code` calls names the script; the count says an after-merge number came from runs that
+#: called the command or from runs that skipped it.
+LOOP_COMMANDS = (
+    ("loop_brief.py", BRIEF),
+    ("ci_wait.py", CI_WAIT),
+    ("loop_checks.py", LOOP_CHECKS),
+)
+COMMAND_TOOLS = ("terminal", "execute_code")
 MERGE_CALL = re.compile(r"-X\s*PUT[^\n]*/merge|/pulls/\d+/merge|push origin --delete")
 PR_CREATE = re.compile(r"-X\s*POST[^\n]*/pulls\b|check_pr_text|pr_body")
 PR_BODY_PATH = re.compile(r"pr[_-]?body", re.IGNORECASE)
@@ -299,17 +309,24 @@ def classify(tool_name: str, args: object) -> str:
 
 
 def analyze_calls(calls: list[tuple[str, object]]) -> dict:
-    """Step counts, orientation total and the calls before the first edit of one run's tool calls."""
+    """Step counts, orientation total, first-edit index and loop-command calls of one run's tool calls."""
     counts = {step: 0 for step in STEPS}
+    commands = {command: 0 for command, _ in LOOP_COMMANDS}
     first_edit: int | None = None
     for index, (name, args) in enumerate(calls, start=1):
         step = classify(name, args)
         counts[step] += 1
         if step == "edit" and first_edit is None:
             first_edit = index
+        if name in COMMAND_TOOLS:
+            text = args_text(args)
+            for command, pattern in LOOP_COMMANDS:
+                if pattern.search(text):
+                    commands[command] += 1
     return {
         "iterations": len(calls),
         "steps": counts,
+        "commands": commands,
         "orientation": sum(counts[step] for step in ORIENTATION),
         "before_first_edit": None if first_edit is None else first_edit - 1,
     }
@@ -364,6 +381,15 @@ def summarize(runs: list[dict], min_iterations: int = SHORT_RUN_ITERATIONS) -> d
     summary["iterations_before_first_edit"] = statistics.median(before) if before else None
     summary["iterations_before_first_edit_min"] = min(before) if before else None
     summary["iterations_before_first_edit_max"] = max(before) if before else None
+    adoption = {}
+    for command, _ in LOOP_COMMANDS:
+        values = [run.get("commands", {}).get(command, 0) for run in working]
+        adoption[command] = {
+            "working_runs_using": sum(1 for value in values if value > 0),
+            "working_runs": len(working),
+            "calls": sum(values),
+        }
+    summary["loop_command_adoption"] = adoption
     ranked = sorted(STEPS, key=lambda step: (-totals[step], STEPS.index(step)))
     summary["steps_by_iterations"] = ranked
     return summary
@@ -439,6 +465,15 @@ def format_report(runs: list[dict], summary: dict, unfinished: int = 0,
         f"max {_number(summary['iterations_before_first_edit_max'])}; "
         f"{summary['runs_with_an_edit']} of {summary['working_runs']} working runs edit something)"
     )
+    adoption = summary.get("loop_command_adoption") or {}
+    if adoption:
+        lines.append(
+            "loop_commands_used: " + ", ".join(
+                f"{command} in {row['working_runs_using']} of {row['working_runs']} working runs "
+                f"({row['calls']} call{'s' if row['calls'] != 1 else ''})"
+                for command, row in adoption.items()
+            )
+        )
     return "\n".join(lines)
 
 

@@ -48,11 +48,15 @@ over the sessions in the local store. Target from the backlog: `ci_wait` median 
 waits. `scripts/loop_steps.py` counts a `ci_wait.py` call in `ci_wait` (the `CI_WAIT` rule, RSI-012), because a
 wait call takes the place of those poll calls; running `test_ci_wait.py` is still `verify`.
 
-After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-02 00:02"` (the
-committer time of the merge `1dd75f4`) keeps 1 working run, started 04:03: `ci_wait` 1 call (target met),
-`verify` 16, 74 iterations. **n = 1 and that run is the one that implemented RSI-013** (`loop_checks.py`), so
-its `verify` count includes the calls that tested the new script; the steady-state value is recorded once the
-window holds 3 working runs (B16).
+After-change reading (RSI-015, 2027-01-02 17:30 — steady state): `python3 scripts/loop_steps.py --since
+"2027-01-02 00:02"` (the committer time of the merge `1dd75f4`) keeps **3 working runs**, started 04:03, 08:21
+and 12:37: `ci_wait` 1, 1, 1 → median **1** (target 4 → 1 met), `verify` 16, 13, 14 → median 14, iterations 74,
+80, 110 → median 80; orientation 17, 29, 38 → median 29. Adoption (`loop_commands_used:`): `ci_wait.py` in
+**3 of 3** working runs (6 calls) — the wait command is in every run; `loop_checks.py` in 2 of 3 (15 calls);
+`loop_brief.py` in 2 of 3 (6 calls). The wider window `--since "2027-01-01 19:46"` (4 runs) gives `ci_wait`
+median 1 with `ci_wait.py` in 4 of 4 (11 calls). Caveat: none of the three runs is a plain steady-state run —
+04:03 wrote `loop_checks.py`, 08:21 wrote the `--since` window, 12:37 extended the upstream sync PR #22;
+[LOOP_STEPS.md](LOOP_STEPS.md) holds the whole table.
 
 ## Reproduce
 
