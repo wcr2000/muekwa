@@ -4,11 +4,15 @@ line; the app turns it into the report.
 """
 
 import argparse
+import ctypes
 import importlib
 import json
 import os
 import pkgutil
-from dataclasses import asdict, dataclass
+import subprocess
+import sys
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
 from types import ModuleType
 from typing import Callable, Mapping
 from urllib.error import HTTPError
@@ -26,6 +30,21 @@ from muekwa_bridge.redact import Redactor, scrub_tree
 
 Importer = Callable[[str], ModuleType]
 Sender = Callable[[Request, float], bytes]
+
+# On X11 the first says when the desktop was last used, and the other two tell your input from the agent's. Without one
+# of them hands_off.py misses some of what you do, and only a log says so.
+PAUSE_LIBRARIES = ("libXss.so.1", "libXi.so.6", "libXext.so.6")
+# The installers' driver folder has the guard of scripts/linux_driver_pythons.py; a checkout's has not.
+DRIVER_GUARD = "muekwa_python"
+CHECK_DRIVER = f"""import sys
+sys.path.insert(0, sys.argv[1])
+import {DRIVER_GUARD}
+from computer_use_linux.runtime.resources import check_installation
+check_installation(6, installed=True)
+"""
+CHECK_DRIVER_TIMEOUT = 20.0
+# computer-use runs the driver on this one, and on the bundled Python, which cannot load it, where this one is too old.
+SYSTEM_PYTHON = "/usr/bin/python3"
 
 # Loaded first and configured as real_agent.send_openjiuwen_logs_to_root does: otherwise the modules below
 # make openJiuwen write ./logs files.
@@ -91,6 +110,55 @@ class Probe:
     ping: Ping | None
     # local_status.status: what the jiuwen agent would offer here; None when it could not be told.
     local_model: dict | None = None
+    # What MueKwa needs of the Linux packages that apt installs with the .deb, and this system lacks.
+    packages: str | None = None
+
+
+def driver_refusal(python: str, driver: Path) -> str | None:
+    """Why ``python`` cannot run the Linux driver in ``driver``, or None. Connects to no desktop."""
+    try:
+        done = subprocess.run([python, "-I", "-B", "-c", CHECK_DRIVER, str(driver)], stdin=subprocess.DEVNULL,
+                              capture_output=True, encoding="utf-8", errors="replace", timeout=CHECK_DRIVER_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return f"{python} did not answer within {CHECK_DRIVER_TIMEOUT:g} s"
+    except OSError as error:
+        return str(error)
+    said = done.stderr.strip().splitlines()
+    return None if done.returncode == 0 else said[-1] if said else f"exit code {done.returncode}"
+
+
+def installed_driver_refusal() -> str | None:
+    """The same for this installation; None in a checkout, and where computer-use is missing (``runtime_problem`` says so)."""
+    try:
+        paths = importlib.import_module("computer_use.paths")
+    except ImportError:
+        return None
+    driver = Path(paths.__file__).parent / "_resources" / paths.LINUX_RUNTIME
+    if not (driver / f"{DRIVER_GUARD}.py").is_file():
+        return None
+    return driver_refusal(os.environ.get("COMPUTER_USE_PYTHON") or SYSTEM_PYTHON, driver)
+
+
+def packages_problem(system: str, load_library: Callable[[str], object], refusal: Callable[[], str | None]) -> str | None:
+    """What the driver or pausing for the person needs and this Linux lacks, in words, or None."""
+    if system != "linux":
+        return None
+    problems = [] if (why := refusal()) is None else [Message("setup.helperUnusable", why=why)]
+    missing = []
+    for name in PAUSE_LIBRARIES:
+        try:
+            load_library(name)
+        except OSError:
+            missing.append(name)
+    if missing:
+        problems.append(Message("setup.mayNotPause", names=", ".join(missing)))
+    match problems:
+        case [first, second]:
+            return Message("local.both", first=first, second=second)
+        case [only]:
+            return only
+        case _:
+            return None
 
 
 def runtime_problem(load: Importer) -> str | None:
@@ -353,7 +421,9 @@ def report(result: Probe, redactor: Redactor) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Reports on the agent runtime and the model, as one JSON line.")
     parser.add_argument("--ping", action="store_true", help="send the model one short request")
-    report(probe(parser.parse_args().ping, os.environ, importlib.import_module, send_request), Redactor.from_env(os.environ))
+    found = probe(parser.parse_args().ping, os.environ, importlib.import_module, send_request)
+    packages = packages_problem(sys.platform, ctypes.CDLL, installed_driver_refusal)
+    report(replace(found, packages=packages), Redactor.from_env(os.environ))
 
 
 if __name__ == "__main__":

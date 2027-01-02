@@ -26,6 +26,7 @@ with its token can use. The command depends on how you installed MueKwa:
 | macOS disk image | `/Applications/MueKwa.app/Contents/MacOS/muekwa --mcp` |
 | Windows setup `.exe` | `%LOCALAPPDATA%\MueKwa\muekwa.exe --mcp` |
 | Linux `.deb` | `/usr/bin/muekwa --mcp` |
+| Linux archive | `<folder>/MueKwa/bin/muekwa --mcp` |
 | A checkout (`scripts/start.sh`) | `bridge/.venv/bin/muekwa-mcp`, on Windows `bridge\.venv\Scripts\muekwa-mcp.exe` |
 
 Or run the installed app with `--mcp --print-config`: it prints the Claude Code, Codex and Cursor entries
@@ -159,6 +160,9 @@ and a start that is refused does not count. A task you continued with your own w
 or Allow alone does not make it yours. A task started with `run_task` and `wait=False` goes on without its agent, as
 MueKwa's own agent carries it out. An agent that stays connected and sends no more steps keeps its task until you
 stop it.
+
+`run_task` and `task_status` say how a task ended: `done`, `answered` (no step was taken: the summary is
+an answer or a question), `failed` or `stopped`.
 
 Of a task you started in MueKwa, a connected agent sees only its id and phase in `task_status` (working, waiting
 for you, paused, over), not its steps, question, summary or failure, and it can stop it. `--tools drive` or

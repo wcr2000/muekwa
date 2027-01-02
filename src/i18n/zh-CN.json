@@ -197,6 +197,7 @@
       "paused": "已暂停",
       "confirm": "等待确认",
       "done": "已完成",
+      "answered": "已回答",
       "failed": "失败",
       "stopped": "已停止"
     },
@@ -482,6 +483,7 @@
     },
     "outcomes": {
       "done": "已完成",
+      "answered": "已回答",
       "failed": "失败",
       "stopped": "已停止"
     },
@@ -657,6 +659,7 @@
   "settings": {
     "title": "设置",
     "uiLanguage": "界面语言",
+    "uiLanguageSystem": "跟随系统",
     "save": "保存",
     "checking": "检查中…",
     "unsaved": "你的选择未能保存：{reason}",
@@ -1250,6 +1253,14 @@
       "inApp": "{step}（在 {where} 中，该应用可以运行命令；此处未显示将运行的内容）",
       "inMaybe": "{step}（在 {where} 中；此处未显示将运行的内容）",
       "stepRuns": "{step}：{question}",
+      "deletesToBin": "把{item}移到回收站吗？它在 {folder} 里。",
+      "deletesForGood": "永久删除{item}吗？它在 {folder} 里，删除后无法恢复。",
+      "deletesNoBin": "永久删除{item}吗？它在 {folder} 里，可能进不了回收站，删除后无法恢复。",
+      "keysNoBin": "{step}。回收站不收，会永久删除，无法恢复。仍要执行",
+      "keysMaybeNoBin": "{step}。查不到回收站收不收，可能会永久删除，无法恢复。仍要执行",
+      "deletedFile": "文件“{name}”",
+      "deletedFolder": "文件夹“{name}”和里面的所有内容",
+      "deletedLink": "链接“{name}”（不包括它指向的内容）",
       "typesPassword": "在 {app} 的“{field}”框中输入密码",
       "overwrite": "覆盖已有内容",
       "overwriteAt": "覆盖已有内容 {place}",
@@ -1426,6 +1437,8 @@
       "verifyFile": "允许在本机检查桌面上的“{name}”是否为新文件，不读取正文",
       "verifyText": "允许在本机检查桌面上的“{name}”是否为新文件，并读取正文进行比对",
       "moveFiles": "在桌面新建文件夹“{name}”并移入{files}",
+      "deletesToBin": "将“{name}”移到回收站",
+      "deletesForGood": "永久删除“{name}”",
       "renameSelected": "将下载文件夹里选中的文件重命名为“{name}”",
       "showDownload": "显示最近下载的文件",
       "showScreenshot": "显示最近的截图",
@@ -1622,6 +1635,7 @@
       "unreached": "无法连接 {address}：{why}",
       "noChatAnswer": "{address} 没有返回对话回复：{answer}",
       "helperUnusable": "助手的本机程序无法使用：{why}",
+      "mayNotPause": "您使用鼠标或键盘时，MueKwa 可能不会暂停：找不到 {names}",
       "noVoiceModel": "已设置 {variable}，但该路径下没有语音模型。",
       "noVoicePackages": "未安装 Python 包：{names}。请参阅 docs/live-voice.md。",
       "notTheFile": "GitHub 返回的文件与预期不符，因此未保留。请重试。",
@@ -1712,6 +1726,9 @@
         "fixWindows": "请在 PowerShell 中运行 scripts/setup-agent.ps1 来配置助手。",
         "fixCheckout": "请运行一次 scripts/start.sh 来配置助手。",
         "fixInstalled": "请用最新版本重新安装 MueKwa。"
+      },
+      "packages": {
+        "fix": "请按照 {guide} 准备所需的 Python 版本和软件包，然后重新启动 MueKwa。"
       },
       "reply": {
         "demo": "模型回复：未测试，演示模式不运行模型",

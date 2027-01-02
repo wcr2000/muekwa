@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Chosen, followedUp, handsPause, adoptedRequest, canAllow, chosenIn, initialState, isDemoActive, partsToSee, preferencesIn, reduce, takesSteering, taskMode, type OverlayInput, type OverlayState, type Sharing } from "../src/core/overlayState";
+import { type Chosen, followedUp, handsPause, adoptedRequest, canAllow, chosenIn, endingOf, initialState, isDemoActive, partsToSee, preferencesIn, reduce, takesSteering, taskMode, type OverlayInput, type OverlayState, type Sharing } from "../src/core/overlayState";
 
 const run = (inputs: OverlayInput[], from: OverlayState = initialState()): OverlayState =>
   inputs.reduce(reduce, from);
@@ -162,6 +162,17 @@ describe("pause, confirm and undo", () => {
       working(),
     );
     expect(state.phase).toBe("working");
+  });
+
+  it("ends a task that finishes while it is paused", () => {
+    const state = run(
+      [
+        { type: "paused", task: "t1", reason: "Paused", resumable: true },
+        { type: "done", task: "t1", summary: "Saved", steps: 1 },
+      ],
+      working(),
+    );
+    expect(state).toMatchObject({ phase: "done", message: "Saved", guide: null });
   });
 
   it("asks before a risky action", () => {
@@ -487,6 +498,27 @@ describe("guide mode", () => {
     const paused = run([mark(1, "Click Export, top right"), { type: "paused", task: "t1", reason: "Paused", resumable: true }], submitted("guide"));
     expect(paused.phase).toBe("paused");
     expect(reduce(paused, { type: "resumed", task: "t1" }).phase).toBe("guiding");
+  });
+
+  describe("when the agent finishes while the guide is paused", () => {
+    const paused = { type: "paused", task: "t1", reason: "Paused", resumable: true } as const;
+    const finished = (summary: string): OverlayState => run([paused, { type: "done", task: "t1", summary, steps: 0 }], guided());
+
+    it("keeps the pointers on screen with the summary", () => {
+      const state = finished("That's how you export");
+      expect(state).toMatchObject({ phase: "guiding", message: "That's how you export", guide: { title: "Click Export, top right" } });
+      expect(state.guides.map((guide) => guide.title)).toEqual(["Click Export, top right", "Then choose PDF"]);
+    });
+
+    it("walks through the remaining pointers, then ends with the summary", () => {
+      const second = reduce(finished("That's how you export"), { type: "ui/guideNext" });
+      expect(second).toMatchObject({ phase: "guiding", guide: { title: "Then choose PDF" } });
+      expect(reduce(second, { type: "ui/guideNext" })).toMatchObject({ phase: "done", guide: null, message: "That's how you export" });
+    });
+
+    it("says the guide is finished, not why it was paused, when the agent gave no summary", () => {
+      expect(finished("")).toMatchObject({ phase: "guiding", message: "Guide finished" });
+    });
   });
 });
 
@@ -1387,4 +1419,27 @@ describe("what voice heard and did, as a note", () => {
     [{ intent: "answer", done: false, note: "say yes or no" }, "answer (not done: say yes or no)"],
     [{ intent: "resume", note: "allowed" }, "resume"],
   ])("%j", (over, said) => expect(note(over)).toBe(said));
+});
+
+describe("a task that only answered", () => {
+  const over = (result?: "answered"): OverlayState =>
+    reduce(submitted(), { type: "done", task: "t1", summary: "Which report?", steps: 0, ...(result === undefined ? {} : { result }) });
+
+  it("says so and is over as a done one is", () => {
+    expect(over("answered")).toMatchObject({ phase: "done", result: "answered", message: "Which report?", fresh: true });
+    expect(endingOf(over("answered"))).toBe("answered");
+    expect(reduce(over("answered"), { type: "ui/settle" })).toMatchObject({ fresh: false, result: "answered" });
+  });
+
+  it("is done without a result, and running tasks have no ending", () => {
+    expect(endingOf(over())).toBe("done");
+    expect(endingOf(submitted())).toBeNull();
+  });
+
+  it("does not colour the next task", () => {
+    const next = run([{ type: "ui/open" }, { type: "ui/submit", task: "t2", text: "More", at: 1 }], over("answered"));
+    expect(next).toMatchObject({ phase: "thinking", result: null });
+    expect(endingOf(reduce(next, { type: "done", task: "t1", summary: "ok", steps: 1 }))).toBe("done");
+    expect(endingOf(reduce(next, { type: "failed", task: "t1", reason: "No", detail: "" }))).toBe("failed");
+  });
 });
