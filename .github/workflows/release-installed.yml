@@ -104,7 +104,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ThinkFlowLab/nullius
-          ref: 8e699a004dced654710c1a3f4114a6fb60752fbd
+          ref: 76b5c68defafb56989f31d0e0e30fab779ea0942
           path: build/nullius
           persist-credentials: false
       - name: Fetch the SkyBench challenges and grader
@@ -148,5 +148,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: skybench-${{ matrix.artifact }}
-          path: ${{ runner.temp }}/skybench.jsonl
+          path: |
+            ${{ runner.temp }}/skybench.jsonl
+            ${{ runner.temp }}/skybench-runs
           retention-days: 14

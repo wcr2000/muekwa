@@ -1,21 +1,46 @@
 #!/usr/bin/env bash
-# Installs a built MueKwa .deb with apt, as a user does, checks what the installed app runs, and removes it.
-# Usage: scripts/check-linux-install.sh path/to/MueKwa.deb
-# Needs sudo (asks for your password twice: install, remove) and an X display (DISPLAY; xvfb-run in CI).
-# It installs and then removes the package: if MueKwa was already installed, it is removed afterwards.
+# Installs a built MueKwa .deb with apt, or unpacks the archive, as a user does, checks what the installed app runs,
+# and removes it.
+# Usage: scripts/check-linux-install.sh path/to/MueKwa.deb|path/to/MueKwa.tar.xz
+# Needs an X display (DISPLAY; xvfb-run in CI), and for the .deb sudo (asks for your password twice: install, remove).
+# It installs and then removes the .deb: if MueKwa was already installed, it is removed afterwards.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-deb="$(realpath "$1")"
-pkg="$(dpkg-deb -f "$deb" Package)"
+download="$(realpath "$1")"
 step() { printf '\n== %s\n' "$*"; }
 
-step "Install $pkg $(dpkg-deb -f "$deb" Version) ($(dpkg-deb -f "$deb" Architecture)) with apt"
-dpkg-deb -f "$deb" Depends
-sudo apt-get install -y "$deb"
-dpkg -s "$pkg" | grep -E '^(Status|Version):'
+install_deb() {
+  pkg="$(dpkg-deb -f "$download" Package)"
+  step "Install $pkg $(dpkg-deb -f "$download" Version) ($(dpkg-deb -f "$download" Architecture)) with apt"
+  dpkg-deb -f "$download" Depends
+  sudo apt-get install -y "$download"
+  dpkg -s "$pkg" | grep -E '^(Status|Version):'
+  bridge="$(dpkg -L "$pkg" | grep -E '^/usr/lib/[^/]+/bridge$' | head -n 1)"
+  app="$(dpkg -L "$pkg" | grep -E '^/usr/bin/[^/]+$' | head -n 1)"
+}
 
-bridge="$(dpkg -L "$pkg" | grep -E '^/usr/lib/[^/]+/bridge$' | head -n 1)"
-app="$(dpkg -L "$pkg" | grep -E '^/usr/bin/[^/]+$' | head -n 1)"
+unpack_archive() {
+  step "Unpack $(basename "$download")"
+  folder="$(mktemp -d)"
+  tar -xf "$download" -C "$folder"
+  bridge="$folder/MueKwa/lib/MueKwa/bridge"
+  app="$folder/MueKwa/bin/muekwa"
+}
+
+remove_deb() {
+  step "Remove $pkg with apt"
+  sudo apt-get remove -y "$pkg"
+  for path in "$helper" "$app" "$bridge/muekwa_bridge"; do
+    [ ! -e "$path" ] || { echo "still there after removal: $path" >&2; exit 1; }
+  done
+  dpkg -s "$pkg" 2>/dev/null | grep -E '^Status:' || echo "Status: not installed"
+}
+
+case "$download" in
+  *.deb) install_deb ;;
+  *.tar.xz) unpack_archive ;;
+  *) echo "Not a .deb or a .tar.xz: $download" >&2; exit 2 ;;
+esac
 helper="$bridge/screen-stream-linux/muekwa-screen-stream"
 echo "app: $app"
 echo "bridge: $bridge"
@@ -39,6 +64,9 @@ step "The installed app's setup check reaches the bridge ($app --doctor; no mode
 report="$("$app" --doctor 2>&1)" || true
 echo "$report"
 grep -q "Agent runtime: ready" <<<"$report" || { echo "the app's setup check did not find the runtime ready" >&2; exit 1; }
+checks="$("$app" --doctor --json 2>/dev/null)" || true
+grep -q '"agent_runtime"' <<<"$checks" || { echo "the setup check printed no JSON" >&2; exit 1; }
+if grep -q '"linux_packages"' <<<"$checks"; then echo "something that the agent needs of this system is missing" >&2; exit 1; fi
 
 step "The installed app starts and keeps running for 15 s"
 log="$(mktemp)"
@@ -58,11 +86,9 @@ else
   exit 1
 fi
 
-step "Remove $pkg with apt"
-sudo apt-get remove -y "$pkg"
-for path in "$helper" "$app" "$bridge/muekwa_bridge"; do
-  [ ! -e "$path" ] || { echo "still there after removal: $path" >&2; exit 1; }
-done
-dpkg -s "$pkg" 2>/dev/null | grep -E '^Status:' || echo "Status: not installed"
+case "$download" in
+  *.deb) remove_deb ;;
+  *) rm -rf "$folder" ;;
+esac
 echo
-echo "Installed, checked and removed: $deb"
+echo "Installed, checked and removed: $download"

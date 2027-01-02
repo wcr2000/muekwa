@@ -142,7 +142,7 @@ body {
 .dot[data-tone="grey"] { background: rgba(255, 255, 255, 0.55); color: rgba(255, 255, 255, 0.35); }
 
 /* How a task ended, in colour only. Done is green for the first seconds and then settles; a failure stays red until it
-   is dismissed or retried; stopped stays neutral. */
+   is dismissed or retried; stopped and answered stay neutral. */
 .result { transition: background-color 400ms ease, box-shadow 400ms ease; }
 .result[data-outcome="done"][data-fresh="true"] {
   background-color: rgba(52, 168, 96, 0.55);
@@ -897,6 +897,7 @@ button[data-missed] { outline: 2px solid var(--amber); outline-offset: 1px; anim
 }
 .welcome .verify-box {
   margin-top: 10px;
+  scroll-margin-bottom: 62px; /* scrolled into view, it brings the buttons below it along */
   padding: 10px 12px;
   border-radius: 8px;
   background: #fff;

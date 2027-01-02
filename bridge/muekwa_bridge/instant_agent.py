@@ -22,7 +22,9 @@ from .instant import (
     ABORT_PREFIX,
     BINDING_PREFIX,
     MARKER_PRESSED,
+    MARKER_SENT,
     MARKER_VERIFIED,
+    MARKERS,
     NOTHING_SENT,
     TIMING_PREFIX,
     InstantStep,
@@ -58,6 +60,20 @@ def _parse_outcome(content: tuple[Mapping[str, Any], ...]) -> tuple[str, str]:
         if stripped == MARKER_VERIFIED:
             return ("verified", "")
     return ("sent", "")
+
+
+def _came_to_its_end(content: tuple[Mapping[str, Any], ...]) -> bool:
+    """Only discount the driver's report of a caught refusal after the script finished."""
+    lines = [line.strip() for line in _joined_text(content).splitlines() if line.strip()]
+    markers = [line for line in lines if line.startswith(MARKERS)]
+    if not markers or not (markers[-1] in (MARKER_VERIFIED, MARKER_SENT) or markers[-1].startswith(ABORT_PREFIX)):
+        return False
+    if lines[-1].startswith("Shortcuts that this call sent: "):
+        lines.pop()
+    return (lines[-1].startswith("Presses that were not sent: ")
+            and lines[-1].endswith("The code went on after this error: what it did before and after it stands.")
+            and NOTHING_SENT in lines and any(line.startswith("ComputerUseError: ") for line in lines))
+
 
 
 def _parse_binding(content: tuple[Mapping[str, Any], ...]) -> tuple[int, int] | None:
@@ -519,6 +535,11 @@ class InstantAgent:
             as_said=step.aim is None,  # what a button named does is told by the app, not by the command
             failed=step.failed_summary,
         )
+        # A step that needs a picture needs the whole answer.
+        if (execution.is_error and step.turn is None and step.seen is None and NOTHING_SENT in step.code
+                and _came_to_its_end(execution.content)):
+            log_words("The driver refused a press of an instant command that came to its end", _joined_text(execution.content))
+            execution = replace(execution, is_error=False)
         kind, code = _parse_outcome(execution.content)
         if execution.outcome == "ran" and not execution.is_error and not execution.uncertain and kind == "sent" and await self._proved():
             kind = "verified"

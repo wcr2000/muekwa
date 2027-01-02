@@ -320,6 +320,7 @@ async def test_a_plans_step_that_is_marked_risky_asks_once_and_names_the_shortcu
 
 @pytest.mark.parametrize("title, keys, word", (
     ("Send the mail", {"ctrl+enter"}, "Send"), (TITLE, {"ctrl+enter"}, "Allow"), (TITLE, {"a"}, "Go"),
+    ("Cancel the order", {"a"}, "Allow"), ("Cancel the order", {"ctrl+enter"}, "Allow"),
     (Message("step.closeTab"), {"ctrl+w"}, "Close")))
 def test_the_button_has_the_titles_verb_only_where_that_is_what_the_step_does(title, keys, word):
     assert allow_for(title, chords.read_keys("".join(f"app.press_key({key!r})\n" for key in keys))) == word
@@ -365,7 +366,7 @@ async def test_another_agents_step_asks_too_and_each_time():
 async def test_a_no_runs_nothing():
     run = Steps("text area Note")
     run.authorize._ask = AsyncMock(return_value=False)  # noqa: SLF001
-    assert "Skip" in await run.step(TITLE, 'computer.app("Notes").press_key("ctrl+w")')
+    assert "said no" in await run.step(TITLE, 'computer.app("Notes").press_key("ctrl+w")')
 
 
 async def test_a_driven_step_tells_the_driver_what_was_not_asked_about(monkeypatch):
