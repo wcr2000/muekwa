@@ -46,6 +46,13 @@ The metric is measured on the **completed runs started after the merge**: `pytho
 over the sessions in the local store. Target from the backlog: `orientation_iterations_per_working_run`
 23 → 8 or less and `iterations_before_first_edit` 27 → 12 or less.
 
+After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-01 19:46"` (the
+committer time of the merge `59b3ffe`) keeps 2 working runs, started 2027-01-01 23:47 and 2027-01-02 04:03:
+orientation 14 and 17 → median 15.5, before first edit 21 and 5 → median 13, iterations 65 and 74 → median
+69.5. **n = 2, and both are implementation runs** (they wrote `ci_wait.py` and `loop_checks.py`, and only the
+23:47 run called `loop_brief.py`, twice) — the steady-state value is recorded once the window holds 3 working
+runs (B16); [LOOP_STEPS.md](LOOP_STEPS.md) holds the window rules.
+
 A fresh read of the same store on `2027-01-01` (after three more runs: 77, 51 and 44 iterations) gives
 15 completed runs, 12 working (median 77 iterations), `orientation_iterations_per_working_run` still median
 23 (min 9, max 34) and `iterations_before_first_edit` median 26.5 (min 2, max 33) — the numbers did not

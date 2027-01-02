@@ -56,6 +56,11 @@ the sessions in the local store. Target from the backlog: `verify` median 10.5 â
 run. `scripts/loop_steps.py` has a `LOOP_CHECKS` rule that counts a `loop_checks.py` call in `verify` (the step
 it replaces); running `test_loop_checks.py` is still `verify` too.
 
+After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-02 04:19"` (the
+committer time of the merge `4ca7a45`) holds **0 completed runs** â€” the command exits 1 and names the empty
+window. The run in progress at 08:21 is the first started after the merge; the reading is taken once the window
+holds 3 working runs (B16).
+
 ## Reproduce
 
 ```sh
