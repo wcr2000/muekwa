@@ -161,3 +161,4 @@ Issue: the upstream issue that reports the problem.
 | `0116-keep-a-page-of-the-wheel-within-the-window-on-linux` | Linux | `test_linux_page_scroll.py` | Keep: its tests fail without it | TODO |
 | `0117-type-into-a-word-document-through-its-queue-on-windows` | Windows | `WindowKeyboardTests.cs` (`TextInADocument`, `LinesInAList`, `OnlyALineBreak`, `PasteInADocument`); type into Word by hand | Keep: develop sends the text past Word's message loop | TODO |
 | `0118-fail-a-call-whose-shortcut-was-not-sent` | all; the refusal in Word on Windows | `test_unsent_keys.py`, `WindowKeyboardTests.cs` (`ShortcutsInADocument`) | Keep: its tests fail without it | TODO |
+| `0999-name-the-mac-helper-after-muekwa` | macOS | by hand: the helper's name and identifier in its Info.plist | Keep: ours only, not upstream's | TODO |

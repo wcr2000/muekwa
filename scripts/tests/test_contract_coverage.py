@@ -23,6 +23,7 @@ ROWS = (
     "| Live tasks (calculator, form) | [`qa/live/`](../qa/live/README.md) | a | yes | no | no |\n"
     "| Spoken tasks | [`qa/live/spoken.py`](../qa/live/spoken.py) | a | not run yet | no | no |\n"
     "| Comparison demo | [`qa/demo/`](../qa/demo/README.md) | a | yes | yes | yes |\n"
+    "| Tasks from user reports | [`qa/live/file_tasks.py`](../qa/live/file_tasks.py) | a | not run yet | yes | not run yet |\n"
     "| Replay bench | [`qa/replay/`](../qa/replay/README.md) | a | yes | not run yet | not run yet |\n"
 )
 PY_READER = ('import json\nfrom pathlib import Path\n'
@@ -54,7 +55,9 @@ def make_tree(root: Path, *, fixtures=("heard", "done"), rows: str = ROWS, py_re
     write(root, ".github/workflows/tests.yml", yml)
     write(root, "bridge/tests/test_spoken_benchmark.py", spoken_test)
     write(root, "bridge/tests/test_replay_bench.py", replay_test)
+    write(root, "bridge/tests/test_file_tasks.py", "import file_tasks\n")
     write(root, "qa/live/spoken.py", "print('spoken')\n")
+    write(root, "qa/live/file_tasks.py", "TASKS = {}\n")
     write(root, "qa/demo/selftest.mjs", "// selftest\n")
     write(root, "qa/replay/bench.py", "print('bench')\n")
 
@@ -71,8 +74,8 @@ class ContractCoverageTreeTest(unittest.TestCase):
         make_tree(self.root)
         result = cc.evaluate(self.root)
         self.assertEqual(result["problems"], [])
-        self.assertEqual(result["total"], 8)
-        self.assertEqual(result["covered"], 5)
+        self.assertEqual(result["total"], 9)
+        self.assertEqual(result["covered"], 6)
         statuses = [entry["status"] for entry in result["entries"]]
         self.assertEqual(statuses.count("reason"), 3)
 
@@ -146,7 +149,7 @@ class ContractCoverageTreeTest(unittest.TestCase):
     def test_the_report_names_the_metric(self):
         make_tree(self.root)
         report = cc.format_report(cc.evaluate(self.root))
-        self.assertIn("contract_entries_with_a_ci_test: 5 of 8", report)
+        self.assertIn("contract_entries_with_a_ci_test: 6 of 9", report)
         self.assertNotIn("problem:", report)
 
 
@@ -163,7 +166,7 @@ class ContractCoverageRepositoryTest(unittest.TestCase):
                     (ROOT / "protocol" / "fixtures.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
         types = {f["type"] for f in fixtures if f["dir"] == "event"}
         rows = cc.benchmark_rows(ROOT)
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 7)
         self.assertEqual([name for name, _ in rows], list(cc.BENCHMARKS))
         result = cc.evaluate(ROOT)
         self.assertEqual(result["total"], len(types) + len(rows))

@@ -50,6 +50,10 @@ BENCHMARKS = {
         "ci_command": "node qa/demo/selftest.mjs",
         "harness": "qa/demo/selftest.mjs",
     },
+    "Tasks from user reports": {
+        "test": "bridge/tests/test_file_tasks.py",
+        "harness": "qa/live/file_tasks.py",
+    },
     "Replay bench": {
         "test": "bridge/tests/test_replay_bench.py",
         "harness": "qa/replay/bench.py",
