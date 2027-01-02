@@ -56,10 +56,14 @@ the sessions in the local store. Target from the backlog: `verify` median 10.5 �
 run. `scripts/loop_steps.py` has a `LOOP_CHECKS` rule that counts a `loop_checks.py` call in `verify` (the step
 it replaces); running `test_loop_checks.py` is still `verify` too.
 
-After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-02 04:19"` (the
-committer time of the merge `4ca7a45`) holds **0 completed runs** — the command exits 1 and names the empty
-window. The run in progress at 08:21 is the first started after the merge; the reading is taken once the window
-holds 3 working runs (B16).
+After-change reading (RSI-015, 2027-01-02 17:30 — steady state): `python3 scripts/loop_steps.py --since
+"2027-01-02 04:19"` (the committer time of the merge `4ca7a45`) holds **2 working runs**, started 08:21 and
+12:37: `verify` 13 and 14 → median **13.5** (baseline 10.5 — the target 4 or fewer is not met yet), iterations
+80 and 110, orientation 29 and 38. Adoption (`loop_commands_used:`): `loop_checks.py` in **1 of 2** working
+runs (7 calls) — the 08:21 run wrote the `--since` window (RSI-014) and the 12:37 run was the upstream sync
+PR #22 extension, so neither is a plain steady-state verify round; `loop_brief.py` 2 of 2 (6 calls),
+`ci_wait.py` 2 of 2 (5 calls). The window needs a third working run, and the reading needs runs that do a
+normal RSI change rather than build a script; [LOOP_STEPS.md](LOOP_STEPS.md) holds the table.
 
 ## Reproduce
 

@@ -192,6 +192,33 @@ class ClassifyTest(unittest.TestCase):
                                                              "scripts/tests/test_loop_checks.py"}), "verify")
         self.assertEqual(ls.classify("patch", {"path": "C:/work/muekwa/scripts/loop_checks.py"}), "edit")
 
+    def test_loop_command_calls_are_counted_per_command_for_the_adoption_line(self) -> None:
+        calls = ls.parse_tool_calls(json.dumps([
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_brief.py"}),
+            call("execute_code", {"code": "subprocess.run(['python3', 'scripts/ci_wait.py', 'abc'])"}),
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_checks.py --all"}),
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_brief.py --offline"}),
+        ]))
+        result = ls.analyze_calls(calls)
+        self.assertEqual(result["commands"], {"loop_brief.py": 2, "ci_wait.py": 1, "loop_checks.py": 1})
+
+    def test_running_a_command_test_or_editing_the_script_is_not_a_call_of_it(self) -> None:
+        calls = ls.parse_tool_calls(json.dumps([
+            call("terminal", {"command": "cd /c/work/muekwa && python3 -m unittest scripts/tests/test_loop_brief.py"}),
+            call("terminal", {"command": "cd /c/work/muekwa && python3 -m unittest scripts/tests/test_ci_wait.py"}),
+            call("patch", {"path": "C:/work/muekwa/scripts/loop_brief.py", "old_string": "a", "new_string": "b"}),
+            call("read_file", {"path": "C:/work/muekwa/scripts/ci_wait.py"}),
+        ]))
+        self.assertEqual(ls.analyze_calls(calls)["commands"],
+                         {"loop_brief.py": 0, "ci_wait.py": 0, "loop_checks.py": 0})
+
+    def test_one_call_naming_two_commands_counts_for_each(self) -> None:
+        calls = ls.parse_tool_calls(json.dumps([
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_brief.py && python3 scripts/ci_wait.py 9be3022"}),
+        ]))
+        self.assertEqual(ls.analyze_calls(calls)["commands"],
+                         {"loop_brief.py": 1, "ci_wait.py": 1, "loop_checks.py": 0})
+
     def test_queue_state_and_source_inspection(self) -> None:
         self.assertEqual(ls.classify("terminal", {"command": "cat /c/Users/x/cache/muekwa-upstream/queue.jsonl"}),
                          "queue_ledger")
@@ -280,12 +307,13 @@ class LoadTest(StoreCase):
         self.assertIn("nope.db", str(caught.exception))
 
 
-def run_record(iterations: int, steps: dict[str, int] | None = None, before: int | None = 5) -> dict:
+def run_record(iterations: int, steps: dict[str, int] | None = None, before: int | None = 5,
+               commands: dict[str, int] | None = None) -> dict:
     counts = {step: 0 for step in ls.STEPS}
     counts.update(steps or {})
     return {"session_id": "x", "title": f"muekwa-loop · run {iterations}", "started_at": 1_800_000_000.0,
             "ended_at": 1_800_000_060.0, "recorded_iterations": iterations, "iterations": iterations,
-            "steps": counts, "orientation": sum(counts[step] for step in ls.ORIENTATION),
+            "steps": counts, "commands": dict(commands or {}), "orientation": sum(counts[step] for step in ls.ORIENTATION),
             "before_first_edit": before}
 
 
@@ -334,6 +362,24 @@ class SummarizeTest(unittest.TestCase):
         self.assertIsNone(summary["median_iterations_per_working_run"])
         self.assertIn("no working runs", summary["note"])
 
+    def test_loop_command_adoption_counts_working_runs_and_calls(self) -> None:
+        runs = [
+            run_record(70, commands={"loop_brief.py": 1, "ci_wait.py": 2, "loop_checks.py": 0}),
+            run_record(80, commands={"loop_brief.py": 0, "ci_wait.py": 1, "loop_checks.py": 3}),
+            run_record(60, commands={"loop_brief.py": 2, "ci_wait.py": 0, "loop_checks.py": 0}),
+            run_record(8, before=None, commands={"loop_brief.py": 5}),     # short: not in the adoption
+        ]
+        adoption = ls.summarize(runs)["loop_command_adoption"]
+        self.assertEqual(adoption["loop_brief.py"], {"working_runs_using": 2, "working_runs": 3, "calls": 3})
+        self.assertEqual(adoption["ci_wait.py"], {"working_runs_using": 2, "working_runs": 3, "calls": 3})
+        self.assertEqual(adoption["loop_checks.py"], {"working_runs_using": 1, "working_runs": 3, "calls": 3})
+
+    def test_runs_without_a_commands_field_count_as_no_use(self) -> None:
+        run = run_record(70)
+        del run["commands"]
+        adoption = ls.summarize([run])["loop_command_adoption"]
+        self.assertEqual(adoption["loop_brief.py"], {"working_runs_using": 0, "working_runs": 1, "calls": 0})
+
 
 class ReportTest(StoreCase):
     def test_report_prints_step_rows_run_rows_and_the_summary_lines(self) -> None:
@@ -360,6 +406,20 @@ class ReportTest(StoreCase):
         self.assertIn("no working runs", text)
         self.assertNotIn("median_iterations_per_working_run", text)
 
+    def test_report_prints_the_loop_commands_used_line(self) -> None:
+        calls = scripted_calls("git log", 18) + [
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/loop_brief.py"}),
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/ci_wait.py 9be3022"}),
+            call("terminal", {"command": "cd /c/work/muekwa && python3 scripts/ci_wait.py 9be3022 --timeout 0"}),
+            call("patch", {"path": "C:/work/muekwa/scripts/loop_steps.py", "old_string": "a", "new_string": "b"}),
+        ]
+        self.store.add_run("a", "muekwa-loop · Dec 30 03:28", calls)
+        runs, _ = ls.load_step_runs(self.store.path)
+        text = ls.format_report(runs, ls.summarize(runs))
+        self.assertIn("loop_commands_used: loop_brief.py in 1 of 1 working runs (1 call), "
+                      "ci_wait.py in 1 of 1 working runs (2 calls), "
+                      "loop_checks.py in 0 of 1 working runs (0 calls)", text)
+
 
 class MainTest(StoreCase):
     def run_main(self, argv: list[str]) -> tuple[int, str, str]:
@@ -379,6 +439,9 @@ class MainTest(StoreCase):
         self.assertEqual(data["runs"][0]["steps"]["edit"], 2)
         self.assertNotIn("session_id", data["runs"][0])
         self.assertNotIn("secret-session-id", out)
+        self.assertIn("loop_command_adoption", data["summary"])
+        self.assertEqual(data["summary"]["loop_command_adoption"]["loop_brief.py"]["working_runs"], 1)
+        self.assertEqual(data["runs"][0]["commands"], {"loop_brief.py": 0, "ci_wait.py": 0, "loop_checks.py": 0})
 
     def test_min_iterations_option_moves_a_run_out_of_the_medians(self) -> None:
         self.store.add_run("a", "muekwa-loop · Dec 30 03:28", list(MIXED_CALLS) * 2)
@@ -583,6 +646,11 @@ class RecordedPageTest(unittest.TestCase):
         module = load_script()
         self.assertEqual(module.STEPS, ls.STEPS)
         self.assertEqual(module.ORIENTATION, ("queue_ledger", "state_docs", "repo_orient", "github_read"))
+        self.assertEqual([name for name, _ in module.LOOP_COMMANDS], ["loop_brief.py", "ci_wait.py", "loop_checks.py"])
+
+    def test_the_page_names_the_loop_command_adoption_line(self) -> None:
+        self.assertIn("loop_commands_used", self.text)
+        self.assertIn("loop_command_adoption", self.text)
 
 
 if __name__ == "__main__":

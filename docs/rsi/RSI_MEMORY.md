@@ -136,3 +136,11 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
   the runs that implement some other change, and the count of runs that actually call `loop_brief.py` /
   `ci_wait.py` / `loop_checks.py` is the first thing to check (only the 23:47 run called the brief; the 04:03 run
   never did and spent 17 orientation calls).
+- **An after-merge window is only as good as what its runs were.** Every run in the RSI-014/RSI-015 windows was an
+  implementation run or the upstream sync extension (23:47 wrote `ci_wait.py`, 04:03 `loop_checks.py`, 08:21 the
+  `--since` window, 12:37 extended PR #22 to v0.4.1 at 110 iterations), so a window of 3–4 working runs still says
+  nothing about a steady state. List what each run in the window was before quoting a median, and read
+  `loop_commands_used:` (RSI-015: how many runs called `loop_brief.py` / `ci_wait.py` / `loop_checks.py`).
+- **Read the step rows, not only the orientation total.** The brief cut `state_docs` 9 → 4 and `github_read` 7 → 3
+  but `repo_orient` rose 4 → 8 and a `loop_brief.py` call counts in `queue_ledger` (2 → 4.5), so orientation stayed
+  23 on the 4-run window and read 29 on the 3-run one; a total that did not move can hide two steps going opposite ways.

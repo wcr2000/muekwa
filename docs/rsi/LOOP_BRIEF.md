@@ -46,12 +46,17 @@ The metric is measured on the **completed runs started after the merge**: `pytho
 over the sessions in the local store. Target from the backlog: `orientation_iterations_per_working_run`
 23 → 8 or less and `iterations_before_first_edit` 27 → 12 or less.
 
-After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-01 19:46"` (the
-committer time of the merge `59b3ffe`) keeps 2 working runs, started 2027-01-01 23:47 and 2027-01-02 04:03:
-orientation 14 and 17 → median 15.5, before first edit 21 and 5 → median 13, iterations 65 and 74 → median
-69.5. **n = 2, and both are implementation runs** (they wrote `ci_wait.py` and `loop_checks.py`, and only the
-23:47 run called `loop_brief.py`, twice) — the steady-state value is recorded once the window holds 3 working
-runs (B16); [LOOP_STEPS.md](LOOP_STEPS.md) holds the window rules.
+After-change reading (RSI-015, 2027-01-02 17:30 — steady state): `python3 scripts/loop_steps.py --since
+"2027-01-01 19:46"` (the committer time of the merge `59b3ffe`) keeps **4 working runs**, started 2027-01-01
+23:47 and 2027-01-02 04:03, 08:21 and 12:37: orientation 14, 17, 29, 38 → median **23** (baseline 23 — the
+target 8 or less is not met), before first edit 21, 5, 28, 32 → median **24.5** (baseline 26.5), iterations
+65, 74, 80, 110 → median **77**. The brief is adopted — `loop_commands_used: loop_brief.py in 3 of 4 working
+runs (9 calls)` — and it did cut `state_docs` (9 → 4) and `github_read` (7 → 3), but `repo_orient` rose (4 → 8)
+and `queue_ledger` (2 → 4.5, the brief call counts there) so orientation did not move. **None of the 4 runs is
+a plain steady-state run**: 23:47 wrote `ci_wait.py`, 04:03 wrote `loop_checks.py`, 08:21 wrote the `--since`
+window, 12:37 extended the upstream sync PR #22 (110 iterations, 17 GitHub reads). The 3-run window
+`--since "2027-01-02 00:02"` reads orientation 29, before first edit 28; a steady-state median waits for 3
+plain runs after `9be3022` (B17); [LOOP_STEPS.md](LOOP_STEPS.md) holds the window rules and the table.
 
 A fresh read of the same store on `2027-01-01` (after three more runs: 77, 51 and 44 iterations) gives
 15 completed runs, 12 working (median 77 iterations), `orientation_iterations_per_working_run` still median

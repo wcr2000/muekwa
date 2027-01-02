@@ -75,6 +75,14 @@ started after the merge; a `ci_wait.py` call is counted in `ci_wait` (the `CI_WA
 was `verify` in 9 of 9 working runs, median 10, 89 iterations). The after-change value is taken with
 `python3 scripts/loop_steps.py` over the runs started after the merge; a `loop_checks.py` call is counted in
 `verify` (the `LOOP_CHECKS` rule).
+`scripts/loop_steps.py` prints a `loop_commands_used:` line since RSI-015: how many working runs in the report
+(or the `--since` / `--until` window) called `loop_brief.py`, `ci_wait.py` and `loop_checks.py`, with the call
+count; `--json` carries `summary.loop_command_adoption` and a `commands` map per run. Steady-state after-merge
+read on 2027-01-02 17:30 (20 completed runs, 17 working): window `2027-01-01 19:46` (4 working runs) orientation
+median 23 = baseline, before first edit 24.5, `ci_wait` 1, `verify` 13.5; window `2027-01-02 00:02` (3 runs)
+orientation 29, before first edit 28, `ci_wait` 1 (4 → 1 met), `verify` 14; adoption on the 4-run window
+`loop_brief.py` 3 of 4, `ci_wait.py` 4 of 4, `loop_checks.py` 3 of 4 — and every run in the windows is an
+implementation run or the upstream sync extension, so the steady-state values wait for plain runs (B17).
 
 ## Reproduce (run from the repository root, on the bound commit)
 
@@ -136,6 +144,7 @@ failed call prints its reason in place of the GitHub rows instead of a number.
 | RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded; the named defect: nothing named which steps a working run repeats) | not recorded; no script, no doc; 65–93 iterations per working run with no breakdown | `scripts/loop_steps.py` + `scripts/tests/test_loop_steps.py` + `docs/rsi/LOOP_STEPS.md`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (min 17, max 34), before first edit median 27 (min 11, max 33), `state_docs` median 9; 31 tests OK on the branch, `ModuleNotFoundError` on the base commit before |
 | RSI-013 | branch `feat/loop-checks`, PR #26 | named defect removed: each test file, `test_upstream.py`, the discovery and `check_pr_text.py` was its own tool call (`verify` in 13 of 14 working runs, median 10.5, max 14, 134 iterations on `1dd75f4`; the after-change value is measured on the runs after the merge) | no verify script; 13 of 14 working runs verify one file per call | `scripts/loop_checks.py` + `docs/rsi/LOOP_CHECKS.md` + `scripts/tests/test_loop_checks.py` (55 tests): one call runs the changed tests and `test_upstream.py` — `test_loop_checks.py: ok — 55 tests in 2.4 s`, `test_loop_steps.py: ok — 34 tests in 0.3 s`, `test_upstream.py: ok — 7 tests in 0.7 s`, `checks: 3 of 3 passed in 3.7 s`, exit 0; the same tests on `1dd75f4` fail with `ModuleNotFoundError` |
 | RSI-014 | branch `feat/loop-steps-since`, PR #27 | named defect removed: the after-change value could not be produced by the tool (no window on `started_at`) | `python3 scripts/loop_steps.py` summarized every completed run of the job; no after-merge reading recorded; `--since` exited 2 (`unrecognized arguments`) | `scripts/loop_steps.py --since/--until` + 12 new tests + `docs/rsi/LOOP_STEPS.md` after-merge section; first windows: 2 working runs after `59b3ffe` (orientation median 15.5, before first edit median 13), 1 after `1dd75f4` (`ci_wait` 1), 0 after `4ca7a45` |
+| RSI-015 | branch `feat/loop-steps-adoption`, PR #28 | named defect removed (the window report carried no per-command adoption); values recorded, not claimed | `scripts/loop_steps.py` printed steps, orientation, first edit and the window but no per-command count; windows held 2 / 1 / 0 working runs | `loop_commands_used:` line + `summary.loop_command_adoption` + per-run `commands` + 7 tests: steady-state windows 4 / 3 / 2 / 1 working runs — orientation median 23 on the 4-run window (baseline 23), 29 on the 3-run one, `ci_wait` 1 in every window (4 → 1 met), `verify` 13.5 / 14; adoption `loop_brief.py` 3 of 4, `ci_wait.py` 4 of 4, `loop_checks.py` 3 of 4; every run in the windows was an implementation run or the sync extension |
 
 ## Behaviour and speed numbers
 

@@ -140,6 +140,7 @@ python3 scripts/loop_steps.py --json                # runs (no session id), step
 python3 scripts/loop_steps.py --db PATH --job NAME --min-iterations 20
 python3 scripts/loop_steps.py --since "2027-01-01 19:46"          # only the runs started at or after that local time
 python3 scripts/loop_steps.py --since "2027-01-01 19:46" --until "2027-01-02 04:19"
+python3 scripts/loop_steps.py --since "2027-01-02 00:02" | tail -1   # the loop_commands_used: line (adoption, RSI-015)
 ```
 
 `scripts/loop_steps.py` needs no token and no network: it opens `$HERMES_STATE_DB` (or the per-user Hermes
@@ -171,13 +172,33 @@ the all-run totals):
 | RSI-012 CI wait | `1dd75f4` | 2027-01-02 00:02:40 | `2027-01-02 00:02` | 1 (04:03) | `ci_wait` 1 call (baseline median 4, max 10); `verify` 16 |
 | RSI-013 verify command | `4ca7a45` | 2027-01-02 04:19:52 | `2027-01-02 04:19` | 0 completed | not measurable yet — the command exits 1 and names the empty window |
 
-- **Read the run count with the number.** 2, 1 and 0 runs are not a median worth quoting on their own: the windows
-  are recorded so the next reads compare the same way, and the after-change medians are recorded once each
-  window holds 3 working runs (B16 in `RSI_BACKLOG.md`).
-- **Both runs after the RSI-011 merge are implementation runs**: the 23:47 run wrote `ci_wait.py` for RSI-012 and
-  the 04:03 run wrote `loop_checks.py` for RSI-013, so their `ci_wait` and `verify` counts include calls made to
-  test the new script (and only the 23:47 run called `loop_brief.py`, twice). A steady-state reading needs the
-  runs that implement some later change.
+Steady-state reading, 2027-01-02 17:30 (20 completed runs, 17 working; the window of `1dd75f4` now holds 3
+working runs, `59b3ffe` 4, `4ca7a45` 2, `9be3022` 1):
+
+| Window `--since` | Working runs | Runs (started) | Iterations | Orientation | Before first edit | `ci_wait` | `verify` | `loop_brief.py` used | `ci_wait.py` used | `loop_checks.py` used |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `2027-01-01 19:46` | 4 | 23:47, 04:03, 08:21, 12:37 | 77 (65–110) | 23 (14–38) | 24.5 (5–32) | 1 | 13.5 | 3 of 4 (9 calls) | 4 of 4 (11 calls) | 3 of 4 (16 calls) |
+| `2027-01-02 00:02` | 3 | 04:03, 08:21, 12:37 | 80 (74–110) | 29 (17–38) | 28 (5–32) | 1 | 14 | 2 of 3 (6 calls) | 3 of 3 (6 calls) | 2 of 3 (15 calls) |
+| `2027-01-02 04:19` | 2 | 08:21, 12:37 | 95 (80–110) | 33.5 (29–38) | 30 (28–32) | 1 | 13.5 | 2 of 2 (6 calls) | 2 of 2 (5 calls) | 1 of 2 (7 calls) |
+| `2027-01-02 08:37` | 1 | 12:37 | 110 | 38 | 32 | 1 | 14 | 1 of 1 (2 calls) | 1 of 1 (1 call) | 0 of 1 (0 calls) |
+
+- **Read the run count with the number — and what each run was.** The three runs in the `1dd75f4` window
+  are all implementation runs, not steady-state loop runs: 04:03 wrote `loop_checks.py` (RSI-013), 08:21
+  wrote the `--since` window (RSI-014), and 12:37 extended the upstream sync PR #22 to v0.4.1 (110 iterations,
+  17 GitHub reads, 38 orientation calls — a conflict resolution, not an RSI docs unit). The `59b3ffe` window
+  adds 23:47, which wrote `ci_wait.py` (RSI-012). So no run in any window yet is a plain steady-state run,
+  and 3–4 runs of mixed kinds are not a median worth quoting on their own.
+- **What the numbers say**: `ci_wait` 4 → 1 holds in every window (every run calls `ci_wait.py`); the brief
+  cut `state_docs` (9 → 4) and `github_read` (7 → 3) but orientation did not fall (23 → 29) because
+  `repo_orient` rose (4 → 8, branch and worktree bookkeeping in the implementation runs); `verify` did not
+  fall either (10.5 → 14) — both runs that called `loop_checks.py` were implementing or testing it.
+  A steady-state median needs at least 3 plain runs after `9be3022` (B16 / B17 in `RSI_BACKLOG.md`).
+- **The adoption line**: `loop_commands_used: loop_brief.py in 3 of 4 working runs (9 calls), ci_wait.py in
+  4 of 4 working runs (11 calls), loop_checks.py in 3 of 4 working runs (16 calls)` (the `59b3ffe` window) is
+  printed by `scripts/loop_steps.py` (RSI-015) and carried in `--json` as `summary.loop_command_adoption`
+  (per-run `commands`). It counts a working run whose `terminal` / `execute_code` arguments name the script —
+  running its test file or editing the script does not count (the `BRIEF` / `CI_WAIT` / `LOOP_CHECKS`
+  lookbehinds).
 - **Why a window by `started_at`**: the world the run saw is fixed when it starts — a merge that lands while a
   run is in flight cannot have changed that run.
 
@@ -187,3 +208,4 @@ the all-run totals):
 |---|---|---|---|---|
 | RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded) | not recorded; no script, no doc; nothing said which steps a working run repeats | this page + `scripts/loop_steps.py`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (17–34), before first edit median 27 (11–33), `state_docs` median 9 |
 | RSI-014 | branch `feat/loop-steps-since` | named defect removed: the after-change value could not be produced by the tool (no window on `started_at`) | the step table covered every completed run of the job, before and after a merge mixed together | `scripts/loop_steps.py --since/--until`; first after-merge windows recorded above (2 / 1 / 0 runs) |
+| RSI-015 | branch `feat/loop-steps-adoption` | named defect removed: nothing said whether a run in the window called `loop_brief.py`, `ci_wait.py` or `loop_checks.py`, so a step count could not tell an adopted command from a skipped one | the report had steps, orientation, first edit and the window but no per-command count; windows held 2 / 1 / 0 working runs | `loop_commands_used:` line + `summary.loop_command_adoption` + per-run `commands`; steady-state windows (4 / 3 / 2 / 1 runs) recorded above with their adoption: `ci_wait` 4 → 1 in every window, orientation 23 → 29 (unchanged in the 4-run window), `verify` 10.5 → 14 |
