@@ -48,6 +48,12 @@ over the sessions in the local store. Target from the backlog: `ci_wait` median 
 waits. `scripts/loop_steps.py` counts a `ci_wait.py` call in `ci_wait` (the `CI_WAIT` rule, RSI-012), because a
 wait call takes the place of those poll calls; running `test_ci_wait.py` is still `verify`.
 
+After-change reading (RSI-014, 2027-01-02): `python3 scripts/loop_steps.py --since "2027-01-02 00:02"` (the
+committer time of the merge `1dd75f4`) keeps 1 working run, started 04:03: `ci_wait` 1 call (target met),
+`verify` 16, 74 iterations. **n = 1 and that run is the one that implemented RSI-013** (`loop_checks.py`), so
+its `verify` count includes the calls that tested the new script; the steady-state value is recorded once the
+window holds 3 working runs (B16).
+
 ## Reproduce
 
 ```sh

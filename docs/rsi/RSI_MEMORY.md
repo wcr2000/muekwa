@@ -127,3 +127,12 @@ Reusable rules proven by this repository's own files or by a real failure. Add o
 - **A `unittest` check passes only when the output carries `Ran N tests`.** A zero exit with a usage message or a
   skipped import must read as a failed check (`loop_checks.py`), the same way `ci_wait.py` refuses to print a
   verdict when the check-runs could not be read.
+- **An after-change number is a window on `started_at`, printed with its run count.** `python3 scripts/loop_steps.py
+  --since "<merge committer time>"` (RSI-014; the time is `git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M' <merge sha>`)
+  keeps the completed runs started at or after the merge; `--until` is exclusive. Always write the `n` beside the
+  number (first read: 2 / 1 / 0 runs after `59b3ffe` / `1dd75f4` / `4ca7a45`) and do not read a median out of 1 or 2 runs.
+- **Post-merge runs are mostly implementation runs.** The 23:47 run wrote `ci_wait.py` and the 04:03 run wrote
+  `loop_checks.py`, so their `ci_wait` / `verify` counts include testing the new script; a steady-state value needs
+  the runs that implement some other change, and the count of runs that actually call `loop_brief.py` /
+  `ci_wait.py` / `loop_checks.py` is the first thing to check (only the 23:47 run called the brief; the 04:03 run
+  never did and spent 17 orientation calls).

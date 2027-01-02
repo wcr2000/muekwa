@@ -138,17 +138,52 @@ iterations_before_first_edit: 27 (min 11, max 33; 9 of 9 working runs edit somet
 python3 scripts/loop_steps.py                       # step table, run table and the summary lines
 python3 scripts/loop_steps.py --json                # runs (no session id), step counts and summary as JSON
 python3 scripts/loop_steps.py --db PATH --job NAME --min-iterations 20
+python3 scripts/loop_steps.py --since "2027-01-01 19:46"          # only the runs started at or after that local time
+python3 scripts/loop_steps.py --since "2027-01-01 19:46" --until "2027-01-02 04:19"
 ```
 
 `scripts/loop_steps.py` needs no token and no network: it opens `$HERMES_STATE_DB` (or the per-user Hermes
 `state.db`: `%LOCALAPPDATA%/hermes/state.db` on Windows, `~/.hermes/state.db` on macOS/Linux) read-only, so it
 cannot change the store. `scripts/tests/test_loop_steps.py` checks every classification rule on a temporary
 SQLite store shaped like the Hermes tables (no network, no real session data), the inactive-duplicate filter,
-working vs short runs, the medians, the first-edit index, the JSON shape, the read-only open, and that this
-page still names the command, the steps and every recorded row.
+working vs short runs, the medians, the first-edit index, the JSON shape, the window options, the read-only open,
+and that this page still names the command, the steps and every recorded row.
+
+## After-merge windows — the after-change value
+
+The runs that count for a change are the completed runs **started after the merge commit** (RSI-014). `--since`
+keeps only the runs whose `started_at` is at or after the local time given (`YYYY-MM-DD[ HH:MM[:SS]]`; a date
+alone is 00:00); `--until` keeps the runs strictly before it; both may be given together. The report prints a
+`window:` line first, `--json` carries `since` and `until`, an unreadable time exits 2 and a window with no run
+exits 1 with the window named. The merge's committer time and the `after_merge` value of that merge:
+
+```sh
+git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M' 59b3ffe     # 2027-01-01 19:46
+python3 scripts/loop_steps.py --since "2027-01-01 19:46"          # the after_merge value of 59b3ffe
+```
+
+First after-merge reading, 2027-01-02 (18 completed runs, 15 working; older runs before the windows are still in
+the all-run totals):
+
+| Change merged | Merge commit | Committer time (local) | Window `--since` | Working runs in the window | Reading |
+|---|---|---|---|---|---|
+| RSI-011 loop brief | `59b3ffe` | 2027-01-01 19:46:32 | `2027-01-01 19:46` | 2 (23:47, 04:03) | orientation 14 and 17 → median 15.5 (baseline 23); before first edit 21 and 5 → median 13 (baseline 26.5); iterations 65 and 74 → median 69.5 |
+| RSI-012 CI wait | `1dd75f4` | 2027-01-02 00:02:40 | `2027-01-02 00:02` | 1 (04:03) | `ci_wait` 1 call (baseline median 4, max 10); `verify` 16 |
+| RSI-013 verify command | `4ca7a45` | 2027-01-02 04:19:52 | `2027-01-02 04:19` | 0 completed | not measurable yet — the command exits 1 and names the empty window |
+
+- **Read the run count with the number.** 2, 1 and 0 runs are not a median worth quoting on their own: the windows
+  are recorded so the next reads compare the same way, and the after-change medians are recorded once each
+  window holds 3 working runs (B16 in `RSI_BACKLOG.md`).
+- **Both runs after the RSI-011 merge are implementation runs**: the 23:47 run wrote `ci_wait.py` for RSI-012 and
+  the 04:03 run wrote `loop_checks.py` for RSI-013, so their `ci_wait` and `verify` counts include calls made to
+  test the new script (and only the 23:47 run called `loop_brief.py`, twice). A steady-state reading needs the
+  runs that implement some later change.
+- **Why a window by `started_at`**: the world the run saw is fixed when it starts — a merge that lands while a
+  run is in flight cannot have changed that run.
 
 ## History
 
 | Iteration | Commit | Metric moved | Before | After |
 |---|---|---|---|---|
 | RSI-010 | branch `feat/loop-steps` | `orientation_iterations_per_working_run` and `iterations_before_first_edit` (recorded) | not recorded; no script, no doc; nothing said which steps a working run repeats | this page + `scripts/loop_steps.py`: 12 completed runs, 9 working (median 81 iterations), 9 of 13 steps in every working run, orientation median 23 (17–34), before first edit median 27 (11–33), `state_docs` median 9 |
+| RSI-014 | branch `feat/loop-steps-since` | named defect removed: the after-change value could not be produced by the tool (no window on `started_at`) | the step table covered every completed run of the job, before and after a merge mixed together | `scripts/loop_steps.py --since/--until`; first after-merge windows recorded above (2 / 1 / 0 runs) |

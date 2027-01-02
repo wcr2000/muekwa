@@ -397,12 +397,118 @@ class MainTest(StoreCase):
         self.assertEqual(code, 1)
         self.assertIn("no completed `muekwa-loop` runs", err)
 
+    def test_since_keeps_only_the_runs_started_at_or_after_it(self) -> None:
+        bound = ls.parse_when("2027-01-01 19:46")
+        self.store.add_run("before", "muekwa-loop · Jan 01 19:27", list(MIXED_CALLS) * 2, started=bound - 60.0)
+        self.store.add_run("at", "muekwa-loop · Jan 01 20:00", list(MIXED_CALLS) * 2, started=bound)
+        self.store.add_run("after", "muekwa-loop · Jan 01 23:47", list(MIXED_CALLS) * 3, started=bound + 3600.0)
+        code, out, _ = self.run_main(["--db", str(self.store.path), "--since", "2027-01-01 19:46"])
+        self.assertEqual(code, 0)
+        self.assertTrue(out.startswith("window: started_at >= 2027-01-01 19:46"))
+        self.assertIn("Runs: 2 completed `muekwa-loop` runs; 2 working", out)
+        self.assertIn("muekwa-loop · Jan 01 20:00", out)
+        self.assertIn("muekwa-loop · Jan 01 23:47", out)
+        self.assertNotIn("muekwa-loop · Jan 01 19:27", out)
+        self.assertIn("median_iterations_per_working_run: 27.5 (min 22, max 33)", out)
+
+    def test_until_is_exclusive_and_both_bounds_can_be_given(self) -> None:
+        since, until = ls.parse_when("2027-01-01 19:46"), ls.parse_when("2027-01-02 00:02")
+        self.store.add_run("a", "muekwa-loop · Jan 01 20:00", list(MIXED_CALLS) * 2, started=since + 10.0)
+        self.store.add_run("b", "muekwa-loop · Jan 02 00:02", list(MIXED_CALLS) * 2, started=until)
+        code, out, _ = self.run_main(["--db", str(self.store.path), "--since", "2027-01-01 19:46",
+                                      "--until", "2027-01-02 00:02"])
+        self.assertEqual(code, 0)
+        self.assertIn("window: started_at >= 2027-01-01 19:46, started_at < 2027-01-02 00:02", out)
+        self.assertIn("Runs: 1 completed `muekwa-loop` runs; 1 working", out)
+        self.assertNotIn("muekwa-loop · Jan 02 00:02", out)
+
+    def test_json_carries_the_window(self) -> None:
+        self.store.add_run("a", "muekwa-loop · Jan 01 20:00", list(MIXED_CALLS) * 2,
+                           started=ls.parse_when("2027-01-01 20:00"))
+        code, out, _ = self.run_main(["--db", str(self.store.path), "--since", "2027-01-01 19:46", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["since"], "2027-01-01 19:46")
+        self.assertIsNone(data["until"])
+        self.assertEqual(data["summary"]["runs"], 1)
+
+    def test_a_date_alone_means_midnight(self) -> None:
+        self.store.add_run("a", "muekwa-loop · Jan 02 00:03", list(MIXED_CALLS) * 2,
+                           started=ls.parse_when("2027-01-02 00:03"))
+        self.store.add_run("b", "muekwa-loop · Jan 01 23:47", list(MIXED_CALLS) * 2,
+                           started=ls.parse_when("2027-01-01 23:47"))
+        code, out, _ = self.run_main(["--db", str(self.store.path), "--since", "2027-01-02"])
+        self.assertEqual(code, 0)
+        self.assertIn("Runs: 1 completed `muekwa-loop` runs", out)
+        self.assertIn("muekwa-loop · Jan 02 00:03", out)
+
+    def test_an_unreadable_time_returns_2_with_the_accepted_forms(self) -> None:
+        self.store.add_run("a", "muekwa-loop · Dec 30 03:28", list(MIXED_CALLS) * 2)
+        for flag in ("--since", "--until"):
+            code, out, err = self.run_main(["--db", str(self.store.path), flag, "yesterday"])
+            self.assertEqual(code, 2)
+            self.assertEqual(out, "")
+            self.assertIn("YYYY-MM-DD", err)
+
+    def test_a_window_with_no_run_returns_1_and_names_the_window(self) -> None:
+        self.store.add_run("a", "muekwa-loop · Jan 01 20:00", list(MIXED_CALLS) * 2,
+                           started=ls.parse_when("2027-01-01 20:00"))
+        code, out, err = self.run_main(["--db", str(self.store.path), "--since", "2027-01-02 04:19"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("started_at >= 2027-01-02 04:19", err)
+        self.assertIn("of 1 completed runs", err)
+
+
+class WindowTest(unittest.TestCase):
+    def test_parse_when_accepts_the_local_date_time_forms(self) -> None:
+        base = ls.parse_when("2027-01-01 19:46")
+        self.assertEqual(ls.parse_when("2027-01-01 19:46:00"), base)
+        self.assertEqual(ls.parse_when("2027-01-01T19:46"), base)
+        self.assertEqual(ls.parse_when(" 2027-01-01 19:46 "), base)
+        self.assertEqual(ls.parse_when("2027-01-01"), ls.parse_when("2027-01-01 00:00"))
+
+    def test_parse_when_rejects_anything_else(self) -> None:
+        for bad in ("yesterday", "2027-13-01", "19:46", ""):
+            with self.assertRaises(ValueError) as caught:
+                ls.parse_when(bad)
+            self.assertIn("YYYY-MM-DD", str(caught.exception))
+
+    def test_in_window_is_inclusive_on_since_and_exclusive_on_until(self) -> None:
+        runs = [run_record(30), run_record(40), run_record(50)]
+        runs[0]["started_at"], runs[1]["started_at"], runs[2]["started_at"] = 100.0, 200.0, 300.0
+        self.assertEqual([run["iterations"] for run in ls.in_window(runs, since=200.0)], [40, 50])
+        self.assertEqual([run["iterations"] for run in ls.in_window(runs, until=200.0)], [30])
+        self.assertEqual([run["iterations"] for run in ls.in_window(runs, since=100.0, until=300.0)], [30, 40])
+        self.assertEqual([run["iterations"] for run in ls.in_window(runs, since=100.0, until=100.0)], [])
+        self.assertEqual(ls.in_window(runs), runs)
+
+    def test_window_text_names_each_bound_and_is_empty_without_one(self) -> None:
+        self.assertEqual(ls.window_text(), "")
+        self.assertEqual(ls.window_text(since=ls.parse_when("2027-01-01 19:46")),
+                         "window: started_at >= 2027-01-01 19:46")
+        self.assertEqual(ls.window_text(until=ls.parse_when("2027-01-02 00:02")),
+                         "window: started_at < 2027-01-02 00:02")
+        self.assertEqual(ls.window_text(since=ls.parse_when("2027-01-01 19:46"), until=ls.parse_when("2027-01-02 04:19")),
+                         "window: started_at >= 2027-01-01 19:46, started_at < 2027-01-02 04:19")
+
+    def test_report_prints_the_window_line_first_when_given(self) -> None:
+        runs = [run_record(40, {"edit": 2})]
+        text = ls.format_report(runs, ls.summarize(runs), window=ls.window_text(since=ls.parse_when("2027-01-01 19:46")))
+        self.assertTrue(text.startswith("window: started_at >= 2027-01-01 19:46\n"))
+        self.assertEqual(ls.format_report(runs, ls.summarize(runs)), ls.format_report(runs, ls.summarize(runs), window=""))
+
 
 class RecordedPageTest(unittest.TestCase):
     """The page records the command, the rules and the 12 runs, so the baseline cannot quietly rot."""
 
     def setUp(self) -> None:
         self.text = DOC.read_text(encoding="utf-8")
+
+    def test_the_page_names_the_window_the_after_change_value_uses(self) -> None:
+        self.assertIn("--since", self.text)
+        self.assertIn("--until", self.text)
+        self.assertIn("after_merge", self.text)
 
     def test_page_names_the_command_the_test_and_the_steps(self) -> None:
         self.assertIn("python3 scripts/loop_steps.py", self.text)

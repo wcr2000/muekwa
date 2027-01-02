@@ -9,6 +9,12 @@ prints:
     python3 scripts/loop_steps.py                    # one row per step, one row per run, the summary lines
     python3 scripts/loop_steps.py --json             # the runs, the step counts and the summary as JSON
     python3 scripts/loop_steps.py --db PATH --job NAME --min-iterations 20
+    python3 scripts/loop_steps.py --since "2027-01-01 19:46"   # only the runs started at or after that local time
+
+`--since` and `--until` take a local date-time (`YYYY-MM-DD[ HH:MM[:SS]]`; a date alone is 00:00) and keep only
+the runs whose `started_at` is at or after `--since` and strictly before `--until`. They exist for the after-change
+value (RSI-014): the runs that count for a change are the ones started after the merge commit, whose committer
+time is `git log -1 --format=%cd --date=format:'%Y-%m-%d %H:%M' <merge sha>`.
 
 The two numbers the next change is measured against:
 
@@ -107,6 +113,42 @@ INSPECT = re.compile(
 )
 
 COLUMNS = "id, title, started_at, ended_at, tool_call_count"
+
+#: Local date-time forms `--since` and `--until` accept, most precise first; a date alone means 00:00.
+WHEN_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d")
+
+
+def parse_when(text: str) -> float:
+    """A local date-time as a POSIX timestamp. Raises ValueError with the accepted forms."""
+    cleaned = text.strip()
+    for form in WHEN_FORMATS:
+        try:
+            return datetime.strptime(cleaned, form).timestamp()
+        except ValueError:
+            continue
+    raise ValueError(f"not a local date-time (YYYY-MM-DD[ HH:MM[:SS]]): {text!r}")
+
+
+def in_window(runs: list[dict], since: float | None = None, until: float | None = None) -> list[dict]:
+    """The runs whose `started_at` is at or after `since` and strictly before `until`."""
+    kept: list[dict] = []
+    for run in runs:
+        if since is not None and run["started_at"] < since:
+            continue
+        if until is not None and run["started_at"] >= until:
+            continue
+        kept.append(run)
+    return kept
+
+
+def window_text(since: float | None = None, until: float | None = None) -> str:
+    """The `window:` line of the report, or an empty string when no bound was given."""
+    bounds: list[str] = []
+    if since is not None:
+        bounds.append(f"started_at >= {_when(since)}")
+    if until is not None:
+        bounds.append(f"started_at < {_when(until)}")
+    return "" if not bounds else "window: " + ", ".join(bounds)
 
 
 def connect_read_only(path: Path) -> sqlite3.Connection:
@@ -338,8 +380,11 @@ def _when(stamp: float) -> str:
 
 
 def format_report(runs: list[dict], summary: dict, unfinished: int = 0,
-                  job: str = DEFAULT_JOB, min_iterations: int = SHORT_RUN_ITERATIONS) -> str:
+                  job: str = DEFAULT_JOB, min_iterations: int = SHORT_RUN_ITERATIONS,
+                  window: str = "") -> str:
     lines: list[str] = []
+    if window:
+        lines.extend([window, ""])
     if "step_totals" in summary:
         lines.extend([
             "| Step | Iterations | Working runs | Median per run | Share | What it is |",
@@ -411,8 +456,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-iterations", type=int, default=SHORT_RUN_ITERATIONS,
                         help=f"tool calls a run needs to count as working (default: {SHORT_RUN_ITERATIONS})")
     parser.add_argument("--json", action="store_true", help="print the runs, the step counts and the summary as JSON")
+    parser.add_argument("--since", default=None,
+                        help="keep only the runs started at or after this local date-time (YYYY-MM-DD[ HH:MM[:SS]])")
+    parser.add_argument("--until", default=None,
+                        help="keep only the runs started before this local date-time (YYYY-MM-DD[ HH:MM[:SS]])")
     args = parser.parse_args(argv)
 
+    try:
+        since = parse_when(args.since) if args.since else None
+        until = parse_when(args.until) if args.until else None
+    except ValueError as error:
+        print(str(error), file=sys.stderr)
+        return 2
     db = Path(args.db) if args.db else default_db()
     try:
         runs, unfinished = load_step_runs(db, args.job)
@@ -422,13 +477,22 @@ def main(argv: list[str] | None = None) -> int:
     if not runs:
         print(f"no completed `{args.job}` runs in {db}", file=sys.stderr)
         return 1
+    all_runs = len(runs)
+    runs = in_window(runs, since, until)
+    if not runs:
+        print(f"no completed `{args.job}` runs started in the window ({window_text(since, until)[8:]}) "
+              f"of {all_runs} completed runs", file=sys.stderr)
+        return 1
     summary = summarize(runs, args.min_iterations)
+    window = window_text(since, until)
     if args.json:
         print(json.dumps({"job": args.job, "min_iterations": args.min_iterations, "unfinished": unfinished,
+                          "since": _when(since) if since is not None else None,
+                          "until": _when(until) if until is not None else None,
                           "orientation_steps": list(ORIENTATION), "summary": summary,
                           "runs": public_runs(runs)}, indent=2))
     else:
-        print(format_report(runs, summary, unfinished, args.job, args.min_iterations))
+        print(format_report(runs, summary, unfinished, args.job, args.min_iterations, window))
     return 0
 
 

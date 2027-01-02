@@ -350,3 +350,35 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   `git ls-files --others --exclude-standard`: a new script or test file is untracked and invisible to the diff.
 - Next: B15 — measure RSI-011, RSI-012 and RSI-013 on the completed runs started after their merges with
   `python3 scripts/loop_steps.py` and record the after values; B04 needs real desktops and B10 is carried by PR #14.
+
+## RSI-014 — 2027-01-02 — the after-change value of a loop change is a window on `started_at`
+
+- Problem: the after-change value of RSI-011 / RSI-012 / RSI-013 (the metric on the completed `muekwa-loop` runs
+  started after each merge) could not be produced by the repo's own command — `python3 scripts/loop_steps.py`
+  always summarized every completed run of the job, so before and after a merge were mixed together and
+  `--since` exited 2 (`unrecognized arguments`). The fresh read of 18 completed runs (15 working) gives all-run
+  medians orientation 22, before first edit 24, `ci_wait` 46 iterations and `verify` 150 iterations, which say
+  nothing about the three changes.
+- Hypothesis (E-014): a `--since` / `--until` local date-time window on `started_at` makes the after-change value
+  one command per merge, and the first readings can be recorded with the run count behind them.
+- Change: `scripts/loop_steps.py` gains `--since` (inclusive) and `--until` (exclusive) over `started_at`, a
+  `window:` line first in the report, `since` / `until` in `--json`, exit 2 on an unreadable time and exit 1 on a
+  window with no completed run; `scripts/tests/test_loop_steps.py` gains 12 tests (a `WindowTest` class plus six
+  CLI cases on a temporary store); `docs/rsi/LOOP_STEPS.md` gains the window rules and the first after-merge table,
+  and `LOOP_BRIEF.md`, `CI_WAIT.md`, `LOOP_CHECKS.md` each record the after-change reading of their change.
+- Metric: named defect removed (the after-change value could not be produced by the tool); the metric values
+  themselves are recorded, not claimed: 2 working runs after `59b3ffe` 19:46:32 (orientation 14 and 17 → median
+  15.5, before first edit 21 and 5 → median 13), 1 after `1dd75f4` 00:02:40 (`ci_wait` 1, `verify` 16), 0 after
+  `4ca7a45` 04:19:52.
+- Decision: accepted — the window works on the real store (`--since "2027-01-01 19:46"` prints `window: started_at
+  >= 2027-01-01 19:46` then 2 runs; `--since "2027-01-02 04:19"` exits 1 naming the empty window of 18 completed
+  runs; `--since yesterday` exits 2); `python3 -m unittest scripts/tests/test_loop_steps.py` → `Ran 46 tests`, OK
+  on the branch, and the same file on `4ca7a45` fails (`1 failure, 11 errors`: `--since` is unrecognized and
+  argparse exits 2); `python3 scripts/loop_checks.py --all` → `465 tests (45 skipped)` in 54.7 s, OK; no safety
+  module, workflow, fixture or existing test expectation changed; PR #27.
+- Lesson: an after-change number is only honest with its run count — n = 2 / 1 / 0 here, and 2 of the 3 runs in
+  those windows implemented the script they measure (`ci_wait.py`, `loop_checks.py`); only the 23:47 run called
+  `loop_brief.py` (twice), the 04:03 run never did and spent 17 orientation calls.
+- Next: B16 — re-read the three windows once each holds 3 working runs and record the steady-state values plus
+  the adoption count of `loop_brief.py` / `ci_wait.py` / `loop_checks.py`; B04 needs real desktops and B10 is
+  carried by PR #14.
