@@ -2,11 +2,12 @@
 
 # Build the installers
 
-Installers use the same computer-use commit as local setup on each platform. Windows and macOS use
-`ref` in `scripts/computer-use.ref`. Linux uses `linux_ref` until the five desktop demos are recorded again
-with the new driver's prompts and tool descriptions. Both versions use the patches in
-`scripts/computer-use-patches` applied; a patch that does not apply stops the build. How to add a patch, and what
-to do when the pinned commit changes: [scripts/computer-use-patches/README.md](../scripts/computer-use-patches/README.md).
+Installers use the same computer-use commit as local setup on every platform: `ref` in `scripts/computer-use.ref`,
+with the patches in `scripts/computer-use-patches` applied. A patch that does not apply stops the build. How to add a
+patch: [README.md](../scripts/computer-use-patches/README.md). How to move to a newer commit:
+[UPGRADING.md](../scripts/computer-use-patches/UPGRADING.md). The agent's runtime build (`scripts/bundle-runtime.sh`,
+`scripts\bundle-runtime.ps1`) ends with a table of the runtime's 20 largest packages and folders
+(`scripts/runtime_sizes.py`), and a run of the Build installers workflow shows that table for each system in its summary.
 
 ## macOS app and DMG
 
@@ -48,14 +49,15 @@ scripts/build-linux.sh
 
 This builds the agent (`scripts/bundle-runtime.sh`) and a `.deb` package in
 `src-tauri/target/release/bundle/deb/` that includes it. `scripts/repack_deb.py` then rewrites the package with
-xz and turns the runtime's links, which Tauri copies as files, back into links. Add `--install` to install the `.deb` with apt. The script
+xz and turns the runtime's links, which Tauri copies as files, back into links. The same files go into an archive for
+[other distributions](linux.md#other-distributions), in `src-tauri/target/release/bundle/archive/`. Add `--install` to install the `.deb` with apt. The script
 then checks the agent inside the package. That check needs a desktop session. On a server, run the script
 under `xvfb-run -a`.
 
 The agent's AT-SPI driver runs on the system Python, because it uses the system's `python3-gi`. The build prepares
-the driver for the system `python3` versions 3.11 to 3.14 (`scripts/linux_driver_pythons.py`; only Pillow's
+the driver for the system `python3` versions 3.11 to 3.15 (`scripts/linux_driver_pythons.py`; only Pillow's
 compiled modules differ between them, about 5.6 MB each), whatever Python the build machine has. The `.deb`
-depends on `python3 (>= 3.11)`, `python3 (<< 3.15)` and on `python3-gi`, `gir1.2-atspi-2.0`, `at-spi2-core`,
+depends on `python3 (>= 3.11)`, `python3 (<< 3.16)` and on `python3-gi`, `gir1.2-atspi-2.0`, `at-spi2-core`,
 `libx11-6`, `libxext6`, `libxi6`, `libxss1` and `libxkbcommon0`. apt installs them with it. `libxss1` lets the agent see that
 the mouse or keyboard was used on X11 and pause; without it, the agent does not pause for the user. `libxi6` tells
 your keys, wheel and other buttons apart by kind for the area mode of `watch_and_click`, and, with `libxext6`, your
@@ -67,7 +69,7 @@ screen stream helper, the runtime, a first frame from the stream, `muekwa --doct
 removes it again. It asks for your password twice. It passes when it ends with "Installed, checked and removed".
 
 ```bash
-DISPLAY=:0 scripts/check-linux-install.sh src-tauri/target/release/bundle/deb/MueKwa_0.3.4_arm64.deb
+DISPLAY=:0 scripts/check-linux-install.sh src-tauri/target/release/bundle/deb/MueKwa_0.4.1_arm64.deb
 ```
 
 The nightly build runs it on x86_64, on ubuntu-24.04 (the `linux-deb-install` job). No arm64 machine runs it in
@@ -76,16 +78,18 @@ main `7c8f066` in an Ubuntu 24.04.5 virtual machine (Apple silicon host; about 6
 there under `xvfb-run -a -s "-screen 0 1920x1080x24"`. Nothing was left in `/usr` after the removal.
 The `linux-deb-pythons` job installs the same `.deb` in Debian 12 and 13 and Ubuntu 26.04 containers and loads the
 driver on their python3 (`scripts/linux_driver_pythons.py check`), and checks that apt refuses it on Ubuntu 22.04.
+The `linux-archive-install` job unpacks the archive in Fedora, Arch and openSUSE containers, with only the packages that
+[docs/linux.md](linux.md#other-distributions) lists, and makes the same checks (`scripts/check-linux-archive.sh`).
 
 `.github/workflows/build.yml` builds the installers for all three systems on GitHub
 every night from `main`, and on demand with `gh workflow run build.yml --ref <branch>`. It attaches them to the
 run as artifacts. Pushing a `v*` tag also creates a draft GitHub Release with them, named
-`MueKwa-macOS.dmg`, `MueKwa-Windows-setup.exe` and `MueKwa-Linux.deb`, and a `SHA256SUMS`
+`MueKwa-macOS.dmg`, `MueKwa-Windows-setup.exe`, `MueKwa-Linux.deb` and `MueKwa-Linux.tar.xz`, and a `SHA256SUMS`
 file. The download buttons in the [README](../README.md#download) link to these names. A maintainer
 publishes the draft from the Releases page after checking it. Until then the download buttons and the app's
 update check still get the previous release, because both read the latest published release. A second run
 of the release job for the same tag stops until the earlier draft is deleted. The released Linux package needs
-a system python3 3.11 to 3.14; the build machine, Ubuntu 22.04, has python3 3.10, which it does not need.
+a system python3 3.11 to 3.15; the build machine, Ubuntu 22.04, has python3 3.10, which it does not need.
 
 Each of these builds is also installed over the last release (`qa/update/`), on all three systems. These jobs fail when:
 
@@ -117,25 +121,48 @@ hand.
 
 The workflow `release-check` runs six demo tasks (calculator, long calculation, form, export, whiteboard, inbox) on the
 selected commit from `main`. Each machine first checks Background mode
-with scripted steps. A failure stops that job before the first paid call. Select `-f system=macos` for macOS,
-`-f system=windows` for Windows or `-f system=all` for all three systems. The default is Linux. Each system compares its own results.
-Each task gets one cold start and two warm attempts per system. A full run costs at most 18 attempts per system,
-54 across all three. The summary compares the two warm results with saved results for the previous release commit
-on the same OS and model. Reported cost includes the cold start. A lower success rate, a median time increase
-over 30% or a median increase of more than two model calls makes the comparison inconclusive. The job exits
-with an error for review. It never retries a task.
+with scripted steps of the selected commit. A failure stops that job before the first paid call. Select `-f system=macos` for macOS,
+`-f system=windows` for Windows or `-f system=all` for all three systems. The default is Linux.
+The last release and the selected commit run on the same machine in turn: the release, the commit, the release. Each task
+gets five counted runs per version, and an uncounted cold run at each of the three starts. A full run is 78 attempts per
+system, 234 across all three. The job repeats a run once, for either version, when a model call was not answered in full or
+the app was not ready before the task. The summary and the top of the run's page name each repeat. It never repeats a run
+that was wrong, slow, out of time or paused, because that is often the version's own fault. A repeated run can be its fault
+too, so read the warnings of a green job. The job ends after the first start in
+which a run is missing, paused, cut off by the time limit during a model call, or spoiled twice.
 
-GitHub caches the warm results of each complete, valid six-task run, including the first run with no baseline.
-A missing or incompatible baseline leaves the comparison inconclusive. To establish a baseline after cache
-eviction or on first use, run the manual check for the previous release commit with all six tasks on each
-required OS. This separate run costs money. A partial task selection cannot replace a baseline.
+A task is worse when one of these is true and chance does not explain it:
+
+- fewer right runs, such as one of five after five of five, or none after three or more
+- a median time more than 30% higher
+- more than two more model calls in the median
+
+"Chance" is the share of all ways to deal the ten runs to two versions that look at least as bad. It has to be 1% or less
+for time and calls, and 3% or less for right runs. Wrong runs have no time. When too few right runs are left to reach 1%,
+every right run of the new version has to be worse than every right run of the release. Below three and three, or five and
+two, right runs, time and calls are not judged. A slowdown that shows in only some of the runs can stay unnoticed: read
+the times in the summary too.
+
+A red job says at the top of the run's page which of two things it found:
+
+- WORSE: a task is worse, as above
+- NO RESULT: a version did not finish its runs, a run was paused, cut off or spoiled twice, the two versions use different
+  models, or neither version got a task right. Check first whether the new version crashed or paused itself. If not, run the
+  job again
+
+The artifact `release-check-<system>` has `speed-profile.html`: where each version's seconds went, how long each kind of
+action took, and every step of each run. The folder `background` has the files of the Background mode check.
 
 Every release comparison also runs Instant commands in Chrome on Windows and macOS at the selected commit.
 These jobs use a stand-in model and save the instant-windows and instant-macos artifacts even on test failure.
 After each browser check, Instant Bench measures one cold command and 20 warm samples per action for five actions.
 The artifacts include the reports under `bench/`. Benchmark failures produce warnings.
-The system selector applies only to the six-task comparison. An Instant failure fails the release check.
-A candidate without `qa/live/instant_browser.py` (including v0.3.3) fails both Instant jobs. The paid comparison can still run.
+The `windows-keys` job checks shortcuts and pastes in Chrome, Edge and Firefox on Windows at the same commit, and shortcuts
+in Notepad and test windows.
+The system selector applies only to the six-task comparison. A failure in any of these three jobs fails the release check.
+A candidate without `qa/live/instant_browser.py` (including v0.3.3) fails both Instant jobs.
+A candidate without `bridge/tests/live_notepad_keys.py` or `bridge/tests/live_menu_command.py` (including v0.3.4) fails
+`windows-keys`. The paid comparison can still run in both cases.
 
 For a manual comparison run `gh workflow run release-check.yml --ref main`. Add `-f commit=<commit>` for an earlier
 commit or `-f items=calc` for one task.
@@ -155,7 +182,8 @@ artifacts are available. The tag must still point to the built commit on `main`.
 
 Each GitHub runner installs its package and asks the app through MCP to calculate 12 × 7. The check reads 84 from
 Calculator. It then sends two Escape presses after the first input on a local form. The app must report a stop within
-1.5 seconds and the form must record no more edits or clicks for three seconds. These tasks use the release-check key.
+1.5 seconds. A key or click already on its way may reach the form up to 200 ms after the second Escape. The check then
+watches the form for three more seconds, and any later input fails it. These tasks use the release-check key.
 
 After those checks pass, each runner tests the pinned Nullius driver and SkyBench grader offline. If the tests pass,
 the installed app attempts Job Application seeds 2, 4 and 5 in order. The three systems run in parallel. macOS uses
@@ -164,7 +192,11 @@ These nine attempts make additional paid calls through the Nullius relay. The si
 
 Read each job summary or download its `skybench-*` artifact within 14 days. Each completed row gives the outcome,
 correct field count, time, model calls and reported cost. A pass requires all 15 fields. An ungraded row indicates
-an execution error. An absent row means the runner did not report that attempt. SkyBench results are advisory.
+an execution error or a question from the app. An absent row means the runner did not report that attempt. SkyBench results are advisory.
+The folder `skybench-runs` in the artifact has the app's run log of each attempt that started a task. It shows when the model and the steps ran
+and what paused the task.
+A form ends with the outcome `AskedUser` as soon as the app asks the user something, because nobody is there to answer.
+The job log then has the question. For `RuntimeError` it has the reason that the app or the test gave.
 
 ## Sign Mac releases as one app
 

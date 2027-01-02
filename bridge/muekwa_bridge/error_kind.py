@@ -8,12 +8,15 @@ window. The kinds change nothing in what is run or told to the model.
 import re
 from typing import Any
 
+from .after_pause import UNSEEN
+from .authorizer import SHORTCUT_REFUSED
 from .id_ledger import PLANNED_BEFORE, STALE_IDS
 from .restart import NO_UNIQUE_MATCH, NOT_FOUND, OLD_NUMBER, RESTARTED, _text
 
 _KINDS = (
     ("stale_number", re.compile(re.escape(STALE_IDS[:40]))),
     ("planned_before_read", re.compile(re.escape(PLANNED_BEFORE[:40]))),
+    ("changed_in_pause", re.compile(re.escape(UNSEEN[:60]))),
     ("import_computer_use", re.compile(r"\ANot run: this code uses what .*?`(?:from|import) computer_use\b", re.S)),
     ("import_other", re.compile(r"\ANot run: this code uses what .*?`(?:from|import) ", re.S)),
     ("code_refused", re.compile(r"\ANot run: this code ")),
@@ -29,6 +32,9 @@ _KINDS = (
     ("unsupported", re.compile(r"Error: [^\n]*(?:backend does not provide|macOS-only)")),
     ("effect_unknown", re.compile(r"Error: [^\n]*effect unknown", re.I)),
     ("receiver_not_ready", re.compile(r"^ComputerUseError: [^\n]*native receiver context is not ready", re.M)),
+    # The driver's words for a shortcut it did not send (patches 0066, 0071, 0087, 0088, 0094, 0095), and the bridge's own.
+    ("shortcut_not_sent", re.compile(r"^ComputerUseError: [^\n]*(?:shortcut was not sent|the key was not sent|Nothing was pressed: "
+                                     r"|a shortcut for the window in front needs)|\A" + re.escape(SHORTCUT_REFUSED), re.M)),
     ("driver", re.compile(r"^ComputerUseError", re.M)),
     ("python", re.compile(r"^(?:NameError|SyntaxError|TypeError|AttributeError|ValueError|KeyError|IndexError)\b", re.M)),
 )

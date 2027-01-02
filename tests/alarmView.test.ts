@@ -9,7 +9,7 @@ const ringing = (...rings: Ring[]): Ringing => ({ revision: 1, rings, unread: nu
 
 function setUp(locale: UiLocale = "en", answered: (answer: AlarmAnswer, revision: number) => Promise<unknown> = () => Promise.resolve()) {
   const root = document.createElement("div");
-  const tone = { repeating: vi.fn(() => true), play: vi.fn<(repeats: boolean) => void>(), stop: vi.fn<() => void>() };
+  const tone = { finishRepeats: vi.fn(), repeating: vi.fn(() => true), play: vi.fn<(repeats: boolean) => void>(), stop: vi.fn<() => void>() };
   const answer = vi.fn(answered);
   const show = createAlarmView(root, { answer, tone, locale: () => locale, now: () => NOON });
   const press = (which: AlarmAnswer): void => root.querySelector<HTMLButtonElement>(`[data-answer=${which}]`)?.click();
@@ -87,6 +87,28 @@ describe("the window that rings", () => {
     expect(answer).toHaveBeenCalledTimes(2);
   });
 
+  it("updates the sound warning when the language changes with a timer still visible", () => {
+    const root = document.createElement("div");
+    let locale: UiLocale = "en";
+    const { tone } = setUp();
+    tone.play.mockImplementation(() => { throw new Error("no audio"); });
+    const show = createAlarmView(root, { answer: async () => {}, tone, locale: () => locale, now: () => NOON });
+    show(ringing(due(), due({ id: "b" })));
+    expect(root.textContent).toContain("Alarm sound unavailable");
+    locale = "zh-CN";
+    show({ ...ringing(due()), revision: 2 });
+    expect(root.querySelector(".alarm-note")?.textContent).toBe("无法播放闹铃");
+    expect(tone.play).toHaveBeenCalledTimes(1);
+  });
+
+  it("separates a failed Stop from the sound warning", async () => {
+    const { show, press, tone, root } = setUp("en", () => Promise.reject(new Error("timed out")));
+    tone.play.mockImplementation(() => { throw new Error("no audio"); });
+    show(ringing(due()));
+    press("stop");
+    await expect.poll(() => root.querySelector(".alarm-note")?.textContent).toContain("timed out Alarm sound unavailable");
+  });
+
   it("ignores an older initial snapshot and answers only for the displayed revision", () => {
     const { show, names, press, answer } = setUp();
     show({ ...ringing(due({ text: "latest" })), revision: 9 });
@@ -105,7 +127,7 @@ describe("the window that rings", () => {
     show({ ...ringing(late, due()), revision: 1 });
     expect(tone.stop).not.toHaveBeenCalled();
     show({ ...ringing(late), revision: 2 });
-    expect(tone.stop).toHaveBeenCalledTimes(1);
+    expect(tone.finishRepeats).toHaveBeenCalledTimes(1);
     expect(tone.play.mock.calls).toEqual([[true]]);
   });
 
@@ -195,6 +217,129 @@ describe("the tone", () => {
       expect(envelope.mock.calls.slice(i * 4, i * 4 + 4)).toEqual([
         [0, start], [0.4, start + 0.02], [0.4, start + 0.14], [0, start + 0.18],
       ]);
+    }
+  });
+
+  it("reports silence if the webview never accepts autoplay and discards late permission", async () => {
+    vi.useFakeTimers();
+    try {
+      let permit!: () => void;
+      const resume = () => new Promise<void>((resolve) => { permit = resolve; });
+      const pending = { ...audio, state: "suspended", resume } as unknown as AudioContext;
+      const tone = new Tone(() => pending);
+      const rejected = vi.fn();
+      const playing = tone.play(true).catch(rejected);
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(rejected).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(rejected).toHaveBeenCalledTimes(1);
+      expect(close).toHaveBeenCalledTimes(1);
+      permit();
+      await playing;
+      expect(started).toEqual([]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("clears the permission deadline when the webview starts audio", async () => {
+    vi.useFakeTimers();
+    try {
+      const allowed = { ...audio, state: "suspended", resume: async () => {} } as unknown as AudioContext;
+      const tone = new Tone(() => allowed);
+      await tone.play(false);
+      expect(started).toHaveLength(2);
+      expect(vi.getTimerCount()).toBe(0);
+      tone.stop();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([1100, 2500])("keeps the original deadline and repeat when a late row arrives before a %i ms grant", async (delay) => {
+    vi.useFakeTimers();
+    try {
+      const root = document.createElement("div");
+      const open = vi.fn(() => ({
+        ...audio, state: "suspended", resume: () => new Promise<void>((resolve) => window.setTimeout(resolve, delay)),
+      }) as unknown as AudioContext);
+      const tone = new Tone(open);
+      const show = createAlarmView(root, { answer: async () => {}, tone, locale: () => "en", now: () => NOON });
+      show(ringing(due()));
+      await vi.advanceTimersByTimeAsync(1000);
+      show({ ...ringing(due(), due({ id: "b", late: true })), revision: 2 });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(started).toHaveLength(delay < 2000 ? 60 : 0);
+      expect(root.querySelector(".alarm-note")?.textContent?.includes("sound")).toBe(delay > 2000);
+      await vi.runAllTimersAsync();
+      expect(started).toHaveLength(delay < 2000 ? 60 : 0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops a scheduled repeat when only a late reminder remains", async () => {
+    const tone = new Tone(() => audio);
+    await tone.play(true);
+    tone.finishRepeats();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([150, 2100])("keeps the warning for a missed reminder when the timer leaves after %i ms", async (delay) => {
+    vi.useFakeTimers();
+    try {
+      const root = document.createElement("div");
+      const pending = { ...audio, state: "suspended", resume: () => new Promise<void>(() => {}) } as unknown as AudioContext;
+      const tone = new Tone(() => pending);
+      const show = createAlarmView(root, { answer: async () => {}, tone, locale: () => "en", now: () => NOON });
+      const late = due({ id: "b", kind: "reminder", late: true });
+      show(ringing(due(), late));
+      await vi.advanceTimersByTimeAsync(delay);
+      show({ ...ringing(late), revision: 2 });
+      await vi.advanceTimersByTimeAsync(2200 - delay);
+      expect(root.querySelector(".alarm-note")?.textContent).toContain("sound");
+      expect(started).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("plays just one chirp if permission arrives with only a missed reminder left", async () => {
+    const root = document.createElement("div");
+    const allowed = { ...audio, state: "suspended", resume: async () => {} } as unknown as AudioContext;
+    const tone = new Tone(() => allowed);
+    const show = createAlarmView(root, { answer: async () => {}, tone, locale: () => "en", now: () => NOON });
+    const late = due({ id: "b", late: true });
+    show(ringing(due(), late));
+    show({ ...ringing(late), revision: 2 });
+    await expect.poll(() => started.length).toBe(2);
+    expect(tone.repeating()).toBe(false);
+  });
+
+  it("reports a permission timeout on the alarm that remains after another timer disappears", async () => {
+    vi.useFakeTimers();
+    try {
+      const root = document.createElement("div");
+      const pending = { ...audio, state: "suspended", resume: () => new Promise<void>(() => {}) } as unknown as AudioContext;
+      const tone = new Tone(() => pending);
+      const show = createAlarmView(root, { answer: async () => {}, tone, locale: () => "en", now: () => NOON });
+      const alarm = due({ id: "b", kind: "alarm" });
+      show(ringing(due(), alarm));
+      show({ ...ringing(alarm), revision: 2 });
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(root.querySelector(".alarm-note")?.textContent).toContain("sound");
+      show({ ...ringing(alarm), revision: 3 });
+      expect(root.querySelector(".alarm-note")?.textContent).toContain("sound");
+      show({ ...ringing(alarm, due()), revision: 4 });
+      expect(root.querySelector(".alarm-note")?.textContent).toBe("");
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(root.querySelector(".alarm-note")?.textContent).toContain("sound");
+      show({ ...ringing(), revision: 5 });
+      expect(root.querySelector(".alarm-note")?.textContent).toBe("");
+    } finally {
+      vi.useRealTimers();
     }
   });
 

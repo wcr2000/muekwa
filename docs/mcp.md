@@ -26,6 +26,7 @@ with its token can use. The command depends on how you installed MueKwa:
 | macOS disk image | `/Applications/MueKwa.app/Contents/MacOS/muekwa --mcp` |
 | Windows setup `.exe` | `%LOCALAPPDATA%\MueKwa\muekwa.exe --mcp` |
 | Linux `.deb` | `/usr/bin/muekwa --mcp` |
+| Linux archive | `<folder>/MueKwa/bin/muekwa --mcp` |
 | A checkout (`scripts/start.sh`) | `bridge/.venv/bin/muekwa-mcp`, on Windows `bridge\.venv\Scripts\muekwa-mcp.exe` |
 
 Or run the installed app with `--mcp --print-config`: it prints the Claude Code, Codex and Cursor entries
@@ -111,8 +112,31 @@ The agent can use MueKwa in two ways:
 
 `set_mode` sets the mode of the tasks you start yourself next. An agent can change it to Dry run or Guide. It cannot
 change Dry run or Guide to Act: only you can, and the agent's call fails with the reason. In Background, `act` leaves
-Background on. While a task runs, `set_mode` is refused. The mode an agent names in `run_task` or `begin` is for that
-task alone, and these limits do not apply to it.
+Background on. An agent cannot set Background for your tasks. While a task runs, `set_mode` is refused. The mode an agent
+names in `run_task` or `begin` is for that task alone, and these limits do not apply to it. Without one the task runs in
+Act, whatever mode your panel is in.
+
+With `mode: "background"`, `run_task` and `begin` work as [Background](using.md#modes) in the panel does: the app is left
+where it is, and you go on using the computer. These still need you, or your mouse and keyboard:
+
+- A step that uses the real mouse or keyboard, such as a click at a point on the screen, brings its app forward. In Safe
+  mode it asks first. On Linux any input to an app counts as such a step. Your mouse and keyboard pause the task only while
+  such a step runs; Esc Esc stops it at any time. With
+  *Send input directly to controls (Windows)* on in Settings, such a step is refused.
+- On Windows a `run_task` that is an [instant command](using.md#instant-commands-no-model-call), such as "next tab", uses the
+  real keyboard on the window in front, without that question.
+- A question waits in the overlay for your Allow or Skip, and `task_status` says `waiting_for_user`. The agent cannot
+  answer it.
+
+`wait: false` is a separate choice: it returns the task's id at once, and the task still runs in Act unless `mode` says
+otherwise. `task_status` and the result of `run_task` name the `mode` that MueKwa started the task in. It is left out
+for a task that you started, or continued after its end, and for one that this connection did not start.
+
+On Windows, an Act task with the default agent returns `outcome: "failed"` and `blocked: "session-locked"`
+when Windows reports a locked session, or `blocked: "app-modal"` for a recognized Word recovery dialog or
+Notepad missing-file dialog. Unlock the session or review the dialog and check the last step before retrying.
+Word's Document Recovery pane alone does not stop a task: the document beside it can still be edited. The task stops
+when Word then asks whether to keep the recovered files, in English or Chinese. The agent does not answer that.
 
 A `run_task` that only says to open one app ("open Calculator") opens it without a model call, in Act mode and with
 MueKwa's default agent, when exactly one installed app has that name. On Windows the same goes for your own folders
@@ -125,7 +149,7 @@ model you set up in MueKwa judges whether a step deletes for good or pays, so th
 [go to that model's provider](privacy.md). What the agent says of your wishes does not count, so MueKwa asks before every step
 judged to pay, before one it could not judge, and before input to an app that the agent has not read yet. In Private mode, or with
 no such model, nothing is sent and MueKwa asks as in Safe mode. When it reads the app again to judge a step, the
-agent gets that text with the step's answer. Using the mouse pauses it, and Esc Esc stops it: the agent's waiting `act` then returns `stopped_by_user`. Only one task runs at a time,
+agent gets that text with the step's answer. Using the mouse pauses it (in Background only during a step that takes over the mouse and keyboard), and Esc Esc stops it: the agent's waiting `act` then returns `stopped_by_user`. Only one task runs at a time,
 whoever started it.
 
 A task that an agent drives, or waits for with `run_task`, does not outlive that agent. When the agent disconnects, the
@@ -136,6 +160,9 @@ and a start that is refused does not count. A task you continued with your own w
 or Allow alone does not make it yours. A task started with `run_task` and `wait=False` goes on without its agent, as
 MueKwa's own agent carries it out. An agent that stays connected and sends no more steps keeps its task until you
 stop it.
+
+`run_task` and `task_status` say how a task ended: `done`, `answered` (no step was taken: the summary is
+an answer or a question), `failed` or `stopped`.
 
 Of a task you started in MueKwa, a connected agent sees only its id and phase in `task_status` (working, waiting
 for you, paused, over), not its steps, question, summary or failure, and it can stop it. `--tools drive` or

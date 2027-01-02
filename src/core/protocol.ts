@@ -34,6 +34,9 @@ export interface Say {
   values: Readonly<Record<string, string | number | Say | { text: string; say: Say }>>;
 }
 
+/** How a task ended that is over and not done. `answered`: no step was taken, the agent only replied. */
+export type TaskResult = "answered";
+
 /** `say` names, by field, the texts that a page can show in the interface's language. The field itself is in English. */
 export type AgentEvent = EventBody & { say?: Record<string, Say> };
 
@@ -87,7 +90,8 @@ type EventBody =
    * bar could not be made clickable again.
    */
   | { type: "hands"; task: string; state: HandsState; agreement: string; until_ms?: number; notice?: string }
-  | { type: "done"; task: string; summary: string; steps: number }
+  /** `result` says how it ended where that is not done; without it, it is done. */
+  | { type: "done"; task: string; summary: string; steps: number; result?: TaskResult }
   | { type: "failed"; task: string; reason: string; detail: string }
   | { type: "stopped"; task: string }
   /**
@@ -159,6 +163,7 @@ export const OVERLAY_UI: UiFeature[] = ["confirm_picture"];
 /**
  * `remote` on a start or drive: the id of the other agent's request it takes up. `retry_of`: the task a request tries
  * again, "" for a request that never became one. The core takes both off.
+ * The core alone adds `by_user` to a start or follow-up that the person typed or said here; it drops one that the page sends.
  */
 export type AgentCommand =
   | { type: "start"; task: string; text: string; mode: Mode; background?: boolean; ui: UiFeature[]; remote?: string; retry_of?: string }

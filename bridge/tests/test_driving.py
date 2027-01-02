@@ -190,7 +190,7 @@ async def test_a_risky_step_the_user_skips_is_not_run_and_says_so():
     await driven.until(lambda: driven.of("confirm"))
     await driven.send("answer", task="t1", id=driven.of("confirm")[0].fields["id"], allow=False)
     answer = await driven.answered(1)
-    assert answer.outcome == "not_run" and "Skip" in answer.note
+    assert answer.outcome == "not_run" and "said no" in answer.note
     assert driven.desk.calls == []
 
 
@@ -255,6 +255,28 @@ async def test_a_step_on_an_app_whose_number_is_not_known_says_its_window_stayed
     await driven.until(lambda: driven.answer(1))
     texts = [block["text"] for block in driven.answer(1).content]
     assert texts[0] == "ran computer.app(4).read()" and "computer.app(4) was not brought to the front" in texts[1]
+    await driven.session.close()
+
+
+@pytest.mark.parametrize("background", [False, True])
+async def test_a_driven_step_brings_its_app_forward_only_outside_background(background):
+    driven, shown = Driven(confirm=False), []
+    driven.session = Session(NoModel(), driven.events.append, scope=EveryApp(), confirm=False, keys_timeout=1.0,
+                             show=lambda name, *_: shown.append(name) or True,
+                             driving=Driving(driven.desk, driven.answers.append))
+    await driven.send("drive", task="t1", text="Export the report", mode="act", background=background)
+    await driven.step(CLICK)
+    assert (await driven.answered(1)).outcome == "ran"
+    assert shown == ([] if background else ["Numbers"])
+    await driven.session.close()
+
+
+async def test_a_driven_background_step_that_takes_the_real_mouse_asks_first():
+    driven = Driven()
+    await driven.send("drive", task="t1", text="Export the report", mode="act", background=True)
+    await driven.step(("Click the chart", "computer.click(120, 40)"))
+    await driven.until(lambda: driven.of("confirm"))
+    assert driven.answer(1) is None and driven.desk.calls == []
     await driven.session.close()
 
 

@@ -102,6 +102,22 @@ pub fn clamp_size(work_area: Area, width: f64, height: f64) -> (f64, f64) {
     (width.min(most_w), height.min(most_h))
 }
 
+/// Round a size up to whole logical pixels, ignoring floating-point noise below a ten-thousandth of a pixel.
+fn ceil_size(value: f64) -> f64 {
+    (value - 1e-4).ceil()
+}
+
+/// The logical size of a window whose page takes `width` × `height` CSS pixels at this page zoom.
+pub fn size_in_logical(width: f64, height: f64, zoom: f64) -> (f64, f64) {
+    (ceil_size(width * zoom), ceil_size(height * zoom))
+}
+
+/// The room the bar has on `work_area`, in CSS pixels of its page.
+pub fn bar_room_in_css(work_area: Area, zoom: f64) -> (f64, f64) {
+    let (width, height) = bar_room(work_area);
+    (width / zoom, height / zoom)
+}
+
 /// Where the bar was last put and how big it was: `(x, y, w, h)` in logical pixels.
 pub type Placement = (f64, f64, f64, f64);
 
@@ -426,6 +442,21 @@ mod tests {
     fn a_bar_is_never_taller_or_wider_than_the_work_area() {
         assert_eq!(clamp_size(SCREEN, 2000.0, 2000.0), (1440.0, 875.0 - GAP_BELOW_MENU_BAR));
         assert_eq!(clamp_size(SCREEN, 400.0, 48.0), (400.0, 48.0));
+    }
+
+    #[test]
+    fn a_zoomed_bar_page_gets_a_window_as_large_as_it_draws_and_its_room_in_css_pixels() {
+        let screen = Area { x: 0.0, y: 0.0, w: 1920.0, h: 1080.0, scale: 1.0 };
+        assert_eq!(size_in_logical(680.0, 100.0, 1.25), (850.0, 125.0));
+        assert_eq!(size_in_logical(680.0, 137.0, 1.3), (884.0, 179.0));
+        assert_eq!(bar_room_in_css(screen, 1.25), (1536.0, (1080.0 - GAP_BELOW_MENU_BAR) / 1.25));
+        assert_eq!(size_in_logical(680.0, 137.0, 1.0), (680.0, 137.0));
+        assert_eq!(bar_room_in_css(screen, 1.0), bar_room(screen));
+    }
+
+    #[test]
+    fn a_zoom_in_32_bit_precision_does_not_grow_the_bar() {
+        assert_eq!(size_in_logical(680.0, 137.0, 1.0000000476837158), (680.0, 137.0));
     }
 
     #[test]

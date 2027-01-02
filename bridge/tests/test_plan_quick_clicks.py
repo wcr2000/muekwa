@@ -10,10 +10,10 @@ from PIL import Image
 from muekwa_bridge import authorizer as authorizer_module
 from muekwa_bridge import driver_options
 from muekwa_bridge.authorizer import BRIDGE_ONLY_NOTE, quick_element_click
-from muekwa_bridge.code_apps import Reading
+from muekwa_bridge.code_apps import CodeApps, Reading
 from muekwa_bridge.gate import Gate, takes_over_input
 from muekwa_bridge.jiuwen_agent import JiuwenAgent, ToolkitDesktop
-from muekwa_bridge.plan_runner import PlanRun, PlanState, Reply
+from muekwa_bridge.plan_runner import UNTOLD, PlanRun, PlanState, Reply
 from muekwa_bridge.scope import EveryApp
 from muekwa_bridge.window_frames import DeliveredFrames
 
@@ -96,7 +96,8 @@ async def test_on_linux_only_an_unchecked_click_before_another_click_by_number_a
 
 async def test_a_pause_or_a_new_instruction_during_a_quick_click_is_seen_before_the_next_one():
     """A touch of the mouse or keyboard pauses the run (hands_off.py), here while the first quick click is under way.
-    The next click knows of the pause (PlanRun._after_pause), as after any other step."""
+    The next click knows of the pause (PlanRun._after_pause), as after any other step: nothing read the app since the
+    first one, so what the person changed cannot be told and no element is pressed by its number."""
     for what in ("pause", "instruction"):
         desktop, watch = QuickCalculator(), Watch()
         act = desktop.act
@@ -114,7 +115,7 @@ async def test_a_pause_or_a_new_instruction_during_a_quick_click_is_seen_before_
         if what == "instruction":
             assert desktop.quick == [True] and not outcome.complete, outcome.text
         else:
-            assert outcome.complete and [bool(r.get("held")) for r in outcome.records] == [False, True, False]
+            assert desktop.quick == [True] and not outcome.complete and UNTOLD in outcome.text, outcome.text
 
 
 @pytest.mark.parametrize("check", [{"kind": "tree_text", "text": "text 7"}, {"kind": "screen_change"}],
@@ -338,7 +339,7 @@ async def test_the_plans_word_is_kept_when_the_step_is_judged_again_after_a_wait
         looks.append(code)
         return Reading(code, [], {}, {}), found[len(looks) - 1]
 
-    authorizer._commands = SimpleNamespace(allowed=lambda *_: None, sends=lambda reading: False)
+    authorizer._commands = SimpleNamespace(allowed=lambda *_: None, sends=lambda reading: False, reading=CodeApps().read)
     authorizer._runs_command = runs_command
     assert await authorizer("Press Next", QUICK, quick=True) is None
     assert len(looks) == 4

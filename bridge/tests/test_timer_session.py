@@ -82,7 +82,7 @@ async def test_local_timer_lifecycle(tmp_path: Path) -> None:
     assert not path.exists() and not trial.planner.queries and not trial.desktop.calls
 
 
-@pytest.mark.parametrize("words", ["remind me in zero hundred seconds to ", "三四万秒后提醒我", "半小时后提醒我", "请在 20 分钟后 提醒 我", "remind me in 8 days to "])
+@pytest.mark.parametrize("words", ["remind me in zero hundred seconds to ", "三四万秒后提醒我", "几分钟后提醒我", "请在 20 分钟后 提醒 我", "remind me in 8 days to "])
 async def test_invalid_reminder_stays_local(tmp_path: Path, words: str) -> None:
     trial = Told()
     path = tmp_path / "timers.json"
@@ -90,6 +90,23 @@ async def test_invalid_reminder_stays_local(tmp_path: Path, words: str) -> None:
     await trial.says(words + SECRET)
     assert not path.exists() and not trial.planner.queries
     assert SECRET not in repr(trial._events)
+
+
+@pytest.mark.parametrize("words,seconds,answer", [
+    ("remind me in an hour to ", 3600, "Reminder set."), ("remind me in 2 hrs to ", 7200, "Reminder set."),
+    ("两个小时后提醒我", 7200, "已设置提醒。"), ("半小时后提醒我", 1800, "已设置提醒。"),
+])
+async def test_everyday_duration_saves_a_reminder_without_the_model(tmp_path: Path, words: str, seconds: int, answer: str) -> None:
+    trial = Told()
+    path = tmp_path / "timers.json"
+    trial.session.use_timers(path)
+    before = datetime.now().timestamp()
+    await trial.says(words + SECRET)
+    after = datetime.now().timestamp()
+    assert trial.said == [answer] and not trial.planner.queries
+    entry, = timer_file.load(path).timers
+    assert entry.kind == "reminder" and entry.text == SECRET and SECRET not in repr(trial._events)
+    assert entry.due is not None and before <= entry.due - seconds <= after + 1
 
 
 async def test_unreadable_schedule_stays_intact(tmp_path: Path) -> None:
@@ -103,11 +120,12 @@ async def test_unreadable_schedule_stays_intact(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("text,taken", [(REMIND, False), ("Use the PDF format", True), (TRANSLATE, True)])
-async def test_steering_only_sends_ordinary_instructions(tmp_path: Path, text: str, taken: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("available", [True, False])
+async def test_steering_only_sends_ordinary_instructions(available: bool, tmp_path: Path, text: str, taken: bool, monkeypatch: pytest.MonkeyPatch) -> None:
     agent = Steerable([READ, CLICK], step_delay=0.02)
     overlay = Overlay(agent)
     path = tmp_path / "timers.json"
-    overlay.session.use_timers(path)
+    __main__._timers(overlay.session, {"MUEKWA_TIMERS_FILE": str(path) if available else ""})
     callback = Mock(return_value=True)
     monkeypatch.setattr(overlay.session, "_voice_steer_sent", callback)
     await overlay.start()
@@ -192,6 +210,17 @@ async def test_recap_preserves_ordinary_requests() -> None:
     await _said(trial.session, trial._events, "follow_up", "describe it", previous_request="open Notes", previous_summary="Opened Notes")
     assert "open Notes" in trial.planner.queries[0] and "Opened Notes" in trial.planner.queries[0]
     await trial.session.close()
+
+
+@pytest.mark.parametrize("words", [REMIND, "十分钟后提醒我" + SECRET, "set a timer for five minutes"])
+async def test_an_unavailable_desktop_schedule_keeps_requests_local(words: str) -> None:
+    trial = Told()
+    __main__._timers(trial.session, {"MUEKWA_TIMERS_FILE": ""})
+    await trial.says(words, "describe the active page")
+    assert trial.kinds.count("failed") == 1
+    assert len(trial.planner.queries) == 1 and "describe the active page" in trial.planner.queries[0]
+    assert SECRET not in repr(trial.planner.queries) + repr(trial._events)
+    assert "schedule" in trial.said[0] or "计时安排" in trial.said[0]
 
 
 async def test_only_a_configured_desktop_enables_the_route(tmp_path: Path) -> None:

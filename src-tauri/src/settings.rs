@@ -124,14 +124,19 @@ pub struct VoicePictures {
     pub idle: bool,
 }
 
-/// Interface only. Speech recognition and task replies keep their own language.
+/// Interface only: what the windows, the menus and the questions are in. Speech recognition and task replies keep their own
+/// language. Versions up to 0.4.0 wrote `en` into the file with any choice, so an `en` there may never have been picked; it
+/// stays, as nothing tells it from a picked one.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UiLanguage {
+    #[serde(rename = "en")]
+    English,
     #[serde(rename = "zh-CN")]
     SimplifiedChinese,
+    /// None picked. Also for a tag from a newer version.
     #[default]
-    #[serde(rename = "en", other)]
-    English,
+    #[serde(rename = "system", other)]
+    System,
 }
 
 /// A model the person connected. A custom server's model has its address, and none for the one in the shell's variable.
@@ -201,6 +206,11 @@ pub struct Settings {
     /// The voice the person picked; none until they do, and then their keys decide (`voice_setup::in_use`).
     #[serde(deserialize_with = "picked_voice")]
     pub voice_source: Option<VoiceSource>,
+    /// Local ASR + Chat only. The matching key lives in the system keychain.
+    #[serde(deserialize_with = "known_or_default")]
+    pub voice_chat_address: Option<String>,
+    #[serde(deserialize_with = "known_or_default")]
+    pub voice_chat_model: Option<String>,
     /// Where the person left cloud voice's switch, for the voice in use; none until they click it.
     pub voice_on: Option<bool>,
     /// The picture boxes the person ticked, for each provider.
@@ -328,10 +338,12 @@ impl Default for Settings {
             pause_on_input: true,
             voice_approvals: true,
             voice_source: None,
+            voice_chat_address: None,
+            voice_chat_model: None,
             voice_on: None,
             voice_pictures: BTreeMap::new(),
             language: Language::Auto,
-            ui_language: UiLanguage::English,
+            ui_language: UiLanguage::System,
             background_input: false,
             private_mode: false,
             private_app: None,
@@ -412,6 +424,8 @@ impl Settings {
             setup_seen: self.setup_seen || before.setup_seen,
             mode: before.mode,
             voice_on: before.voice_on,
+            voice_chat_address: before.voice_chat_address.clone(),
+            voice_chat_model: before.voice_chat_model.clone(),
             voice_pictures: before.voice_pictures.clone(),
             last_version: before.last_version.clone(),
             ..self
@@ -497,6 +511,8 @@ impl Settings {
         let reached = |now: &Settings| (now.model.clone(), now.custom_address.clone(), now.server_addresses.clone(), now.qwen_workspace.clone());
         reached(self) != reached(after)
             || (self.brain(), self.voice_source) != (after.brain(), after.voice_source)
+            || (after.voice_source == Some(VoiceSource::AsrChat)
+                && (self.voice_chat_address != after.voice_chat_address || self.voice_chat_model != after.voice_chat_model))
             || self.confirm_risky != after.confirm_risky
             || self.confirm_all != after.confirm_all
             || self.pause_on_input != after.pause_on_input
@@ -2075,19 +2091,31 @@ mod tests {
     }
 
     #[test]
-    fn the_interface_defaults_to_english_and_persists_separately_from_speech() {
+    fn the_interface_follows_the_system_until_a_language_is_picked_and_is_kept_separately_from_speech() {
         let (_dir, store) = store();
         written(&store);
         fs::write(&store.path, r#"{"language":"zh-CN"}"#).unwrap();
         let mut settings = store.load();
-        assert_eq!(settings.ui_language, UiLanguage::English);
+        assert_eq!(settings.ui_language, UiLanguage::System);
         settings.ui_language = UiLanguage::SimplifiedChinese;
         settings.language = Language::Auto;
         store.save(&settings).unwrap();
         assert_eq!(store.load(), settings);
         assert_eq!(serde_json::to_value(&settings).unwrap()["uiLanguage"], "zh-CN");
         let future: Settings = serde_json::from_str(r#"{"uiLanguage":"fr","privateMode":true}"#).unwrap();
-        assert_eq!((future.ui_language, future.private_mode), (UiLanguage::English, true));
+        assert_eq!((future.ui_language, future.private_mode), (UiLanguage::System, true));
+    }
+
+    #[test]
+    fn a_new_installation_writes_that_no_interface_language_was_picked_and_an_older_english_stays() {
+        let (_dir, store) = store();
+        store.save(&Settings::default()).unwrap();
+        assert_eq!(serde_json::to_value(store.load()).unwrap()["uiLanguage"], "system");
+        written(&store);
+        fs::write(&store.path, r#"{"uiLanguage":"en"}"#).unwrap();
+        let kept = store.load();
+        store.save(&kept).unwrap();
+        assert_eq!(store.load().ui_language, UiLanguage::English);
     }
 
     #[test]

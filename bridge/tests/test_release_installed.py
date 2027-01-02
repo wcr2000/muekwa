@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -65,8 +66,10 @@ async def test_stop_requires_a_working_task(phase: str) -> None:
     press.assert_not_called()
 
 
-@pytest.mark.parametrize(("offset", "late"), [(-1, False), (0, True), (1, True)])
-async def test_only_inputs_from_second_escape_on_fail(offset: int, late: bool) -> None:
+@pytest.mark.parametrize(("offset", "late"), [(-1, False), (0, False), (45, False), (200, False), (201, True), (2500, True)])
+async def test_only_inputs_later_than_200_ms_after_the_second_escape_fail(
+    offset: int, late: bool, capsys: pytest.CaptureFixture[str],
+) -> None:
     remote = AsyncMock()
     remote.task_status.side_effect = [{"phase": "working"}, {"phase": "stopped"}, {"phase": "stopped"}]
     page = Mock(ops=[{}], heartbeat=2**52)
@@ -79,10 +82,34 @@ async def test_only_inputs_from_second_escape_on_fail(offset: int, late: bool) -
 
     with patch.object(installed, "escape_pair", side_effect=send), patch.object(installed, "QUIET", 0):
         if late:
-            with pytest.raises(RuntimeError, match="input"):
+            said = f"last form input {offset:+d} ms after it, task stopped, 2 changes: [{{}}, {{'op': 'name'}}]"
+            with pytest.raises(RuntimeError, match=re.escape(said)):
                 await installed.stop(remote, page)
         else:
             await installed.stop(remote, page)
+            assert f"last form input {offset:+d} ms after it" in capsys.readouterr().out
+
+
+async def test_a_task_that_starts_again_after_the_stop_fails() -> None:
+    remote = AsyncMock()
+    remote.task_status.side_effect = [{"phase": "working"}, {"phase": "stopped"}, {"phase": "working"}]
+    with patch.object(installed, "escape_pair", side_effect=milliseconds), patch.object(installed, "QUIET", 0), \
+         pytest.raises(RuntimeError, match="task working"):
+        await installed.stop(remote, Mock(ops=[{}], heartbeat=2**52, last_input=1))
+
+
+async def test_an_input_during_the_last_status_call_does_not_count() -> None:
+    page = Mock(ops=[{}], heartbeat=2**52, last_input=1)
+    phases = ["working", "stopped", "stopped"]
+
+    async def status() -> dict[str, str]:
+        phase = phases.pop(0)
+        if not phases:
+            page.last_input = 2**52
+        return {"phase": phase}
+
+    with patch.object(installed, "escape_pair", side_effect=milliseconds), patch.object(installed, "QUIET", 0):
+        await installed.stop(Mock(task_status=status), page)
 
 
 async def test_lost_page_cannot_certify_a_stop() -> None:
@@ -217,3 +244,15 @@ async def test_form_startup_uses_the_process_start_limit() -> None:
     browser.poll.return_value = None
     with patch.object(installed, "START_LIMIT", 0), pytest.raises(TimeoutError):
         await installed.wait_for_form(Mock(heartbeat=0), browser)
+
+
+def test_cleanup_retries_a_chrome_profile_still_being_written(tmp_path: Path):
+    import errno
+    with patch("shutil.rmtree", side_effect=[OSError(errno.ENOTEMPTY, "busy"), None]) as remove, patch("time.sleep"):
+        installed.remove_profile(tmp_path)
+        assert remove.call_count == 2
+    for error in (errno.EACCES, errno.ENOTEMPTY):
+        with patch("shutil.rmtree", side_effect=OSError(error, "failed")) as remove, patch("time.sleep"), pytest.raises(OSError):
+            installed.remove_profile(tmp_path)
+        assert 1 <= remove.call_count <= 12
+        assert (remove.call_count == 1) == (error == errno.EACCES)

@@ -183,7 +183,7 @@ fn remote_fields(kind: &str, own: bool) -> Option<&'static [&'static str]> {
         ("confirm", true) => &["dir", "type", "task", "id", "question"],
         ("paused", true) => &["dir", "type", "task", "reason", "resumable"],
         ("paused", false) => &["dir", "type", "task", "resumable"],
-        ("done", true) => &["dir", "type", "task", "summary", "steps"],
+        ("done", true) => &["dir", "type", "task", "summary", "steps", "result"],
         ("failed", true) => &["dir", "type", "task", "reason", "detail"],
         _ => return None,
     })
@@ -231,7 +231,10 @@ pub fn steered(line: &str) -> Option<String> {
     taken.then(|| value.get("task")?.as_str().map(str::to_string)).flatten()
 }
 
-const MODES: [&str; 3] = ["act", "dry", "guide"];
+/// The modes an agent may set for the person's next tasks. Background is not one: their mouse would pause those less often.
+const NEXT_MODES: &[&str] = &["act", "dry", "guide"];
+/// The modes an agent may name for a task of its own.
+const TASK_MODES: &[&str] = &["act", "background", "dry", "guide"];
 
 pub fn parse_action(line: &str) -> Option<RemoteAction> {
     let value: Value = serde_json::from_str(line).ok()?;
@@ -242,15 +245,15 @@ pub fn parse_action(line: &str) -> Option<RemoteAction> {
         "finish" => finish(&value),
         "stop" => Some(RemoteAction::Stop),
         "leave" => Some(RemoteAction::Leave),
-        "set_mode" => Some(RemoteAction::SetMode(mode_of(&value, None)?)),
+        "set_mode" => Some(RemoteAction::SetMode(mode_of(&value, NEXT_MODES, None)?)),
         _ => None,
     }
 }
 
-/// A known mode under "mode", or the default when there is none.
-fn mode_of(value: &Value, default: Option<&str>) -> Option<String> {
+/// One of the known modes under "mode", or the default when there is none.
+fn mode_of(value: &Value, known: &[&str], default: Option<&str>) -> Option<String> {
     let mode = value.get("mode").and_then(Value::as_str).or(default)?;
-    MODES.contains(&mode).then(|| mode.to_string())
+    known.contains(&mode).then(|| mode.to_string())
 }
 
 /// A string under this key with something in it besides spaces.
@@ -261,7 +264,7 @@ fn filled(value: &Value, key: &str) -> Option<String> {
 
 /// The text and mode of a task to start; the mode is act unless named.
 fn task_request(value: &Value) -> Option<(String, String)> {
-    Some((filled(value, "text")?, mode_of(value, Some("act"))?))
+    Some((filled(value, "text")?, mode_of(value, TASK_MODES, Some("act"))?))
 }
 
 fn run_task(value: &Value) -> Option<RemoteAction> {
@@ -291,6 +294,14 @@ const NO_SHARED_APP: &str = "Private mode is on and no app is picked. Pick one i
 /// What a remote client hears when the overlay did not take its task up (it was still showing another one).
 pub const NOT_TAKEN: &str = "The overlay could not start it now. Check the app, then try again.";
 
+
+/// The reply to an agent whose task the overlay started with this command line: its id, and the mode it runs in.
+pub fn accepted(task: &str, line: &str) -> String {
+    let command: Value = serde_json::from_str(line).unwrap_or_default();
+    let background = command.get("background").and_then(Value::as_bool) == Some(true);
+    let mode = if background { Some("background") } else { command.get("mode").and_then(Value::as_str) };
+    serde_json::json!({ "type": "accepted", "task": task, "mode": mode }).to_string()
+}
 
 /// A reply that turns a task from another agent down for this reason.
 pub fn rejected(reason: &str) -> String {
@@ -402,6 +413,21 @@ pub fn take_field(line: String, name: &str) -> (String, Option<String>) {
         None => (line, None),
         Some(id) => (Value::Object(command).to_string(), Some(id.as_str().unwrap_or_default().to_string())),
     }
+}
+
+/// A request (`start`, `follow_up`) with the core's word on whether the person typed or said it for this very task. What
+/// the page says of that is never trusted. Only a password in such words may be typed for them.
+pub fn with_by_user(line: String, by_user: bool) -> String {
+    let (line, _) = take_field(line, "by_user");
+    if !by_user {
+        return line;
+    }
+    let Ok(Value::Object(mut command)) = serde_json::from_str::<Value>(&line) else { return line };
+    if !matches!(command.get("type").and_then(Value::as_str), Some("start" | "follow_up")) {
+        return line;
+    }
+    command.insert("by_user".into(), Value::Bool(true));
+    Value::Object(command).to_string()
 }
 
 /// Judges a task another agent asks for. The settings are looked at first (`catch_up` gives the app shared by then), but
@@ -662,6 +688,18 @@ mod tests {
         task == "t1"
     }
 
+    #[test]
+    fn only_the_core_says_that_the_person_gave_the_words() {
+        let start = r#"{"dir":"command","type":"start","task":"t1","text":"Export","mode":"act"}"#.to_string();
+        let marked = with_by_user(start.clone(), true);
+        assert_eq!(serde_json::from_str::<Value>(&marked).unwrap()["by_user"], true);
+        assert!(!with_by_user(marked, false).contains("by_user"), "the page cannot say so");
+        assert_eq!(with_by_user(start.clone(), false), start);
+        for line in [r#"{"type":"drive","task":"t1","text":"x"}"#, r#"{"type":"stop","task":"t1"}"#, "not json"] {
+            assert_eq!(with_by_user(line.into(), true), line);
+        }
+    }
+
     fn remote_view(line: &str) -> Option<Value> {
         for_remote(line, mine).map(|sent| serde_json::from_str(&sent).unwrap())
     }
@@ -702,6 +740,10 @@ mod tests {
                 serde_json::json!({"dir":"event","type":"done","task":"t1","summary":"Saved it","steps":3}),
             ),
             (
+                r#"{"dir":"event","type":"done","task":"t1","summary":"Which report?","steps":0,"result":"answered"}"#,
+                serde_json::json!({"dir":"event","type":"done","task":"t1","summary":"Which report?","steps":0,"result":"answered"}),
+            ),
+            (
                 r#"{"dir":"event","type":"failed","task":"t1","reason":"No Export","detail":"nothing changed"}"#,
                 serde_json::json!({"dir":"event","type":"failed","task":"t1","reason":"No Export","detail":"nothing changed"}),
             ),
@@ -728,6 +770,10 @@ mod tests {
             (r#"{"dir":"event","type":"resumed","task":"t9"}"#, Some(serde_json::json!({"dir":"event","type":"resumed","task":"t9"}))),
             (
                 r#"{"dir":"event","type":"done","task":"t9","summary":"Sent the reply to Mara","steps":4}"#,
+                Some(serde_json::json!({"dir":"event","type":"done","task":"t9"})),
+            ),
+            (
+                r#"{"dir":"event","type":"done","task":"t9","summary":"Which report?","steps":0,"result":"answered"}"#,
                 Some(serde_json::json!({"dir":"event","type":"done","task":"t9"})),
             ),
             (
@@ -1191,6 +1237,36 @@ mod tests {
         );
         assert_eq!(parse_action(r#"{"type":"begin","text":" "}"#), None);
         assert_eq!(parse_action(r#"{"type":"begin","text":"x","mode":"fly"}"#), None);
+    }
+
+    #[test]
+    fn a_task_may_ask_for_background_and_the_overlay_hears_it() {
+        for (kind, asked) in [("run_task", "run_task"), ("begin", "drive")] {
+            let line = format!(r#"{{"type":"{kind}","text":"Export it","mode":"background"}}"#);
+            let request = parse_action(&line).unwrap().overlay_request().unwrap();
+            assert_eq!(request, serde_json::json!({"type": asked, "text": "Export it", "mode": "background"}));
+        }
+    }
+
+    #[test]
+    fn background_is_refused_for_the_persons_own_next_tasks() {
+        assert_eq!(parse_action(r#"{"type":"set_mode","mode":"background"}"#), None);
+    }
+
+    #[test]
+    fn an_accepted_task_names_the_mode_it_was_started_in() {
+        for (fields, mode) in [
+            (r#""mode":"act""#, "act"),
+            (r#""mode":"act","background":true"#, "background"),
+            (r#""mode":"act","background":false"#, "act"),
+            (r#""mode":"dry""#, "dry"),
+        ] {
+            for kind in ["start", "drive"] {
+                let line = format!(r#"{{"dir":"command","type":"{kind}","task":"t1","text":"x",{fields}}}"#);
+                let answer: Value = serde_json::from_str(&accepted("t1", &line)).unwrap();
+                assert_eq!(answer, serde_json::json!({"type": "accepted", "task": "t1", "mode": mode}));
+            }
+        }
     }
 
     #[test]

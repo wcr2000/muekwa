@@ -10,6 +10,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Models
 In use
@@ -88,6 +89,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Voice
 Talk through
@@ -99,6 +101,7 @@ Qwen
 GPT-Live-1.2
 Local ASR + Chat
 Your words appear in the box as you speak. The system's speech recognition may send your audio to its maker, such as Microsoft on Windows.
+Dictation
 Keep listening
 Dictation listens again after each task, and runs what you say. It stops when you turn the microphone off or close the bar.
 
@@ -120,6 +123,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Appearance
 Show mascot
@@ -159,6 +163,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Shortcuts
 Anywhere
@@ -256,12 +261,13 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Privacy and safety
 When the agent asks
 aria-label: When the agent asks
 Normal mode
-Does what you asked without asking again, and runs commands in a terminal directly. It still asks before typing a password, before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
+Does what you asked without asking again, and runs commands in a terminal directly. It still asks before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
 Safe mode
 Also asks before steps that look like sending, deleting or paying, and before commands unless the agent says they are harmless. This is best effort: it goes by how the agent describes each step.
 Ask before every click or keystroke
@@ -299,6 +305,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Notes for one app
 Short notes the agent follows in one app, such as Mail: Sign emails with 'Best, Sam'. A note goes to the model provider only with a request for that app: one that names the app, or one you send while you are in it. Up to 10 apps, 5 notes each, 200 characters a note. The check before risky steps never reads notes.
@@ -1126,6 +1133,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Voice
 Talk through
@@ -1137,6 +1145,7 @@ Qwen
 GPT-Live-1.2
 Local ASR + Chat
 Your words appear in the box as you speak. They are turned into text on this Mac.
+Dictation
 Keep listening
 Dictation listens again after each task, and runs what you say. It stops when you turn the microphone off or close the bar.
 
@@ -1158,6 +1167,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 - GPT-Live-1.2
 - Local ASR + Chat
 - Your words appear in the box as you speak. The system's speech recognition may send your audio to its maker, such as Microsoft on Windows.
+- Dictation
 - Keep listening
 - Dictation listens again after each task, and runs what you say. It stops when you turn the microphone off or close the bar.
 + Models
@@ -1261,6 +1271,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Run scripts/setup-agent.ps1 in PowerShell to set up the agent.
 + Check · Run scripts/start.sh once to set up the agent.
 + Check · Reinstall MueKwa from the latest release.
++ Check · Set up the Python version and the packages that docs/local-model.md lists, then start MueKwa again.
 + Check · Model reply: not tried; Demo runs no model
 + Check · Model reply: not tried, the agent runtime did not start
 + Check · Model reply: not tried until the model and its key are set
@@ -1327,6 +1338,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 - Check · Run scripts/setup-agent.ps1 in PowerShell to set up the agent.
 - Check · Run scripts/start.sh once to set up the agent.
 - Check · Reinstall MueKwa from the latest release.
+- Check · Set up the Python version and the packages that docs/local-model.md lists, then start MueKwa again.
 - Check · Model reply: not tried; Demo runs no model
 - Check · Model reply: not tried, the agent runtime did not start
 - Check · Model reply: not tried until the model and its key are set
@@ -1402,6 +1414,9 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · No microphone was found.
 + Check · The microphone did not start: HTTP 401.
 + Check · The agent's runtime did not answer. Reinstall MueKwa, or run scripts/start.sh in a checkout.
++ Check · Use HTTPS or a local HTTP address, without credentials, a query or a fragment.
++ Check · Enter the chat model name for this server.
++ Check · Enter a chat key for this server.
 + Check · Set this voice up first.
 + Check · The speech models are already downloading.
 + Check · Couldn't start the download: HTTP 401
@@ -1462,6 +1477,7 @@ Dictation listens again after each task, and runs what you say. It stops when yo
 + Check · Couldn't reach E1: E1
 + Check · E1 did not send a chat answer: E1
 + Check · The agent's native helper is not usable: E1
++ Check · MueKwa may not pause when you use the mouse or keyboard: E1 not found
 + Check · E1 is set, but there is no speech model at its path.
 + Check · Python packages are not installed: E1. See docs/live-voice.md.
 + Check · What GitHub sent is not the expected file, so it was not kept. Try again.
@@ -1531,6 +1547,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Models
 In use
@@ -1603,6 +1620,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Voice
 Talk through
@@ -1614,6 +1632,7 @@ Qwen
 GPT-Live-1.2
 Local ASR + Chat
 Voice is not available here
+Dictation
 Keep listening
 Voice is not available here.
 
@@ -1656,7 +1675,9 @@ Voice is not available here.
 - Speech models are on this computer
 - Starts the voice each time you open the bar. Turning the voice on or off in the panel changes this too.
 + Cloud voice is off. 2 things left to set up
-+ Needs your Gemini key. Get one at aistudio.google.com/apikey. It is kept in the system keychain. A key set in your shell wins over it.
++ Needs your Gemini key. Get one at
++ aistudio.google.com/apikey
++ . It is kept in the system keychain. A key set in your shell wins over it.
 + placeholder: Paste your Gemini key
 + aria-label: Gemini key
 + Save key
@@ -1668,7 +1689,9 @@ Voice is not available here.
 (as before, but)
 - Speech goes to Gemini. It listens whenever you open the bar, unless you turn it off or pick Dictation. Billed to your Gemini key. Speak over a reply to interrupt.
 - Cloud voice is off. 2 things left to set up
-- Needs your Gemini key. Get one at aistudio.google.com/apikey. It is kept in the system keychain. A key set in your shell wins over it.
+- Needs your Gemini key. Get one at
+- aistudio.google.com/apikey
+- . It is kept in the system keychain. A key set in your shell wins over it.
 - placeholder: Paste your Gemini key
 - aria-label: Gemini key
 - Save key
@@ -1699,7 +1722,9 @@ Voice is not available here.
 - Speech models are on this computer
 - Starts the voice each time you open the bar. Turning the voice on or off in the panel changes this too.
 + Cloud voice is off. 2 things left to set up
-+ Needs your OpenAI key. Get one at platform.openai.com/api-keys. It is kept in the system keychain. A key set in your shell wins over it.
++ Needs your OpenAI key. Get one at
++ platform.openai.com/api-keys
++ . It is kept in the system keychain. A key set in your shell wins over it.
 + placeholder: Paste your OpenAI key
 + aria-label: OpenAI key
 + Save key
@@ -1711,7 +1736,9 @@ Voice is not available here.
 (as before, but)
 - Speech goes to OpenAI. Left on, it listens whenever you open the bar. Billed to your OpenAI key. Speak over a reply to interrupt.
 - Cloud voice is off. 2 things left to set up
-- Needs your OpenAI key. Get one at platform.openai.com/api-keys. It is kept in the system keychain. A key set in your shell wins over it.
+- Needs your OpenAI key. Get one at
+- platform.openai.com/api-keys
+- . It is kept in the system keychain. A key set in your shell wins over it.
 - placeholder: Paste your OpenAI key
 - aria-label: OpenAI key
 - Save key
@@ -1742,7 +1769,9 @@ Voice is not available here.
 - Speech models are on this computer
 - Starts the voice each time you open the bar. Turning the voice on or off in the panel changes this too.
 + Cloud voice is off. 2 things left to set up
-+ Needs your OpenRouter key. Get one at openrouter.ai/keys. It is kept in the system keychain. A key set in your shell wins over it.
++ Needs your OpenRouter key. Get one at
++ openrouter.ai/keys
++ . It is kept in the system keychain. A key set in your shell wins over it.
 + placeholder: Paste your OpenRouter key
 + aria-label: OpenRouter key
 + Save key
@@ -1753,7 +1782,9 @@ Voice is not available here.
 ## voice, qwen
 (as before, but)
 - Speech goes to OpenRouter and OpenAI. Left on, it listens whenever you open the bar. Billed to your OpenRouter key. Speak over a reply to interrupt.
-- Needs your OpenRouter key. Get one at openrouter.ai/keys. It is kept in the system keychain. A key set in your shell wins over it.
+- Needs your OpenRouter key. Get one at
+- openrouter.ai/keys
+- . It is kept in the system keychain. A key set in your shell wins over it.
 - placeholder: Paste your OpenRouter key
 - aria-label: OpenRouter key
 - Save key
@@ -1855,7 +1886,9 @@ Voice is not available here.
 - OpenAI key added
 - Change
 + Cloud voice is off. 1 thing left to set up
-+ Needs your OpenAI key. Get one at platform.openai.com/api-keys. It is kept in the system keychain. A key set in your shell wins over it.
++ Needs your OpenAI key. Get one at
++ platform.openai.com/api-keys
++ . It is kept in the system keychain. A key set in your shell wins over it.
 + placeholder: Paste your OpenAI key
 + aria-label: OpenAI key
 + Save key
@@ -1863,7 +1896,9 @@ Voice is not available here.
 ## voice, asr-chat
 (as before, but)
 - Speech goes to OpenAI. A conversation: it cannot control your desktop, and stops playback and pauses a running task when you speak. The panel asks before each session. Billed by time, up to 60 seconds per session: $0.05/min for audio or $0.07/min with video.
-- Needs your OpenAI key. Get one at platform.openai.com/api-keys. It is kept in the system keychain. A key set in your shell wins over it.
+- Needs your OpenAI key. Get one at
+- platform.openai.com/api-keys
+- . It is kept in the system keychain. A key set in your shell wins over it.
 - placeholder: Paste your OpenAI key
 - aria-label: OpenAI key
 - Save key
@@ -1871,8 +1906,11 @@ Voice is not available here.
 - While no task runs, send OpenAI up to 1 frame per second of your whole screen.
 + The text of your speech goes to your chat server. This computer transcribes your speech. You can start, change and stop tasks by voice. Replies appear in the panel. Click to approve steps.
 + Your chat server is set up
++ Edit server
 + Needs local speech models, 135 MB from GitHub. They hear “stop” without the cloud.
 + Download
++ Test connection
++ Sends “Hi” to the saved chat model. Your server may charge for this test. No speech or pictures are sent.
 + Listen when the bar opens
 + Finish the setup above first.
 + With each sentence you say while a task runs, one small picture of the task's window goes to your chat server.
@@ -1892,10 +1930,19 @@ Voice is not available here.
 (as before, but)
 - Cloud voice is ready
 - Your chat server is set up
+- Edit server
 - Speech models are on this computer
 - Starts the voice each time you open the bar. Turning the voice on or off in the panel changes this too.
 + Cloud voice is off. 2 things left to set up
-+ Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.
++ Use HTTPS, or HTTP on this computer. Only api.deepseek.com has a default model (deepseek-flash).
++ placeholder: Chat server address
++ aria-label: Chat server address
++ placeholder: Chat model
++ aria-label: Chat model
++ Remote servers require a key. It stays in the system keychain for this address.
++ placeholder: Chat API key
++ aria-label: Chat API key
++ Save and use this server
 + Needs local speech models, 135 MB from GitHub. They hear “stop” without the cloud.
 + Download
 + Finish the setup above first.
@@ -1903,13 +1950,21 @@ Voice is not available here.
 ## voice, picked but not set up
 (as before, but)
 - The text of your speech goes to your chat server. This computer transcribes your speech. You can start, change and stop tasks by voice. Replies appear in the panel. Click to approve steps.
-- Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.
+- Use HTTPS, or HTTP on this computer. Only api.deepseek.com has a default model (deepseek-flash).
+- placeholder: Chat server address
+- aria-label: Chat server address
+- placeholder: Chat model
+- aria-label: Chat model
+- Remote servers require a key. It stays in the system keychain for this address.
+- placeholder: Chat API key
+- aria-label: Chat API key
+- Save and use this server
+- Sends “Hi” to the saved chat model. Your server may charge for this test. No speech or pictures are sent.
 - With each sentence you say while a task runs, one small picture of the task's window goes to your chat server.
 - With each sentence you say while no task runs, one picture of your whole screen goes to your chat server.
 + Speech goes to OpenAI. Not in use yet: finish the setup below.
 + Found OPENAI_API_KEY on this computer. Your OpenAI account is billed for its use.
 + Use this key
-+ Test connection
 + The test opens a connection and closes it. It sends no sound.
 + With each sentence you say while a task runs, one small picture of the task's window goes to OpenAI.
 + With each sentence you say while no task runs, one picture of your whole screen goes to OpenAI.
@@ -1976,7 +2031,7 @@ Voice is not available here.
 - Paste your DashScope key.
 + Pick a region.
 
-## voice, own server found
+## voice, set up a chat server
 (as before, but)
 - Speech goes to Qwen. Left on, it listens whenever you open the bar. Billed to your DashScope key. Speak over a reply to interrupt. Silent screen tasks are unavailable.
 - Qwen tasks and voice share this workspace. The key is kept in the system keychain. A key set in your shell wins over it.
@@ -1990,26 +2045,64 @@ Voice is not available here.
 - aria-label: Workspace ID
 - Save
 - Pick a region.
-- Test connection
 - The test opens a connection and closes it. It sends no sound.
 - With each sentence you say while a task runs, one small picture of the task's window goes to Qwen.
 - With each sentence you say while no task runs, one picture of your whole screen goes to Qwen.
 + The text of your speech goes to your chat server. This computer transcribes your speech. You can start, change and stop tasks by voice. Replies appear in the panel. Click to approve steps.
-+ Found your chat server's variables on this computer.
-+ Use this server
++ Use HTTPS, or HTTP on this computer. Only api.deepseek.com has a default model (deepseek-flash).
++ placeholder: Chat server address
++ aria-label: Chat server address
++ placeholder: Chat model
++ aria-label: Chat model
++ Remote servers require a key. It stays in the system keychain for this address.
++ placeholder: Chat API key
++ aria-label: Chat API key
++ Save and use this server
++ Sends “Hi” to the saved chat model. Your server may charge for this test. No speech or pictures are sent.
 + With each sentence you say while a task runs, one small picture of the task's window goes to your chat server.
 + With each sentence you say while no task runs, one picture of your whole screen goes to your chat server.
+
+## voice, edit a saved chat server
+(as before, but)
+- Cloud voice is off. 2 things left to set up
+- Remote servers require a key. It stays in the system keychain for this address.
+- Save and use this server
++ Cloud voice is off. 1 thing left to set up
++ Leave the key blank to keep this address’s key. A local server can work without one.
++ Save server
++ Use environment settings
++ Cancel
+
+## voice, own server found
+(as before, but)
+- Cloud voice is off. 1 thing left to set up
+- Use HTTPS, or HTTP on this computer. Only api.deepseek.com has a default model (deepseek-flash).
+- placeholder: Chat server address
+- aria-label: Chat server address
+- placeholder: Chat model
+- aria-label: Chat model
+- Leave the key blank to keep this address’s key. A local server can work without one.
+- placeholder: Chat API key
+- aria-label: Chat API key
+- Save server
+- Use environment settings
+- Cancel
++ Cloud voice is off. 2 things left to set up
++ Found your chat server's variables on this computer.
++ Use this server
++ Edit server
 
 ## voice, demo model
 (as before, but)
 - The text of your speech goes to your chat server. This computer transcribes your speech. You can start, change and stop tasks by voice. Replies appear in the panel. Click to approve steps.
 - Found your chat server's variables on this computer.
 - Use this server
+- Edit server
+- Sends “Hi” to the saved chat model. Your server may charge for this test. No speech or pictures are sent.
 - With each sentence you say while a task runs, one small picture of the task's window goes to your chat server.
 - With each sentence you say while no task runs, one picture of your whole screen goes to your chat server.
 + Speech goes to OpenAI. Left on, it listens whenever you open the bar. Billed to your OpenAI key. Speak over a reply to interrupt.
 + Cloud voice does not work with the Demo model. Pick another in Settings → Models.
-+ Test connection
 + The test opens a connection and closes it. It sends no sound.
 + With each sentence you say while a task runs, one small picture of the task's window goes to OpenAI.
 + With each sentence you say while no task runs, one picture of your whole screen goes to OpenAI.
@@ -2078,6 +2171,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Appearance
 Show mascot
@@ -2118,12 +2212,13 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Privacy and safety
 When the agent asks
 aria-label: When the agent asks
 Normal mode
-Does what you asked without asking again, and runs commands in a terminal directly. It still asks before typing a password, before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
+Does what you asked without asking again, and runs commands in a terminal directly. It still asks before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
 Safe mode
 Also asks before steps that look like sending, deleting or paying, and before commands unless the agent says they are harmless. This is best effort: it goes by how the agent describes each step.
 Ask before every click or keystroke
@@ -2164,6 +2259,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Shortcuts
 Anywhere
@@ -2268,6 +2364,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Appearance
 Show mascot
@@ -2307,6 +2404,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 History
 No tasks yet.
@@ -2385,6 +2483,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Updates
 Updated to 0.1.0
@@ -2506,7 +2605,7 @@ Star on GitHub
 + When the agent asks
 + aria-label: When the agent asks
 + Normal mode
-+ Does what you asked without asking again, and runs commands in a terminal directly. It still asks before typing a password, before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
++ Does what you asked without asking again, and runs commands in a terminal directly. It still asks before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one.
 + Safe mode
 + Also asks before steps that look like sending, deleting or paying, and before commands unless the agent says they are harmless. This is best effort: it goes by how the agent describes each step.
 + Ask before every click or keystroke
@@ -2535,6 +2634,7 @@ Notes for one app
 History
 Updates
 Interface language
+Same as the system
 English
 Appearance
 Show mascot

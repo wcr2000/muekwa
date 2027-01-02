@@ -2,12 +2,19 @@
 
 import asyncio
 import json
+import sys
 import threading
 import time
+from collections.abc import Callable
 from contextlib import asynccontextmanager
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
 
 from muekwa_bridge.ask_first import DELETES, PAYS, task_question
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "qa" / "live"))
+
+from local_server import LocalServer  # noqa: E402
 
 
 CONTEXT_FULL = "This model's maximum context length is 128000 tokens. However, your messages resulted in 131072 tokens."
@@ -44,7 +51,7 @@ class ScriptedModel:
     that a step may, and that this one does not, delete for good or pay.
     """
 
-    def __init__(self, replies: list[dict], delay: float = 0.0, *, max_bytes: int | None = None,
+    def __init__(self, replies: list[dict | Callable[[dict], dict]], delay: float = 0.0, *, max_bytes: int | None = None,
                  window: int | None = None):
         self.replies = list(replies)
         self.delay = delay
@@ -74,6 +81,8 @@ class ScriptedModel:
                     return
                 time.sleep(owner.delay)
                 message = owner.replies.pop(0) if owner.replies else text_reply("Done.")
+                if callable(message):
+                    message = message(request)
                 finish = "tool_calls" if message.get("tool_calls") else "stop"
                 self._answer(200, _completion(message, finish, owner.tokens()))
 
@@ -88,8 +97,7 @@ class ScriptedModel:
                 except OSError:
                     return  # the client hung up: a stopped run
 
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self._server.daemon_threads = True
+        self._server = LocalServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=self._server.serve_forever, daemon=True).start()
 
     def _beside(self, request: dict) -> str:

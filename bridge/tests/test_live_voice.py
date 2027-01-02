@@ -439,6 +439,26 @@ def test_cost_prices_each_modality_and_the_undetailed_rest_as_text():
     assert live_gemini.cost_usd(usage) == pytest.approx(expected)
 
 
+@pytest.mark.parametrize("model, part", [("gemini-4-live", 1.0), ("gemini-live-1", 0.05)])
+@pytest.mark.parametrize("details, cached", [
+    ([], 400 * 0.75), ([{"modality": "AUDIO", "tokenCount": 100}, {"modality": "IMAGE", "tokenCount": 200}], 100 * 3.0 + 200 * 1.0 + 100 * 0.75)])
+def test_input_from_the_cache_costs_less_only_where_google_says_so(model, part, details, cached):
+    usage = {"promptTokenCount": 1000, "promptTokensDetails": [{"modality": "AUDIO", "tokenCount": 100}, {"modality": "IMAGE", "tokenCount": 200}],
+             "cachedContentTokenCount": 400, "cacheTokensDetails": details, "responseTokenCount": 10}
+    whole = 100 * 3.0 + 200 * 1.0 + 700 * 0.75
+    assert live_gemini.cost_usd(usage, model) == pytest.approx((whole - cached * (1 - part) + 10 * 4.5) / 1e6)
+
+
+@pytest.mark.parametrize("prompt, cached, expected", [
+    ({"TEXT": 1000}, {"TEXT": 2000}, 1000 * 0.75 * 0.05), ({"TEXT": 1000}, {"AUDIO": 500}, 1000 * 0.75),
+    ({"TEXT": 29000, "AUDIO": 1000}, {"AUDIO": 9000}, 29000 * 0.75 + 1000 * 3.0 * 0.05)])
+def test_the_cache_never_takes_more_off_than_what_was_sent_of_its_kind(prompt, cached, expected):
+    kinds = [[{"modality": k, "tokenCount": n} for k, n in counts.items()] for counts in (prompt, cached)]
+    usage = {"promptTokenCount": sum(prompt.values()), "promptTokensDetails": kinds[0],
+             "cachedContentTokenCount": sum(cached.values()), "cacheTokensDetails": kinds[1]}
+    assert live_gemini.cost_usd(usage, "gemini-live-1") == pytest.approx(expected / 1e6)
+
+
 # --- S1: the local detector holds the hands before any model hears a word --------------------------------
 import math as _math  # noqa: E402
 import struct as _struct  # noqa: E402
@@ -1984,6 +2004,34 @@ async def test_a_wait_with_nothing_on_its_way_or_with_voice_off_changes_nothing(
     await app.session.close()
 
 
+@pytest.mark.parametrize("paused", [True, False])
+async def test_a_request_behind_a_paused_guide_begins_held_once_the_user_is_through_it(paused):
+    agent = _Answers()
+    app = await _queued(agent)
+    if paused:
+        await app.send("pause", task="t1")
+    agent.finish.set()  # the guide's run ends, paused or not
+    for _ in range(50):
+        if app.of("voice_request"):
+            break
+        await asyncio.sleep(0.01)
+    app.live._clock = _Clock()
+    app.live._started_at = app.live._clock()
+    await app.send("voice_queue_wait", on=True)
+    held_alerts = [e for e in app.of("voice_alert") if "下一个任务先暂停" in e.fields["text"]]
+    assert not held_alerts  # it waits behind the pointers: no Resume to press yet (#1158)
+    app.live._clock.now += live_voice.START_WAIT_S + 1  # going through the pointers takes longer than a start may
+    await app.send("voice_queue_wait", on=False)
+    assert _requests(app) == [FIRST, FIRST]
+    before = len(app.of("paused"))
+    await app.send("follow_up", task="t1", text=FIRST, mode="guide", previous_request="Export this report", previous_summary="Done")
+    await asyncio.sleep(0.05)
+    assert len(app.of("paused")) - before == (1 if paused else 0)
+    held_alerts = [e for e in app.of("voice_alert") if "下一个任务先暂停" in e.fields["text"]]
+    assert len(held_alerts) == (1 if paused else 0)  # said once, when it begins held
+    await app.session.close()
+
+
 async def test_a_change_said_while_a_task_runs_still_steers():
     agent = Steerable([("Reading", "app.read()")] * 3, step_delay=SLOW)
     app = App(agent)
@@ -3092,3 +3140,14 @@ async def test_qwen_retry_cannot_override_a_different_resume_or_manual_pause(nex
         assert not app.of("voice_request") and not app.live._queued
     finally:
         await app.session.close()
+
+
+async def test_a_turn_logs_why_the_model_ended_its_reply():
+    app = App()
+    await app.voice_on()
+    for code in ("MALFORMED_FUNCTION_CALL", ""):
+        await app.speak("open Notepad")
+        await app.backend.says(LiveEvent("turn_done", end_code=code))
+    first, second = [f for event, f in app.marks if event == "live_turn_done"]
+    assert first["end_code"] == "MALFORMED_FUNCTION_CALL" and "end_code" not in second  # another voice gives none
+    await app.session.close()

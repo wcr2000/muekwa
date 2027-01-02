@@ -18,11 +18,12 @@ from muekwa_bridge.plan_runner import PlanRun, Reply
 from muekwa_bridge.real_agent import RealAgent
 from muekwa_bridge.runs_commands import MAY_HAVE_MOVED, Apps
 from muekwa_bridge.runs_commands_windows import Process, Window, WindowsApps
+from muekwa_bridge.window_close import list_windows
 
 from .test_closed_last import CLOSED, OPENED, WRITE, _raw
 from .test_harmless_asks import Run
 from .test_ordered_tasks_ask_nothing import (
-    CALCULATOR, EVERY, FOLDER, LIST, SHELL, SUM, TASKS, TERMINAL, Desktop, app_answers, go)  # noqa: F401
+    CALCULATOR, CLOSE, EVERY, FOLDER, LIST, SHELL, SUM, TASKS, TERMINAL, Desktop, app_answers, go)  # noqa: F401
 from .test_runs_commands_windows import CONSOLE, DESKTOP, EXPLORER, GUI, NOTE, NOTEPAD, Fake
 from .test_session import Overlay, Scripted
 
@@ -85,9 +86,10 @@ async def test_each_task_goes_on_at_once_while_the_other_programs_take_30_second
         began = time.monotonic()
         assert await go(run, code, name) is None
         assert time.monotonic() - began < QUICK
-    assert run.questions == []
+    assert len(run.questions) == (name == CLOSE)
 
 
+@pytest.mark.usefixtures("no_front_keys")
 @pytest.mark.parametrize("name", ["work out 1+100", "write 123", "make a folder and name it ABC"])
 async def test_a_plan_goes_on_too(computer, name):
     run = await listed(computer())
@@ -150,7 +152,9 @@ async def test_a_number_of_the_task_before_is_looked_up_and_the_step_runs(comput
     run.step.app_request = name
     for code in TASKS[name][0]:
         assert await go(run, code, name) is None
-    assert run.questions == [] and looks == [LIST] * (name != "open Notepad")  # before a close: which app it is
+    assert len(run.questions) == (name == CLOSE)
+    # Before a close: which app it is, then which windows it has.
+    assert looks == [LIST] * (name != "open Notepad") + [list_windows("计算器")] * (name == CLOSE)
 
 
 @pytest.mark.parametrize("told, answer", [
@@ -194,20 +198,20 @@ async def test_a_closed_app_is_opened_first_and_then_told(computer):
 @pytest.mark.parametrize("kind, window_class", [(CONSOLE, "Own"), (GUI, "ConsoleWindowClass")])
 async def test_a_closed_terminal_under_any_name_is_asked_about(computer, kind, window_class):
     run = computer(stuck=False)
-    run.computer._system._kinds["warp.exe"] = kind  # noqa: SLF001
-    looks_with(run, opened(run, Process(95, 10, "warp.exe"), Window(950, 95, window_class, "~"), "Warp Preview"))
-    assert await run.asked('computer.app("Warp Preview").type_text("dir")') == 1
+    run.computer._system._kinds["blink.exe"] = kind  # noqa: SLF001
+    looks_with(run, opened(run, Process(95, 10, "blink.exe"), Window(950, 95, window_class, "~"), "Blink Preview"))
+    assert await run.asked('computer.app("Blink Preview").type_text("dir")') == 1
 
 
 async def test_an_app_that_the_check_reads_is_not_looked_at_by_the_brain(computer):
     """The brain closed its window last. It is still told so when only the check of a step, which did not run, read an app."""
     run = computer(stuck=False)
-    run.computer._system._kinds["warp.exe"] = CONSOLE  # noqa: SLF001
-    looks = looks_with(run, opened(run, Process(95, 10, "warp.exe"), Window(950, 95, "Own", "~"), "Warp Preview"))
+    run.computer._system._kinds["blink.exe"] = CONSOLE  # noqa: SLF001
+    looks = looks_with(run, opened(run, Process(95, 10, "blink.exe"), Window(950, 95, "Own", "~"), "Blink Preview"))
     run.step.asked_for = WRITE
     run.step.saw(_raw(OPENED))
     run.step.saw(_raw(CLOSED))
-    assert await run.asked('computer.app("Warp Preview").type_text("dir")') == 1 and len(looks) == 1
+    assert await run.asked('computer.app("Blink Preview").type_text("dir")') == 1 and len(looks) == 1
     assert run.step.closed_last() == CLOSED_LAST
 
 
@@ -292,12 +296,21 @@ async def test_an_editor_whose_name_only_its_file_tells_is_asked_about_while_its
 
 
 @pytest.mark.parametrize("text", ["dir", "dir\\n"])
+@pytest.mark.parametrize("program", ["WindowsTerminal", "Warp", "Xshell", "putty"])
+async def test_a_listed_terminal_that_was_just_opened_is_asked_about_at_once(computer, program, text):
+    """Its name tells: nothing has to be seen first."""
+    run = computer(stuck=False)
+    looks_with(run, opened(run, Process(95, 10, f"{program}.exe"), Window(950, 95, "Own", program), program))
+    assert await run.asked(f'computer.app("{program}").type_text("{text}")') == 1
+
+
+@pytest.mark.parametrize("text", ["dir", "dir\\n"])
 @pytest.mark.parametrize("sign", ["its file", "a library beside it"])
 async def test_an_app_just_opened_that_can_start_a_command_line_gets_no_input_before_that_is_seen(computer, tmp_path, sign, text):
     """However long the shell takes after the window: its program tells, not the time."""
     run = computer(stuck=False)
     system = run.computer._system  # noqa: SLF001
-    looks_with(run, opened(run, Process(95, 10, "warp.exe"), Window(950, 95, "Warp", "Warp"), "Warp"))
+    looks_with(run, opened(run, Process(95, 10, "blink.exe"), Window(950, 95, "Blink", "Blink"), "Blink"))
     if sign == "its file":
         path = system.path
 
@@ -310,9 +323,9 @@ async def test_an_app_just_opened_that_can_start_a_command_line_gets_no_input_be
         system.path = with_the_call
     else:
         (tmp_path / "resources" / "node-pty").mkdir(parents=True)
-    code = f'computer.app("Warp").type_text("{text}")'
+    code = f'computer.app("Blink").type_text("{text}")'
     note = await run.step("Go on", code)
-    assert note == authorizer.JUST_OPENED.format(app="Warp") and run.questions == []
+    assert note == authorizer.JUST_OPENED.format(app="Blink") and run.questions == []
     system._processes.append(Process(96, 95, "conhost.exe"))  # noqa: SLF001
     system._lines[96] = "conhost.exe --headless --signal 0x5a4"  # noqa: SLF001
     assert await run.asked(code) == 1
@@ -362,6 +375,7 @@ async def test_a_step_not_run_is_done_by_the_same_app_under_another_name_and_end
     assert run.step.not_done() is None
 
 
+@pytest.mark.usefixtures("no_front_keys")
 async def test_a_step_not_run_that_another_app_did_later_is_done(computer):
     code = 'a = computer.app("explorer")\na.element(9).click()\na.type_text("first\\nsecond\\n", window=1)'
     for later, done in (([("Write the note", 'computer.app(3).press_key("ctrl+v")')], True),  # the same title

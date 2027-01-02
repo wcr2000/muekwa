@@ -25,9 +25,10 @@ import base64
 import json
 import logging
 import os
+import re
 import socket
 import time
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from enum import Enum
 from itertools import takewhile
@@ -53,9 +54,10 @@ INTERNAL_ERROR = 1011  # how it closes for a used-up quota too: only its reason 
 INVALID_SETUP = 1007  # how the server closes on a setup with a value it does not take, such as an unknown language code
 URL = ("wss://generativelanguage.googleapis.com/ws/"
        "google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent")
-# Paid list prices per 1M tokens for gemini-4-live (ai.google.dev pricing, read 2026-12-15); thoughts as text out.
-# The prices below are this model's. Another model is refused: its spend could not be counted against the cap.
-PRICED_MODELS = frozenset({DEFAULT_MODEL})
+# Paid list prices per 1M tokens for these models (ai.google.dev pricing, read 2026-12-27); thoughts as text out. Each
+# model's number: the part of the price that input from the cache costs. Google names no discount for gemini-4-live, though its
+# replies count such input. Another model is refused: its spend could not be counted against the cap.
+PRICED_MODELS = {DEFAULT_MODEL: 1.0, "gemini-live-1": 0.05}
 PRICES_IN = {"TEXT": 0.75, "AUDIO": 3.00, "IMAGE": 1.00, "VIDEO": 1.00}
 PRICES_OUT = {"TEXT": 4.50, "AUDIO": 12.00}
 AUDIO_USD_PER_BYTE = 32 / 32000 * PRICES_IN["AUDIO"] / 1e6  # 32 tokens a second of 16 kHz PCM16
@@ -66,6 +68,7 @@ WORDS_WAIT_S = 1.5
 # An answer, a resume or a stop goes once the reply ended and no piece of the transcript came for this long: Gemini
 # gives no last-piece marker, and its pieces may come after turnComplete (delta review S-C, 2026-12-22). Measured
 # live the same day (9 of 9): the transcript came in one piece 0.3-0.5 s before the call, so this rarely waits.
+# A reply with no call at all ends by the same rule: what its words ask for may be done all the same (``lost_words``).
 WORDS_SETTLE_S = 0.3
 CONTINUATION_WAIT_S = 4.0  # the question after ``respond`` came about 0.7 s after the tool result (measured)
 KEEP_ALIVE_S = 60.0
@@ -109,12 +112,17 @@ def context_message(summary: str) -> dict:
                               "turnComplete": False}}
 
 
-def cost_usd(usage: Mapping[str, Any]) -> float:
-    """The cost of one billed reply. Prompt tokens with no modality detail are priced as text."""
-    prompt = int(usage.get("promptTokenCount") or 0)
-    details = {d.get("modality"): int(d.get("tokenCount") or 0) for d in usage.get("promptTokensDetails") or []}
-    usd = sum(n * PRICES_IN.get(m, PRICES_IN["TEXT"]) for m, n in details.items())
-    usd += max(0, prompt - sum(details.values())) * PRICES_IN["TEXT"]
+def _by_kind(tokens: object, details: list[dict] | None) -> Counter[str | None]:
+    kinds = Counter({d.get("modality"): int(d.get("tokenCount") or 0) for d in details or []})
+    kinds["TEXT"] += max(0, int(tokens or 0) - kinds.total())
+    return kinds
+
+
+def cost_usd(usage: Mapping[str, Any], model: str = DEFAULT_MODEL) -> float:
+    """The cost of one billed reply. Input tokens with no modality detail are priced as text."""
+    cached = _by_kind(usage.get("cachedContentTokenCount"), usage.get("cacheTokensDetails"))
+    usd = sum((n - min(n, cached[kind]) * (1 - PRICED_MODELS[model])) * PRICES_IN.get(kind, PRICES_IN["TEXT"])
+              for kind, n in _by_kind(usage.get("promptTokenCount"), usage.get("promptTokensDetails")).items())
     out = {d.get("modality"): int(d.get("tokenCount") or 0) for d in usage.get("responseTokensDetails") or []}
     response = int(usage.get("responseTokenCount") or 0)
     usd += out.get("AUDIO", 0) * PRICES_OUT["AUDIO"]
@@ -203,6 +211,15 @@ def _decisive(call: LiveEvent) -> bool:
     return kind in ("answer", "resume", "stop", "cancel_queued")
 
 
+def _end_code(content: Mapping[str, Any]) -> str:
+    """The server's code for why it ended a reply ("MALFORMED_FUNCTION_CALL"), for the log: "none" when it gave none.
+    Anything not shaped like a code is "other", so no words get into the log."""
+    code = content.get("turnCompleteReason")
+    if not code:
+        return "none"
+    return code if isinstance(code, str) and re.fullmatch("[A-Z_]{1,64}", code) else "other"
+
+
 @dataclass
 class Sentence(HeldCalls):
     """One sentence sent to the model, until its reply ends (``turnComplete``)."""
@@ -222,6 +239,7 @@ class Sentence(HeldCalls):
     call_ids: set[str] = field(default_factory=set)
     voiced: bool = False  # the server found speech in it (``ACTIVITY_START``)
     sent_bytes: int = 0  # its audio
+    end_code: str = ""  # why the server says the reply ended (``_end_code``)
     unheard: bool = False  # it never did: nothing of it will come, and it ends with no reply
     aloud: bool = False  # only said, and no task waits for it: the brain's next turn may cut it
     asked_again: bool = False  # the model was asked about it a second time (``one_session``)
@@ -355,14 +373,18 @@ class GeminiLive(TaskRules):
                     await self._emit(LiveEvent("audio", data=base64.b64decode(data)))
         if message.get("usageMetadata"):
             usage = message["usageMetadata"]
-            await self._emit(LiveEvent("usage", usd=cost_usd(usage), tokens={
+            await self._emit(LiveEvent("usage", usd=cost_usd(usage, self.model), tokens={
                 k: usage.get(k) for k in ("promptTokenCount", "responseTokenCount", "thoughtsTokenCount")}))
         if content.get("turnComplete") and turn is not None:
+            turn.end_code = turn.end_code or _end_code(content)  # the first end is its own
             if turn.held is not None and not turn.heard and not turn.interrupted:
                 turn.ended = True  # the call waits a little longer for the words that decide it
                 self._waiting = asyncio.create_task(self._give_up_on_words(turn))
             elif turn.held is not None and _decisive(turn.held) and not turn.interrupted and self._unsettled(turn):
                 turn.ended = True  # more of its words may still come: it goes once they stop
+                self._settle(turn)
+            elif not turn.call_ids and not turn.interrupted and not turn.continuation and self._unsettled(turn):
+                turn.ended = True  # no call: LiveVoice may act on the words alone, so on all of them
                 self._settle(turn)
             else:
                 await self._end(turn)
@@ -464,8 +486,11 @@ class GeminiLive(TaskRules):
     async def _after_settling(self, turn: Sentence) -> None:
         while (left := self._unsettled(turn)) > 0:
             await asyncio.sleep(left)
-        if self.pending and self.pending[0] is turn and turn.held is not None:
-            await self._pass_on(turn)
+        if self.pending and self.pending[0] is turn:
+            if turn.held is not None:
+                await self._pass_on(turn)
+            elif turn.ended:
+                await self._end(turn)
 
     async def _give_up_on_words(self, turn: Sentence) -> None:
         await asyncio.sleep(WORDS_WAIT_S)
@@ -481,7 +506,7 @@ class GeminiLive(TaskRules):
         if turn.unheard:  # the ear is sure no one spoke in it (a cough, a click): LiveVoice need not hold for it
             await self._emit(LiveEvent("progress", text="no_speech"))
             await self._emit(LiveEvent("usage", usd=turn.sent_bytes * AUDIO_USD_PER_BYTE))  # no reply: its audio alone
-        await self._emit(LiveEvent("turn_done", reason=reason))
+        await self._emit(LiveEvent("turn_done", reason=reason, end_code=turn.end_code))
         if self.pending and self.pending[0].unheard:  # next in line, and nothing of it will come: it ends now
             await self._end(self.pending[0])
             return

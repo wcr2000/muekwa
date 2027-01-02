@@ -31,8 +31,9 @@ use crate::history::{History, HistoryEntry};
 use crate::key_hold::{self, KeyLine};
 use crate::keys::{self, key_variable, KeyVault, ServerVault, SystemVault};
 use crate::layout::{
-    area_of, bar_origin, bar_room, clamp_size, dragged, first_stop, mascot_area, mascot_origin, mascot_shows,
-    chip_placement, moved_to, spot_of, spot_origin, Area, Chip, Drag, MascotAway, Placement, Spot, ToldRoom,
+    area_of, bar_origin, bar_room_in_css, clamp_size, dragged, first_stop, mascot_area,
+    mascot_origin, mascot_shows, chip_placement, moved_to, size_in_logical, spot_of, spot_origin, Area, Chip, Drag,
+    MascotAway, Placement, Spot, ToldRoom,
 };
 use crate::login_env;
 use crate::login_item;
@@ -40,6 +41,9 @@ use crate::native_text::{native_text, NativeText};
 use crate::notes::{self, AppNotes, NotesFile};
 use crate::one_copy::{self, Ask, Asks, Running, Start};
 use crate::overlay_window;
+#[cfg(target_os = "linux")]
+use crate::page_zoom::follow_page_zoom;
+use crate::page_zoom::page_zoom;
 use crate::permissions::{self, Permissions};
 use crate::providers::{required_variable, ADDRESS_VARIABLE, PROVIDERS};
 use crate::remembered::KEYCHAIN;
@@ -104,9 +108,12 @@ struct Core {
     /// Step id to the client that sent the step, until the bridge answers it.
     pending_steps: Mutex<HashMap<String, Reply>>,
     mcp_file: PathBuf,
+    timers_file: String,
     /// Where the bar was last put and the scale of that screen, so an unchanged size never touches the window.
     placed: Mutex<Option<(Placement, f64)>>,
     told_room: Mutex<ToldRoom>,
+    /// The size the bar's page last asked for, in its CSS pixels.
+    asked: Mutex<Option<(f64, f64)>>,
     /// Where the person dragged the bar; none puts it in its default place.
     spot: Mutex<Option<Spot>>,
     /// The current drag, while one is under way.
@@ -198,6 +205,15 @@ fn configured_task_key(settings: &Settings) -> Option<&'static str> {
     key_variable(&settings.model.provider)
 }
 
+fn schedule_path(data: &std::path::Path) -> Option<String> {
+    std::path::absolute(data.join("timers.json")).ok()?.into_os_string().into_string().ok()
+}
+
+fn desktop_environment(invocation: &mut Invocation, timers: &str) {
+    invocation.env.push(("MUEKWA_BAR".into(), "1".into()));
+    invocation.env.push(("MUEKWA_TIMERS_FILE".into(), timers.into()));
+}
+
 fn bridge_invocation(app: &AppHandle) -> Invocation {
     let settings = app.state::<Core>().in_force.get();
     let dir = bridge_dir(app.path().resource_dir().ok());
@@ -212,7 +228,7 @@ fn bridge_invocation(app: &AppHandle) -> Invocation {
     for name in task_key.into_iter().chain(preview.then_some("OPENAI_API_KEY")) {
         invocation.env.extend(server_vault(&settings, None).given(name));
     }
-    invocation.env.push(("MUEKWA_BAR".into(), "1".into()));
+    desktop_environment(&mut invocation, &app.state::<Core>().timers_file);
     invocation.env.extend(settings.address_env(&login_env::lookup));
     invocation.env.extend(crate::brain::credentials(&settings, &key_lookup(&login_env::lookup, &SystemVault)));
     invocation.env.extend(voice_setup::credentials(&settings, &login_env::lookup, &SystemVault));
@@ -311,6 +327,7 @@ fn send_command(app: AppHandle, core: tauri::State<'_, Core>, line: String, from
     // started by the overlay while that agent's request waits, and gets no agreement. It is that agent's task only
     // when the overlay's start names the waiting request's id, and the person's when it names none. A start that
     // names a request no longer waited for is neither: it is not made, and the overlay hears so.
+    let retried = remote::take_field(line.clone(), "retry_of").1.is_some();
     let Some(line) = line_from_page(line, core.in_force.is_private(&core.store.load()), &core.history) else { return };
     if line.contains("set_live_voice") {
         if let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) {
@@ -345,8 +362,11 @@ fn send_command(app: AppHandle, core: tauri::State<'_, Core>, line: String, from
             hub.started(&task, command.remote.is_some());
         }
     }
-    let language = crate::language::for_request(command.remote.is_some(), core.store.load().language);
-    let line = crate::language::with_language(with_app_notes(&core, command.line), language);
+    let settings = core.store.load();
+    let language = crate::language::for_request(command.remote.is_some(), settings.language);
+    let interface = command.remote.is_none().then(|| crate::language::shown(settings.ui_language));
+    let line = crate::language::with_language(with_app_notes(&core, command.line), language, interface);
+    let line = remote::with_by_user(line, command.remote.is_none() && !retried);
     #[cfg(not(target_os = "linux"))]
     let _ = from_bar;
     #[cfg(target_os = "linux")]
@@ -357,9 +377,10 @@ fn send_command(app: AppHandle, core: tauri::State<'_, Core>, line: String, from
         || bar_focused(&app),
         crate::focus::linux::transfer,
     );
+    let accepted = command.remote.as_ref().map(|(task, _)| remote::accepted(task, &line));
     let _ = core.commands.lock().unwrap().send(line);
-    if let Some((task, (reply, stays))) = command.remote {
-        reply.send(&serde_json::json!({ "type": "accepted", "task": task }).to_string());
+    if let (Some((task, (reply, stays))), Some(accepted)) = (command.remote, accepted) {
+        reply.send(&accepted);
         core.callers.lock().unwrap().began(&task, reply.caller, stays, Instant::now());
         end_left_task(&core); // the agent may be gone by now
     }
@@ -454,26 +475,29 @@ fn bar_area(bar: &WebviewWindow, spot: Option<Spot>) -> Option<Area> {
 fn tell_room(app: &AppHandle) {
     let Some(bar) = window(app, BAR) else { return };
     let core = app.state::<Core>();
-    let Some(room) = bar_area(&bar, *core.spot.lock().unwrap()).map(bar_room) else {
+    let Some(room) = bar_area(&bar, *core.spot.lock().unwrap()) else {
         return;
     };
+    let room = bar_room_in_css(room, page_zoom());
     let news = core.told_room.lock().unwrap().news(room);
     if let Some(room) = news {
         let _ = app.emit_to(BAR, "bar-room", room);
     }
 }
 
-/// Sizes and places the bar; returns the most room it has there.
+/// Sizes and places the bar from the page's CSS pixels; returns the most room it has there in CSS pixels.
 #[tauri::command]
 fn place_bar(app: AppHandle, width: f64, height: f64) -> Option<(f64, f64)> {
     let bar = window(&app, BAR)?;
     let core = app.state::<Core>();
     let spot = *core.spot.lock().unwrap();
     let area = bar_area(&bar, spot)?;
-    let (w, h) = clamp_size(area, width.ceil(), height.ceil());
+    *core.asked.lock().unwrap() = Some((width, height));
+    let (width, height) = size_in_logical(width, height, page_zoom());
+    let (w, h) = clamp_size(area, width, height);
     let (x, y) = spot.map_or_else(|| bar_origin(area, w), |spot| spot_origin(spot, area, w, h));
     move_bar(&bar, &core, (x, y, w, h), area);
-    let room = bar_room(area);
+    let room = bar_room_in_css(area, page_zoom());
     core.told_room.lock().unwrap().news(room); // the page reads it from this answer
     Some(room)
 }
@@ -551,6 +575,7 @@ fn drag_bar(app: AppHandle, dx: f64, dy: f64) {
         return;
     };
     let areas = work_areas(&bar);
+    // WebKitGTK's screen coordinates are already desktop pixels at 1.3 text scaling; no CSS conversion is needed.
     let (dx, dy) = drag.travelled((dx, dy), pointer(&app), &areas);
     let spot = dragged(drag.from, dx, dy, &areas, w, h);
     *core.spot.lock().unwrap() = Some(spot);
@@ -577,11 +602,11 @@ fn reset_bar_spot(app: AppHandle) {
     place_again(&app);
 }
 
-/// Places the bar again at its current size, after something other than its size changed where it goes.
+/// Places the bar again at the size its page last asked for, after something else changed where it goes.
 fn place_again(app: &AppHandle) {
-    let placed = *app.state::<Core>().placed.lock().unwrap();
-    if let Some(((_, _, w, h), _)) = placed {
-        place_bar(app.clone(), w, h);
+    let asked = *app.state::<Core>().asked.lock().unwrap();
+    if let Some((width, height)) = asked {
+        place_bar(app.clone(), width, height);
     }
 }
 
@@ -942,7 +967,15 @@ fn key_trouble(core: tauri::State<'_, Core>) -> KeyTrouble {
 }
 
 #[tauri::command]
-fn forward_state(app: AppHandle, state: serde_json::Value) {
+fn forward_state(app: AppHandle, state: serde_json::Value, focusable: Option<bool>) {
+    #[cfg(windows)]
+    if let Some(on) = focusable {
+        if let Some(bar) = window(&app, BAR) {
+            let _ = overlay_window::focusable(&bar.as_ref().window(), on);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = focusable;
     let _ = app.emit_to(INK, "overlay-state", &state);
     let _ = app.emit_to(MASCOT, "overlay-state", &state);
 }
@@ -988,7 +1021,7 @@ fn hide_mascot(app: &AppHandle) {
 fn begin_mascot_drag(app: AppHandle, core: tauri::State<'_, Core>) {
     let origin = window(&app, MASCOT).and_then(|mascot| origin_of_mascot(&mascot, &core));
     let drag = origin.map(|(area, (x, y))| Drag {
-        from: spot_of((x, y, MASCOT_PX, MASCOT_PX), area.scale),
+        from: spot_of((x, y, mascot_size(), mascot_size()), area.scale),
         pointer: pointer(&app),
     });
     *core.mascot_drag_from.lock().unwrap() = drag;
@@ -1001,7 +1034,7 @@ fn drag_mascot(app: AppHandle, core: tauri::State<'_, Core>, dx: f64, dy: f64) {
     let Some(drag) = *core.mascot_drag_from.lock().unwrap() else { return };
     let areas = work_areas(&mascot);
     let (dx, dy) = drag.travelled((dx, dy), pointer(&app), &areas);
-    let spot = dragged(drag.from, dx, dy, &areas, MASCOT_PX, MASCOT_PX);
+    let spot = dragged(drag.from, dx, dy, &areas, mascot_size(), mascot_size());
     *core.mascot_spot.lock().unwrap() = Some(spot);
     move_mascot(&mascot, &core);
 }
@@ -1482,6 +1515,7 @@ async fn recheck_keys(app: AppHandle) -> Result<(), String> {
     let changed = tauri::async_runtime::spawn_blocking(|| {
         let mut names: Vec<&str> = PROVIDERS.iter().filter_map(|provider| provider.key_variable.as_deref()).collect();
         names.push(ADDRESS_VARIABLE);
+        names.extend(crate::voice_chat::VARIABLES);
         names.extend(crate::brain::NEEDS);
         login_env::recheck(&names)
     })
@@ -1516,10 +1550,10 @@ fn store_key(app: AppHandle, core: tauri::State<'_, Core>, variable: String, key
 /// Whether cloud voice can use this provider's key. Async, so a slow login shell never holds up the main thread.
 #[tauri::command]
 async fn voice_key(app: AppHandle, source: VoiceSource, again: bool) -> voice_setup::VoiceKey {
-    if again {
-        ask_for_voice_keys(source);
-    }
     let settings = app.state::<Core>().store.load();
+    if again {
+        ask_for_voice_keys(source, &settings);
+    }
     voice_setup::key(source, &settings, &login_env::lookup, &SystemVault)
 }
 
@@ -1719,21 +1753,43 @@ fn session_line(name: &'static str, about: impl Fn(Said) -> Said, opened: Option
 }
 
 /// The person wants to talk with this voice now, so macOS may ask once more about a key that they refused.
-fn ask_for_voice_keys(source: VoiceSource) {
+fn ask_for_voice_keys(source: VoiceSource, settings: &Settings) {
+    if source == VoiceSource::AsrChat {
+        if let Some(address) = &settings.voice_chat_address {
+            KEYCHAIN.ask_again(&crate::voice_chat::entry(address));
+        }
+        return;
+    }
     voice_setup::needs(source).iter().for_each(|name| KEYCHAIN.ask_again(name));
 }
 
 /// Opens one session with the voice in use and closes it. Rejects with why none opened.
 #[tauri::command]
 async fn check_voice(app: AppHandle, source: VoiceSource) -> Result<(), Said> {
-    ask_for_voice_keys(source);
     let settings = app.state::<Core>().store.load();
+    ask_for_voice_keys(source, &settings);
     let dir = bridge_dir(app.path().resource_dir().ok());
     tauri::async_runtime::spawn_blocking(move || {
         voice_setup::check_connection(&dir, source, &settings, &login_env::lookup, &SystemVault)
     })
     .await
     .map_err(|error| error.to_string())?
+}
+
+/// Editing a server must not pick a voice or undo a stop.
+#[tauri::command]
+fn save_voice_chat(app: AppHandle, core: tauri::State<'_, Core>, address: String, model: String, key: String) -> Result<(), Said> {
+    let before = core.store.load();
+    let mut settings = before.clone();
+    crate::voice_chat::save(&mut settings, &address, &model, &key, &SystemVault)?;
+    let replace_key = !key.trim().is_empty() && settings.voice_source == Some(VoiceSource::AsrChat)
+        && !before.restarts_bridge(&settings);
+    keep_settings(app.clone(), core, settings)?;
+    if replace_key {
+        app.state::<Core>().agent.restart();
+        start_bridge(&app);
+    }
+    Ok(())
 }
 
 /// Keeps the workspace Qwen is reached in, for its voice and for tasks.
@@ -1758,8 +1814,10 @@ fn voice_busy(core: tauri::State<'_, Core>) -> bool {
 /// Keeps where the person left cloud voice's switch, for the next time they open the bar: on with `source`, or off.
 #[tauri::command]
 fn keep_voice_on(app: AppHandle, core: tauri::State<'_, Core>, source: Option<VoiceSource>) -> Result<(), Said> {
-    source.into_iter().for_each(ask_for_voice_keys);
     let settings = core.store.load().with_voice_on(source)?;
+    if let Some(source) = source {
+        ask_for_voice_keys(source, &settings);
+    }
     keep_settings(app, core, settings)
 }
 
@@ -2124,7 +2182,33 @@ fn build_mascot_menu(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+fn build_desktop(app: &AppHandle, timers: Option<String>) -> tauri::Result<()> {
+    build_overlay_windows(app)?;
+    if let Some(path) = timers {
+        crate::alarm_window::start(app, PathBuf::from(path))?;
+    } else {
+        eprintln!("MueKwa: timers are unavailable because the profile path cannot be passed to the bridge");
+    }
+    build_tray(app)
+}
+
+/// Sizes the bar and the mascot again for the page zoom the system has now.
+#[cfg(target_os = "linux")]
+fn fit_page_zoom(app: &AppHandle) {
+    tell_room(app);
+    place_again(app);
+    if let Some(mascot) = window(app, MASCOT) {
+        let _ = mascot.set_size(LogicalSize::new(mascot_size(), mascot_size()));
+        move_mascot(&mascot, &app.state::<Core>());
+    }
+}
+
 fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        let zoomed = app.clone();
+        follow_page_zoom(move || fit_page_zoom(&zoomed));
+    }
     let bar = WebviewWindowBuilder::new(app, BAR, WebviewUrl::App("index.html?view=bar".into()))
         .additional_browser_args(crate::webview_args::BROWSER_ARGS)
         .title("MueKwa")
@@ -2192,7 +2276,7 @@ fn build_overlay_windows(app: &AppHandle) -> tauri::Result<()> {
         // Kept out of screen captures, so the agent never sees the overlay in its screenshots.
         .content_protected(hidden_from_capture())
         .accept_first_mouse(true)
-        .inner_size(MASCOT_PX, MASCOT_PX)
+        .inner_size(mascot_size(), mascot_size())
         .visible(false)
         .build()?;
     build_mascot_menu(app)?;
@@ -2398,6 +2482,12 @@ fn round_corners(_window: &WebviewWindow) {}
 /// As `.mascot` in glass.css: the picture and its shadow, no larger, since the window takes clicks everywhere it covers.
 const MASCOT_PX: f64 = 136.0;
 
+/// The mascot window's side in logical pixels.
+fn mascot_size() -> f64 {
+    let (side, _) = size_in_logical(MASCOT_PX, MASCOT_PX, page_zoom());
+    side
+}
+
 /// Shows or hides the mascot, only when its own setting changed.
 fn apply_look(app: &AppHandle, before: &Settings, after: &Settings) {
     if before.switches_mascot(after) {
@@ -2411,7 +2501,7 @@ fn origin_of_mascot(mascot: &WebviewWindow, core: &Core) -> Option<(Area, (f64, 
     let (home, _) = work_area(mascot)?;
     let spot = *core.mascot_spot.lock().unwrap();
     let areas = work_areas(mascot);
-    Some((mascot_area(spot, home, &areas), mascot_origin(spot, home, &areas, MASCOT_PX)))
+    Some((mascot_area(spot, home, &areas), mascot_origin(spot, home, &areas, mascot_size())))
 }
 
 fn move_mascot(mascot: &WebviewWindow, core: &Core) {
@@ -2883,6 +2973,7 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(shortcut_plugin)
+        .plugin(crate::language::tell_pages())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             #[cfg(target_os = "macos")]
@@ -2952,6 +3043,7 @@ pub fn run() {
             store.move_work_in_background();
             store.note_unnamed_entry(&login_env::lookup);
             let in_force = InForce::new(store.load());
+            let timers = schedule_path(&data);
             app.manage(Core {
                 agent,
                 commands: Mutex::new(commands),
@@ -2979,6 +3071,7 @@ pub fn run() {
                 pending_steps: Mutex::new(HashMap::new()),
                 placed: Mutex::new(None),
                 told_room: Mutex::default(),
+                asked: Mutex::new(None),
                 spot: Mutex::new(saved_spot(&spot_file)),
                 drag_from: Mutex::new(None),
                 spot_file,
@@ -2990,13 +3083,13 @@ pub fn run() {
                 installer: Installer::default(),
                 ready_update: Mutex::new(None),
                 update_nudge: nudge,
+                timers_file: timers.clone().unwrap_or_default(),
                 mcp_file: std::env::var_os("MUEKWA_MCP_FILE")
                     .map(PathBuf::from)
                     .unwrap_or(data.join("mcp.json")),
                 marks: Mutex::new(Marks::default()),
             });
-            build_overlay_windows(&handle)?;
-            build_tray(&handle)?;
+            build_desktop(&handle, timers)?;
             let settings = handle.state::<Core>().store.load();
             bind_shortcuts(&handle, &settings);
             set_remote(&handle, settings.mcp_enabled);
@@ -3069,6 +3162,7 @@ pub fn run() {
             setup_gaps,
             use_demo_model,
             save_qwen_workspace,
+            save_voice_chat,
             set_voice_busy,
             voice_busy,
             voice_in_use,
@@ -3097,6 +3191,8 @@ pub fn run() {
             crate::voice::voice_status,
             crate::voice::voice_start,
             crate::voice::voice_stop,
+            crate::alarm_window::ringing,
+            crate::alarm_window::answer_alarm,
         ])
         .build(context)
         .expect("MueKwa failed to start")
@@ -3209,6 +3305,45 @@ mod tests {
         let alpha = |x: usize, y: usize| rgba[(y * w + x) * 4 + 3];
         let corners = [alpha(0, 0), alpha(w - 1, 0), alpha(0, h - 1), alpha(w - 1, h - 1)];
         (corners.into_iter().max().unwrap(), rgba.chunks(4).any(|pixel| pixel[3] == 255))
+    }
+
+    #[test]
+    fn desktop_schedule_is_absolute_when_the_bridge_changes_directory() {
+        let path = schedule_path(std::path::Path::new("profile")).unwrap();
+        let mut invocation = invocation_for(&Settings::default(), std::path::Path::new("bridge"), false, false);
+        desktop_environment(&mut invocation, &path);
+        let variable = invocation.env.iter().find(|(k, _)| k == "MUEKWA_TIMERS_FILE").unwrap();
+        assert_eq!(invocation.cwd.join(&variable.1), std::env::current_dir().unwrap().join("profile/timers.json"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn desktop_schedule_disables_timers_for_an_unrepresentable_folder() {
+        use std::os::unix::ffi::OsStrExt;
+        let home = std::path::Path::new(std::ffi::OsStr::from_bytes(b"/profile/\xff"));
+        assert!(schedule_path(home).is_none());
+    }
+
+    #[test]
+    fn desktop_schedule_and_bridge_share_the_local_data_folder() {
+        let home = tempfile::tempdir().unwrap();
+        let data = home.path().join("我的 timers");
+        std::fs::create_dir(&data).unwrap();
+        let path = data.join("timers.json");
+        let mut invocation = invocation_for(&Settings::default(), home.path(), false, false);
+        desktop_environment(&mut invocation, path.to_str().unwrap());
+        let variable = |key: &str| invocation.env.iter().find(|(k, _)| k == key).unwrap().1.clone();
+        assert_eq!(variable("MUEKWA_BAR"), "1");
+        let bridge = PathBuf::from(variable("MUEKWA_TIMERS_FILE"));
+        assert_eq!(bridge, path);
+        std::fs::write(&bridge, r#"{"version":1,"timers":[{"id":"a","kind":"timer","due":1}]}"#).unwrap();
+        let mut alarm = crate::timers::display::Alarm::new(path);
+        assert!(alarm.look(&crate::timers::Now::read().unwrap()));
+        let shown = serde_json::to_value(alarm.shown()).unwrap();
+        assert_eq!(shown["rings"][0]["late"], true);
+        assert_eq!(shown["rings"][0]["id"], "a");
+        alarm.answer(crate::timers::display::Answer::Stop, 1, &crate::timers::Now::read().unwrap()).unwrap();
+        assert!(!bridge.exists());
     }
 
     #[test]

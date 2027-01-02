@@ -62,11 +62,11 @@ class Steps:
                                    saw=self.authorize.saw, given_back=lambda: None,
                                    names=lambda: self._bindings.names("s1"))
 
-    async def step(self, title: str, code: str, worked: bool = True):
+    async def step(self, title: str, code: str, worked: bool = True, said: str = ""):
         outcome = await screen({"title": title, "code": code}, self.authorize, element_check=self._check)
         if isinstance(outcome, Call):
             self._bindings.ran(code, "s1", whole=worked)
-            self.authorize.code_ran(code, worked)
+            self.authorize.code_ran(code, worked, said)
             receipt = {"transport": "globalHID", "state": "invoked"} if code.startswith("computer.click") else ""
             self.authorize.step_ended("tool_result", {"result": receipt})
         return outcome
@@ -924,3 +924,10 @@ async def test_an_enter_is_asked_about_when_the_window_with_the_agreed_text_has_
         await agent._limited_call(call, "computer_use", {"title": "List", "code": code})
         steps.authorize.step_ended("tool_result", {"result": ""})
     assert len(steps.questions) == asked
+
+
+async def test_a_close_question_includes_a_command_in_the_same_step() -> None:
+    steps = in_terminal(confirm=True)
+    await steps.step("Close Notes", 'computer.app("Notes").close_window(0)\ncomputer.app("Terminal").type_text("pwd\\n")')
+    question, = steps.questions
+    assert "Notes" in question and "Terminal" in question and "pwd" in question

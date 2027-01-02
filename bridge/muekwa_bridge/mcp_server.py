@@ -31,7 +31,8 @@ INSTRUCTIONS = (
     "good, or paying when the request did not say plainly how much and to whom. In Safe mode it also asks before other "
     "steps that look risky. So a step may wait on the user. Spotting such steps is best effort; the user can make it ask "
     "before every step. "
-    "The user can stop any task with Esc Esc, and pauses it by using the mouse or keyboard."
+    "The user can stop any task with Esc Esc, and pauses it by using the mouse or keyboard "
+    "(in background mode only during a step that takes them over)."
 )
 
 SDK_FALLBACK = (
@@ -60,10 +61,11 @@ sends, deletes, pays, buys, submits, posts, publishes or transfers something, or
 start the title with that word: MueKwa reads titles and code to decide when it asks the user
 first (in its Safe mode), and such a step waits until the user picks Allow or Skip.
 
-The first content block is JSON: outcome is "ran", "not_run" (with a note: the user chose Skip, or
-the task is a dry run or a guide, so the step was shown and not done), "stopped_by_user" (Esc Esc;
+The first content block is JSON: outcome is "ran", "not_run" (with a note: the user said no, and
+the same is then not to be done in another way; or the task is a dry run or a guide, so the step was shown and not done), "stopped_by_user" (Esc Esc;
 end your work), "failed", "no_task" or "no_answer". After it come the text and screenshots the code
-produced. If the user moves the mouse the task pauses and this call waits until they resume.
+produced. If the user moves the mouse the task pauses (in background mode only during a step that
+takes over the mouse and keyboard) and this call waits until they resume.
 
 In guide mode nothing is clicked: name the spot to click as computer.point((x, y)) in pixels of
 your latest screenshot and MueKwa circles it for the user.
@@ -99,7 +101,10 @@ def _add_drive_tools(server: FastMCP, remote: RemoteControl) -> None:
         """Start a task in MueKwa that you carry out yourself, step by step, with act.
 
         goal is what the task is for, in plain words; the user sees it in MueKwa's overlay.
-        mode: "act" does the steps; "dry" shows each step as a plan and clicks nothing; "guide"
+        mode: "act" does the steps; "background" does them without bringing the app to the front, so
+        the user can go on working: use App and Element calls such as app.element(7).click(), because
+        input through computer itself, such as computer.click, takes over the user's mouse and
+        keyboard and brings the app forward, as any input to an app may on Linux; "dry" shows each step as a plan and clicks nothing; "guide"
         shows the user where to click so they do it themselves. Refused while another task runs,
         whoever started it. End with finish. The task is ended when you disconnect,
         and 30 seconds after you cancel a call unless you make another; then call begin again.
@@ -137,16 +142,20 @@ def _add_handoff_tools(server: FastMCP, remote: RemoteControl) -> None:
         done in plain words, as you would to a person, e.g. "Export the open report
         as a PDF to the Desktop".
 
-        mode: "act" does the task; "dry" plans it without clicking or typing and
-        returns the steps it would take; "guide" shows the user each step to do
-        themselves.
+        mode: "act" does the task; "background" does it too, but leaves the app where it is,
+        so the user can go on working. A step that needs the real mouse or keyboard still
+        brings its app forward, and questions still wait for the user in the overlay. wait
+        does not choose it: that only says whether this call waits. "dry" plans the task
+        without clicking or typing and returns the steps it would take; "guide" shows the
+        user each step to do themselves.
 
         When it asks before a step is up to the user's Normal or Safe mode. Its
         questions are answered by the user in the overlay, not by you, so a run
         may wait on them. Spotting risky steps is best effort. Only one task runs at a time.
 
-        wait=True returns when the task is done, failed or stopped, with its
-        outcome, summary and the titles of the steps taken; after 10 minutes it
+        wait=True returns when the task ends, with its outcome, summary and the titles of
+        the steps taken. outcome is "done", "answered" (no step was taken: the summary is
+        an answer or a question), "failed" or "stopped"; after 10 minutes it
         returns the status so far with outcome "still_running". The task is ended
         when you disconnect while you wait. If this call is cancelled or times out on your
         side, call task_status within 30 seconds, or the task is ended. wait=False returns
@@ -177,8 +186,8 @@ def build_server(remote: RemoteControl, tool_set: frozenset[str]) -> FastMCP:
     async def task_status() -> dict[str, Any]:
         """Report the task MueKwa is running, or the last one it ran.
 
-        Gives the task id, its phase (working, waiting_for_user, paused, done,
-        failed, stopped, lost, or idle when nothing has run), the titles of the
+        Gives the task id, the mode it runs in, its phase (working, waiting_for_user, paused, done,
+        answered, failed, stopped, lost, or idle when nothing has run), the titles of the
         steps so far, and the summary or failure. "waiting_for_user" means the user
         has a question to answer in the overlay; "waiting_for" says which. Of a task
         the user started in MueKwa, only its id and phase are given.

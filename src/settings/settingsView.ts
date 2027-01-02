@@ -676,7 +676,8 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
     },
     async voice(into) {
       into.append(voicePane.node);
-      into.append(dictationToggle(settingsText().keepListening, "keepListening"));
+      const { dictationTitle, keepListening } = settingsText();
+      into.append(el("h3", {}, [dictationTitle]), dictationToggle(keepListening, "keepListening"));
       follow((now) => voicePane.draw(now));
       voicePane.open();
     },
@@ -766,8 +767,13 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
       };
       const clear = el("button", { type: "button", class: "btn" }, [text.clear]);
       clear.addEventListener("click", async () => {
-        await api.clearHistory();
-        show([]);
+        refusals.clear();
+        try {
+          await api.clearHistory();
+          show([]);
+        } catch (error) {
+          refusals.say(reasonOf(error, locale()), clear);
+        }
       });
       show(await api.history());
       into.append(list, clear);
@@ -791,14 +797,16 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
     el("span", {}, ["MueKwa"]),
   ]);
 
-  const uiLanguage = el("select", { name: "uiLanguage" }, LOCALES.map(([tag, name]) => el("option", { value: tag }, [name])));
+  const likeSystem = el("option", { value: "system" });
+  const uiLanguage = el("select", { name: "uiLanguage" }, [likeSystem, ...LOCALES.map(([tag, name]) => el("option", { value: tag }, [name]))]);
+  const pickedLanguage = (): string => stored.now.uiLanguage ?? "system";
   uiLanguage.addEventListener("change", async () => {
-    const picked = resolveUiLocale(uiLanguage.value);
+    const picked = uiLanguage.value === "system" ? "system" : resolveUiLocale(uiLanguage.value);
     uiLanguage.disabled = true;
     try {
       if (await save(() => ({ uiLanguage: picked }), uiLanguage)) await refreshLanguage();
     } finally {
-      uiLanguage.value = locale();
+      uiLanguage.value = pickedLanguage();
       uiLanguage.disabled = false;
     }
   });
@@ -818,7 +826,8 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
     const text = settingsText();
     root.lang = displayed;
     nav.setAttribute("aria-label", text.title);
-    uiLanguage.value = displayed;
+    likeSystem.textContent = text.uiLanguageSystem;
+    uiLanguage.value = pickedLanguage();
     nav.replaceChildren(
       brand,
       ...PANES.map((id) => {
@@ -849,6 +858,7 @@ export async function createSettingsView(root: HTMLElement, api: SettingsApi, in
   await render();
   const update = (next: Settings): void => {
     stored.update(next);
+    uiLanguage.value = pickedLanguage();
     if (resolveUiLocale(next.uiLanguage) !== displayed) return void refreshLanguage();
     if (pane === "models") void activeModes?.refresh();
   };

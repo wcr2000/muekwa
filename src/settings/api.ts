@@ -47,14 +47,16 @@ export interface Settings {
   voiceApprovals: boolean;
   /** The voice the person picked, which may use its key; null until they pick one, and then their keys decide. */
   voiceSource: VoiceSource | null;
+  voiceChatAddress?: string | null;
+  voiceChatModel?: string | null;
   /** Where the person left cloud voice's switch; null until they click it. The core resets it with another voice. */
   voiceOn: boolean | null;
   /** The picture boxes ticked for each provider. The core forgets them in Private mode. */
   voicePictures: OverlayState["voicePictures"];
   /** Sent with each request and with cloud voice turned on; local speech recognition listens for it. */
   language: Language;
-  /** UI copy only. Older profiles default to English. */
-  uiLanguage?: UiLocale;
+  /** What the windows and questions are in; "system" while none is picked. */
+  uiLanguage?: UiLocale | "system";
   /** Windows only. Send input directly to supported app controls. */
   backgroundInput: boolean;
   /** The agent sees and acts only in `privateApp`, and nothing is written to History. */

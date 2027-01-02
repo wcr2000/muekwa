@@ -9,6 +9,7 @@ from .hands_off import may_drag
 from .keys import READY_TIMEOUT, KeyHold
 from .mapping import MAY_HAVE_CHANGED, EventMapper
 from .messages import Message
+from .openjiuwen_shapes import NothingSent
 from .pointer import Box, Pointer, point_in
 from .protocol import Event
 from .redact import scrub_tree
@@ -43,6 +44,7 @@ class Run:
         self.hands = HandsHold(task, lambda event: self._emit(event), lambda: not self.ended, hands_timeout)
         self._mapper = EventMapper(task)
         self._acted = False
+        self._model_asked = False  # an agent's own model had the request (the event of RealAgent.run)
         self.counts_as_input: Callable[[str], bool] = is_input  # the Authorizer's, which knows what earlier steps left
         self.counts_as_drag: Callable[[str], bool] = may_drag  # the same, for a step that may drag
         self._pointer = Pointer(screen, desktop)
@@ -114,6 +116,9 @@ class Run:
         if kind == "steer_read":  # the agent's model has the new instruction (Steering.on_read)
             self.say("steer", state="read")
             return
+        if kind == "model_asked":
+            self._model_asked = True
+            return
         self._acted = self._acted or self._acts(kind, data)
         if kind == "tool_call":
             self._last_code = _code(data)
@@ -133,14 +138,19 @@ class Run:
         """Whether this event may change something: "acted" is that of an agent without tool calls (``SoundAgent``)."""
         return kind == "acted" or (kind == "tool_call" and self.sends_input(data))
 
-    def done(self, summary: str) -> None:
-        self._end("done", summary=self.noted(summary), steps=self._mapper.steps)
+    def done(self, summary: str, *, acts: bool = False) -> None:
+        """``acts``: whether the run could act on the user's apps. One that took no step then, and whose model replied, only
+        answered. What a model did not end (the program did it by itself) is done."""
+        steps = self._mapper.steps
+        only_answered = {"result": "answered"} if acts and self._model_asked and steps == 0 else {}
+        self._end("done", summary=self.noted(summary), steps=steps, **only_answered)
 
     def noted(self, text: str) -> str:
         """With what the person is to know of this run besides its result, where there is something."""
         return text if self.note is None else Message("done.and", summary=text, note=self.note)
 
     def failed(self, error: BaseException) -> None:
+        self._acted = self._acted and not isinstance(error, NothingSent)
         self.incomplete(reason_for(error))
 
     def incomplete(self, reason: str) -> None:

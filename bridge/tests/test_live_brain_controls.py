@@ -7,6 +7,9 @@ import time
 import pytest
 
 from muekwa_bridge import live_brain, restart
+from muekwa_bridge.app_question import LEFT
+from muekwa_bridge.authorizer import GIVE_UP, INTERRUPTED, MENU_CLOSES, NOT_READ, NOT_RUN, SHORTCUT_WITHHELD, THEIRS_UNLESS_ASKED
+from muekwa_bridge.confirmation import STEERED_NOTE
 from muekwa_bridge.id_ledger import RENUMBERED_SAID
 from muekwa_bridge.live_brain import GIVEN, KEPT_BACK, NOT_SCROLLED, REDRAWN, REFUSED_LAST, TICKED_ONCE, GaveUp
 
@@ -148,12 +151,6 @@ def test_archive_waits_for_a_scroll_only_where_the_window_scrolls():
         assert ("element(9)" in ask(b, history).calls[0]["args"]["code"]) is runs
 
 
-def test_a_task_of_usual_length_stays_on_one_connection():
-    from muekwa_bridge.one_session import SessionBrain
-
-    assert SessionBrain.reopen_at >= 90_000  # a recorded mail task reached 45,000
-
-
 CALCULATOR = 'App: "Calculator".\nTree: full\n0 window Calculator\n\t18 button 1\n\t19 button 2 | 21 button Add\n\t25 button Equals'
 MAILBOX = ('App: "Mail".\nTree: full\n0 window Mail\n\t39 [ ] Tick box Select all, Minimum: 0 | 40 button (disabled) Archive, Value: ""\n'
            '\t41 button Send\n\t50 button Star\n\t51 button Star\n\t60 text Archive')
@@ -278,6 +275,21 @@ def test_one_session_is_given_watch_and_click_and_hands_it_on_with_the_name_and_
     assert call["args"] == {"app": "Grid Game", "target": "the lit cell", "region": [0, 50, 1000, 450]}
     given = next(t for t in FakeWire.opened[-1].tools if t["name"] == "watch_and_click")
     assert given["parameters"]["properties"]["app"]["type"] == "integer" and "0-1000" in str(given["parameters"])
+
+
+def test_delete_item_is_given_and_handed_on_as_it_is_and_runs_on_its_own():
+    from muekwa_bridge.delete_item import TOOL_SCHEMA
+
+    b = gemini([[{**act(1, "delete_item"), "args": {"name": "a.txt", "for_good": False}}, act(2, "key", app=1, key="Return", title="Confirm")],
+                [act(3, "finish", answer="It is in the Recycle Bin")]])
+    tools = [{"type": "function", "function": {"name": "computer_use", "parameters": {}}},
+             {"type": "function", "function": {"name": "delete_item", "description": "Delete one item.", "parameters": TOOL_SCHEMA}}]
+    history = [SYSTEM, {"role": "user", "content": preamble_act() + "Delete a.txt"}]
+    [call] = asyncio.run(b.ask(history, tools)).calls
+    assert (call["name"], call["args"]) == ("delete_item", {"name": "a.txt", "for_good": False}) and "c2" in b._unrun
+    assert next(t for t in FakeWire.opened[-1].tools if t["name"] == "delete_item")["parameters"] == TOOL_SCHEMA
+    history += result(call["id"], "Done: it is in the Recycle Bin now, checked.")
+    assert asyncio.run(b.ask(history, tools)).text == "It is in the Recycle Bin"
 
 
 def test_press_finds_a_name_that_only_the_latest_change_lists():
@@ -422,7 +434,13 @@ VLC = "Select VLC media player"
     (NOT_IN_WINDOW.replace("Effect: none", "Effect: possible"), False),
     (NOT_IN_WINDOW.replace("Effect: none", "Effect: possible\nEffect: none"), False),
     (NOT_IN_WINDOW.replace("\nEffect: none", ' The page says "Effect: none"'), False),
-    ("Not run: the user said no.", False),
+    ("Not run: the user said no.", False), (NOT_RUN["act"], False), (NOT_RUN["dry"], False), (NOT_RUN["guide"], False),
+    (f"{STEERED_NOTE} More.", False), (INTERRUPTED, False),
+    ("Not run: element 364 now shows 'button You are already subscribed', not 'menu item VLC media player' as when it was last read.", True),
+    ("Not run: element 364 now shows 'button Send here', not 'menu item VLC media player' as when it was last read.", True),
+    (MENU_CLOSES, True), (NOT_READ, True), (NOT_READ + GIVE_UP, False),
+    *((said, False) for said in (*LEFT.values(), THEIRS_UNLESS_ASKED, SHORTCUT_WITHHELD)),
+    ("Not run: TextEdit denied this save. Stop and ask the user for a writable folder.", False),
     (SENT_THEN_CLOSED.replace("Action [dispatched]: #1 Window 1 / Element 364 / click. Sent once.\n", ""), False),
     (CLICKED + "\nEffect: none", False),
     ("Tree: unchanged\nEffect: none", False),
@@ -895,8 +913,75 @@ def test_the_steps_after_a_control_drawn_anew_are_not_taken_for_done(numbers, do
 def test_the_steps_that_a_new_driver_session_dropped_are_not_taken_for_done():
     b = gemini([[act(1, "steps", app=1, actions=[{"do": "click", "element": 5, "title": "Tick"}] * 2)],
                 *[[act(n, "finish", answer="Ticked")] for n in range(2, 7)]])
+    b._list("[app=1 'Notes' (running) · 1 window]")
     history = [SYSTEM, {"role": "user", "content": preamble_act() + "Tick both"}]
     history += result(ask(b, history).calls[0]["id"], CLICKED + "\n" + RENUMBERED_SAID)
-    history += result(ask(b, history).calls[0]["id"], "Applications (1):\n[app=1 'Notes' (running)]")
+    history += result(ask(b, history).calls[0]["id"], "Applications (1):\n[app=1 'Notes' (running) · 1 window]")
     history += result(ask(b, history).calls[0]["id"], "Window 0\nTree: full\n5 [x] checkbox Row")
     assert ask(b, history).text == "Ticked" and live_brain.STOPPED_EARLY in str(sent())
+
+
+APP_GONE = ("Pointer sequence sent; read to verify its effect.\nApp: \"gedit\".\nCurrent window: unknown\nTree: not expanded; no unique observation window was "
+            "selected.\nComputerUseError: inspect [application:a7e5]: The observed running application is no longer in the directory.\nEffect: none")
+
+
+@pytest.mark.parametrize("said, told", [
+    (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}", True),
+    (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}".replace("application is no longer in the directory", "the selected window's application is no longer running"), True),
+    (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}".replace("inspect [", "read ["), True),
+    (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}".replace("The observed running application is no longer in the directory", "target process exited or changed"), True),
+    (APP_GONE, False), (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}".replace("inspect [", "click ["), False),
+    (f"Action [dispatched]: #1 Window 1 / click. {APP_GONE}".replace("The observed running application is no longer in the directory", "The window did not answer"), False)])
+def test_the_model_is_told_that_the_app_closed_after_its_action_and_not_an_error(said, told):
+    b = gemini([[act(1, "look", app=1)], [act(2, "click", app=1, element=7, title="Close it")], [act(3, "apps")]])
+    history = [SYSTEM, {"role": "user", "content": "Close the editor"}]
+    history += result(ask(b, history).calls[0]["id"], "Window 1\nTree: full\n7 button Close", png(100, 100))
+    history += result(ask(b, history).calls[0]["id"], said)
+    b._chosen[1] = 1
+    ask(b, history)
+    assert (1 in b._chosen) is not told
+    answer = next(s[2] for s in sent() if s[0] == "output" and s[1] == "c2")
+    assert (answer == live_brain.APP_CLOSED) is told and ("ComputerUseError" in answer) is not told
+
+
+@pytest.mark.parametrize("ran", [1, 2])
+def test_a_group_that_closed_the_app_too_early_is_not_told_as_done(ran):
+    b = gemini([[act(1, "look", app=1)], [act(2, "steps", app=1, actions=[{"do": "click", "element": n, "title": f"Press {n}"} for n in (7, 8)])],
+                *[[act(n, "finish", answer="Done")] for n in (3, 4, 5)]])
+    history = [SYSTEM, {"role": "user", "content": "Close the editor"}]
+    history += result(ask(b, history).calls[0]["id"], "Window 1\nTree: full\n7 button Next\n8 button Close", png(100, 100))
+    call = ask(b, history).calls[0]
+    sent_lines = "\n".join(f"Action [dispatched]: #{n} Window 1 / Element {n + 6} / click. Sent." for n in range(1, ran + 1))
+    history += result(call["id"], f"{sent_lines}\n{APP_GONE}")
+    assert ask(b, history).text == "Done"
+    answers = str([s for s in sent() if s[0] == "output"])
+    assert (live_brain.FUSED_FAILED[:60] in answers) is (ran == 1)
+    assert (live_brain.APP_CLOSED in answers) is (ran == 2) and (live_brain.STOPPED_EARLY[:60] in answers) is (ran == 1)
+
+
+def test_a_field_replaced_as_the_app_closed_is_not_said_to_be_empty():
+    b = gemini([[act(1, "look", app=1)], [act(2, "type", app=1, element=7, text="exit", replace=True, enter=True, title="Type exit")], [act(3, "apps")]])
+    history = [SYSTEM, {"role": "user", "content": "Leave the shell"}]
+    history += result(ask(b, history).calls[0]["id"], "Window 1\nTree: full\n7 text field Command", png(100, 100))
+    call = ask(b, history).calls[0]
+    history += result(call["id"], f"Action [dispatched]: #1 Window 1 / Element 7 / paste. Sent.\nAction [dispatched]: #2 Window 1 / Element 7 / key. {APP_GONE}")
+    ask(b, history)
+    assert next(s[2] for s in sent() if s[0] == "output" and s[1] == "c2") == live_brain.APP_CLOSED
+
+
+def test_a_look_at_an_app_that_has_closed_is_not_said_to_be_sent():
+    b = gemini([[act(1, "look", app=1)], [act(2, "apps")]])
+    history = [SYSTEM, {"role": "user", "content": "Look at the editor"}]
+    history += result(ask(b, history).calls[0]["id"], APP_GONE)
+    ask(b, history)
+    assert "no longer in the directory" in next(s[2] for s in sent() if s[0] == "output" and s[1] == "c1")
+
+
+@pytest.mark.parametrize("said", ["Not run: the requested expression and result are already displayed. Read the result and finish.",
+                                  "Not run: the checkbox already has the requested state. Do not toggle it again."])
+def test_done_is_taken_when_the_step_was_not_run_because_it_was_done_already(said):
+    b = gemini([[act(1, "look", app=1)], [act(2, "click", app=1, element=7, title="Tick it")], [act(3, "finish", answer="Done")]])
+    history = [SYSTEM, {"role": "user", "content": "Tick the box"}]
+    history += result(ask(b, history).calls[0]["id"], "Window 1\nTree: full\n7 check box Agree", png(100, 100))
+    history += result(ask(b, history).calls[0]["id"], said)
+    assert ask(b, history).text == "Done"

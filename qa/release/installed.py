@@ -1,8 +1,10 @@
 """Checks the installed app on a GitHub runner using its bundled Python from the installed bridge folder."""
 
 import asyncio
+import errno
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,6 +22,7 @@ from muekwa_bridge.remote_control import RemoteControl
 
 START_LIMIT = 60
 STOP_LIMIT = 1.5
+LATE_INPUT_MS = 200  # escape_pair() reads the clock just before the second Escape, and a key already sent still arrives
 QUIET = 3
 
 
@@ -128,9 +131,11 @@ async def stop(remote: RemoteControl, page: StopPage) -> None:
         while (await remote.task_status())["phase"] != "stopped":
             await asyncio.sleep(.05)
     await observed_until(page, (time.time() + QUIET) * 1000)
-    if page.last_input >= sent or (await remote.task_status())["phase"] != "stopped":
-        raise RuntimeError("Late form input or task restart after double Escape")
-    print(f"Double Escape stopped the task. No form input followed for {QUIET} seconds.")
+    late, phase = page.last_input - sent, (await remote.task_status())["phase"]
+    if late > LATE_INPUT_MS or phase != "stopped":
+        raise RuntimeError(f"After double Escape: last form input {late:+d} ms after it, task {phase}, "
+                           f"{len(page.ops)} changes: {page.ops[-8:]}")
+    print(f"Double Escape stopped the task: last form input {late:+d} ms after it, limit {LATE_INPUT_MS} ms.")
 
 
 async def exercise(link: Path, home: Path) -> None:
@@ -176,6 +181,18 @@ def run(command: list[str], home: Path, key: str) -> None:
                 app.wait()
 
 
+def remove_profile(home: Path) -> None:
+    """Chrome helpers may finish writing the disposable profile just after the browser exits."""
+    for attempt in range(11):
+        try:
+            shutil.rmtree(home)
+            return
+        except OSError as error:
+            if error.errno != errno.ENOTEMPTY or attempt == 10:
+                raise
+            time.sleep(0.2)
+
+
 def main() -> None:
     if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise SystemExit("Run only on a GitHub-hosted desktop")
@@ -185,12 +202,14 @@ def main() -> None:
         raise SystemExit("Missing OpenRouter key")
     if sys.platform != "darwin":
         demo_platform.install_calc(bridge_task)
-    with tempfile.TemporaryDirectory() as folder:
-        home = Path(folder)
+    home = Path(tempfile.mkdtemp())
+    try:
         before, _, _ = bridge_task.prepare("calc", home)
         if not before["reset_ok"]:
             raise RuntimeError("Calculator did not reset")
         run([sys.argv[1]], home, key)
+    finally:
+        remove_profile(home)
 
 
 if __name__ == "__main__":

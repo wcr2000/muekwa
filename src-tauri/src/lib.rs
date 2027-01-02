@@ -31,6 +31,7 @@ pub mod native_text;
 pub mod notes;
 pub mod one_copy;
 mod overlay_window;
+mod page_zoom;
 #[cfg(target_os = "macos")]
 mod pointer;
 pub mod model_ref;
@@ -47,6 +48,7 @@ pub mod timers;
 pub mod tracker;
 pub mod update;
 pub mod voice;
+pub mod voice_chat;
 pub mod voice_setup;
 mod webview_args;
 

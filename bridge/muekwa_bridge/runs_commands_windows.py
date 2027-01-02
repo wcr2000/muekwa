@@ -46,9 +46,11 @@ from pathlib import Path
 from typing import Callable, Iterable, Iterator
 
 from .foreground import OWN_PROGRAM, PROCESS_QUERY_LIMITED_INFORMATION
+from .replace_question import FileWindows
+from .replace_question_windows import Dialogs, file_windows
 from .runs_commands import Apps, Kind, by_title, names, plain
 from .runs_commands_fixed import (
-    WINDOWS_ALWAYS, WINDOWS_CONSOLE_HOSTS, WINDOWS_DIALOG, WINDOWS_EXPLORER, WINDOWS_HOSTS, WINDOWS_LAUNCHER_KEYS,
+    OTHER_SCREENS, WINDOWS_ALWAYS, WINDOWS_CONSOLE_HOSTS, WINDOWS_DIALOG, WINDOWS_EXPLORER, WINDOWS_HOSTS, WINDOWS_LAUNCHER_KEYS,
     WINDOWS_LAUNCHER_NAMES, WINDOWS_LAUNCHERS, WINDOWS_RUN_KEYS, WINDOWS_SWITCH_KEYS, WINDOWS_TERMINAL_WINDOWS)
 
 log = logging.getLogger(__name__)
@@ -145,8 +147,9 @@ def shortcut(data: bytes) -> str:
 
 class WindowsApps:
     def __init__(self, system: "System | None" = None, folders: Iterable[str] = START_MENUS,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic, dialogs: Dialogs | None = None) -> None:
         self._system = system if system is not None else System()
+        self._dialogs = dialogs if dialogs is not None else Dialogs()
         self._folders = tuple(folders)
         self._clock = clock
         self._files: dict[tuple[Callable, str], tuple[float, object]] = {}
@@ -176,6 +179,22 @@ class WindowsApps:
             [path := system.path(pid), stem(path)], [system.app_id(pid)],
             _titles(window for window in windows if window.pid == pid))}
         return bool(paths) and all(self._file(_no_console, path) for path in paths)
+
+    def file_windows(self) -> FileWindows:
+        """The open windows that ask whether to replace a file, and those that save one."""
+        system, windows = self._system, self._system.windows()
+
+        def named(pid: int) -> frozenset[str]:
+            path = system.path(pid)
+            program = path.replace("\\", "/").rsplit("/", 1)[-1]
+            return names([program, stem(program), path, _process(Process(pid, 0, program)), system.app_id(pid)],
+                         self._file(system.about, path) or (),
+                         (name for name, started, _ in self._shortcuts if started.casefold() == path.casefold()),
+                         _titles(window for window in windows if window.pid == pid))
+
+        front = system.front()
+        own = front is None or stem(system.path(front.pid)) == OWN_PROGRAM  # keys go to the app that MueKwa gives way to
+        return file_windows(windows, None if own else front.pid, self._dialogs, named)
 
     def _read_behind(self) -> None:
         """Get to know the other programs with a window, and the Start menu, with no step waiting."""
@@ -300,6 +319,7 @@ class WindowsApps:
                         _titles(w for w in windows if w.pid in explorers and w.kind != WINDOWS_DIALOG)),
             others=names(menu[False], _titles(w for w in others if w.pid in quiet),
                          *map(named, quiet)) - hosts - running,
+            other_screens=OTHER_SCREENS,
             whole=self._scanned is not None and shown & paths.keys() <= told,
             windows=by_title((window.title, _process(processes[window.pid])) for window in windows if window.pid in processes),
             open=bool(sessions or [window for window in run_now if window.pid not in own_windows]),

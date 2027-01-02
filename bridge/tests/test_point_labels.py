@@ -14,6 +14,7 @@ import pytest
 from PIL import Image
 
 from muekwa_bridge import point_labels, real_agent
+from muekwa_bridge.after_pause import UNSEEN
 from muekwa_bridge.app_bindings import Aim, Place, resolve
 from muekwa_bridge.arbiter import pause_button
 from muekwa_bridge.live_brain import translate
@@ -416,6 +417,9 @@ class LiveAgent(PageAgent):
         self.brain = brain([[reply] for reply in replies])
         self.brain.opened = self._pictures.also
 
+    def _rereads(self):
+        return False  # as JiuwenAgent answers for a live brain, whose worker is reset at a pause
+
     async def run(self, query, conversation_id, on_event, authorize):
         self._on_event, self._authorize = on_event, authorize
         history = [SYSTEM, {"role": "user", "content": query}]
@@ -492,12 +496,12 @@ class ListedAgent(LiveAgent):
 EDITED, UNSAVED, SAVED = "Fill in the form", "Fill in the form, don't save it", "Fill in the form and save it"
 
 
-async def clicked_at_points(request, *steps, tasks=1):
+async def clicked_at_points(request, *steps, tasks=1, safe=True):
     looks = [act(n, "look", app=2) for n in (1, 2)]
     steps = [step if isinstance(step, dict) else act(10 + n, "click", app=2, title=step, at=[618, 356]) for n, step in enumerate(steps)]
     between = [act(3, "finish", answer="ok")] if tasks == 2 else []
     agent = ListedAgent(page := Listed("Board"), looks[0], *between, looks[1], *steps, *(act(90 + n, "finish", answer="ok") for n in range(4)))
-    overlay = Overlay(agent)
+    overlay = Overlay(agent, confirm=safe)
     async with asyncio.timeout(10):
         for n in range(tasks):
             await overlay.send("start", task=f"t{n}", text=request, mode="act")
@@ -538,6 +542,11 @@ async def test_a_new_task_judges_a_point_by_the_part_of_a_long_list_that_the_las
     many = tuple(f"text Row number {n} with some more words in it to make it long" for n in range(1500))
     monkeypatch.setattr(Listed, "rows", ("button Save draft", *many, "button Save draft", "button Save file"))
     assert await clicked_at_points(UNSAVED, title, tasks=2) == found
+
+
+async def test_a_live_click_at_a_point_leaves_the_app_s_question_to_the_user(monkeypatch):
+    monkeypatch.setattr(Listed, "rows", ("text Save changes?", "button Don't Save"))
+    assert await clicked_at_points(EDITED, "Click Don't Save", safe=False) == ("ran", 0)
 
 
 async def test_the_next_click_at_the_same_point_is_judged_by_its_own_title():
@@ -612,17 +621,20 @@ class SlowDriver(Page):
 
 
 @pytest.mark.parametrize("paused_at", [1, 3])
-async def test_a_long_pause_before_the_read_is_no_slow_read(monkeypatch, paused_at):
-    monkeypatch.setattr(point_labels, "READ_TIMEOUT", 0.05)
+async def test_a_long_pause_before_the_read_is_no_slow_read(pass_time, paused_at):
     page = Page("+ 1", "Rush +$30")
-    agent = PageAgent(page, LOOK, CLICK, LOOK, CLICK, between=lambda number: number == paused_at and
+    # The click right after the pause is refused, as the page may have changed: the model looks again and clicks.
+    agent = PageAgent(page, *[LOOK, CLICK] * 3, between=lambda number: number == paused_at and
                       agent._authorize._arbiter.signal(pause_button("you")))  # noqa: SLF001
     overlay = Overlay(agent)
     await overlay.start()
-    await asyncio.sleep(0.2)
+    await overlay.until("paused")
+    await overlay.quiet()
+    pass_time(point_labels.READ_TIMEOUT)
+    await overlay.quiet()
     await overlay.send("resume", task="t1")
     await overlay.until("confirm")
-    assert page.pressed == ["+ 1"]
+    assert page.pressed == ["+ 1"] and [note.startswith(UNSEEN) for note in agent.notes] == [True]
 
 
 async def test_after_a_read_cut_short_the_clicks_of_the_task_land_and_the_next_task_is_checked_again(monkeypatch):

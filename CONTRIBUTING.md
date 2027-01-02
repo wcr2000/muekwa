@@ -72,8 +72,9 @@ in isolated Xvfb sessions. These checks use scripted replies.
 language, in Apple's WebKit, in a page that is never on screen (no model, no input). It fails when words are cut off or a
 button leaves its window. Run it yourself on a Mac when you change a page, its styles or its text.
 
-`driver-patches` also checks that the patches in `scripts/computer-use-patches` apply to the pinned computer-use
-commit, on Ubuntu and Windows (see that folder's README.md).
+`driver-patches` checks on Ubuntu and Windows that the patches in `scripts/computer-use-patches` apply to the pinned
+computer-use commit, and runs the driver tests that they add or change (`scripts/ci_patch_tests.py` lists them).
+`driver-patches-macos` runs all but the Linux driver's tests on macOS when the pin or a patch changes. See that folder's README.md.
 
 A pull request runs only the jobs that read a file it changes; a push to `main` runs all of them. The list is in
 `scripts/ci_jobs.py`. When a job starts to read another file or folder, add it there. A file the list does not name
@@ -161,6 +162,8 @@ deleting, paying, buying, publishing.
    German *zahlen* and Russian *перевести*.
 3. Add cases to `bridge/tests/test_risky_elsewhere.py`: titles and labels that must ask, and harmless ones that
    must not.
+4. Add the words for "cancel", "decline", "skip" and "not" to `_READS_AS_NO` in
+   `bridge/muekwa_bridge/confirmation.py`. The button that approves a step then says "Allow" in their place.
 
 [#41](https://github.com/ThinkFlowLab/openSkydive/pull/41) added Russian this way. Say on
 [#83](https://github.com/ThinkFlowLab/openSkydive/issues/83) which language you are taking.
@@ -181,8 +184,9 @@ The interface's words are in `src/i18n`: one JSON file per language, with the sa
    A spoken “continue” in Latin letters counts when all of it is in `bridge/muekwa_bridge/spoken_go_on.json`. Leave
    out what could also be English (French “continue”).
 2. Add the tag and the language's own name to `src/i18n/locales.json`, and the file to `TEXT` in `src/i18n/index.ts`.
-3. Add the language to `UiLanguage` in `src-tauri/src/settings.rs` and to `native_text` in `src-tauri/src/native_text.rs`,
-   for the menus and window titles.
+3. Add the language to `UiLanguage` in `src-tauri/src/settings.rs`, to `shown` and `interface_for` in
+   `src-tauri/src/language.rs`, which take it for a system in that language, and to `native_text` in
+   `src-tauri/src/native_text.rs`, for the menus and window titles.
 4. Run `npx vitest run tests/i18n.test.ts` and `cargo test --lib` in `src-tauri`: they name each text or plural
    form that is missing or still English. `SCREENS_TO=<a folder> npx vitest run tests/screens.test.ts` then writes what every
    screen says in your language to that folder, to read through. On a Mac, `qa/overlay-webkit/run.sh dist/screens --no-window --gallery`

@@ -1,4 +1,4 @@
-import { isPreviewDataUrl, isScreenText, isTarget, isVoiceEar, type AgentEvent, type Mode, type OverlayMode, type SteerState, type VoiceProvider, type VoiceSource, type VoiceState, type Say } from "./protocol";
+import { isPreviewDataUrl, isScreenText, isTarget, isVoiceEar, type AgentEvent, type Mode, type OverlayMode, type SteerState, type TaskResult, type VoiceProvider, type VoiceSource, type VoiceState, type Say } from "./protocol";
 import { isDemoModel } from "./modelRef";
 import { wordsOf } from "./bridgeWords";
 import { fill, resolveUiLocale, textIn, type UiLocale } from "../i18n";
@@ -268,6 +268,8 @@ export interface OverlayState {
   guides: GuideMark[];
   guideIndex: number;
   confirm: ConfirmRequest | null;
+  /** How a task in `done` ended where that is not done; null when it is done. */
+  result: TaskResult | null;
   /** The one line the pill shows for paused, done, failed and stopped. */
   message: string;
   /** Which sentence a text of this state is, by that text's name, for as long as the text is the same. */
@@ -300,7 +302,7 @@ export interface OverlayState {
   /** Earlier requests in this conversation, oldest first. */
   turns: Turn[];
   /** The conversation that ended before this prompt: the next request may go on from it, or start fresh. */
-  earlier: { turns: Turn[]; as: "done" | "failed" | "stopped"; fromAgent: boolean; mode: OverlayMode } | null;
+  earlier: { turns: Turn[]; as: Ending; fromAgent: boolean; mode: OverlayMode } | null;
   /** False while the agent itself waits for the desktop to go idle: only it can end that pause. */
   resumable: boolean;
   /** Where to return to when a pause ends. */
@@ -437,7 +439,7 @@ export type UiAction =
   /** A new instruction for the task that runs, typed while it works. */
   | { type: "ui/steer"; text: string }
   | { type: "ui/stop" }
-  | { type: "ui/dismiss" }
+  | { type: "ui/dismiss"; fromAgent?: boolean }
   | MicAction
   | KeptChoice
   | AskAction
@@ -513,6 +515,7 @@ export function initialState(preferences: Preferences = {}): OverlayState {
     guideIndex: 0,
     confirm: null,
     message: "",
+    result: null,
     said: {},
     fresh: false,
     detail: "",
@@ -583,6 +586,15 @@ const toIdle = (state: OverlayState): OverlayState => ({
   draft: state.typed ? state.draft : "",
   typed: state.typed,
 });
+
+/** How a task ended. */
+export type Ending = "done" | "failed" | "stopped" | TaskResult;
+
+/** How the task on the bar ended; null while none has. */
+export function endingOf({ phase, result }: OverlayState): Ending | null {
+  if (phase === "done") return result ?? "done";
+  return phase === "failed" || phase === "stopped" ? phase : null;
+}
 
 /** What the bar says when a task was stopped. */
 export const STOPPED = "Stopped";
@@ -843,9 +855,11 @@ function addGuide(state: OverlayState, mark: GuideMark): OverlayState {
   return { ...state, phase: "guiding", guides, guide: guides[state.guideIndex] ?? mark };
 }
 
-function finish(state: OverlayState, summary: string): OverlayState {
-  if (state.phase === "guiding") return { ...state, message: summary || GUIDE_FINISHED };
-  return ended({ ...state, phase: "done", message: summary, detail: "" });
+function finish(state: OverlayState, summary: string, result: TaskResult | null): OverlayState {
+  // A run that ends while its guide is paused leaves nothing to resume.
+  const guiding = state.phase === "guiding" || (state.phase === "paused" && state.resumeTo === "guiding");
+  if (guiding) return { ...state, phase: "guiding", message: summary || GUIDE_FINISHED };
+  return ended({ ...state, phase: "done", result, message: summary, detail: "" });
 }
 
 /** The end of a task that ran to it. Only Keep listening makes dictation listen by itself then, and never after another agent's task. */
@@ -921,7 +935,7 @@ function endedConversation(state: OverlayState): Earlier | null {
   // A request Private mode held back never became a task.
   const last = state.task === null ? [] : [{ request: adoptedRequest(state), summary: state.message, ...saysOf(state, "message", "summary") }];
   const turns = [...state.turns, ...last];
-  return { turns, as: state.phase, fromAgent: state.fromAgent, mode: taskMode(state) };
+  return { turns, as: endingOf(state) ?? state.phase, fromAgent: state.fromAgent, mode: taskMode(state) };
 }
 
 /** The small bar is for a task that runs; one that ended is put away, and stays in History. */
@@ -1267,7 +1281,7 @@ function reduceTaskEvent(
     case "task_model":
       return { ...state, taskModel: { model: event.model, brain: event.brain } };
     case "done":
-      return withSaid(finish(state, event.summary), event, { message: "summary" });
+      return withSaid(finish(state, event.summary, event.result ?? null), event, { message: "summary" });
     case "failed":
       return withSaid(ended({ ...state, phase: "failed", message: event.reason, detail: event.detail }), event, { message: "reason", detail: "detail" });
     case "stopped":
@@ -1373,6 +1387,11 @@ export function reduce(state: OverlayState, input: OverlayInput): OverlayState {
   if (input.type === "voice_intent") {
     const liveVoice = { ...state.liveVoice, note: intentNote(input, state.uiLocale) };
     // A lost instruction can be reviewed and sent manually. Never turn a transcript into a command.
+    if (input.intent === "start_task" && !input.done && input.say?.["note"]?.code === "voiceSaid.notSubmitted" &&
+        input.heard.trim() && takesRequest(state.phase) && liveVoice.on && state.sharing.kind === "all" &&
+        !state.confirm && !state.draft && !state.fromAgent && !state.voiceNext) {
+      return { ...state, liveVoice, ...giveBack(state, input.heard) };
+    }
     if (input.intent === "pause" && input.done && input.heard.trim() && state.phase === "paused" &&
         liveVoice.on && state.sharing.kind === "all" && !state.confirm && !state.draft && !state.fromAgent &&
         !state.hands && state.steering?.state !== "sending" && lostInstruction(state, input)) {
@@ -1388,7 +1407,16 @@ export function reduce(state: OverlayState, input: OverlayInput): OverlayState {
   if (input.type === "hands") return settle(reduceHands(state, input));
   // The bar takes clicks again before a question or an ending is shown.
   const ready = ENDS_HANDS.includes(input.type) && input.task === state.task && state.hands !== null ? { ...state, hands: null } : state;
-  return settle(closeStaleConfirm(ready.confirm, reduceTaskEvent(ready, input)));
+  const next = settle(closeStaleConfirm(ready.confirm, reduceTaskEvent(ready, input)));
+  // A local progress snapshot belongs only to this task and pause state.
+  if (state.voiceAlert && input.task === state.task) {
+    const code = sayOf(state, "alert")?.code;
+    if ((code === "voiceSaid.taskRunning" || code === "voiceSaid.taskPaused") &&
+        (ENDS_HANDS.includes(input.type) || (input.type === "resumed" && code === "voiceSaid.taskPaused"))) {
+      return { ...next, voiceAlert: "" };
+    }
+  }
+  return next;
 }
 
 /**

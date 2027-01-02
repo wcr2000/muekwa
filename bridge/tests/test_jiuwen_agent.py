@@ -227,7 +227,8 @@ async def test_the_system_prompt_and_tools_are_computer_uses(needs_computer_use,
     request = model.requests[0]
     system = "\n".join(m["content"] for m in request["messages"] if m["role"] == "system")
     assert system.startswith(system_prompt(routing=False)[:200])
-    assert [t["function"]["name"] for t in request["tools"]] == ["computer_use", "computer_use_reset", "run_plan"]
+    assert [t["function"]["name"] for t in request["tools"]] == [
+        "computer_use", "computer_use_reset", "run_plan", *(["delete_item"] if platform == "win32" else [])]
     assert "## run_plan" in system
     if platform != "win32":
         assert "Do not print a prefix of obs.text" not in system
@@ -1171,6 +1172,27 @@ async def test_watch_and_clicks_hooks_reach_the_runs_authorizer_and_only_a_stand
     hooks["user_moved"]()
     hooks["hands_free"](token)
     assert await hooks["hands_busy"](token, 5.0) == NO_OVERLAY and agent.holds() == 0
+
+
+async def test_the_run_log_says_how_a_close_that_was_not_run_is_written_and_nothing_of_it():
+    from .test_one_close_check import TWO_WINDOWS, run_with
+
+    agent, marks = JiuwenAgent({}), []
+    agent._mark = lambda event, **fields: marks.append((event, fields))  # noqa: SLF001
+    run = run_with(TWO_WINDOWS, safe=True)
+    agent._authorize = run.step  # noqa: SLF001
+    close = 'x = computer.app("Notepad")\nx.close_window(2 if x else 5)'
+    await agent._gated("Close it", close)  # noqa: SLF001 - the person says yes
+    assert marks == []
+    for step in (close, "print(1)"):
+        run.step._ask = _says_no  # noqa: SLF001
+        await agent._gated("Close it", step)  # noqa: SLF001
+    assert marks == [("close_not_run", {"outcome": "declined", "ways": "method:IfExp", "unnamed": "several_windows",
+                                         "why": "declined"})]
+
+
+async def _says_no(*_args) -> bool:
+    return False
 
 
 # --- the driver's agent cursor: off where the area mode can run ---------------------------------------------------

@@ -1,12 +1,12 @@
 import messages from "../bridge/muekwa_bridge/messages.json";
-import { fill, LOCALES, textIn } from "../src/i18n";
+import { fill, LOCALES, textIn, type UiLocale } from "../src/i18n";
 import { initialState, isRunning, reduce, type OverlayInput, type OverlayState, type Phase, type Preferences } from "../src/core/overlayState";
 import type { Say, VoiceProvider, VoiceSource } from "../src/core/protocol";
 import { readable, wordsOf, type Said } from "../src/core/said";
 import { defaultBindings, NO_KEY_LABELS } from "../src/core/shortcuts";
 import type { BrainId, BrainStatus, HistoryItem, LocalModelStatus, Settings } from "../src/settings/api";
 import { createSettingsView, type SettingsView } from "../src/settings/settingsView";
-import { createAlarmView, type Ringing } from "../src/ui/alarmView";
+import { alarmRetry, createAlarmView, type Ringing } from "../src/ui/alarmView";
 import { createMascotView } from "../src/ui/mascotView";
 import { createView, type Seeing } from "../src/ui/view";
 import type { VoiceInfo } from "../src/ui/voice";
@@ -18,7 +18,7 @@ import { FakeVoiceSetup } from "./fakeVoiceSetup";
 import { FakeWelcomeApi } from "./fakeWelcomeApi";
 
 /** The languages with text of their own; a screen is drawn in one of them. */
-export type Tag = NonNullable<Settings["uiLanguage"]>;
+export type Tag = UiLocale;
 export type Screen = (root: HTMLElement, tag: Tag) => Promise<void> | void;
 
 /** Noon where the computer is, so that the days of the history are the same in every time zone. */
@@ -30,6 +30,30 @@ const NO_STOP = "clicks go through";
 /** Whether a task runs on this screen with no Stop among the controls drawn. */
 export const stopGone = (name: string, root: HTMLElement, drawn: HTMLElement[], tag: Tag): boolean =>
   name !== NO_STOP && isRunning(root.dataset["phase"] as Phase) && !drawn.some((node) => node.matches("button") && node.getAttribute("aria-label") === textIn(tag).bar.buttons.stop.label);
+
+/** Tells of each screen whether Stop is elsewhere on the bar than on the first one that had it: a hand on its way to it would miss it. */
+export function watchStop(bar: Element): (drawn: HTMLElement[]) => boolean {
+  let first: string | undefined;
+  return (drawn) => {
+    const stop = drawn.find((node) => node.dataset["intent"] === "stop");
+    if (stop === undefined) return false;
+    const [own, from] = [stop.getBoundingClientRect(), bar.getBoundingClientRect()];
+    const place = `${Math.round(own.left - from.left)}, ${Math.round(own.top - from.top)}`;
+    first ??= place;
+    return place !== first;
+  };
+}
+
+/** Whether something stands between Stop and the words for its key, which then seem to be about that. */
+export function keyApart(drawn: HTMLElement[]): boolean {
+  const [stop, key] = [drawn.find((node) => node.dataset["intent"] === "stop"), drawn.find((node) => node.matches(".keys"))];
+  return stop !== undefined && key !== undefined && Math.abs(stop.getBoundingClientRect().left - key.getBoundingClientRect().right) > 8;
+}
+
+/** The rows with a button that waits until it can be aimed at (`ButtonRow.look`) but no box, so that a move of theirs goes unseen. */
+export const unseenRows = (drawn: HTMLElement[]): HTMLElement[] =>
+  [...new Set(drawn.filter((node) => node.matches(".btn.primary")).map((node) => node.closest<HTMLElement>(".actions")))]
+    .filter((row): row is HTMLElement => row !== null && row.getClientRects().length === 0);
 
 /** Where each word of the node is, for a page with a layout: without the space a line that wraps may end in, which hangs over the edge. */
 export const wordBoxes = (node: Element): DOMRect[] =>
@@ -262,6 +286,10 @@ const BAR: [string, Screen][] = [
     const why = sample(sentencesOf(`core.device.${how}`)[0]!) as Exclude<Said, string>;
     return [`the audio device stopped voice, ${how}`, bar({ inputs: [open, { ...link("qwen", false, `Cloud voice stopped: ${why.text}`, false), say: { reason: { code: "voiceOff.deviceFailed", values: { why: why.say } } } } as OverlayInput] })];
   }),
+  ["history, answered", bar({
+    inputs: [open, { type: "ui/toggleDrawer", drawer: "history" }],
+    past: [{ ...HISTORY[0]!, outcome: "answered" }],
+  })],
   ["history, empty", bar({ inputs: [open, { type: "ui/toggleDrawer", drawer: "history" }], past: [] })],
   ["the recognizer missed a change", bar({ inputs: [...working, ...cloud, paused("Paused"), alert({ code: "voiceSaid.undeliveredWords", values: { words: "改成蓝色" } })], more: { view: "pill" } })],
   ["the recognizer missed a request", bar({ inputs: [...working, ...cloud, alert({ code: "voiceSaid.sayAgainWords", values: { words: "改成蓝色" } })], more: { view: "pill" } })],
@@ -275,6 +303,9 @@ const BAR: [string, Screen][] = [
   ...pillAndPanel("dry run", { inputs: [open, { type: "ui/setMode", mode: "dry" }, ...sent.slice(1), step(1, true)] }),
   ...pillAndPanel("plan done", { inputs: [open, { type: "ui/setMode", mode: "dry" }, ...sent.slice(1), step(1, true), done] }),
   ...pillAndPanel("sharing one app", { start: { sharing: { kind: "app", app: "A1" } }, inputs: working }),
+  ...pillAndPanel("sharing an app with a long name", { start: { sharing: { kind: "app", app: "Microsoft PowerPoint" } }, inputs: working }),
+  ...pillAndPanel("question while sharing an app with a long name", { start: { sharing: { kind: "app", app: "Microsoft PowerPoint" } }, inputs: [...working, ask()] }),
+  ...pillAndPanel("question while sharing, with cloud voice", { start: { sharing: { kind: "app", app: "Microsoft PowerPoint" } }, inputs: [...working, ...cloud, ask()] }),
   ...pillAndPanel("configured model", { inputs: [...working, { type: "task_model", task: "t1", model: "maker/m1", brain: false }] }),
   ...pillAndPanel("realtime model", { inputs: [...working, { type: "task_model", task: "t1", model: "gemini-live-1", brain: true }] }),
   ...pillAndPanel("Qwen model", { inputs: [...working, { type: "task_model", task: "t1", model: "qwen3.8-omni-1", brain: true }] }),
@@ -291,11 +322,13 @@ const BAR: [string, Screen][] = [
   ["a yes to a missing picture", bar({ inputs: [...working, ...cloud, ask({ preview: "" }), { type: "ui/unseenYes" }], more: { view: "pill" } })],
   ["a yes behind new words", bar({ inputs: [...working, ...cloud, ask(), { type: "ui/steer", text: "to Bob" }, { type: "ui/unseenYes" }], more: { view: "pill" } })],
   ["a yes while paused", bar({ inputs: [...working, ...cloud, ask(), paused("Paused"), { type: "ui/unseenYes" }], more: { view: "pill" } })],
+  ["the helper ended, no voice", bar({ inputs: [...working, { type: "helper_ended", reason: "R1" }], more: { view: "pill" } })],
   ["clicks go through", bar({ inputs: [...working, { type: "hands", task: "t1", state: "busy", agreement: "a1" }] })],
   ...pillAndPanel("done", { inputs: [...working, done] }),
   ["done, folded", bar({ inputs: [...working, { type: "ui/close" }, done, { type: "ui/settle" }] })],
   ...pillAndPanel("stopped", { inputs: [...working, { type: "ui/stop" }] }),
   ["stopped with cloud voice", bar({ inputs: [...sent, ...cloud, { type: "ui/stop" }] })],
+  ["answered, folded", bar({ inputs: [...sent, { type: "ui/close" }, { ...done, steps: 0, result: "answered" } as OverlayInput, { type: "ui/settle" }] })],
   ["stopped, folded", bar({ inputs: [...working, { type: "ui/stop" }, { type: "ui/settle" }] })],
   ["a request that was changed", bar({ inputs: [...working, steer, steered("read"), { type: "ui/stop" }, { type: "ui/open", followUp: true }] })],
   ["follow up", bar({ inputs: [...working, { type: "ui/stop" }, { type: "ui/open", followUp: true }] })],
@@ -350,6 +383,7 @@ const BAR: [string, Screen][] = [
   ...pillAndPanel("number read back, from right to left", { inputs: [...working, ...cloud, paused("Paused by voice"), readBack("“حوّل ألفًا وخمسمئة إلى آنا”")] }),
   ["number read back under a question", bar({ inputs: [...working, ...cloud, readBack("1500"), ask()], more: { view: "panel" } })],
   ["paused by voice", bar({ inputs: [...working, ...cloud, paused("Paused by voice"), activity("listening")], more: { view: "pill" } })],
+  ["paused by voice, a change is said", bar({ inputs: [...working, ...cloud, paused("Paused by voice"), activity("hearing", SENTENCE)], more: { view: "pill" } })],
   ["paused by voice, may go on", bar({ inputs: [...working, ...cloud, paused("Paused by voice"), activity("listening", "", true)], more: { view: "pill" } })],
   ...(["held", "cut", "erased", "deaf", "paused", "doubt", "stopped", "waits"] as const).map((why): [string, Screen] => [`dictation, ${why}`, (root, tag) =>
     bar({ inputs: [open], voice: { available: true, held: fill(textIn(tag).dictation[why], { words: "sort it" }) } })(root, tag)]),
@@ -411,7 +445,7 @@ const page = ({ pane, set, voice = true, onDevice = false, after }: Page): Scree
   for (let i = 0; i < 4; i++) await flush();
   root.querySelectorAll("details").forEach((each) => (each.open = true));
   // A language added later is no change to a screen in this one.
-  root.querySelectorAll("select[name=uiLanguage] option:not(:checked)").forEach((other) => other.remove());
+  root.querySelectorAll("select[name=uiLanguage] option:not(:checked, [value=system])").forEach((other) => other.remove());
 };
 const unset = (api: FakeSettingsApi): void => void (api.brains = {
   "qwen-omni": { available: false, missing: ["DASHSCOPE_API_KEY"], capUsd: 3 }, "gemini-live": { available: false, missing: ["GEMINI_API_KEY"], capUsd: 3 },
@@ -559,6 +593,12 @@ const SETTINGS: [string, Screen][] = [
       pressNamed((text) => text.voiceSetup.save)(item);
     } }),
   ]),
+  ["voice, set up a chat server", page({ pane: "voice", set: (api) => { api.voiceSetup.source = "asr-chat"; api.voiceSetup.keys["asr-chat"] = { state: "missing", variables: [], demo: false }; } })],
+  ["voice, edit a saved chat server", page({ pane: "voice", set: (api) => {
+    api.voiceSetup.source = "asr-chat";
+    api.voiceSetup.keys["asr-chat"] = { state: "ready", variables: [], demo: false };
+    api.voiceSetup.chat = { address: "https://your-server/v1", model: "qwen3.5:9b" };
+  }, after: pressNamed((text) => text.voiceSetup.chat.edit) })],
   ["voice, own server found", page({ pane: "voice", set: (api) => { api.voiceSetup.source = "asr-chat"; api.voiceSetup.key = async () => ({ state: "found", variables: [], demo: false }); } })],
   ["voice, demo model", page({ pane: "voice", set: (api) => { api.settings.voiceSource = "openai"; api.voiceSetup.source = "openai"; api.voiceSetup.keys["openai"] = { state: "missing", variables: [], demo: true }; } })],
   ["voice, still checking", page({ pane: "voice", set: (api) => { api.settings.voiceSource = "openai"; api.voiceSetup.source = "openai"; api.voiceSetup.key = () => new Promise(() => {}); } })],
@@ -667,6 +707,15 @@ const answers = (status: LocalModelStatus["status"], set: (api: FakeWelcomeApi) 
   api.checkSetup = async () => [row("model_reply", status, "R1")];
   set(api);
 };
+const keyRefused = (...first: LocalModelStatus[]) => (api: FakeWelcomeApi): void => {
+  windows(api);
+  api.checkSetup = async () => [...first, row("model_reply", "missing", asCore("core.setup.model.problem", { model: "m1", problem: { text: "R1", say: { code: "failed.keyRefused", values: {} } } }))];
+};
+const connectsWithKey = async (root: HTMLElement): Promise<void> => {
+  await go(CLOUD)(root);
+  typeIn(root, "fieldset input[type=password]", "k");
+  await go(CONNECT)(root);
+};
 const connects = (...then: string[]) => async (root: HTMLElement): Promise<void> => {
   await go(OWN, offered("ollama"))(root);
   typeIn(root, "[data-part=model-choice] + label input", "m1");
@@ -701,6 +750,8 @@ const WIZARD: [string, Screen][] = [
   ["connected", wizard(answers("ok"), connects())],
   ["not connected", wizard(answers("missing"), connects())],
   ["not connected, no such model", wizard(answers("missing", (api) => (api.checkSetup = async () => [row("model_reply", "missing", "404")])), connects())],
+  ["not connected, key refused", wizard(keyRefused(), connectsWithKey)],
+  ["not connected, key refused and a Linux package missing", wizard(keyRefused({ ...row("linux_packages", "missing", { text: fill(messages.setup.mayNotPause, { names: "E1" }), say: { code: "setup.mayNotPause", values: { names: "E1" } } }), fix: asCore("core.setup.packages.fix", { guide: "docs/linux.md" }) }), connectsWithKey)],
   ["not tested", wizard(answers("warn"), connects())],
   ["the test failed", wizard(answers("ok", (api) => (api.checkSetup = async () => { throw new Error("E1"); })), connects())],
   ["connected, another model runs", wizard(answers("ok", (api) => (api.taskModel = "gemini-live")), connects())],
@@ -721,7 +772,7 @@ const WIZARD: [string, Screen][] = [
 // ---- what rings ---------------------------------------------------------------------------------
 
 const alarm = (ringing: Ringing, silent = false): Screen => async (root, tag) => {
-  const tone = { repeating: () => false, play: () => { if (silent) throw new Error("audio"); }, stop: () => {} };
+  const tone = { finishRepeats: () => {}, repeating: () => false, play: () => { if (silent) throw new Error("audio"); }, stop: () => {} };
   createAlarmView(root, { answer: () => Promise.reject("E1"), tone, locale: () => tag, now: () => new Date(NOW) })(ringing);
   if (!silent) root.querySelector("button")?.click();
   await flush();
@@ -730,6 +781,7 @@ const dueNow = { due: NOW / 1000, text: "", late: false };
 const ALARM: [string, Screen][] = [
   ["a timer, an alarm and a reminder ring", alarm({ revision: 1, rings: [{ ...dueNow, id: "a", kind: "timer" }, { ...dueNow, id: "b", kind: "alarm", late: true }, { ...dueNow, id: "c", kind: "reminder" }], unread: null })],
   ["the speaker is unavailable", alarm({ revision: 1, rings: [{ ...dueNow, id: "a", kind: "timer" }], unread: null }, true)],
+  ["the alarm window cannot fetch its rows", (root, tag) => alarmRetry(root, tag, () => {})],
   ["the timers cannot be read", alarm({ revision: 1, rings: [], unread: "D1" })],
 ];
 

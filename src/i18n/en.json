@@ -85,6 +85,8 @@
     "planNotYet": "Not available yet",
     "planOptionNotYet": "{name} (not available yet)",
     "plansNotYet": "Claude and Gemini plans can't be used yet. Ideas and news: {link}",
+    "plansNews": "News on both plans: {link}",
+    "keyRefusedBy": "{provider} refused this key. Paste a new one.",
     "repository": "MueKwa on GitHub",
     "otherServer": "Other server",
     "keyFound": "Key found",
@@ -118,7 +120,7 @@
     "pauseTipOff": "Press {key} twice to stop it. Pause on mouse or keyboard is off in Settings → Privacy and safety.",
     "askAllTip": "Asks before every click or keystroke. Try Dry run or Guide to preview without clicking.",
     "askRiskyTip": "Tries to ask before risky steps such as sending, deleting or paying (best effort). Try Dry run or Guide to preview without clicking.",
-    "askOffTip": "Does what you asked without asking again and runs commands directly. It still asks before typing a password, deleting for good, or paying when you did not say how much and to whom. To be asked before it sends, deletes or pays, pick Safe mode in Settings → Privacy and safety. Try Dry run or Guide to preview without clicking.",
+    "askOffTip": "Does what you asked without asking again and runs commands directly. It still asks before deleting for good, or paying when you did not say how much and to whom. To be asked before it sends, deletes or pays, pick Safe mode in Settings → Privacy and safety. Try Dry run or Guide to preview without clicking.",
     "dictationNoteMac": "Click the microphone to talk: your speech becomes text on this Mac. Other voices are in Settings → Voice.",
     "dictationNoteOther": "Click the microphone to talk: the system's speech recognition may send your audio to its maker. Other voices are in Settings → Voice.",
     "linuxVoiceNote": "Cloud voice and Streaming are not available on Linux yet.",
@@ -195,6 +197,7 @@
       "paused": "Paused",
       "confirm": "Waiting for you",
       "done": "Done",
+      "answered": "Answered",
       "failed": "Failed",
       "stopped": "Stopped"
     },
@@ -287,6 +290,7 @@
       "onNamed": "Stop listening ({name})",
       "start": "Start listening",
       "listens": "Listening",
+      "runs": "Runs when you stop talking",
       "talk": "Talk. {goes}"
     },
     "said": {
@@ -307,6 +311,8 @@
       "dryRun": "Dry run",
       "paused": "Paused",
       "sharing": "Sharing: {app}",
+      "stopKey": "Esc Esc to stop",
+      "asked": "You asked: {request}",
       "pausedMayGoOn": "Paused. Say “continue” or press Resume",
       "pausedByVoice": "Paused. Repeat your change, or Resume",
       "queued": "Request queued. Open the panel for options.",
@@ -454,6 +460,7 @@
     "dryStep": "· dry run"
   },
   "alarm": {
+    "retry": "Cannot read alarms. Retry",
     "timer": "Timer",
     "alarm": "Alarm",
     "reminder": "Reminder",
@@ -478,6 +485,7 @@
     },
     "outcomes": {
       "done": "Done",
+      "answered": "Answered",
       "failed": "Failed",
       "stopped": "Stopped"
     },
@@ -583,7 +591,19 @@
     "keyFound": "Found {variables} on this computer. Your {keyName} account is billed for its use.",
     "useKey": "Use this key",
     "serverReady": "Your chat server is set up",
-    "serverMissing": "Set your chat server up with the MUEKWA_LIVE variables in docs/live-voice.md, then start MueKwa again.",
+    "chat": {
+      "address": "Chat server address",
+      "model": "Chat model",
+      "key": "Chat API key",
+      "edit": "Edit server",
+      "save": "Save and use this server",
+      "update": "Save server",
+      "reset": "Use environment settings",
+      "cancel": "Cancel",
+      "about": "Use HTTPS, or HTTP on this computer. Only api.deepseek.com has a default model (deepseek-flash).",
+      "keep": "Leave the key blank to keep this address’s key. A local server can work without one.",
+      "needed": "Remote servers require a key. It stays in the system keychain for this address."
+    },
     "serverFound": "Found your chat server's variables on this computer.",
     "useServer": "Use this server",
     "save": "Save",
@@ -642,6 +662,7 @@
   "settings": {
     "title": "Settings",
     "uiLanguage": "Interface language",
+    "uiLanguageSystem": "Same as the system",
     "save": "Save",
     "checking": "Checking…",
     "unsaved": "Your choice was not saved: {reason}",
@@ -749,9 +770,11 @@
       "showScreen": "Show my screen when no task runs",
       "test": "Test connection",
       "aboutTest": "The test opens a connection and closes it. It sends no sound.",
+      "aboutChatTest": "Sends “Hi” to the saved chat model. Your server may charge for this test. No speech or pictures are sent.",
       "connecting": "Connecting…",
       "connected": "Connected. The connection is closed again."
     },
+    "dictationTitle": "Dictation",
     "keepListening": {
       "label": "Keep listening",
       "help": "Dictation listens again after each task, and runs what you say. It stops when you turn the microphone off or close the bar."
@@ -801,7 +824,7 @@
         "title": "When the agent asks",
         "normal": {
           "label": "Normal mode",
-          "help": "Does what you asked without asking again, and runs commands in a terminal directly. It still asks before typing a password, before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one."
+          "help": "Does what you asked without asking again, and runs commands in a terminal directly. It still asks before deleting for good, and before paying when you did not say how much and to whom. The agent has to recognize these steps, so it can miss one."
         },
         "safe": {
           "label": "Safe mode",
@@ -976,6 +999,9 @@
         "fixCheckout": "Run scripts/start.sh once to set up the agent.",
         "fixInstalled": "Reinstall MueKwa from the latest release."
       },
+      "packages": {
+        "fix": "Set up the Python version and the packages that {guide} lists, then start MueKwa again."
+      },
       "reply": {
         "demo": "Model reply: not tried; Demo runs no model",
         "noRuntime": "Model reply: not tried, the agent runtime did not start",
@@ -1102,6 +1128,9 @@
     },
     "voice": {
       "noAnswer": "The agent's runtime did not answer. Reinstall MueKwa, or run scripts/start.sh in a checkout.",
+      "chatAddress": "Use HTTPS or a local HTTP address, without credentials, a query or a fragment.",
+      "chatModel": "Enter the chat model name for this server.",
+      "chatKey": "Enter a chat key for this server.",
       "setUpFirst": "Set this voice up first.",
       "downloading": "The speech models are already downloading.",
       "notStarted": "Couldn't start the download: {error}",

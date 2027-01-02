@@ -10,8 +10,10 @@ from dataclasses import replace
 from typing import Any, Awaitable, Callable, Mapping, Protocol, runtime_checkable
 
 from .agent_port import Authorize, OnEvent
+from .arbiter import VOICE_SOFT
+from .commands.scroll import CONTINUOUS, Scrolling
 from .authorizer import INTERRUPTED, NOT_RUN
-from .code_loop import Worker, begin_run, reset_when_held
+from .code_loop import WhenReady, Worker, begin_run, reset_when_held
 from .confirmation import STEERED_NOTE
 from .driver import Desktop, StepExecution, log_words, plain_failure, run_step
 from .error_kind import error_kind
@@ -20,7 +22,9 @@ from .instant import (
     ABORT_PREFIX,
     BINDING_PREFIX,
     MARKER_PRESSED,
+    MARKER_SENT,
     MARKER_VERIFIED,
+    MARKERS,
     NOTHING_SENT,
     TIMING_PREFIX,
     InstantStep,
@@ -28,6 +32,7 @@ from .instant import (
     abort_message,
     shown_step,
     turn_step,
+    whole_command,
 )
 from .messages import Message
 from .openjiuwen_shapes import AgentFailed
@@ -55,6 +60,20 @@ def _parse_outcome(content: tuple[Mapping[str, Any], ...]) -> tuple[str, str]:
         if stripped == MARKER_VERIFIED:
             return ("verified", "")
     return ("sent", "")
+
+
+def _came_to_its_end(content: tuple[Mapping[str, Any], ...]) -> bool:
+    """Only discount the driver's report of a caught refusal after the script finished."""
+    lines = [line.strip() for line in _joined_text(content).splitlines() if line.strip()]
+    markers = [line for line in lines if line.startswith(MARKERS)]
+    if not markers or not (markers[-1] in (MARKER_VERIFIED, MARKER_SENT) or markers[-1].startswith(ABORT_PREFIX)):
+        return False
+    if lines[-1].startswith("Shortcuts that this call sent: "):
+        lines.pop()
+    return (lines[-1].startswith("Presses that were not sent: ")
+            and lines[-1].endswith("The code went on after this error: what it did before and after it stands.")
+            and NOTHING_SENT in lines and any(line.startswith("ComputerUseError: ") for line in lines))
+
 
 
 def _parse_binding(content: tuple[Mapping[str, Any], ...]) -> tuple[int, int] | None:
@@ -142,8 +161,12 @@ def _failure(step: InstantStep, content: tuple[Mapping[str, Any], ...]) -> Excep
     return AgentFailed(step.failed_summary)
 
 
+def _sideways(step: InstantStep) -> bool:
+    return step.action in {"scroll_left", "scroll_right"} and step.seen is not None
+
+
 def _turned_once(step: InstantStep) -> bool:
-    return step.seen is not None and step.seen.place > 0
+    return step.seen is not None and (step.turn is not None or step.seen.place > 0)
 
 
 def _not_sent(step: InstantStep, note: str) -> str:
@@ -236,6 +259,7 @@ class InstantAgent:
         self._hand_over = hand_over
         self._steer_agent = steer
         self._tell_agent_hold = hold_changed
+        self._scroll = Scrolling() if mode == "act" and any(step.action == item.action for item in CONTINUOUS) else None
         self._handed_over = False
         self._seen = ""  # the summary of a shortcut that was sent: the person sees what it did
 
@@ -245,14 +269,45 @@ class InstantAgent:
             return answer
         return failure or ("" if answer == self._seen else answer)
 
+    @property
+    def scrolling(self) -> bool:
+        return self._scroll is not None and not self._handed_over
+
+    def scroll_current(self) -> bool:
+        if not self.scrolling:
+            return True
+        assert self._scroll is not None
+        return self._scroll.active()
+
     def steer(self, text: str) -> bool:
-        """A new instruction goes to the agent once it has the request; the one shortcut takes none."""
+        if self.scrolling:
+            assert self._scroll is not None
+            return self._scroll.steer((whole_command(text) or "").casefold())
         return self._handed_over and self._steer_agent is not None and self._steer_agent(text)
 
     def hold_changed(self, event: str, by: str) -> None:
         """A pause or a resume, for the agent's run log once it has the request."""
+        if self._scroll and (event == "resumed" or by == VOICE_SOFT):
+            self._scroll.speaking(event == "paused")
+        elif event == "paused":
+            self.stop_scrolling()
         if self._handed_over and self._tell_agent_hold is not None:
             self._tell_agent_hold(event, by)
+
+    def stop_scrolling(self) -> None:
+        if self._scroll:
+            self._scroll.stop()
+
+    async def _still_scrolling(self) -> str | None:
+        assert self._scroll is not None
+        while await self._scroll.ready_to_scroll():
+            epoch = self._scroll.voice_epoch
+            refused = await self._target_refused()
+            if not self._scroll.active():
+                break
+            if epoch is self._scroll.voice_epoch:
+                return refused
+        return Message("done.interrupted")
 
     def _finish_timing(
         self,
@@ -309,8 +364,15 @@ class InstantAgent:
     def _desktop_for_the_step(self) -> Desktop | _WithRealKeys:
         return self._desktop if self._step.real_keys is None else _WithRealKeys(self._desktop, self._step.real_keys)
 
-    def _recheck(self, authorize: Authorize) -> Callable[[], Awaitable[str | None] | str | None] | None:
+    def _wheel_check(self) -> Callable[[], Awaitable[str | None]] | None:
+        if self._scroll:
+            return self._still_scrolling
+        return self._target_refused if _sideways(self._step) else None
+
+    def _recheck(self, authorize: Authorize) -> Callable[[], Awaitable[str | None] | str | None] | WhenReady | None:
         """The last look at the target before the step is sent; for real keys, once the bar gave the keyboard back."""
+        if check := self._wheel_check():
+            return WhenReady(check, getattr(authorize, "before_dispatch", None))
         if _turned_once(self._step) and self._focus is not None:
             return self._before_middle
         if self._step.real_keys is None:
@@ -358,8 +420,8 @@ class InstantAgent:
                 if isinstance(ended, LeftToTheAgent):
                     raise WindowNotFound("not_foreground")
             except WindowNotFound:
-                if _turned_once(self._step):
-                    return self._worker.told(self._step.sent_summary)  # the turn before this one was sent
+                if summary := self._after_window_loss():
+                    return self._worker.told(summary)
                 if self._step.look is None or looked_again:
                     raise
                 self._step, looked_again = self._step.look, True
@@ -367,6 +429,13 @@ class InstantAgent:
             if isinstance(ended, str):
                 return ended
             self._step = ended
+
+    def _after_window_loss(self) -> str:
+        if _turned_once(self._step):
+            return self._seen or self._step.sent_summary
+        if self._scroll and (self._seen or not self._scroll.active()):
+            return self._seen or Message("done.interrupted")
+        return ""
 
     async def _observe_again(self, note: Reobserve, on_event: OnEvent, authorize: Authorize, looked_again: bool) -> str | InstantStep:
         if looked_again:
@@ -392,6 +461,10 @@ class InstantAgent:
             picture = picture_in(content)
             if binding is None or picture is None:
                 raise WindowNotFound("unseen")
+            if step.seen is not None:
+                if binding != (step.seen.app_id, step.seen.window_ref):
+                    raise WindowNotFound("changed")
+                return await self._turned(step, step.seen, content)
             return "looked", turn_step(step, Seen(*binding, picture, 0), False)
         if step.seen is not None:
             return await self._turned(step, step.seen, content)
@@ -400,14 +473,30 @@ class InstantAgent:
 
     async def _turned(self, step: InstantStep, seen: Seen, content: tuple[Mapping[str, Any], ...]) -> tuple[str, str | InstantStep]:
         picture = picture_in(content)
-        moved = await asyncio.to_thread(page_moved, seen.picture, picture) if picture else None
+        moved = await asyncio.to_thread(page_moved, seen.picture, picture, self.scrolling) if picture else None
         if moved is None:
             raise AgentFailed(_unsure(step))
+        if self._scroll:
+            assert picture is not None
+            return await self._after_scroll(step, replace(seen, picture=picture), moved)
         if moved:
             self._seen = step.verified_summary
             return "verified", self._worker.told(step.verified_summary)
-        if seen.place + 1 < len(PLACES) and step.look is not None:
+        if not _sideways(step) and seen.place + 1 < len(PLACES) and step.look is not None:
             return "sent", turn_step(step.look, replace(seen, picture=picture, place=seen.place + 1), self._focus is None)
+        return "sent", self._worker.told(step.sent_summary)
+
+    async def _after_scroll(self, step: InstantStep, seen: Seen, moved: bool) -> tuple[str, str | InstantStep]:
+        assert self._scroll is not None
+        if not moved and step.look is not None:
+            # The wheel reply can precede the browser's first painted frame.
+            return "sent", replace(step.look, seen=step.seen)
+        if moved:
+            self._seen = step.verified_summary
+            if await self._scroll.again():
+                return "verified", turn_step(step.look or replace(step, seen=None), seen, False)
+        if self._seen:
+            return "verified", self._worker.told(self._seen)
         return "sent", self._worker.told(step.sent_summary)
 
     async def _proved(self) -> bool:
@@ -421,6 +510,8 @@ class InstantAgent:
             return step.shown_summary(self._mode)
         if self._on_invalidate_binding is not None:
             self._on_invalidate_binding()
+        if self._scroll and self._seen:
+            return self._seen
         return _not_sent(step, why)
 
     async def _dispatch(self, step: InstantStep, on_event: OnEvent, authorize: Authorize,
@@ -444,6 +535,11 @@ class InstantAgent:
             as_said=step.aim is None,  # what a button named does is told by the app, not by the command
             failed=step.failed_summary,
         )
+        # A step that needs a picture needs the whole answer.
+        if (execution.is_error and step.turn is None and step.seen is None and NOTHING_SENT in step.code
+                and _came_to_its_end(execution.content)):
+            log_words("The driver refused a press of an instant command that came to its end", _joined_text(execution.content))
+            execution = replace(execution, is_error=False)
         kind, code = _parse_outcome(execution.content)
         if execution.outcome == "ran" and not execution.is_error and not execution.uncertain and kind == "sent" and await self._proved():
             kind = "verified"

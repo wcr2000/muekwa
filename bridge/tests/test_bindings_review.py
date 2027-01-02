@@ -15,7 +15,8 @@ from muekwa_bridge import element_check
 from muekwa_bridge.app_bindings import App, Bindings, resolve
 from muekwa_bridge.authorizer import MENU_CLOSES
 from muekwa_bridge.element_check import ElementCheck, Target
-from muekwa_bridge.element_labels import ElementLabels, without_element_reads
+from muekwa_bridge.element_labels import ElementLabels, identity, without_element_reads
+from muekwa_bridge.gate import _role_and_name
 from muekwa_bridge.live_brain import translate
 from muekwa_bridge.plan_runner import Reply
 from muekwa_bridge.task_outcome import TaskOutcome
@@ -178,6 +179,28 @@ async def test_a_read_cut_by_the_time_limit_says_so(monkeypatch):
 
 # ---- identity: role and name, never a value or a state ------------------------------------------------------------
 
+@pytest.mark.parametrize("role", [
+    "container", "container (clickable)", "button (focusable)", "full screen button",
+    "text field (text-input)", "menu item", "pop-up button",
+])
+async def test_empty_value_on_an_unnamed_control_survives_both_click_checks(role: str) -> None:
+    whole = f'{role} Actions: "AXShowMenu"'
+    single = f'{role} Value: "", Actions: "AXShowMenu"'
+    readings = iter([single, whole, 'button Pay, Actions: "AXShowMenu"'])
+
+    async def read(code: str) -> Reply:
+        return Reply(True, f"Element 5:\nTree: full\n5 {next(readings)}\n")
+
+    check = ElementCheck(read, lambda n: [whole], saw_element=lambda r: None, saw=lambda r: None,
+                         given_back=lambda: None)
+    target = Target("Browser", 5)
+    note, seen = await check.before([target])
+    assert note is None
+    assert seen[target] == [single]
+    assert await check.after(seen) is None
+    assert "Pay" in str(await check.after(seen))
+
+
 @pytest.mark.parametrize("before, now", [
     ('text field Value: "abc"', 'text field Value: "abcdef"'),  # no name: the value follows the role
     ('text field (focused) Value: ""', 'text field Value: "hello"'),
@@ -191,6 +214,14 @@ def test_a_field_whose_value_changed_is_the_same_element(before, now):
 
 
 @pytest.mark.parametrize("before, now", [
+    ('container Actions: "AXShowMenu"', 'container Value: "Pay", Actions: "AXShowMenu"'),
+    ('container Actions: "AXShowMenu"', 'container Value: "", Actions: "AXDelete"'),
+    ('container Actions: "AXShowMenu"', 'button Value: "", Actions: "AXShowMenu"'),
+    ('container Actions: "AXShowMenu"', 'container Pay, Value: "", Actions: "AXShowMenu"'),
+    ('button Pay Actions: "AXShowMenu"', 'button Pay Value: "", Actions: "AXShowMenu"'),
+    ('menu item Pay Actions: "AXShowMenu"', 'menu item Pay Value: "", Actions: "AXShowMenu"'),
+    ('pop-up button Actions: "AXShowMenu"', 'pop up button Value: "", Actions: "AXShowMenu"'),
+    ('container Actions: "Delete"', 'container Value: "", Actions: "Delete"'),
     ("button Beta", "button Pay +¥30"),
     ('text field Search, Value: "a"', 'text field Password, Value: "a"'),
     ("button Beta", "link Beta"),
@@ -199,6 +230,35 @@ def test_a_renamed_or_other_element_is_not_the_same(before, now):
     from muekwa_bridge.element_labels import same_element
 
     assert not same_element([before], [now])
+
+
+@pytest.mark.parametrize("words, same", [
+    ("button  Pay\tnow", "button Pay now"),
+    ("row Paid [24 button Undo]", "row Paid"),
+    ("row Paid [34 button Undo]", "row Paid"),
+    ("button Pay(2)", "button Pay"),
+    ("button Pay, Description: go to it", "button Pay"),
+    ('text field Value: "abc"', "text field"),
+    ("button (focused) Pay (2)", "button Pay (2)"),
+    ('row (selected) Paid, Value: "a" [24 button Undo]', "row Paid"),
+])
+def test_each_mark_alone_is_left_out_of_what_identifies_an_element(words, same):
+    assert identity(words) == same
+
+
+@pytest.mark.parametrize("line, told", [
+    ('button  "Pay  now"', ("button", "Pay now")),
+    ("Button Pay, Value: 3", ("button", "Pay")),
+    ("button Pay,Value: 3", ("button", "Pay")),
+    ("button Pay, Value 3", ("button", "Pay")),
+    ("button Pay(on)", ("button", "Pay")),
+    ("button (focused) Pay", ("button", "Pay")),
+    ("check box [on] Paid", ("check box", "Paid")),
+    ("link Pay (a), Description: b (c)", ("link", "Pay")),
+    ("button Pay, now", ("button", "Pay, now")),
+])
+def test_each_mark_alone_is_left_out_of_a_role_and_name(line, told):
+    assert _role_and_name(line) == told
 
 
 # ---- 5. only a driver's read of one element is cut out of a result ------------------------------------------------
@@ -234,7 +294,11 @@ async def test_code_check_refuses_before_the_resolver_reads_any_name(monkeypatch
 
     monkeypatch.setattr(real_agent, "check", check)
     monkeypatch.setattr(real_agent, "aimed", aimed)
-    checker = SimpleNamespace(names=lambda: order.append("names") or {}, stale=lambda code: False)
+    async def nothing(*code):
+        return None
+
+    checker = SimpleNamespace(names=lambda: order.append("names") or {}, stale=lambda code: False, admitted=nothing,
+                              paused=nothing)
 
     async def authorize(title, code, **options):
         order.append("authorize")

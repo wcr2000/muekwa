@@ -35,12 +35,15 @@ import unicodedata
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import reduce
-from typing import Callable, Iterable, Mapping
+from typing import TYPE_CHECKING, Callable, Iterable, Mapping
 
 from .app_names import AppNames
 from .messages import Message
 from .code_apps import FRONT, HARMLESS, POINTS, TYPES, UNKNOWN, UNNAMED, App, CodeApps, Reading, Site
 from .typed_text import as_typed
+
+if TYPE_CHECKING:
+    from .replace_question import FileWindows
 
 log = logging.getLogger(__name__)
 
@@ -87,6 +90,7 @@ class Apps:
     naming: frozenset[str] = frozenset()  # the windows, by title, where a file's name is open for typing: Enter ends that
     all_naming: bool = False  # so has every folder window
     others: frozenset[str] = frozenset()  # names of apps known to be none of these
+    other_screens: frozenset[str] = frozenset()  # apps that show another computer, which gets their keys
     whole: bool = True  # False: read for one step (``of``), so an open app may be in no set, and ``open`` may be missed
     # The titles of all open windows, where the reader sees them, each with a name for the process that has it. That name is
     # in the sets above too: a title may change at any time, its process does not.
@@ -254,13 +258,23 @@ class CommandInput:
     def is_command_line(self, *called: str) -> bool:
         """Treat unknown foreground apps as possible terminals."""
         known = names(called)
+        apps = self._in_front(known)
+        return apps == UNREAD or apps.front is Kind.COMMANDS or bool(known & apps.commands)
+
+    def takes_no_shortcut(self, program: str) -> bool:
+        """Whether the program in front is a command line or another computer's screen, or cannot be told."""
+        known = names([program])
+        apps = self._in_front(known)
+        told = apps.others | apps.hosts | apps.launchers | apps.files
+        return apps == UNREAD or apps.front is Kind.COMMANDS or not known.isdisjoint(apps.commands | apps.other_screens) or known.isdisjoint(told)
+
+    def _in_front(self, known: frozenset[str]) -> Apps:
         read_these = getattr(self._read, "of", None)
         try:
-            apps = read_these(known, True) if read_these is not None else self._read()
-        except Exception as error:  # noqa: BLE001 - whatever failed, the careful answer is yes
+            return read_these(known, True) if read_these is not None else self._read()
+        except Exception as error:  # noqa: BLE001 - whatever failed, the app is not known
             log.warning("Could not read which apps run commands (%s)", type(error).__name__)
-            return True
-        return apps == UNREAD or apps.front is Kind.COMMANDS or bool(known & apps.commands)
+            return UNREAD
 
     def _needs(self, reading: Reading, keys_app: str | None) -> tuple[frozenset[str], bool]:
         """The names of the apps this step's input may go to, and whether keys may go to the one in front."""
@@ -366,6 +380,28 @@ class CommandInput:
         self._apps.ran(as_typed(code), whole)
         if not whole:  # only a part of the text may be there: "rm -rf /tmp/x" cut short is another command
             self._typed = None
+
+    # --- the system's own windows about files (replace_question.py)
+
+    def file_windows(self) -> "FileWindows | None":
+        """Those open now; None where this computer's reader does not know them, or could not read them. Blocks."""
+        read = getattr(self._read, "file_windows", None)
+        try:
+            return read() if read is not None else None
+        except Exception:  # noqa: BLE001 - whatever failed, the app's buttons are still known by their names (app_question.py)
+            log.warning("Could not read whether a window asks to replace a file", exc_info=True)
+            return None
+
+    def targets(self, site: Site, reading: Reading) -> frozenset:
+        return self._targets(site, reading)
+
+    def shown_as(self, app: App) -> frozenset[str]:
+        """The app's name in the code, the titles its windows were shown with, and its process then."""
+        name = plain(app.selector)
+        return frozenset(_called(app)) | self._titles.get(name, frozenset()) | self._process.get(name, frozenset())
+
+    def window_title(self, app: App, number: int) -> str | None:
+        return self._windows.get((plain(app.selector), number))
 
     # --- which input
 

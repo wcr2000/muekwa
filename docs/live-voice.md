@@ -46,7 +46,9 @@ on Windows.
    - leave **How tasks run** on **Cloud model** (**Your model** for a local or custom server).
 4. Check that **Settings → Privacy and safety → Approve confirmations by voice** is on (the default).
    Say “confirm”, “yes” or “确认” to approve a step, or “no” or “不要” to decline. “Okay” and “好的” leave
-   the card open. In a shared space, turn voice approvals off to require a click. Voice cannot identify speakers.
+   the card open. You need not wait until the question has been read out, and a short “yes” counts too. In a shared
+   space, turn voice approvals off to require a click. Voice cannot identify speakers: a “yes” from someone near you, or
+   from a video or a meeting that is playing, can count as yours.
 5. Open the panel (⌥Space, or Alt+Space on Windows) and choose **Act** (⌘1 / Ctrl+1).
 6. In **Settings → Voice**, check that the ear is picked (**Gemini**, **GPT Realtime**, **OpenRouter** or **Qwen**). Under
    **Pictures** are two optional boxes, both off by default:
@@ -134,15 +136,17 @@ Every change to cloud voice is checked against this rule.
   task ends only on an exit said while it is paused (the ear's stop, your words quoted), or the overlay's button.
 - **Closing something is not a stop.** "把计算器关掉" or "quit Notepad" closes that window at once, whether a task runs, is
   paused or none is there, and neither ends nor queues anything. It does so only when the ear says closing is all you
-  asked, your whole sentence is such an order, and exactly one open window of one running app has that name; every other
+  asked, your whole sentence is such an order, and one running app with an open window has that name. When the app has several
+  windows, the one used last is closed and you hear how many are left; "把记事本都关了" goes to the task's model. Every other
   sentence goes the usual way ("别关计算器" closes nothing, "把计算器关了，然后别做了" pauses the task). The computer looks the name up
   itself: no list of apps is sent. The name may be in the other language ("close the calculator" where the app is called
-  计算器): when no app has the word you said, the ear's English or Chinese name for it counts, for an app with one window. On Windows "关闭下载文件夹" or "close the Downloads window" closes that folder the same way,
+  计算器): when no app has the word you said, the ear's English or Chinese name for it counts. On Windows "关闭下载文件夹" or "close the Downloads window" closes that folder the same way,
   when exactly one File Explorer window shows it and no app has the name; a window with more tabs goes to the task's model.
   A running task waits meanwhile, its step under way gets 1.5 seconds to end, its model is told that you closed a window (not which), and it goes on by itself; a paused one stays paused. Where the app may
   be asking whether to save, the task stays paused and the answer is yours. Pause, Stop, Private mode, or speaking again
-  before the window is asked to close calls it off. With Ask before every action on, or outside Act mode, the task's
-  model gets the request instead. Not on Linux. On macOS "quit" goes to the model too: closing a window does not quit an app.
+  before the window is asked to close calls it off. In Safe mode, or outside Act mode, the task's
+  model gets the request instead, and in Safe mode it asks before the close. Not on Linux. "Quit" goes to the model too on
+  macOS, and for an app with several windows: closing one window does not quit it.
 - **Going on and answering a card are the ear's.** "继续" (or "好了，没问题了，你继续做吧") goes on only by the ear's resume
   with your words quoted, and only from a pause voice made. With Approve confirmations by voice on, "批准粘贴", "同意粘贴",
   "嗯，可以" answer the card yes and "跳过" no: the ear's answer, quoting your whole sentence, which is not a question. A
@@ -159,7 +163,7 @@ Every change to cloud voice is checked against this rule.
 - **A request can be taken back before it begins.** One that waits for the sentence you are saying does not start when
   the ear calls that sentence a stop, a pause or cancel_queued ("算了，不用了", the whole sentence quoted). One already sent
   to start begins paused. After a sentence the ear calls unclear, the request begins paused too and the bar says so: say
-  "继续". After an ack, a question, talk in the room or a sentence with no call it starts.
+  "继续". After an ack, a question, talk in the room or a sentence that nothing could place it starts.
 - **A sentence you are saying as one task ends or the next begins counts for the next one.** A queued request waits until
   that sentence is decided; a request that has just begun takes no step until then. "停" or "等一下" in it holds that task,
   and the bar says so; "那个不要了" drops what is queued. A task you had paused and that still ended by itself leaves the next one
@@ -184,10 +188,32 @@ Every change to cloud voice is checked against this rule.
   - *What this does not catch:* a number that the cloud itself got wrong in a request the ear calls harmless, and one that
     both heard wrong. The question before a step is a second check only for the steps that ask: a button such as "捐款" or
     "打赏" does not ask today.
-- **Anything else unclear takes one default.** A sentence the ear made no call for, one whose quoted words you did not
-  say, a question, chat: a running task stays paused and the bar says so ("没听清，任务已暂停，请再说一遍"). Only the ear's
+- **A sentence the ear only wrote down is carried out all the same.** The ear sometimes transcribes an instruction, ends its
+  reply and calls nothing (measured on 2027-01-01: 5 of 55 times with "打开记事本，写上四五六", and 0 of 70 with six other instructions). The model that does your tasks
+  is then asked one short question: what kind of thing the sentence is. Its answer goes the way of the ear's own call, with
+  the same checks. A request starts or waits in the queue, a change reaches the task, and a stop or a wait holds it. What was
+  said to someone else lets the task go on. The task is held until the answer, 2 seconds at most, usually half a second.
+  - *What voids it:* a new sentence, Resume, Stop, or Cloud voice off. What you do counts.
+  - *When it is not asked:* at a question on screen or a number read back (the answer can never be a yes), for a holding word, which
+    this computer decides, after a reply with sound, text or a call, for faint speech, for a sentence that may lack its start
+    or that this computer heard more of, for one you spoke over, for a task that another agent drives, and in Private mode.
+    Nor when the ear gives no reply at all: its words may not be whole then.
+  - *How well the model does it:* `qwen/qwen4-35b-a3b` judged 123 self-written sentences in Chinese and English 3 or 6 times
+    each. It took no stop and no change for talk, and was right in 288 of 291 instructions. 401 of 408 answers came within 2 seconds.
+    Talk to other people, to oneself or from a TV was never taken for an instruction (0 of 78), nor was a bare "ok" or
+    "好的，谢谢" (0 of 6).
+  - *Known limit:* words near you that sound like an order for this computer ("打开浏览器" said to somebody else, or on TV) may be
+    carried out when the ear only wrote them down: with a task running they wait in the queue, with none they start. Before,
+    nothing ran. An order with somebody's name in it ("Tom, close the
+    window please") was told apart 6 of 6 times; one with no name was not in the set. The checks before a harmful step stay.
+- **Anything else unclear takes one default.** A sentence that this model cannot place either, or does not answer about in
+  time, one whose quoted words you did not say, a question, chat: a running task stays paused and the bar says so ("已听到“…”，指令未执行。任务已暂停，请重说改动或手动继续。"). Only the ear's
   ack ("嗯", "好的") or the ear's word of no speech lets it go on. A vague change ("点它", the ear's `needs_which`) is
-  asked about. A pause your mouse or keyboard made goes on by the ear's resume with your words, as a spoken pause does
+  asked about. The ear sees no window, so an order to close, open or switch to an app or a window that it calls vague is
+  first compared here with the names of this computer's apps and up to two window titles of each: where your own words
+  name one ("把记事本里叫苹果的那个窗口关掉"), the sentence goes to the task's model, which finds the window or asks. Which
+  thing in an app is meant ("把那张照片删了") is still asked about. Not in Private mode or on Linux: it is asked about
+  there. A pause your mouse or keyboard made goes on by the ear's resume with your words, as a spoken pause does
   (the user's decision, 2026-12-21: no wait after the touch; touch again to pause again). The pause button or a
   question on screen is never let go by voice. Clicks
   still ask first.
@@ -292,6 +318,11 @@ without waiting for a transcript. It skips pending clicks and keystrokes that an
 queued before the interruption. Input already delivered to the operating system cannot be undone.
 Check the screen before resuming the task.
 
+A pause while no tool call runs keeps the driver, and with it the element numbers the model was given; only the Python
+variables of earlier calls are dropped. Before the first input after the pause the app reads that window once. If it is
+not as the model last saw it, the step does not run and the model gets the window as it is now. A realtime model that
+runs the task itself (`live_brain.py`) has the driver reset at every pause instead.
+
 While a task runs or a request waits, Gemini, Qwen, GPT Realtime and OpenRouter get every sound under 0.6 seconds
 that you make over a reply, unless it is a holding word. No next step starts until the voice model has said what it was.
 These four voices stop making their own reply when they receive speech. You then hear the part that had arrived, and the
@@ -338,9 +369,16 @@ answers without a gap can still confuse playback.
    | **GPT Realtime** | `OPENAI_API_KEY` |
    | **OpenRouter** | `OPENROUTER_API_KEY` ([OpenRouter](https://openrouter.ai/keys)) |
    | **Qwen** | `DASHSCOPE_API_KEY`, a region and a workspace ID (Alibaba Cloud Model Studio). A region and ID saved in Settings are used before `DASHSCOPE_REGION` and `DASHSCOPE_WORKSPACE_ID` |
+   | **Local ASR + Chat** | A chat server address, a model name (optional for api.deepseek.com) and a key for a remote server |
 
-   **Test connection** then opens a session with the ear and closes it. It says when the key was refused, the account has
-   no credit, or the provider does not answer. No sound is sent.
+   For **Local ASR + Chat**, enter the base address, including any path such as `/v1`, in **Settings → Voice**.
+   Choose **Edit server** to change it. Leave the key blank to keep the key saved for that address.
+   **Use environment settings** clears the saved address and model and leaves the keys in the system keychain.
+   With **Listen when the bar opens** on, the picked voice starts each time the bar opens.
+
+   **Test connection** sends “Hi” to the configured chat model. The server may charge for the request and its
+   short reply. For the other voices with a test, it opens a session and closes it.
+   No test sends sound, a picture or a task.
 
    On macOS, an app opened from the Dock or Finder does not see variables you set in a terminal. Start it with them,
    for example `open -n /Applications/MueKwa.app --env GEMINI_API_KEY="$GEMINI_API_KEY"`. From source,
@@ -389,7 +427,7 @@ answers without a gap can still confuse playback.
    "continue" works or the change must be repeated.
    Stopping the task also turns Cloud voice off, and the bar says so.
 7. **If a change did not get through**, the task stays paused, and the bar says so in the interface's language
-   (*Didn't catch that: paused. Repeat the instruction or press Resume.*, **没听清，任务已暂停，请再说一遍**), with your words when it has them. Saying "继续" or "continue"
+   (*Heard “…” but it was not carried out. Paused: repeat it or press Resume.*, **已听到“…”，指令未执行。任务已暂停，请重说改动或手动继续。**). With no words heard it says *Didn't catch that: paused. Repeat the instruction or press Resume.* (**没听清，任务已暂停，请再说一遍**). Saying "继续" or "continue"
    alone cannot restart it, and neither can a sentence begun while an earlier one was still undecided.
    - Repeat the change. Once the agent accepts it, say "继续" or "continue". The same goes for a request that was lost.
    - To go on with the current plan, press **Resume** (⌘P / Ctrl+P).
@@ -419,7 +457,8 @@ memory for the speaker (under 10 MB). A reply that would need more ends there, a
 with no words). The connection is not closed for being idle, or renewed, while a reply still plays. When a new
 question card opens, the voice stops what it is saying, also an answer to a question of yours, and nothing on the screen says
 that it was cut: ask again for the rest. Gemini then reads the new question, unless its last reply is still being made; Qwen,
-GPT Realtime and OpenRouter only show it. In Chinese the voice is told to say no "确认" of its own, so that your "确认" is not taken
+GPT Realtime and OpenRouter only show it. The voice names the folder in a question about deleting without the path to it; the
+card shows all of the path. In Chinese the voice is told to say no "确认" of its own, so that your "确认" is not taken
 for its echo. A question that has the word itself is read out as it stands, with nothing said against the word. The reading of a question also stops when its card closes. A number being read back is
 heard to its end also when a card opens, and a yes then counts for the number. Audio stays out of
 webviews, MCP and history. The live voice stream has no capture of its own and no stream of the screen. Two
@@ -439,15 +478,18 @@ desktop agent still uses its own model and sharing settings.
   everything the bridge sends or logs.
 - The `live` extra: `pip install -e "bridge[live]"` (`websockets`, `httpx`, and `python-socks` for a SOCKS proxy). Gemini, Qwen and
   OpenAI Realtime connect through the proxy set on the computer, SOCKS first, then HTTPS.
-- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in): requires `MUEKWA_LIVE_BACKEND=asr-chat`,
-  `MUEKWA_LIVE_CHAT_API_BASE` (`https://` for remote servers, or `http://` for loopback hosts like Ollama/vLLM),
-  `MUEKWA_LIVE_CHAT_API_KEY` (required for remote servers; scrubbed from logs), and optionally
-  `MUEKWA_LIVE_CHAT_MODEL` (default `deepseek-flash`) and `MUEKWA_LIVE_CHAT_VISION=0` to disable frames
-  (for a model that takes no pictures).
+- Local ASR + Chat (`voice_provider` `asr-chat`, opt-in) uses the saved chat address and model.
+  The system keychain keeps a separate chat key for each address. Changing servers never copies a key.
+  With no saved address, set `MUEKWA_LIVE_BACKEND=asr-chat`, `MUEKWA_LIVE_CHAT_API_BASE`,
+  `MUEKWA_LIVE_CHAT_MODEL` and, for a remote server, `MUEKWA_LIVE_CHAT_API_KEY` before launch.
+  Only `api.deepseek.com` has a default model (`deepseek-flash`). Use HTTPS for remote servers.
+  HTTP also works on loopback. Set `MUEKWA_LIVE_CHAT_VISION=0` to disable frames.
   Audio stays on this machine via the X-ASR model already required below; the transcript goes to
   `/chat/completions`, with what [privacy.md](privacy.md) lists. It is picked in **Settings → Voice** and turned on
   with the microphone. If you leave it on, it starts with the bar. The panel displays the latest answer as plain text under
-  Local ASR + Chat. The server must include the answer with a question or chat intent in the same reply. Replies over 4,096 characters end with an ellipsis. The reply clears when you start
+  Local ASR + Chat. The server can give the answer in the message text or, if that is empty,
+  in the optional `reply_text` field of a single question or chat intent. The app makes no second request.
+  Replies over 4,096 characters end with an ellipsis. The reply clears when you start
   speaking again, close the panel, turn voice off or switch to Private mode. Only a click can approve a step.
   The same recognizer transcribes speech and checks the words locally. It can miss a mistake in "continue"
   or "yes" to a number read back. A reply may take 20 s.
@@ -496,16 +538,20 @@ desktop agent still uses its own model and sharing settings.
   What it does not fix: four of the five synthetic Chinese voices are heard as "嗯哼" or "嗯嗯" on GPT Realtime with
   中文 picked (as kana on Automatic), and one voice still gets "繼續" on OpenRouter. The script is right more often,
   but a word can still be wrong. Gemini and Qwen made none of these mistakes, with or without a language.
-- `MUEKWA_LIVE_MODEL` picks the model; the default is `gemini-4-live`, and the only one with known prices: another
-  model is refused, since its spend could not be held to the cap.
+- `MUEKWA_LIVE_MODEL` picks the model: `gemini-4-live`, the default, or `gemini-live-1` (tried with a real key
+  on one short made-up task, not with a voice).
+  Google lists the same prices for both, and takes 95% off input that `gemini-live-1` reads from its cache. Any other model is
+  refused, since its spend could not be held to the cap. The variable counts only when the app itself (or a bridge you run
+  on its own) is started with it.
 - `MUEKWA_GEMINI_URL` names another server that speaks the Gemini Live protocol, such as a gateway of yours:
   `wss://`, or `ws://` on this computer. It is given the key. Unset, Google's own server is used.
   The app does not look this variable up in your login shell, as it does the key: it counts only when the app itself (or a
   bridge you run on its own) is started with it. **Test connection** and the connection tests in **Check setup** use it too, but do not say which server answered.
-- `MUEKWA_LIVE_REOPEN_AT` (20000 to 100000, default 100000; a value that is no number is the default) counts only when
+- `MUEKWA_LIVE_REOPEN_AT` (20000 to 100000, default 50000; a value that is no number is the default) counts only when
   the app is started with it, too. It is the context in tokens past which a streaming task goes
-  on in a new conversation, from a record of its steps, with earlier results only in short. Each reply is billed for the whole
-  conversation, but each new one adds a note and the record: a value too low for the windows of a task costs more, not less.
+  on in a new conversation, from a record of its steps, with earlier results only in short. One that begins long goes on for
+  15000 tokens more, up to 100000. Each reply is billed for the whole conversation, but each new one begins with the
+  record: a value too low for the windows of a task costs more, not less.
 - Required in the app, for short commands on this machine: the `local-words` extra (`sherpa-onnx`, `numpy`) and the X-ASR
   160 ms Chinese and English streaming model (open weights, Apache-2.0) in
   `~/.cache/muekwa/voice/sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-int8-2026-06-05/`, or a
@@ -575,6 +621,15 @@ desktop agent still uses its own model and sharing settings.
   ("say it again"). With Gemini, a sentence that you spoke over before its reply began is lost. The bar names it, and the
   request, "continue" or answer after it does not run: say all of it again. With Qwen, one that you spoke over before
   its reply was complete is lost, and the bar names it. "确定", "删除吧", "删吧" answer a question yes.
+- **The run log says whether the ear called a sentence vague** (`live_intent` field `needs_which`, true or false) and, then,
+  whether it is an order for an app or a window that this computer has (`live_which_checked`: `named`, `looked`, `ms`). No name, no title.
+- **The run log says why a spoken "close that window" went to the task's model** (`live_close_passed` field `why`: the first
+  condition that failed, such as `only_close_missing`, `only_close_false`, `not_whole_order`, `holding_word`). When the window was
+  looked for, `live_close_found` has `what` came of it, and in `ear` what the ear said of `only_close` (true, false, missing). Where
+  it left that out, the sentence must be such an order as a whole, and name a window or a folder or come with `close_app`.
+  No words, no name, no title.
+- **The run log says which check sent back a step that closes a window** (`close_not_run` field `why`, such as `not_the_latest`,
+  `closes_several`, `steered`; `other` for one without a name). No words, no name, no title.
 - **The run log says why an intent was not done** (`live_intent` field `why`: no_words, not_grounded, not_taken,
   no_task, no_question, question_changed, stopped_after, ...). Never the words. For `numbers_conflict` and `read_back`, `numbers` says
   which check failed (`hearings` or `quote`), `why` (count, digits, sign, operation, kind), `at` which number and how
@@ -607,13 +662,21 @@ desktop agent still uses its own model and sharing settings.
   table above and cuts the answer. With no reply the task stays paused, and the bar says so. A sound this
   short that the ear takes for a change or a new request may still be a hum or a stop: nothing is sent, the task pauses,
   and the bar asks you to say it again. A real short change ("rot", "蓝色") must be repeated too, best as a longer
-  sentence or once the app has stopped talking. "Continue" alone does not go on before that. Such a sound never allows a
-  step, never ends a pause that was there before it, and never completes a request that waits for its rest. If you
-  press Resume before the ear has answered, only a pause or a stop pauses the task again. While the app
-  asks which one you mean over a running task, the question goes on, the task is paused, and the next sentence that is
-  no hum answers it. The same goes for a sound this short while a number read back waits: nothing is sent, and the question
-  stays with its buttons. With nothing running or waiting, the sound stays on this machine. Longer speech cuts the answer at
-  once, and the ear decides what it was.
+  sentence or once the app has stopped talking. "Continue" alone does not go on before that. Such a sound allows a
+  step only as a clear yes to the question on screen ("同意", "Yes"): the ear and this computer each heard a yes and nothing
+  else, it is none of the words just read out, and it does not sound like what the app was playing at that moment. This
+  computer compares the two sounds, because an echo can be misheard ("统一" as "同意"); for that the last seconds of the
+  app's voice stay in memory, never on disk. If they are too alike, say it again or press the button. The app cannot tell who is
+  speaking: a short yes from someone nearby, or from a video or a call, can count too, also for a payment or a deletion.
+  Turn off voice approvals in shared spaces. A hum, "好" or "OK" is
+  none. A yes or a no at a question that did not count, whatever the ear took it for, is told on the bar, and the question
+  stays open; only a sound in which neither the ear nor this computer heard a yes or a no is passed over.
+  It never ends a pause that was there
+  before it, and never completes a request that waits for its rest. If you press Resume before the ear has answered,
+  only a pause or a stop pauses the task again. While the app asks which one you mean over a running task, the question
+  goes on, the task is paused, and the next sentence that is no hum answers it. The same goes for a sound this short
+  while a number read back waits: nothing is sent, and the question stays with its buttons. With nothing running or
+  waiting, the sound stays on this machine. Longer speech cuts the answer at once, and the ear decides what it was.
 - **The app's own voice coming back is not you.** With laptop speakers the app can hear itself (a Windows test,
   2026-12-22: echo heard as "好。" joined a vague request and started it). Speech that begins while the app plays the
   voice model's audio, or within 0.5 s after it seems to end (speakers and Bluetooth play a little later than the app
@@ -688,8 +751,7 @@ desktop agent still uses its own model and sharing settings.
   sentence waits in the box: press Run if it is all there, or say it again.
   One gap stays: between the two microphones nobody listens. Words said wholly inside it are lost. Cloud voice asks for
   1.8 seconds of quiet when the gap was longer than half a second, but it cannot notice a "don't" lost in a shorter one.
-- **Words never meet silence.** With no task running, a sentence the voice model made no call for, or could not
-  place, and did not answer aloud, gets *Didn't catch that request: say it again* ("没听清，请再说一遍") on the bar, in the interface's language.
+- **Words never meet silence.** With no task running, a sentence that nothing came of and that was not answered aloud is told so on the bar, in the interface's language: that the words were heard and nothing ran, or *Didn't catch that request: say it again* ("没听清，请再说一遍").
 - **Qwen acts first and says no confirmation.** For anything that operates the computer it calls start_task, steer,
   pause, stop or resume at once, with nothing said before or after. It speaks only to ask which one you mean, to
   answer your question, or to give a result. It does not work out what you asked an app for ("用计算器算一下…").

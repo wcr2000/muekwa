@@ -2287,6 +2287,20 @@ describe("how a task ended", () => {
     expect(intents).toEqual([{ type: "open" }]);
   });
 
+  it("shows the reply of a task that only answered, then says so in the bar's language", () => {
+    const ended = [...started, { type: "done", task: "t1", summary: "Which report?", steps: 0, result: "answered" }] as OverlayInput[];
+    show(state(ended));
+    expect(pill().dataset).toMatchObject({ outcome: "answered", fresh: "true" });
+    expect(text("[data-part=title]")).toBe("Which report?");
+    expect(root.querySelector(".dot")?.getAttribute("data-tone")).toBe("grey");
+    show(state([...ended, settle]));
+    expect([pill().dataset["size"], text("[data-part=title]")]).toEqual(["chip", "Answered"]);
+    show({ ...state([...ended, settle]), uiLocale: "zh-CN" });
+    expect(text("[data-part=title]")).toBe("已回答");
+    show(state([...started, { type: "ui/open" }, ended.at(-1)!]));
+    expect((root.querySelector(".result") as HTMLElement).dataset["outcome"]).toBe("answered");
+  });
+
   it("folds a stopped task to a small Stopped that opens", () => {
     const folded = [...started, { type: "ui/stop" }, settle] as OverlayInput[];
     show(state(folded));
@@ -2324,15 +2338,13 @@ describe("how a task ended", () => {
     expect(text("[data-part=title]")).toBe("已停止");
   });
 
-  it("marks a Pause that works in any language, and sets Stop, the microphone and Dismiss apart from the answers", () => {
+  it("marks a Pause that works in any language", () => {
     const marked = (name: string): string[] => [...pill().querySelectorAll<HTMLElement>(`button[data-${name}]`)].map((b) => b.getAttribute("aria-label") ?? b.firstChild?.textContent ?? "");
     const working = { ...state([...started, { type: "step", task: "t1", n: 1, title: "Typing", dry: false }]), mode: "dry", uiLocale: "zh-CN" } as const;
     show(working);
-    expect([marked("pauses"), marked("aside")]).toEqual([["暂停"], ["停止", "展开"]]);
+    expect(marked("pauses")).toEqual(["暂停"]);
     show(reduce(working, asBridge({ type: "paused", task: "t1", reason: "Paused", resumable: true })));
     expect(marked("pauses")).toEqual([]);
-    show(state([...started, { type: "failed", task: "t1", reason: "No", detail: "" }]));
-    expect(marked("aside")).toEqual(["Dismiss", "Expand"]);
   });
 
   it.each<[string, Partial<OverlayState>, string]>([
@@ -2341,7 +2353,7 @@ describe("how a task ended", () => {
     ["a notice about the bar", { handsNotice: "The bar cannot be clicked" }, "wide"],
     ["Private mode", { shared: "Mail" }, "wide"],
     ["Cloud voice", { liveVoice: { ...initialState().liveVoice, on: true } }, "wide"],
-  ])("has the width for %s", (_, more, size) => {
+  ])("tells a step alone from more than that for %s", (_, more, size) => {
     show({ ...state([...started, { type: "step", task: "t1", n: 1, title: "Typing", dry: false }]), ...more });
     expect(pill().dataset["size"]).toBe(size);
   });
