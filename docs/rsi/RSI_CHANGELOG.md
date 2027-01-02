@@ -411,7 +411,7 @@ Accepted and rejected iterations. One section per iteration; a rejected experime
   loop_checks.py in 2 of 3 working runs (15 calls)`; `python3 -m unittest scripts/tests/test_loop_steps.py` → `Ran 53
   tests`, OK on the branch; the same file on `9be3022` → `Ran 53 tests ... FAILED (failures=3, errors=6)` (9 of them
   fail on the base commit); no safety module, workflow, fixture or existing
-  test expectation changed; PR #PENDING.
+  test expectation changed; PR #28.
 - Lesson: a window is only as good as what its runs were. Every run in the four windows is an implementation run or the
   upstream sync extension (23:47 wrote `ci_wait.py`, 04:03 `loop_checks.py`, 08:21 the `--since` window, 12:37
   extended PR #22 to v0.4.1 with 110 iterations and 17 GitHub reads) — so the 4-run orientation median 23 says nothing
