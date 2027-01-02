@@ -498,7 +498,7 @@ jobs:
         shell: bash
         run: |
           python scripts/computer_use_patches.py apply "$RUNNER_TEMP/computer-use"
-          python -m pip install --quiet -e "bridge[dev]" -e "$RUNNER_TEMP/computer-use[agent]" opentelemetry-exporter-otlp-proto-common filelock python-xlib==0.33
+          python -m pip install --quiet -e "bridge[dev]" -e "$RUNNER_TEMP/computer-use[agent]" build setuptools wheel opentelemetry-exporter-otlp-proto-common filelock python-xlib==0.33
           cd "$RUNNER_TEMP/computer-use"
           python -c "from pathlib import Path; from computer_use_native_tools.read_engine_build import build_read_engine; build_read_engine(Path.cwd())"
       - name: Build the Windows driver and check the bridge input policy
@@ -567,7 +567,7 @@ jobs:
           git -C "$RUNNER_TEMP/computer-use" fetch -q --depth 1 "$repo" "$(python scripts/computer_use_patches.py ref)"
           git -C "$RUNNER_TEMP/computer-use" checkout -q FETCH_HEAD
           python scripts/computer_use_patches.py apply "$RUNNER_TEMP/computer-use"
-          python -m pip install --quiet -e "bridge[dev]" -e "$RUNNER_TEMP/computer-use[agent]" opentelemetry-exporter-otlp-proto-common filelock python-xlib==0.33
+          python -m pip install --quiet -e "bridge[dev]" -e "$RUNNER_TEMP/computer-use[agent]" build setuptools wheel opentelemetry-exporter-otlp-proto-common filelock python-xlib==0.33
           cd "$RUNNER_TEMP/computer-use"
           python -c "from pathlib import Path; from computer_use_native_tools.read_engine_build import build_read_engine; build_read_engine(Path.cwd())"
       - name: Run the patches' tests that are not for Linux
